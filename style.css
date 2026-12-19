@@ -22,20 +22,10 @@ sub{line-height:0}
 .top nav a:hover{text-decoration:underline}
 
 .hero{background:var(--wash);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:48px;align-items:start;padding-top:68px;padding-bottom:68px}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:52px;align-items:center;padding-top:68px;padding-bottom:68px}
 .hero h1{font-size:clamp(38px,5.2vw,60px)}
 .hero p{font-size:19px;color:var(--soft);margin:20px 0 28px;max-width:34em}
 .hero svg{width:100%;height:auto;display:block}
-.hero .poster{background:#fbf3df;border:1px solid #5b5247;outline:5px solid #8f1d14;padding:20px;color:#1c1a17}
-.phead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;margin-bottom:18px}
-.phead img{width:100%;border:1px solid #5b5247}
-.hero .poster p{font-size:15px;line-height:1.5;color:#3a342b;margin:8px 0 0}
-.hero .poster .ru{font:700 25px/1.2 var(--sans);text-transform:uppercase;color:#8f1d14;margin:0}
-.poster h2{font-size:22px;margin-top:10px}
-.chart text{font-family:var(--sans)}.sy{font-size:23px;font-weight:700}.nu{font-size:12px}.gr{font-size:20px;font-weight:700}
-.key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0 0;padding:0;font-size:15px}
-.key li::before{content:"";display:inline-block;width:15px;height:15px;margin-right:7px;vertical-align:-2px;border:1px solid #5b5247;background:var(--k)}
-.ks{--k:#f0a9a0}.kp{--k:#f6d77c}.kd{--k:#a9cbe4}.kf{--k:#b3d8a6}
 .btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:12px 24px;border-radius:3px;font-weight:600}
 .btn:hover{background:var(--teal-d);color:#fff}
 
@@ -73,6 +63,4 @@ footer p{margin:0}
 .courses{grid-template-columns:minmax(0,1fr);gap:44px}
  .games li{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}
  .know dl{grid-template-columns:minmax(0,1fr)}
- .hero .poster{padding:12px}.phead{grid-template-columns:104px minmax(0,1fr);gap:14px}.hero .poster .ru{font-size:17px}.poster h2{font-size:19px}
 }
-@media (max-width:560px){.nu{display:none}.sy{font-size:27px}}
