@@ -160,6 +160,31 @@ details.how p,details.how li{max-width:85ch}
 .done h2{color:var(--red);margin:4px 0}
 .passmark{font-weight:800;color:var(--green)}
 .nyetmark{font-weight:800;color:#5b4200}
+/* above the conductor, with room kept for his longest lines: the keys must not move while he talks */
+.sidecol .kc{margin:0 auto 10px}.kc~.story .bubble{min-height:112px}@media (max-width:940px){body.fitted .kc~.story .bubble{min-height:172px}}
+#after .kc{margin:10px 0}@media (max-width:940px){body:not(.fitted) .lay:has(#after .kc) .bubble{min-height:172px}}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
 /*FIT-CSS*/
 
 body.fit .wrap{max-width:none;padding:6px 12px 4px}
@@ -247,6 +272,7 @@ body.fitted .ansline{margin:4px 0}
    <li><b>Flip</b> turns a piece upside down. The unit you want to get rid of goes on the <b>bottom</b>.</li>
    <li>A unit that is on the top once and on the bottom once <b>cancels</b>. The game crosses it out.</li>
    <li>When only the station's unit is left, press <b>Run the train</b>.</li>
+   <li>In <b>Levels 4 and 6</b> you find the number too. A <b>calculator</b> opens next to the question, or you can use your own.</li>
    <li>A trip with no mistakes earns a <b>golden ticket</b>. Get <b>6 of 8 tickets</b> to pass a level.</li>
    <li><b>Level 6</b> opens after you pass Levels 1 to 5.</li>
   </ul>
@@ -370,6 +396,86 @@ FIT.init({store:'ucr_',bar:['h1','#rankText'],drop:['header'],maxW:1340,maxZ:1.4
 
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(') { if (x[i] === '(') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212'); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'minus ') + (p[1] == null ? '' : ' times 10 to the ' + String(p[1]).replace('-', 'minus ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' times ', '/': ' divided by ', '+': ' plus ', '-': ' minus ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-]/g, function (m, e, p, at) {
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' times 10 to the ' : ' to the power ') + k.replace('-', 'minus ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Clear'], ['\u232B', 'B', 'op', 'Delete the last one'], ['(', '(', 'op', 'open parenthesis'], [')', ')', 'op', 'close parenthesis'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'divided by'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'times'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'minus'], ['0', '0'], ['.', '.', '', 'point'], ['x<sup>y</sup>', '^', 'op', 'xy key: x to the power y'], ['+', '+', 'op', 'plus'],
+    ['EE', 'E', 'op', 'EE, times 10 to the power'], ['=', '=', 'eq', 'equals']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Calculator');
+    box.innerHTML = '<h3>Calculator</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      KEYS.map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Put the result in the answer box</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x) : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true) : 'empty') : 'equals ' + resSay(done));
+    }
+    function equals() {
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Not finished yet'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'Cannot divide by zero' : 'No answer'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(round3(v)); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, -1);
+      else if (x.length >= 60) { draw('The line is full'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '' }[e.key]; if (k == null) k = e.key;
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
 <script>
 (function(){
 'use strict';
@@ -438,7 +544,7 @@ const EQ={
  L_mL:['1','L','1000','mL'],L_dL:['1','L','10','dL'],mL_cm3:['1','mL','1','cm^3'],L_qt:['1','L','1.057','qt'],gal_qt:['1','gal','4','qt'],
  min_s:['1','min','60','s'],h_min:['1','h','60','min'],day_h:['1','day','24','h'],wk_day:['1','week','7','day'],s_ms:['1','s','1000','ms'],
  cal_J:['1','cal','4.184','J'],Cal_cal:['1','Cal','1000','cal'],kJ_J:['1','kJ','1000','J'],
- d_alc:['1','mL','0.789','g','rubbing alcohol'],d_oil:['1','mL','0.918','g','olive oil'],d_water:['1','mL','1.00','g','water'],
+ d_alc:['1','mL','0.785','g','isopropyl (rubbing) alcohol'],d_oil:['1','mL','0.913','g','olive oil'],d_water:['1','mL','1.00','g','water'],
  d_gold:['1','cm^3','19.3','g','gold'],d_al:['1','cm^3','2.70','g','aluminum']
 };
 /* ---------- trips: [story, start unit, station unit, [low, high, (old decimals: unused, makeTrip gives 3 significant figures)], track pieces in order (^2/^3 = squared/cubed piece)] ---------- */
@@ -490,10 +596,10 @@ const B5=[
  ['A sugar cube has a volume of {v}. What is it in cubic millimeters?','cm^3','mm^3',[1,4,1],['cm_mm^3']],
  ['A phone screen has an area of {v}. What is it in square millimeters?','cm^2','mm^2',[60,110,0],['cm_mm^2']],
  ['A rock sample has a volume of {v}. How many liters is that?','cm^3','L',[200,900,0],['mL_cm3','L_mL']],
- ['You need {v} of rubbing alcohol. Its density is 0.789 g/mL. How many milliliters is that?','g','mL',[20,80,0],['d_alc']],
+ ['You need {v} of isopropyl (rubbing) alcohol. Its density is 0.785 g/mL. How many milliliters is that?','g','mL',[20,80,0],['d_alc']],
  ['A gold ring has a volume of {v}. The density of gold is 19.3 g/cm³. What is the ring’s mass in grams?','cm^3','g',[0.3,0.9,2],['d_gold']],
  ['A piece of aluminum foil has a mass of {v}. The density of aluminum is 2.70 g/cm³. What is its volume in cubic centimeters?','g','cm^3',[1,10,1],['d_al']],
- ['A bottle holds {v} of olive oil. Its density is 0.918 g/mL. What is the mass of the oil in kilograms?','mL','kg',[250,750,0],['d_oil','kg_g']],
+ ['A bottle holds {v} of olive oil. Its density is 0.913 g/mL. What is the mass of the oil in kilograms?','mL','kg',[250,750,0],['d_oil','kg_g']],
  ['A pitcher holds {v} of water. The density of water is 1.00 g/mL. What is the mass of the water in grams?','L','g',[1,3,1],['L_mL','d_water']]
 ];
 const B6=[
@@ -536,13 +642,13 @@ const NOTES={
 5:`<h3 id="nbH">Conductor’s notebook</h3>
  <p><b>Squared and cubed units</b> need a squared or cubed piece. The number is raised to the power too:</p>
  <p><span class="paren">(</span><span class="frac"><span class="t">100 cm</span><span class="b">1 m</span></span><span class="paren">)</span><span class="pw">3</span> = <span class="frac"><span class="t">10<sup>6</sup> cm<sup>3</sup></span><span class="b">1 m<sup>3</sup></span></span></p>
- <p><b>Density</b> is a conversion factor between mass and volume. A density of 0.789 g/mL means 0.789 g = 1 mL. You can use it either way up.</p>
+ <p><b>Density</b> is a conversion factor between mass and volume. A density of 0.785 g/mL means 0.785 g = 1 mL. You can use it either way up.</p>
  <p>1 mL = 1 cm<sup>3</sup> exactly.</p>`,
 6:`<h3 id="nbH">Conductor’s notebook</h3>
  <ul><li>Unit you want to get rid of: <b>bottom</b>. Unit you want: <b>top</b>.</li><li>Chain pieces through middle units.</li>
  <li>Squared or cubed units need a squared or cubed piece.</li><li>Density links mass and volume.</li>
  <li>For a speed like mi/h, the hours are on the bottom, so the piece needs hours on the <b>top</b>.</li>
- <li>Number: multiply by the tops, divide by the bottoms. Use your own calculator.</li><li>Round your answer to 3 significant figures, like the starting number. An answer within 1% counts.</li></ul>`
+ <li>Number: multiply by the tops, divide by the bottoms. A calculator opens here when you need it.</li><li>Round your answer to 3 significant figures, like the starting number. An answer within 1% counts.</li></ul>`
 };
 
 const LEVELS=[
@@ -607,7 +713,7 @@ function drawProf(mood){
    Recording script: ..\railroad_phrases_to_record.txt (numbers match _build\voice_lines.txt).
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
-const RECORDED=new Set([]);
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','trip4','go1','go2','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','why_bottom','why_cancel','why_flip','why_station','why_power','why_base','why_speed','why_density','hint','fare','why_multdiv','why_power10','calcline','together','why_sense','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1','promo2']);
 const TEXT={open1:"All aboard! Welcome to the Unit Conversion Railroad.",open2:"Tickets, please! Let's build some track.",open3:"Welcome back, engineer! The trains are waiting.",
  lv1:"Level one. First track. Pick one piece, and turn it the right way up.",lv2:"Level two. The two-stop trip. Plan the middle stop first.",
  lv3:"Level three. The metric yard. Go through the base unit.",lv4:"Level four. Pay the fare. Build the track, then find the number.",
@@ -645,11 +751,16 @@ function playNext(){
  const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
  if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
  playing=new Audio(AUDIO_DIR+'ucr_'+c+'.mp3');
- playing.onplaying=()=>talk(true);playing.onended=playNext;playing.onerror=()=>{talk(false);rest();};
- playing.play().catch(()=>{talk(false);rest();});
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
 }
 /* say(mood, key, key, ...): the conductor's face, then the lines in order; the bubble keeps every line of the group */
 function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
  if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
  clearTimeout(waitT);drawProf(mood||'');
  queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
@@ -674,7 +785,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=3;
-const SALT=(function(){const s='U1ZQDQZQBwFQXAZWAQQFBAIFVFoIB1YD',k='5f590f54be024735';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UARUAA4PBVQECVcHA1EEBgFXUFcAWFRW',k='6414897a60ac6b27';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -699,6 +810,7 @@ function playFlag(){
 ['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
  if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
  if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc'))return;   /* calculator keys are quick to press: not part of the speed check */
  if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
 },true));
 
@@ -846,7 +958,7 @@ function trainSVG(T,labels,pos){
   </g></g></svg>`;
  return s;
 }
-window.onFit=()=>{const T=G&&G.trips[G.i],x=$('trainBox');if(!T||!x||T.moving||x.dataset.w==trainW())return;x.dataset.w=trainW();x.innerHTML=trainSVG(T,stopLabels(T,T.state!=='build'),T.state==='build'?0:T.n);};
+window.onFit=()=>{placeCalc();const T=G&&G.trips[G.i],x=$('trainBox');if(!T||!x||T.moving||x.dataset.w==trainW())return;x.dataset.w=trainW();x.innerHTML=trainSVG(T,stopLabels(T,T.state!=='build'),T.state==='build'?0:T.n);};
 /* narrow screens get a narrower picture, so the station signs stay big enough to read */
 function trainW(){const b=$('tripBox');if(b&&b.clientWidth&&window.FIT&&FIT.active())return Math.max(560,Math.min(1400,Math.round(200*b.clientWidth/130)));return b&&b.clientWidth&&b.clientWidth<600?560:1000;}
 function trainXs(n){const W=trainW(),m=W<1000?80:150;return [...Array(n).keys()].map(i=>m+i*((W-2*m)/(n-1)));}
@@ -855,6 +967,20 @@ function stopLabels(T,reveal){
  for(let i=0;i<T.n;i++){if(i===T.n-1)break;if(reveal){const c=placed(T)[i];m=addU(m,cardU(c),1);L.push(plainU(m));}else L.push('?');}
  L.push(plainU(T.gu));return L;
 }
+
+/* ---------- built-in calculator (Levels 4 and 6, only while the number is needed) ----------
+   Wide screens: in the side column, in place of the notebook. Phones: right under the answer. Each trip has its own, so a wrong answer does not clear it. */
+function placeCalc(){
+ const T=G&&G.trips[G.i],nb=$('notebook'),on=!!(T&&T.state==='answer'&&!T.moving&&$('after'));
+ document.querySelectorAll('.kc').forEach(c=>{if(!on||c!==T.calc)c.remove();});
+ if(!on){if(nb.hidden)nb.hidden=false;return;}
+ if(!T.calc)T.calc=CALC.make({help:'<b>Multiply</b> by the numbers on the top. <b>Divide</b> by the numbers on the bottom. Then round to 3 significant figures. For 10<sup>6</sup>, press 10, x<sup>y</sup>, 6.',
+  use:G.L.mode==='type'?s=>{const i=$('ansIn');if(i){i.value=s;i.focus();}}:null});
+ const side=(window.FIT&&FIT.active())||window.innerWidth>940,host=side?nb.parentNode:$('after');
+ if(T.calc.parentNode!==host){if(side)host.insertBefore(T.calc,host.firstChild);else host.appendChild(T.calc);}
+ if(nb.hidden!==side)nb.hidden=side;
+}
+window.addEventListener('resize',placeCalc);
 
 /* ---------- show a trip ---------- */
 function showTrip(focusK){
@@ -890,6 +1016,7 @@ function showTrip(focusK){
  }
  if(T.fbm)fb(T.fbm[0],T.fbm[1]);
  if(T.state==='done'||T.state==='answer')afterRun(true);
+ placeCalc();
  if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
 }
 function pieceHTML(c,T,onTrack){
@@ -976,6 +1103,7 @@ function afterRun(redraw){
   if(!T.asked){T.asked=true;say('','fare');fb('All units cancelled. Now type the number.','good');}
   setTimeout(()=>{const i=$('ansIn');i&&i.focus();},30);
  }
+ placeCalc();
 }
 function pick(i){
  const T=G.trips[G.i],x=T.opts[i],ans=answerV(T);
