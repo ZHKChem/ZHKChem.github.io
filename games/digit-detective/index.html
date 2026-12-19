@@ -268,6 +268,35 @@ h2.boardh{margin:0 0 4px;display:inline-block;font:900 15px/1 "Segoe UI",Arial,s
 @media (max-width:600px){.numrow{gap:1px;padding:26px 2px 40px}.dg,.dot{font-size:32px}.dg{min-width:30px;min-height:54px;padding:2px 1px}
  .dot{padding-bottom:8px}.unit{font-size:18px;padding-left:4px}.cut{font-size:20px;margin:0}.tag{font-size:9.5px;padding:3px 3px;letter-spacing:0}
  .card{transform:none}.file{padding-left:10px;padding-right:10px}.calc{padding:8px}}
+/* Case 6, Steps 3 and 4: the answers on the left, the calculator on the right (under the answers on a narrow screen) */
+#stage .withkc>.kc h3{margin:0 0 6px}
+.withkc>.kc{margin:6px 0}
+body.fitted .withkc{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,236px);gap:4px 14px;align-items:start}
+body.fitted .withkc>h3{grid-column:1}body.fitted .withkc>.choices{grid-column:1}body.fitted .withkc>.kc{grid-column:2;grid-row:1/4;margin:0}
+body.fitted .withkc>.kcnote{grid-column:1}
+.kcnote{margin:4px 0;font-size:15px}.withkc>.kc{--lines:2}body.fitted .withkc .keys button{min-height:39px}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
 /*FIT-CSS*/
 
 body.fit .wrap{max-width:none;padding:6px 12px 4px}
@@ -548,6 +577,86 @@ FIT.init({store:'dd_',bar:['h1','.hud'],drop:['header'],maxW:1340,minW:940,maxZ:
 
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(') { if (x[i] === '(') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212'); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'minus ') + (p[1] == null ? '' : ' times 10 to the ' + String(p[1]).replace('-', 'minus ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' times ', '/': ' divided by ', '+': ' plus ', '-': ' minus ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-]/g, function (m, e, p, at) {
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' times 10 to the ' : ' to the power ') + k.replace('-', 'minus ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Clear'], ['\u232B', 'B', 'op', 'Delete the last one'], ['(', '(', 'op', 'open parenthesis'], [')', ')', 'op', 'close parenthesis'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'divided by'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'times'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'minus'], ['0', '0'], ['.', '.', '', 'point'], ['x<sup>y</sup>', '^', 'op', 'xy key: x to the power y'], ['+', '+', 'op', 'plus'],
+    ['EE', 'E', 'op', 'EE, times 10 to the power'], ['=', '=', 'eq', 'equals']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Calculator');
+    box.innerHTML = '<h3>Calculator</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      KEYS.map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Put the result in the answer box</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x) : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true) : 'empty') : 'equals ' + resSay(done));
+    }
+    function equals() {
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Not finished yet'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'Cannot divide by zero' : 'No answer'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(round3(v)); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, -1);
+      else if (x.length >= 60) { draw('The line is full'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '' }[e.key]; if (k == null) k = e.key;
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
 <script>
 (function(){
 'use strict';
@@ -596,9 +705,9 @@ const C2=[["3.4567",3],["12.743",3],["0.0045283",2],["156.85",4],["7.0349",3],["
 const C3=[
  {q:"Density of a rock",f:"density = mass ÷ volume",a:["12.4","g","mass"],b:["4.6","mL","volume"],op:"÷",calc:"2.695652174",unit:"g/mL"},
  {q:"Area of a label",f:"area = length × width",a:["5.25","cm","length"],b:["3.1","cm","width"],op:"×",calc:"16.275",unit:"cm²"},
- {q:"Mass of rubbing alcohol",f:"mass = density × volume",a:["0.789","g/mL","density"],b:["12.75","mL","volume"],op:"×",calc:"10.05975",unit:"g"},
+ {q:"Mass of ethanol",f:"mass = density × volume",a:["0.789","g/mL","density"],b:["12.75","mL","volume"],op:"×",calc:"10.05975",unit:"g"},
  {q:"Average speed of a car",f:"speed = distance ÷ time",a:["152.6","km","distance"],b:["2.25","h","time"],op:"÷",calc:"67.82222222",unit:"km/h"},
- {q:"Mass of a gold flake",f:"mass = volume × density",a:["0.0450","cm³","volume"],b:["19.32","g/cm³","density"],op:"×",calc:"0.8694",unit:"g"},
+ {q:"Mass of a gold flake",f:"mass = volume × density",a:["0.0450","cm³","volume"],b:["19.28","g/cm³","density"],op:"×",calc:"0.8676",unit:"g"},
  {q:"Salt dissolved in water",f:"concentration = mass ÷ volume",a:["8.47","g","mass of salt"],b:["0.35","L","volume of water"],op:"÷",calc:"24.2",unit:"g/L"},
  {q:"Density of a metal block",f:"density = mass ÷ volume",a:["46.89","g","mass"],b:["7.5","cm³","volume"],op:"÷",calc:"6.252",unit:"g/cm³"},
  {q:"Area of a paper strip",f:"area = length × width",a:["0.0632","m","length"],b:["1.4","m","width"],op:"×",calc:"0.08848",unit:"m²"}];
@@ -612,7 +721,7 @@ const C4=[
  {q:"Mass after adding a pinch of salt",parts:["6.12","0.032"],ops:["+"],calc:"6.152",unit:"g"},
  {q:"Total volume of two liquids",parts:["9.6","14.23"],ops:["+"],calc:"23.83",unit:"mL"},
  {q:"Volume left in the cylinder",parts:["150.25","48.6"],ops:["−"],calc:"101.65",unit:"mL"}];
-const METALS=[{n:"magnesium",d:1.74},{n:"aluminum",d:2.70},{n:"titanium",d:4.51},{n:"zinc",d:7.14},{n:"iron",d:7.87},{n:"copper",d:8.96},{n:"lead",d:11.34},{n:"gold",d:19.32}];
+const METALS=[{n:"magnesium",d:1.74},{n:"aluminum",d:2.70},{n:"titanium",d:4.50},{n:"zinc",d:7.13},{n:"iron",d:7.87},{n:"copper",d:8.93},{n:"lead",d:11.34},{n:"gold",d:19.28}];
 /*ENDCORE*/
 
 const $=id=>document.getElementById(id);
@@ -720,7 +829,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=3;
-const SALT=(function(){const s='BwwCBwNZCVYGAQNUU1FSBwAPAlAEUAhU',k='c92efa0d041753a1';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VwYFVVMPDgpVAwtRVVUEVFAFBQJUBg8I',k='33576778c692377b';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -745,6 +854,7 @@ function playFlag(){
 ['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
  if(!G||G.c.n!==6||$('caseView').hidden||!$('stage').contains(e.target))return;
  if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc'))return;   /* calculator keys are quick to press: not part of the speed check */
  if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
 },true));
 
@@ -1315,7 +1425,7 @@ function runMetal(c){
  bal.innerHTML=`<h3>The balance: mass of the metal</h3>${svgBalance(c.mass,shape)}
   <p>The balance shows the <b>mass of the metal: ${c.mass} g</b>. You will need it for the density.</p>`;
  st.append(bal);
- const part=el('div');st.append(part);
+ const part=el('div');st.append(part);let cal=null;   // the built-in calculator: Step 3, then a fresh one for Step 4
  note('First, read the water in the cylinder <b>before</b> the metal goes in.');
  const I=INST.cyl;
  const h1=el('h3','','Before: water only (V<sub>1</sub>)');h1.style.margin='6px 0 0';part.append(h1);
@@ -1330,7 +1440,7 @@ function runMetal(c){
    const raw=(Math.round((c.v2-c.v1)*10)/10).toFixed(1);
    task(`<b>Step 3:</b> Volume of the metal = V<sub>2</sub> − V<sub>1</sub> = ${c.v2.toFixed(1)} mL − ${c.v1.toFixed(1)} mL. Which answer follows the <b>subtracting</b> rule?`);
    const opts=shuffle([raw,raw+'0',String(Math.round(+raw))]);
-   const ch=el('div','choices');p3.append(ch);
+   const ch=el('div','choices');p3.classList.add('withkc');cal=CALC.make();p3.append(ch,cal,el('p','kcnote','The calculator does not know the rounding rules. You choose the right answer!'));
    const bs=opts.map(o=>{const b=el('button','choice',`${o} mL`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
     typeKey();
     if(o===raw){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step4();}
@@ -1344,7 +1454,7 @@ function runMetal(c){
   const opts=shuffle(set);
   task(`<b>Step 4:</b> Density = mass ÷ volume = ${c.mass} g ÷ ${c.vol} mL. Which answer follows the <b>dividing</b> rule?`);
   note(`${c.mass} g has ${sigCount(c.mass)} significant figures. ${c.vol} mL has ${sigCount(c.vol)}.`);
-  const ch=el('div','choices');p4.append(ch);
+  const ch=el('div','choices');p4.classList.add('withkc');cal.remove();cal=CALC.make();p4.append(ch,cal,el('p','kcnote','The calculator does not know the rounding rules. You choose the right answer!'));
   const bs=opts.map(o=>{const b=el('button','choice',`${o} g/mL`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
    typeKey();
    if(o===c.dens){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step5();}
@@ -1353,7 +1463,7 @@ function runMetal(c){
     miss(why,[k>c.n?'why_exact':k<c.n?'why_weak':'why_first'],()=>hintOn(bs[opts.indexOf(c.dens)]));}});return b;});
  }
  function step5(){
-  const p5=el('div');p5.append(el('h3','','Step 5: Name the metal'));st.append(p5);p5.scrollIntoView({block:'nearest'});
+  cal.remove();const p5=el('div');p5.append(el('h3','','Step 5: Name the metal'));st.append(p5);p5.scrollIntoView({block:'nearest'});
   task(`<b>Step 5:</b> The density is <b>${c.dens} g/mL</b>. Which metal is it? Find the closest density in the table.`);
   note('Compare your density with each metal in the table.');say('why_table');
   const tb=el('table','dens');tb.innerHTML='<caption>Densities of some metals</caption><thead><tr><th scope="col">Metal</th><th scope="col">Density (g/mL)</th></tr></thead><tbody>'+
