@@ -546,7 +546,7 @@ var FIT = (function () {
 
 FIT.init({store:'dd_',bar:['h1','.hud'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['#how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#ecBoard','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
 <script>
 (function(){
