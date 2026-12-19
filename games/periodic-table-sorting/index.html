@@ -706,7 +706,7 @@ function finish(){
   if(nb){r.m=recSig(LVI,r);ls('rec'+rkey(LVI),JSON.stringify(r))}
   showRecords();showLocks();
   var saved=nb?' <strong>New best result for this level!</strong> It is saved in “My results” at the top.':
-                ' Your best result for this level is still '+resultText(LVI,old)+'.';
+                ' Your best result for this level is still '+resultText(LVI,old).replace(/!$/,'')+'.';
   if(!LV.locked){
     if(!LV.pass||r.v>=LV.pass)saved=' <strong>You passed Level '+(LVI+1)+'!</strong>'+saved;
     else if(!passed(LVI))saved=' To pass this level, earn at least '+LV.pass+' points in one round.'+saved;
