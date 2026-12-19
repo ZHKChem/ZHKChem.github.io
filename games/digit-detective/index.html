@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digit Detective: Significant Figures and Rounding</title>
+<style>
+:root{--paper:#fbf5e6;--paper2:#f3e9cf;--ink:#1d1a16;--soft:#4b4338;--red:#a3201b;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+  background:
+   repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+   repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 1px,transparent 1px 23px),
+   linear-gradient(160deg,#5a3722,#3b2416 55%,#2c1a10)}
+.wrap{max-width:1140px;margin:0 auto;padding:16px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus,.task:focus,.task:focus-visible{outline:none;box-shadow:none}
+/* header on the desk */
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;color:#f6ecd2;margin-bottom:10px}
+h1{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:.08em;line-height:1.1;display:flex;align-items:center;gap:12px}
+h1 small{display:block;font-size:.42em;letter-spacing:.04em;font-weight:600;color:#e8d9b0}
+.hud{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:flex-end}
+.badges .lbl{font-size:14px;color:#e8d9b0;margin-right:4px}
+.badge{width:30px;height:30px;border-radius:50%;border:2px dashed #a8916a;display:grid;place-items:center}
+.badge.on{border:0;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 55%,#8a6a10);box-shadow:0 2px 0 #00000066;animation:pop .5s ease-out}
+.badge.on svg{width:20px;height:20px}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.rank{display:flex;align-items:center;gap:8px;background:#1f130b;border:2px solid #a8916a;border-radius:999px;padding:3px 12px 3px 4px;font-size:14px;color:#f6ecd2}
+.rank b{color:#ffe07a;letter-spacing:.04em}
+.rank svg{width:26px;height:26px}
+.rank.up{animation:glow 1.2s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 #ffe07acc}100%{box-shadow:0 0 0 18px #ffe07a00}}
+.bar{display:flex;flex-wrap:wrap;gap:6px 16px;color:#f6ecd2;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+/* how to play */
+details.how{background:#fbf5e6;border-radius:8px;padding:6px 16px;margin:0 0 16px;box-shadow:0 8px 18px #00000055}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center;letter-spacing:.04em}
+details.how p,details.how li{max-width:85ch}
+details.how ul{margin:4px 0 10px;padding-left:22px}
+/* case board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:6px}
+.folder{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:4px 12px 6px 6px;padding:26px 18px 16px;
+  background:linear-gradient(#f1d79b,#e3c27a);box-shadow:0 10px 20px #00000070;transition:transform .15s}
+.folder::before{content:"";position:absolute;left:14px;top:-12px;width:42%;height:16px;background:#f1d79b;border-radius:8px 8px 0 0}
+.folder:nth-child(odd){transform:rotate(-.8deg)}.folder:nth-child(even){transform:rotate(.7deg)}
+.folder:hover,.folder:focus-visible{transform:translateY(-4px) rotate(0)}
+.folder .st{display:inline-block;font:800 13px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;color:var(--red);border:2.5px solid var(--red);border-radius:5px;padding:5px 8px;transform:rotate(-3deg)}
+.folder .tt{display:block;font-size:21px;font-weight:800;margin:8px 0 2px;line-height:1.2}
+.folder .dd{display:block;font-size:15px;color:#3b3022}
+.folder .bb{display:block;margin-top:10px;font-weight:700;font-size:14px;color:#3b3022}
+.folder .bb.got{color:#5b3d00}
+.folder .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;letter-spacing:.04em;padding:2px 8px;border-radius:5px;border:2px solid #1d6b32;color:#1d6b32;background:#eef8ef}
+.folder .ps.no{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.folder.locked{background:linear-gradient(#d9d2c3,#c4bba8);cursor:not-allowed}
+.folder.locked::before{background:#d9d2c3}
+.folder .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:0 0 8px}
+.ecbox{background:var(--paper);border-radius:8px;padding:8px 18px 14px;margin:26px 0 0;box-shadow:0 10px 20px #00000070}
+.ecbox h2{font-size:20px;margin:6px 0;color:var(--red);letter-spacing:.04em}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox .namerow input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea,.ecbox input{box-sizing:border-box}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.closed .ecbox{text-align:left}
+/* case file */
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}
+@media (max-width:920px){.desk{grid-template-columns:minmax(0,1fr)}}
+.file{position:relative;background:linear-gradient(var(--paper),var(--paper2));border-radius:4px 14px 6px 6px;padding:30px clamp(12px,3vw,34px) 24px;
+  box-shadow:0 14px 30px #0000007a,0 2px 0 #d8c9a3 inset;min-width:0}
+.file::before{content:"";position:absolute;left:0;top:-14px;height:18px;width:38%;background:var(--paper2);border-radius:10px 10px 0 0;margin-left:18px}
+.clip{position:absolute;top:-22px;left:46%;width:30px;height:64px}
+.filetop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 12px}
+.stamp{display:inline-block;font:800 15px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;color:var(--red);border:3px solid var(--red);border-radius:6px;padding:6px 10px;transform:rotate(-2deg);margin-bottom:10px}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:var(--red);background:none;border:2px solid var(--red);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.back:hover{background:#a3201b14}
+.clue{font-size:15px;color:var(--soft);margin:0 0 2px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.exhibit{font-size:16.5px;color:var(--soft);margin:0 0 8px}
+.task{font-size:clamp(18px,2.3vw,21px);margin:0 0 8px;line-height:1.4}
+/* digits */
+.numrow{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;padding:30px 8px 44px;margin:2px 0 6px;
+  background:repeating-linear-gradient(transparent 0 31px,#d9cdb0 31px 32px);border-radius:6px}
+.dg{position:relative;font:700 clamp(36px,6.5vw,60px)/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);
+  min-width:clamp(40px,6.5vw,58px);min-height:clamp(60px,9vw,80px);padding:4px 5px;border:2px solid transparent;border-radius:10px;background:transparent;cursor:pointer;
+  transition:transform .18s ease,background .18s}
+.dg:not(:disabled):hover,.dg:focus-visible{transform:scale(1.15);background:#ffffffb0;z-index:2}
+.dg:disabled{cursor:default;color:#6b6152}
+.dg.locked{color:var(--ink)}
+.dot,.times{font:700 clamp(36px,6.5vw,60px)/1 "Segoe UI",Arial,sans-serif;padding-bottom:12px}
+.times{font-size:clamp(26px,4.6vw,42px);padding:0 6px 16px}
+.times sup{font-size:.55em}
+.unit{font:600 clamp(20px,3.2vw,28px)/1 "Segoe UI",Arial,sans-serif;color:var(--soft);padding:0 0 18px 10px}
+.dg.picked{background:#fff7d6;border-color:#8a6d12}
+.dg.missed{border:3px dashed var(--wrong)}
+.dg.keep{color:var(--ink);border-bottom:5px solid var(--green);border-radius:10px 10px 2px 2px}
+.dg.drop{color:#6b6152;text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:var(--red)}
+.cut{align-self:stretch;display:flex;align-items:center;font-size:28px;color:var(--red);border-left:3px dashed var(--red);padding-left:2px;margin:0 2px}
+.tag{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%) rotate(-4deg);font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;
+  background:#e9cf8f;border:1.5px solid #7a5a16;border-radius:3px;padding:5px 7px;white-space:nowrap;color:#3d2c08;box-shadow:0 2px 0 #00000033;pointer-events:none;text-decoration:none}
+.tag.yes{background:#d9f0dc;border-color:var(--green);color:var(--green)}
+.tag.no{background:#f1e4e4;border-color:var(--wrong);color:var(--wrong)}
+.tag.keep{background:#d9f0dc;border-color:var(--green);color:var(--green)}
+.tag.drop{background:#f1e4e4;border-color:var(--wrong);color:var(--wrong)}
+.tag.anim{animation:tagdrop .35s ease-out}
+@keyframes tagdrop{0%{transform:translate(-50%,-18px) rotate(-14deg);opacity:0}100%{transform:translateX(-50%) rotate(-4deg);opacity:1}}
+.hint{outline:3px dashed #000!important;outline-offset:4px}
+.ask{position:absolute;z-index:5;max-width:260px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font:600 15px/1.35 "Segoe UI",Arial,sans-serif;
+  box-shadow:0 6px 14px #0000004d;animation:askin .2s ease-out;pointer-events:none}
+.ask::after{content:"";position:absolute;left:var(--tail,24px);bottom:-10px;width:16px;height:16px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+@keyframes askin{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+#lens{position:absolute;width:110px;height:110px;pointer-events:none;z-index:3;opacity:0;transition:left .15s ease,top .15s ease,opacity .15s}
+#lens.show{opacity:1}
+/* guess */
+.guess{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px}
+.guess .q{font-weight:700;margin-right:4px}
+.gbtn{font:800 20px/1 "Segoe UI",Arial,sans-serif;width:46px;height:46px;border-radius:50%;border:2px solid #7a5a16;background:#fff;color:var(--ink);cursor:pointer}
+.gbtn:hover{background:#fff7d6}
+.gbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gbtn:disabled{cursor:default;opacity:.55}
+.gbtn[aria-pressed="true"]:disabled{opacity:1}
+.tally{font-size:15px;color:var(--soft);font-weight:600;min-height:1.5em;margin:0}
+/* buttons */
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.btn{font:800 16px "Segoe UI",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;min-height:46px;padding:9px 18px;border-radius:8px;cursor:pointer;
+  border:3px solid var(--red);background:transparent;color:var(--red)}
+.btn:hover{background:#a3201b14}
+.btn.solid{background:var(--red);color:#fff}
+.btn.solid:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.choice{font:700 18px/1.3 "Segoe UI",Arial,sans-serif;min-height:52px;padding:8px 16px;border-radius:10px;border:2px solid #7a5a16;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+.choice:not(:disabled):hover{background:#fff7d6}
+.choice:disabled{cursor:default}
+.choice.right{background:#d9f0dc;border-color:var(--green)}
+.choice small{display:block;font-weight:600;font-size:14px;color:var(--soft)}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+/* measurement cards */
+.mcard{font:inherit;text-align:left;min-width:180px;background:#fff;border:2px solid #7a5a16;border-radius:8px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 #00000026}
+.mcard .ml{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.mcard .mv{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.mcard .mc{display:block;font-size:14px;font-weight:700;color:var(--green);min-height:1.3em}
+.mcard:not(:disabled):hover{background:#fff7d6}
+.mcard:disabled{cursor:default;color:var(--ink)}
+.mcard.right{border-color:var(--green);background:#eef8ef}
+.formula{font-size:18px;margin:6px 0;font-variant-numeric:tabular-nums}
+/* calculator */
+.calc{display:inline-block;background:#2f3b45;border-radius:16px;padding:12px 14px 16px;box-shadow:0 8px 16px #00000055;margin:4px 0 8px;max-width:100%}
+.calc .brand{color:#cfd6e4;font:700 12px "Segoe UI",Arial,sans-serif;letter-spacing:.2em;margin:0 0 6px}
+.calc .numrow{background:#cfe0c0;border-radius:6px;padding:22px 8px 44px;margin:0;box-shadow:inset 0 3px 6px #0000004d}
+/* stacked sum */
+.stack{display:inline-grid;font:700 clamp(26px,4.6vw,40px)/1.15 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;background:#fff;border:2px solid #d9cdb0;border-radius:8px;padding:10px 16px 40px;margin:4px 0 8px;column-gap:2px;max-width:100%;overflow-x:auto}
+.stack .c{text-align:center;min-width:.62em;padding:2px 0}
+.stack .op{padding-right:10px;color:var(--soft)}
+.stack .u{font-size:.6em;color:var(--soft);padding-left:10px;align-self:center}
+.stack .line{grid-column:1/-1;border-top:3px solid var(--ink);margin:4px 0}
+.stack .beyond{background:#f1e4e4;color:#6b2a2a}
+.stack .wall{box-shadow:inset 3px 0 0 var(--red)}
+.stack .dg{font-size:1em;min-width:.9em;min-height:1.6em;padding:0 2px}
+/* hill */
+.hill{margin:6px 0;max-width:640px}
+.hill svg{width:100%;height:auto;display:block;background:linear-gradient(#dcebf5,#f6f1e2);border-radius:10px;border:2px solid #d9cdb0}
+/* instrument */
+.inst{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start;margin:4px 0 6px}
+.inst .pic{background:#fff;border:2px solid #d9cdb0;border-radius:10px;padding:6px}
+.inst .pic svg{display:block;width:100%;height:auto}
+.inst .pic.wide{flex:1 1 100%;max-width:760px}
+.inst .pic.tall{flex:0 0 auto;width:min(260px,100%)}
+.inst .zoom{font-size:13px;color:var(--soft);margin:2px 4px 0;font-weight:600}
+details.desc{font-size:15px;margin:4px 0;max-width:640px}
+details.desc summary{cursor:pointer;font-weight:700;color:var(--soft);min-height:32px;display:flex;align-items:center}
+.readrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:6px 0}
+.readrow label{font-weight:700}
+.readrow input{font:700 24px "Segoe UI",Arial,sans-serif;width:150px;min-height:48px;padding:4px 10px;border:2px solid #5b4a2c;border-radius:8px;background:#fff;font-variant-numeric:tabular-nums}
+.readrow .u{font-size:22px;font-weight:700}
+.lcd{display:inline-flex;align-items:baseline;gap:8px;background:#1d2b1d;color:#9be59b;font:700 28px "Consolas","Segoe UI",monospace;border-radius:8px;padding:6px 14px;border:4px solid #4a4f56}
+.lcd small{font-size:14px;color:#cfe0c0}
+#stage h3{font-size:17px;margin:12px 0 2px}
+.balance{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:0 0 6px}
+.balance h3{flex:1 1 100%}
+.balance svg{width:min(340px,100%);height:auto;background:#fff;border:2px solid #d9cdb0;border-radius:10px}
+.balance p{flex:1 1 220px;margin:0}
+table.dens{border-collapse:collapse;margin:6px 0;font-size:16px;background:#fff}
+table.dens caption{text-align:left;font-weight:700;padding:2px 0 4px}
+table.dens th,table.dens td{border:1px solid #b9a77f;padding:4px 12px;text-align:left}
+table.dens thead th{background:#efe3c4}
+/* note */
+#msg{margin-top:14px;min-height:3.2em;background:#fff8b8;border-radius:2px;padding:12px 16px;box-shadow:0 6px 12px #0000002e;position:relative}
+#msg::before{content:"";position:absolute;top:-9px;left:50%;width:84px;height:20px;margin-left:-42px;background:#ffffff8c;transform:rotate(-2deg)}
+#msg .h{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--soft);display:block}
+#msg .ok{color:var(--green);font-weight:800}
+#msg .no{color:var(--wrong);font-weight:800}
+#msg ul{margin:4px 0 0;padding-left:22px}
+.waiting{opacity:.75}
+.stamprow{overflow-x:clip;padding:8px 6px;margin:0 -6px}
+@media (max-width:520px){#solved{font-size:22px;margin-left:6px;padding:3px 8px;border-width:4px}}
+#solved{display:inline-block;margin-left:14px;font:900 clamp(26px,4vw,36px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:.1em;color:var(--red);
+  border:5px double var(--red);border-radius:10px;padding:4px 12px;transform:rotate(-8deg);opacity:0;pointer-events:none}
+#solved.show{opacity:.92;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(1.6)}100%{opacity:.92;transform:rotate(-8deg) scale(1)}}
+/* case closed */
+.closed{text-align:center;padding:10px 0}
+.closed .big{display:inline-block;font:900 clamp(34px,6vw,60px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:.1em;color:var(--red);border:7px double var(--red);border-radius:12px;padding:8px 20px;transform:rotate(-6deg);margin:10px 0 14px}
+.closed ul{list-style:none;padding:0;margin:8px auto;max-width:640px;text-align:left}
+.closed li{border-top:1px solid #d9cdb0;padding:6px 4px}
+.closed li b{font-variant-numeric:tabular-nums}
+/* side: detective + rules */
+.side{display:flex;flex-direction:column;gap:22px}
+.det{position:relative;display:flex;flex-direction:column;align-items:center}
+#prof{width:150px;height:231px;filter:drop-shadow(0 8px 10px #00000066)}
+#prof .fD,#prof .fT{display:none}
+#prof.delight .fN,#prof.think .fN{display:none}
+#prof.delight .fD,#prof.think .fT{display:inline}
+#prof.hop{animation:hop .5s ease-out}
+@keyframes hop{30%{transform:translateY(-12px)}100%{transform:none}}
+#say{position:relative;width:100%;min-height:3.4em;background:#fff;border:2px solid #1d1a16;border-radius:14px;padding:8px 12px;font:600 15.5px/1.4 "Segoe UI",Arial,sans-serif;margin:0 0 12px;box-shadow:0 6px 14px #0000004d}
+#say::after{content:"";position:absolute;left:50%;bottom:-10px;width:16px;height:16px;margin-left:-8px;background:#fff;border-right:2px solid #1d1a16;border-bottom:2px solid #1d1a16;transform:rotate(45deg)}
+#say .who{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.card{background:#fff;border-radius:4px;padding:6px 16px 12px;box-shadow:0 10px 22px #0000006b;transform:rotate(1.2deg)}
+.card h2{font-size:17px;margin:4px 0 8px;padding-bottom:6px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);border-bottom:2px solid #e87373aa}
+.card ol{margin:0;padding-left:20px;font-size:15px;line-height:26px;background:repeating-linear-gradient(transparent 0 25px,#9cc3e099 25px 26px)}
+.card p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.card .ex{color:var(--soft)}
+.pin{display:block;width:22px;height:22px;margin:-16px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a80,#c62828);box-shadow:0 3px 3px #0006}
+
+body{background:
+   radial-gradient(circle at 96% 92%,transparent 0 46px,#1a0d0566 47px 52px,transparent 53px),
+   repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+   repeating-linear-gradient(88deg,rgba(0,0,0,.08) 0 1px,transparent 1px 23px),
+   linear-gradient(160deg,#5a3722,#3b2416 55%,#2c1a10)}
+h2.boardh{margin:0 0 4px;display:inline-block;font:900 15px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#2a1a0c;
+  background:#f6ecd2;border-radius:4px;padding:7px 14px;transform:rotate(-1.5deg);box-shadow:0 4px 8px #00000055;position:relative;z-index:1;margin-left:16px}
+.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 26px;margin-top:-12px;padding:34px 24px 28px;border-radius:12px;
+  border:10px solid #6b4425;box-shadow:inset 0 0 18px #00000066,0 10px 22px #00000066;
+  background:radial-gradient(#00000014 1px,transparent 1.6px) 0 0/9px 9px,radial-gradient(#ffffff1f 1px,transparent 1.6px) 4px 5px/11px 11px,linear-gradient(135deg,#c79a63,#b5864f 60%,#a8794a)}
+@media (max-width:860px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.board{grid-template-columns:minmax(0,1fr);padding:30px 12px 20px;border-width:6px}}
+.folder{padding-top:30px}
+.fpin{position:absolute;top:-8px;right:22px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a80,#c62828);box-shadow:0 3px 3px #0007;z-index:2}
+.folder.locked .fpin{background:radial-gradient(circle at 35% 35%,#cfd6e4,#5f666d)}
+.fpic{float:right;width:76px;height:56px;margin:-6px -4px 4px 8px;background:#fffaf0;border:1px solid #c9ab6a;border-radius:4px;padding:2px;box-shadow:0 2px 4px #0000003d;transform:rotate(3deg)}
+.fpic svg{width:100%;height:100%;display:block}
+.folder.locked .fpic{filter:grayscale(1)}
+.folder .dots{display:flex;gap:4px;margin:6px 0 2px;clear:both}
+.folder .dots i{width:14px;height:14px;border-radius:50%;border:1.5px dashed #7a5a16}
+.folder .dots i.on{border:0;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--gold) 55%,#8a6a10);box-shadow:0 1px 0 #0005}
+.folder .ps:not(.no){position:absolute;right:12px;bottom:14px;margin:0;font-size:16px;letter-spacing:.12em;color:var(--green);background:#eef8efcc;border:3px double var(--green);transform:rotate(-9deg);padding:4px 8px}
+.folder .secret{position:absolute;right:2px;top:44px;z-index:1;font:900 12.5px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#8a1426;border:3px solid #8a1426;border-radius:4px;padding:4px 8px;transform:rotate(-14deg);background:#f3eee4;box-shadow:0 2px 4px #0004}
+.folder:hover .fpic,.folder:focus-visible .fpic{transform:rotate(0) scale(1.06)}
+.fpic{transition:transform .2s}
+.ecbox{border-top:8px solid var(--red)}
+/* case file */
+.file{background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cg fill='none' stroke='%237a5a16' stroke-opacity='.13' stroke-width='2'%3E%3Cpath d='M30 6c-14 0-24 12-24 30 0 16 4 30 10 38'/%3E%3Cpath d='M30 14c-9 0-17 9-17 22 0 14 3 26 8 34'/%3E%3Cpath d='M30 22c-6 0-10 6-10 14 0 12 3 22 6 30'/%3E%3Cpath d='M30 30c-2 0-4 3-4 6 0 10 2 18 4 26'/%3E%3Cpath d='M30 6c14 0 24 12 24 30 0 16-4 30-10 38'/%3E%3Cpath d='M30 14c9 0 17 9 17 22 0 14-3 26-8 34'/%3E%3Cpath d='M30 22c6 0 10 6 10 14 0 12-3 22-6 30'/%3E%3Cpath d='M30 30c2 0 4 3 4 6 0 10-2 18-4 26'/%3E%3C/g%3E%3C/svg%3E") right 18px bottom 14px/70px 94px no-repeat,
+   linear-gradient(var(--paper),var(--paper2))}
+.clue{display:inline-block;background:#3b2a1a;color:#f6ecd2;border-radius:4px;padding:3px 10px;font-size:13px;margin-bottom:6px}
+.exhibit{position:relative;display:inline-block;background:#e9cf8f;border:1.5px solid #7a5a16;border-radius:3px 10px 10px 3px;padding:4px 14px 4px 26px;color:#3d2c08;font-weight:600;box-shadow:0 2px 0 #00000026}
+.exhibit::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--paper);border:1.5px solid #7a5a16}
+.exhibit:empty{display:none}
+.clip{left:auto;right:170px}
+@media (max-width:540px){.folder .ps:not(.no){position:static;display:inline-block;margin-top:8px}.clip{right:16px}}
+.calm .fpic,.calm .folder{transition:none}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:600px){.numrow{gap:1px;padding:26px 2px 40px}.dg,.dot{font-size:32px}.dg{min-width:30px;min-height:54px;padding:2px 1px}
+ .dot{padding-bottom:8px}.unit{font-size:18px;padding-left:4px}.cut{font-size:20px;margin:0}.tag{font-size:9.5px;padding:3px 3px;letter-spacing:0}
+ .card{transform:none}.file{padding-left:10px;padding-right:10px}.calc{padding:8px}}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .fitbar h1 span{display:inline}
+body.fit .hud{flex-direction:row-reverse;align-items:center;flex-wrap:wrap;gap:4px 12px}
+#lens{left:0;top:0}
+body.fit .badges{flex-wrap:nowrap}
+body.fit .badge{width:24px;height:24px}
+body.fit .rankmore{display:none}
+@media (min-width:1300px){body.fit .rankmore{display:inline}}
+body.fitted .card sub,body.fitted .card sup{line-height:0}
+body.fit .badge.on svg{width:16px;height:16px}
+body.fitted .boardmsg{min-height:0;margin:0 0 4px}
+body.fitted .boardmsg:empty{display:none}
+body.fitted .board{gap:22px 24px;padding:28px 22px 18px}
+body.fitted .folder{padding:24px 16px 12px}
+body.fitted .desk{grid-template-columns:minmax(0,1fr) 290px;gap:18px;padding-top:16px}
+body.fitted .file{padding:14px 22px 12px}
+body.fitted .stamp{margin-bottom:4px;padding:4px 10px}
+body.fitted .clue{margin-bottom:4px}
+body.fit .clue:empty{display:none}
+body.fitted .exhibit{margin-bottom:4px}
+body.fitted .task{margin-bottom:4px}
+body.fitted .numrow{padding:22px 8px 40px}
+body.fitted #msg{margin-top:8px;padding:8px 14px;min-height:5em;line-height:1.4}
+body.fitted .stamprow{margin-top:2px;padding:4px 6px}
+body.fitted .side{gap:14px}
+body.fitted .det{flex-direction:row;align-items:center;gap:12px}
+body.fitted #prof{width:92px;height:142px;flex:0 0 92px;order:-1}
+body.fitted #say{margin:0;font-size:14.5px}
+body.fitted #say::after{left:-10px;bottom:auto;top:calc(50% - 8px);margin:0;transform:rotate(135deg)}
+body.fitted .card{transform:none;padding:4px 14px 8px}
+body.fitted .card ol,body.fitted .card p{font-size:14.5px}
+body.fitted #stage h3{margin-top:4px}
+@media (min-width:921px),(orientation:landscape){
+ /* hill steps: the number on the left, the hill and its two buttons on the right */
+ body.fitted #stage:has(>.hill){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4px 20px;align-items:start;align-content:start;grid-auto-flow:row}
+ body.fitted #stage:has(>.hill)>*{grid-column:1}
+ body.fitted #stage:has(>.hill)>.hill{grid-column:2;grid-row:1/9;margin:0;align-self:start}
+ body.fitted #stage:has(>.hill)>.hill+.choices{grid-column:2;grid-row:1/9;align-self:start;margin:calc(35% + 12px) 0 0}
+ body.fitted #stage:has(>.hill) .dg,body.fitted #stage:has(>.hill) .dot{font-size:34px;min-width:30px;min-height:52px;padding:2px}
+ body.fitted #stage:has(>.hill) .dot{min-height:0;padding-bottom:10px;min-width:0}
+ body.fitted #stage:has(>.hill) .stack .dg{font-size:1em;min-height:1.5em;min-width:.9em}
+ body.fitted #stage:has(>.hill) .tag{font-size:9.5px;padding:3px 1px;letter-spacing:0}
+ body.fitted #stage:has(>.hill) .numrow{gap:3px}
+ body.fitted #stage:has(>.hill) .mcard{min-width:0;padding:6px 10px}
+ body.fitted #stage:has(>.hill) .mcard .mv{font-size:21px}
+ /* Case 6: balance on the left, the step you are doing on the right; finished steps fold away */
+ body.fitted #stage:has(>.balance){display:grid;grid-template-columns:270px minmax(0,1fr);gap:4px 20px;align-items:start}
+ body.fitted #stage:has(>.balance)>.balance{grid-column:1;grid-row:1}
+ body.fitted #stage:has(>.balance)>.balance p{font-size:15px}
+ body.fitted #stage:has(>.balance)>div:not(.balance){grid-column:2;grid-row:1}
+}
+body.fitted #stage:has(>.balance)>div:not(.balance):has(~div){display:none}
+body.fitted #stage>div:not(.balance):has(table){display:flow-root}
+body.fitted .inst{margin:2px 0}
+body.fitted .inst .pic.tall{width:210px}
+body.fitted .inst .pic.wide{flex:1 1 380px;max-width:560px}
+/* closing screen: the answers in two columns */
+body.fitted .closed{padding:2px 0}
+body.fitted .closed .big{font-size:34px;margin:4px 0 8px}
+body.fitted .closed p{margin:4px 0}
+body.fitted .closed ul{max-width:none;columns:2;column-gap:28px;margin:4px 0}
+body.fitted .closed li{break-inside:avoid;padding:3px 4px}
+body.fitted table.dens{font-size:14.5px;float:left;margin-right:18px}
+body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
+/*END-FIT-CSS*/
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#cfe8f7aa" stroke="#e8d9b0" stroke-width="4"/><path d="M30 30l12 12" stroke="#e8d9b0" stroke-width="6" stroke-linecap="round"/></svg>
+  <span>DIGIT DETECTIVE<small>Significant figures and rounding</small></span></h1>
+ <div class="hud">
+  <div class="rank" id="rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#ffe07a" stroke="#6b4f00" stroke-width="1.3"/><path d="M12 7l1.5 3.2 3.5.4-2.6 2.3.8 3.4L12 14.6 8.8 16.3l.8-3.4L7 10.6l3.5-.4z" fill="#8a6a10"/></svg><span id="rankText"></span></div>
+  <div class="badges" role="img" id="badges" aria-label="No case open"></div>
+ </div>
+</header>
+<div class="bar" role="region" aria-label="Game settings"><label><input type="checkbox" id="snd" checked> Sound</label><label><input type="checkbox" id="calm"> Reduce motion</label></div>
+
+<!-- ========== CASE BOARD ========== -->
+<main id="boardView">
+ <details class="how" id="how">
+  <summary>How to play</summary>
+  <p>You are a new detective. Your job: find out which digits in a measurement really count, and keep only those digits in your answers.</p>
+  <ul>
+   <li>Pick a case. Each case has a few clues. Try them in order: each case builds on the one before.</li>
+   <li>Solve a clue with no mistakes and you win a <b>gold badge</b>. Badges raise your <b>rank</b>: Rookie, Detective, Inspector, Chief Inspector. Your rank is saved in this browser.</li>
+   <li>Made a mistake? Read the detective's note. You can try again after 2 seconds. After two mistakes, a dashed frame shows the answer.</li>
+   <li>The <b>Detective's rules</b> card next to each case has everything you need.</li>
+   <li><b>Pass</b> a case: finish it with at least <b>6 of 8 badges</b>. Pass Cases 1 to 5 and <b>Case 6</b> opens.</li>
+   
+   <li>Keyboard: press <kbd>Tab</kbd> to move and <kbd>Enter</kbd> to choose. Sound and motion can be turned off in Settings at the top.</li>
+  </ul>
+ </details>
+ <h2 class="boardh">The case board</h2>
+ <p id="boardMsg" class="boardmsg" role="status"></p>
+ <div class="board" id="board"></div>
+ <div id="ecBoard"></div>
+ <p class="dlgtext" id="resetP">Want to start over? <button type="button" class="linkbtn" id="resetRank">Reset my rank and badges</button> (Case 6 locks again.)</p>
+</main>
+
+<!-- ========== A CASE ========== -->
+<div class="desk" id="caseView" hidden>
+<main class="file" id="file">
+ <svg class="clip" viewBox="0 0 30 64" aria-hidden="true"><path d="M9 52V12a6 6 0 0 1 12 0v40a9 9 0 0 1-18 0V18" fill="none" stroke="#8d9399" stroke-width="3.2" stroke-linecap="round"/></svg>
+ <div class="filetop"><span class="stamp" id="stamp"></span><button type="button" class="back" id="backBtn">← Case board</button></div>
+ <p class="clue" id="clue"></p>
+ <p class="exhibit" id="exhibit"></p>
+ <h2 class="task" id="task" tabindex="-1"></h2>
+ <div id="stage"></div>
+ <div class="row stamprow"><button class="btn" id="next" hidden>Next clue →</button><span id="solved" aria-hidden="true">SOLVED</span></div>
+ <div id="msg" role="status" aria-live="polite"></div>
+ <p class="sr" id="live" aria-live="polite"></p>
+ <svg id="lens" viewBox="0 0 120 120" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#cfe8f733" stroke="#3b2a1a" stroke-width="7"/><circle cx="50" cy="50" r="34" fill="none" stroke="#ffffff99" stroke-width="2"/><path d="M79 79l28 28" stroke="#3b2a1a" stroke-width="12" stroke-linecap="round"/></svg>
+</main>
+<div class="side">
+ <div class="det">
+  <p id="say" aria-hidden="true"><span class="who">The detective says</span><span id="sayText"></span></p>
+  <svg id="prof" viewBox="0 0 120 185" role="img" aria-label="The professor as a detective">
+   <!-- legs and shoes -->
+   <rect x="45" y="140" width="11" height="34" rx="3" fill="#3d3128" stroke="#1f1812" stroke-width="1.2"/>
+   <rect x="64" y="140" width="11" height="34" rx="3" fill="#3d3128" stroke="#1f1812" stroke-width="1.2"/>
+   <path d="M38 180 Q38 172 47 172 L56 172 L57 180 Z" fill="#1f1812"/><path d="M63 180 L64 172 L73 172 Q82 172 82 180 Z" fill="#1f1812"/>
+   <!-- arms -->
+   <g><path d="M43 92 Q30 104 27 122" fill="none" stroke="#4a3216" stroke-width="14" stroke-linecap="round"/><path d="M43 92 Q30 104 27 122" fill="none" stroke="#c49a5c" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="27" cy="126" r="6.5" fill="#d9a074" stroke="#5a3a22" stroke-width="1.6"/></g>
+   <g><path d="M77 92 Q89 82 96 62" fill="none" stroke="#4a3216" stroke-width="14" stroke-linecap="round"/><path d="M77 92 Q89 82 96 62" fill="none" stroke="#c49a5c" stroke-width="10" stroke-linecap="round"/>
+    <path d="M98 55 L104 43" stroke="#3b2a1a" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="109" cy="33" r="10.5" fill="#cfe8f7bb" stroke="#3b2a1a" stroke-width="3.2"/><path d="M104 29 q3 -4 8 -3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="97" cy="57" r="6.5" fill="#d9a074" stroke="#5a3a22" stroke-width="1.6"/></g>
+   <path d="M60 21 C35 21 29 38 31 56 C32 70 29 79 34 86 L47 86 Q44 75 42 63 L78 63 Q76 75 73 86 L86 86 C91 79 88 70 89 56 C91 38 85 21 60 21 Z" fill="#7a4a24" stroke="#4a2c14" stroke-width="1.6" stroke-linejoin="round"/>
+   <!-- trench coat -->
+   <path d="M40 86 Q60 77 80 86 L87 146 L33 146 Z" fill="#c49a5c" stroke="#4a3216" stroke-width="2" stroke-linejoin="round"/>
+   <path d="M54 84 L60 96 L66 84 Z" fill="#fff" stroke="#4a3216" stroke-width="1.2"/>
+   <path d="M41 87 L53 83 L58 106 Z M79 87 L67 83 L62 106 Z" fill="#a87d42" stroke="#4a3216" stroke-width="1.4" stroke-linejoin="round"/>
+   <path d="M60 106 L60 146" stroke="#4a3216" stroke-width="1.4"/>
+   <rect x="35.5" y="116" width="49" height="6" fill="#7a5426" stroke="#4a3216" stroke-width="1"/><rect x="56" y="114.5" width="9" height="9" fill="none" stroke="#e8d08a" stroke-width="1.8"/>
+   <g fill="#6b4a20"><circle cx="55" cy="109" r="1.8"/><circle cx="65" cy="109" r="1.8"/><circle cx="55" cy="132" r="1.8"/><circle cx="65" cy="132" r="1.8"/></g>
+   <path d="M36 62 Q35 74 38 82 M84 62 Q85 74 82 82" fill="none" stroke="#4a2c14" stroke-width="1.2" stroke-linecap="round"/>
+   <rect x="55" y="70" width="10" height="12" fill="#c98e62"/>
+   <circle cx="60" cy="50" r="23" fill="#e0a87c" stroke="#5a3a22" stroke-width="2"/>
+   <path d="M37 50 Q34 23 60 23 Q86 23 83 50 Q79 34 67 32 Q61 39 47 37 Q41 41 37 50 Z" fill="#7a4a24" stroke="#4a2c14" stroke-width="1.6" stroke-linejoin="round"/>
+   <ellipse cx="60" cy="29" rx="31" ry="5.5" fill="#3d3128" stroke="#1f1812" stroke-width="1.4"/>
+   <path d="M43 29 C42 15 47 8 60 8 C73 8 78 15 77 29 Z" fill="#4f4034" stroke="#1f1812" stroke-width="1.4" stroke-linejoin="round"/>
+   <path d="M52 10.5 Q60 15 68 10.5" fill="none" stroke="#1f1812" stroke-width="1.3"/>
+   <rect x="43.3" y="21.5" width="33.4" height="6" fill="#a3201b"/>
+   <circle cx="51" cy="52" r="7" fill="#fff" stroke="#222" stroke-width="2.2"/><circle cx="69" cy="52" r="7" fill="#fff" stroke="#222" stroke-width="2.2"/>
+   <path d="M58 52 h4 M44 51 l-6 -1 M76 51 l6 -1" stroke="#222" stroke-width="2"/>
+   <g class="fN"><circle cx="51" cy="53" r="2.4" fill="#222"/><circle cx="69" cy="53" r="2.4" fill="#222"/><circle cx="51.8" cy="52.2" r=".8" fill="#fff"/><circle cx="69.8" cy="52.2" r=".8" fill="#fff"/>
+    <path d="M45 42 Q50 39.5 56 42 M64 42 Q70 39.5 75 42" fill="none" stroke="#4a2c14" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M51 63 Q60 70 69 63" fill="none" stroke="#5a2a1a" stroke-width="2.4" stroke-linecap="round"/></g>
+   <g class="fD"><path d="M47.5 54 q3.5 -4 7 0 M65.5 54 q3.5 -4 7 0" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M45 39 Q50 35.5 56 39 M64 39 Q70 35.5 75 39" fill="none" stroke="#4a2c14" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M49 61 Q60 75 71 61 Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/><path d="M51 61.8 Q60 64.5 69 61.8" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="44" cy="62" r="3.4" fill="#e88a7a" opacity=".6"/><circle cx="76" cy="62" r="3.4" fill="#e88a7a" opacity=".6"/></g>
+   <g class="fT"><circle cx="53" cy="51" r="2.4" fill="#222"/><circle cx="71" cy="51" r="2.4" fill="#222"/>
+    <path d="M45 39 Q50 35 56 38.5 M64 42.5 Q70 41.5 75 42.5" fill="none" stroke="#4a2c14" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M53 65.5 Q60 67 67 62.5" fill="none" stroke="#5a2a1a" stroke-width="2.4" stroke-linecap="round"/></g>
+  </svg>
+ </div>
+ <aside class="card" aria-labelledby="rulesH"><span class="pin" aria-hidden="true"></span><h2 id="rulesH">Detective's rules</h2><div id="rules"></div></aside>
+</div>
+</div>
+</div>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'dd_',bar:['h1','.hud'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['#how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#ecBoard','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);FIT.fresh()})();
+/*END-FIT-JS*/</script>
+<script>
+(function(){
+'use strict';
+/*CORE*/
+function sigInfo(s){
+ const d=[];for(let i=0;i<s.length;i++) if(/\d/.test(s[i])) d.push({ch:s[i],pos:i});
+ const dot=s.includes('.'),first=d.findIndex(x=>x.ch!=='0');let last=-1;
+ for(let k=d.length-1;k>=0;k--) if(d[k].ch!=='0'){last=k;break;}
+ d.forEach((x,k)=>{ if(k<first){x.sig=false;x.why='leading'} else if(x.ch!=='0'){x.sig=true;x.why='nonzero'}
+  else if(k<last){x.sig=true;x.why='between'} else {x.sig=dot;x.why=dot?'trailing':'unclear'} });
+ return {d,count:d.filter(x=>x.sig).length};
+}
+function sigCount(s){return sigInfo(s).count;}
+function decPlaces(s){const i=s.indexOf('.');return i<0?0:s.length-i-1;}
+function incStr(s){const a=s.split('');let i=a.length-1;while(i>=0){if(a[i]==='.'){i--;continue;}if(a[i]==='9'){a[i]='0';i--;}else{a[i]=String(+a[i]+1);return a.join('');}}return '1'+a.join('');}
+// round a decimal string by keeping digits up to digit index keepK
+function roundAt(s,keepK){
+ const pos=[];for(let i=0;i<s.length;i++) if(/\d/.test(s[i])) pos.push(i);
+ const p=pos[keepK];let low=s.slice(0,p+1);if(low.endsWith('.')) low=low.slice(0,-1);
+ const rest=s.slice(p+1),dropped=rest.replace('.','');
+ const bad=rest.indexOf('.')>0; // integer digits would be dropped: not used in this game
+ const high=incStr(low),half=low.includes('.')?low+'5':low+'.5';
+ const first=dropped[0]||'0',t=parseFloat('0.'+(dropped||'0')),up=+first>=5;
+ return {low,high,half,t,first,up,ans:up?high:low,keepK,bad};
+}
+function keepForSig(s,sf){const I=sigInfo(s);const k=I.d.map((d,i)=>d.sig?i:-1).filter(i=>i>=0);return k[sf-1];}
+function keepForDp(s,dp){const dot=s.indexOf('.'),dpos=dot<0?s.length:dot,ci=dp>0?dpos+dp:dpos-1;let k=-1;for(let i=0;i<=ci;i++) if(/\d/.test(s[i])) k++;return k;}
+/* round like the textbook (a dropped 5 rounds up), on the decimal digits: toPrecision alone rounds 8.95 to 8.9,
+   because the computer stores 8.95 as 8.9499999... */
+function roundSig(x,n){
+ const s=String(+x.toPrecision(12));
+ if(/e/.test(s)||sigCount(s)<=n)return (+s).toPrecision(n);
+ const R=roundAt(s,keepForSig(s,n));
+ return R.bad||sigCount(R.ans)!==n?(+R.ans).toPrecision(n):R.ans;   /* 9.96 -> "10.0" has one digit too many */
+}
+function truncSig(x,n){const e=Math.floor(Math.log10(x)),f=Math.pow(10,n-1-e);return (Math.floor(x*f+1e-9)/f).toFixed(Math.max(0,n-1-e));}
+/* ---------- clue data ---------- */
+const C1=[ // [number, exponent, unit, evidence]
+ ["0.004050","","g","A tiny sample of salt on the balance."],["1.0080","","g","A small brass weight from the balance drawer."],
+ ["507","","mL","Water in a large beaker."],["6.02","23","","A famous number in chemistry. You will meet it later!"],
+ ["45.8","","mL","Juice in a measuring cup."],["0.0035","","g","One grain of sand."],["20.06","","g","A spoonful of sugar."],
+ ["3.200","","m","The length of a lab bench."],["0.00109","","L","A raindrop, in liters."],["10.0","","°C","Cold water from the tap."],
+ ["2.00","−3","m","The thickness of a coin, in meters."],["0.0450","","kg","A pack of gum."],["100.5","","°C","Boiling salt water."],
+ ["8.050","","g","A stack of three coins."],["0.700","","L","A bottle of water."]];
+const C2=[["3.4567",3],["12.743",3],["0.0045283",2],["156.85",4],["7.0349",3],["0.83750",2],["25.351",3],["9.8124",2],["1.0062",3],["0.40619",3],["48.96",2],["0.06149",2]];
+const C3=[
+ {q:"Density of a rock",f:"density = mass ÷ volume",a:["12.4","g","mass"],b:["4.6","mL","volume"],op:"÷",calc:"2.695652174",unit:"g/mL"},
+ {q:"Area of a label",f:"area = length × width",a:["5.25","cm","length"],b:["3.1","cm","width"],op:"×",calc:"16.275",unit:"cm²"},
+ {q:"Mass of rubbing alcohol",f:"mass = density × volume",a:["0.789","g/mL","density"],b:["12.75","mL","volume"],op:"×",calc:"10.05975",unit:"g"},
+ {q:"Average speed of a car",f:"speed = distance ÷ time",a:["152.6","km","distance"],b:["2.25","h","time"],op:"÷",calc:"67.82222222",unit:"km/h"},
+ {q:"Mass of a gold flake",f:"mass = volume × density",a:["0.0450","cm³","volume"],b:["19.32","g/cm³","density"],op:"×",calc:"0.8694",unit:"g"},
+ {q:"Salt dissolved in water",f:"concentration = mass ÷ volume",a:["8.47","g","mass of salt"],b:["0.35","L","volume of water"],op:"÷",calc:"24.2",unit:"g/L"},
+ {q:"Density of a metal block",f:"density = mass ÷ volume",a:["46.89","g","mass"],b:["7.5","cm³","volume"],op:"÷",calc:"6.252",unit:"g/cm³"},
+ {q:"Area of a paper strip",f:"area = length × width",a:["0.0632","m","length"],b:["1.4","m","width"],op:"×",calc:"0.08848",unit:"m²"}];
+const C4=[
+ {q:"Total mass of three samples",parts:["12.52","349.0","8.24"],ops:["+","+"],calc:"369.76",unit:"g"},
+ {q:"Mass left after pouring out some liquid",parts:["102.1","3.257"],ops:["−"],calc:"98.843",unit:"g"},
+ {q:"Water starts at 21.35 °C and warms up by 4.2 °C. Final temperature?",parts:["21.35","4.2"],ops:["+"],calc:"25.55",unit:"°C"},
+ {q:"A full beaker has a mass of 45.38 g. The liquid has a mass of 12.1 g. Mass of the empty beaker?",parts:["45.38","12.1"],ops:["−"],calc:"33.28",unit:"g"},
+ {q:"Total length of three boards",parts:["3.025","11.1","0.45"],ops:["+","+"],calc:"14.575",unit:"m"},
+ {q:"Total length of two pieces of string",parts:["7.84","13"],ops:["+"],calc:"20.84",unit:"cm"},
+ {q:"Mass after adding a pinch of salt",parts:["6.12","0.032"],ops:["+"],calc:"6.152",unit:"g"},
+ {q:"Total volume of two liquids",parts:["9.6","14.23"],ops:["+"],calc:"23.83",unit:"mL"},
+ {q:"Volume left in the cylinder",parts:["150.25","48.6"],ops:["−"],calc:"101.65",unit:"mL"}];
+const METALS=[{n:"magnesium",d:1.74},{n:"aluminum",d:2.70},{n:"titanium",d:4.51},{n:"zinc",d:7.14},{n:"iron",d:7.87},{n:"copper",d:8.96},{n:"lead",d:11.34},{n:"gold",d:19.32}];
+/*ENDCORE*/
+
+const $=id=>document.getElementById(id);
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function calm(){return $('calm').checked||window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) $('calm').checked=true;
+$('calm').addEventListener('change',e=>document.body.classList.toggle('calm',e.target.checked));
+document.body.classList.toggle('calm',$('calm').checked);
+
+/* ---------- voice: her clips audio/dd_<clip>.mp3; every line is also shown in the speech bubble ---------- */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set(['open1','open2','open3','case1','case2','case3','right1','right2','right3','right4','right5','second1','second2','streak3','streak5',
+ 'wrong1','wrong2','wrong3','why_zero','why_leading','why_between','why_trailing','why_nonzero','why_scinot','why_count','why_first','why_up','why_down',
+ 'why_weak','why_exact','hint','together','snip','roll','closed','perfect','goodwork','nextcase',
+ // set 2, recorded 12/17/2026 (cut_phrases_2.py)
+ 'case4','case5','case6','why_add','why_fewdp','why_read','why_meniscus','why_table','promo1','promo2']);
+const TEXT={open1:"Good morning, detective! We have a new case.",open2:"Grab your magnifying glass. Let's look at the evidence.",
+ open3:"Welcome back, detective! The numbers are waiting.",case1:"Case one. Which digits really count?",
+ case2:"Case two. The rounding hill. Which way will the ball roll?",case3:"Case three. The calculator says too much. Let's clean it up.",
+ case4:"Case four. Line up the decimals. Adding and subtracting has its own rule.",
+ case5:"Case five. Read the instrument. Every measurement ends with one estimated digit.",
+ case6:"Case six. The mystery metals. Use everything you learned to solve the case.",
+ right1:"Case solved! Great detective work.",right2:"Exactly right! You found every clue.",right3:"Elementary! Two points for you.",
+ right4:"Sharp eyes! That is correct.",right5:"Yes! The evidence checks out.",second1:"You cracked it this time! One point.",
+ second2:"Good! Every mistake is a clue.",streak3:"Three in a row! You are a natural detective!",streak5:"Five in a row! Nothing gets past you!",
+ wrong1:"Hmm, the evidence does not add up.",wrong2:"Not so fast, detective. Look again.",wrong3:"Almost! Check that one more time.",
+ why_zero:"Look closer at that zero.",why_leading:"Zeros in front never count. They only hold the place.",why_between:"A zero between other digits always counts.",
+ why_trailing:"A zero at the end counts when there is a decimal point.",why_nonzero:"Nonzero digits always count.",
+ why_scinot:"In scientific notation, count only the digits before times ten.",why_count:"Count your digits again. Start at the first nonzero digit.",
+ why_first:"Look only at the first digit you drop.",why_up:"Five or more? Round up.",why_down:"Four or less? Keep the digit the same.",
+ why_weak:"Find the weakest measurement: the one with the fewest significant figures.",
+ why_exact:"Your answer can't be more exact than your least exact measurement.",
+ why_add:"When you add or subtract, look at decimal places, not significant figures.",
+ why_fewdp:"Find the measurement with the fewest decimal places.",
+ why_read:"Read all the marks you are sure of, then estimate one more digit.",
+ why_meniscus:"Read water at the bottom of the curve.",
+ why_table:"Which metal is it? Compare the density with the table.",
+ hint:"Here is a hint. Look at the dashed frame.",together:"Let's look at the answer together.",snip:"Snip! The extra digits are gone.",
+ roll:"And down the hill it rolls!",closed:"Case closed!",perfect:"A perfect case! Every clue solved!",
+ goodwork:"Good work, detective! Practice the clues you missed, and come back for another case.",nextcase:"Ready for the next case? Your desk is waiting.",
+ promo1:"Promoted! You have a new rank.",promo2:"Wow, a new rank! Keep going, detective!"};
+// right3 ('Two points') and second1 ('One point') are not used: this game has badges, not points.
+const LINES={open:['open1','open2','open3'],right:['right1','right2','right4','right5'],second:['second2'],
+ wrong:['wrong1','wrong2','wrong3'],promo:['promo1','promo2']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function playNext(){
+ clearTimeout(waitT);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;$('sayText').textContent=TEXT[c]||'';
+ if(!$('snd').checked||!RECORDED.has(c)){waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);return;}
+ playing=new Audio(AUDIO_DIR+'dd_'+c+'.mp3');
+ playing.onended=playNext;playing.onerror=()=>{waitT=setTimeout(playNext,900);};
+ playing.play().catch(()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);});
+}
+function say(...keys){
+ if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}
+ clearTimeout(waitT);queue=keys.filter(Boolean).map(pickLine);playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}
+ $('sayText').textContent='';playNext();
+}
+/* ---------- typewriter key: made in the browser, no file ---------- */
+let AC=null;
+function typeKey(){
+ if(!$('snd').checked)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime,len=Math.floor(AC.sampleRate*.05);
+  const buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200+Math.random()*900;bp.Q.value=1.4;
+  const g=AC.createGain();g.gain.value=.9;src.connect(bp).connect(g).connect(AC.destination);src.start(t);
+  const o=AC.createOscillator(),og=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(190+Math.random()*30,t);o.frequency.exponentialRampToValueAtTime(70,t+.06);
+  og.gain.setValueAtTime(.45,t);og.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(og).connect(AC.destination);o.start(t);o.stop(t+.09);
+ }catch(e){}
+}
+/* ---------- the professor ---------- */
+const PROF='The professor as a detective, in a tan trench coat and a dark hat, holding up a magnifying glass,';
+function setProf(m){
+ const p=$('prof');p.classList.remove('delight','think','hop');
+ if(m) p.classList.add(m);
+ if(m==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+ p.setAttribute('aria-label',PROF+(m==='delight'?' smiles broadly':m==='think'?' looks thoughtful, one eyebrow raised':' smiles'));
+}
+/* ---------- rank and saved badges ---------- */
+const RANKS=[[0,'Rookie'],[8,'Detective'],[20,'Inspector'],[35,'Chief Inspector']];
+function load(k,d){try{const v=localStorage.getItem('dd_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('dd_'+k,JSON.stringify(v));}catch(e){}}
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){
+ const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} badge${n===1?'':'s'}`+'<span class="rankmore">'+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!')+'</span>';
+}
+$('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{save('best'+c.n,null);save('pass'+c.n,null);});showRank();drawBoard();$('boardMsg').textContent='Rank and badges reset. Case 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+
+const PASS_MIN=6,EC_MIN=6,EC_PTS=3;
+const SALT=(function(){const s='BwwCBwNZCVYGAQNUU1FSBwAPAlAEUAhU',k='c92efa0d041753a1';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=PASS_MIN&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Case 6: 1 = clicks made by a script, 2 = faster than a person can read and type (median under 1.2 s
+   between actions), 4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<8)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<1200)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.c.n!==6||$('caseView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+
+/* ---------- rules cards ---------- */
+const RULES={
+1:`<ol><li>Nonzero digits <b>always count</b>. <span class="ex">(45.8 → 3)</span></li><li>Zeros <b>between</b> nonzero digits count. <span class="ex">(507 → 3)</span></li>
+ <li>Zeros <b>in front</b> never count. They only hold the place. <span class="ex">(0.0035 → 2)</span></li><li>Zeros <b>at the end</b> count if there is a decimal point. <span class="ex">(3.200 → 4)</span></li>
+ <li>In scientific notation, count only the digits <b>before × 10</b>.</li></ol>
+ <p>A number like 1200 is unclear: we can't tell if its end zeros count. Scientists write 1.2 × 10<sup>3</sup> or 1.200 × 10<sup>3</sup>. This game avoids such numbers.</p>`,
+2:`<ol><li>Find the <b>last digit you keep</b>. Count from the first nonzero digit.</li><li>Look only at the <b>first digit you drop</b>.</li>
+ <li><b>5 or more:</b> round up (add 1 to the last digit you keep).</li><li><b>4 or less:</b> round down (keep the digit the same).</li><li>Drop the rest.</li></ol>
+ <p class="ex">Example: 3.4567 to 3 significant figures. Keep 3.45, drop 67. The first dropped digit is 6, so round up: <b>3.46</b>.</p>`,
+3:`<p><b>Multiplying or dividing:</b></p><ol><li>Count the significant figures in each measurement.</li><li>The answer keeps as many as the measurement with the <b>fewest</b>.</li><li>Round the calculator answer.</li></ol>
+ <p class="ex">Example: 12.4 g ÷ 4.6 mL = 2.6956… The fewest is 2 (in 4.6), so the answer is <b>2.7 g/mL</b>.</p>`,
+4:`<p><b>Adding or subtracting:</b></p><ol><li>Look at <b>decimal places</b> (digits after the decimal point), not significant figures.</li>
+ <li>Find the measurement with the <b>fewest decimal places</b>.</li><li>The answer stops at that same decimal place.</li><li>Round.</li></ol>
+ <p class="ex">Example: 12.52 + 349.0 = 361.52. The fewest is 1 decimal place (in 349.0), so the answer is <b>361.5</b>.</p>`,
+5:`<ol><li>Find what the <b>smallest marks</b> are worth.</li><li>Write every digit you are sure of.</li><li><b>Estimate one more digit</b> between the marks.</li>
+ <li>Liquids: read the <b>bottom of the curve</b> (the meniscus), with your eye at the same level.</li></ol>
+ <p class="ex">Example: marks every 0.1 cm, so read to 0.01 cm, like <b>4.37 cm</b>. The last digit is an estimate. That is OK!</p>`,
+6:`<ol><li>Read the water level <b>before</b> (V<sub>1</sub>) and <b>after</b> the metal sinks (V<sub>2</sub>).</li>
+ <li>Volume of the metal = V<sub>2</sub> − V<sub>1</sub>. Subtracting rule: <b>decimal places</b>.</li>
+ <li>Density = mass ÷ volume. Dividing rule: <b>significant figures</b>.</li><li>Compare your density with the table.</li></ol>`};
+
+/* ---------- the cases ---------- */
+const CASES=[
+ {n:1,title:'Which digits count?',desc:'Find the significant digits in a measurement.',count:8},
+ {n:2,title:'The Rounding Hill',desc:'Round a number to the right number of significant figures.',count:8},
+ {n:3,title:'Calculator Cleanup',desc:'Multiply and divide: keep the right number of significant figures.',count:8},
+ {n:4,title:'Line Up the Decimals',desc:'Add and subtract: keep the right number of decimal places.',count:8},
+ {n:5,title:'Read the Instrument',desc:'Read a ruler, a cylinder, a thermometer, and a beaker. Estimate one digit.',count:8},
+ {n:6,title:'The Mystery Metals',desc:'Measure, calculate, and name eight mystery metals. Everything together!',count:8}];
+const CASEPIC={   // design 12/18: a small picture on each case folder (decorative)
+ 1:'<svg viewBox="0 0 72 52"><text x="2" y="32" font-family="Segoe UI,Arial" font-weight="800" font-size="17" fill="#3b3022">0.0450</text><circle cx="57" cy="34" r="9" fill="#cfe8f766" stroke="#3b2a1a" stroke-width="3"/><path d="M63 41l6 7" stroke="#3b2a1a" stroke-width="5" stroke-linecap="round"/></svg>',
+ 2:'<svg viewBox="0 0 72 52"><path d="M2 48 Q36 -4 70 48 Z" fill="#9fc58a" stroke="#4d6b3a" stroke-width="2"/><circle cx="36" cy="16" r="5" fill="#a3201b"/><path d="M14 40h44" stroke="#4d6b3a" stroke-width="1.5" stroke-dasharray="3 3"/></svg>',
+ 3:'<svg viewBox="0 0 72 52"><rect x="18" y="2" width="36" height="48" rx="5" fill="#2f3b45"/><rect x="22" y="6" width="28" height="11" rx="2" fill="#cfe0c0"/><g fill="#cfd6e4"><rect x="23" y="21" width="7" height="6" rx="1"/><rect x="33" y="21" width="7" height="6" rx="1"/><rect x="43" y="21" width="7" height="6" rx="1"/><rect x="23" y="30" width="7" height="6" rx="1"/><rect x="33" y="30" width="7" height="6" rx="1"/><rect x="43" y="30" width="7" height="6" rx="1" fill="#e8b4b2"/><rect x="23" y="39" width="7" height="6" rx="1"/><rect x="33" y="39" width="7" height="6" rx="1"/><rect x="43" y="39" width="7" height="6" rx="1"/></g></svg>',
+ 4:'<svg viewBox="0 0 72 52"><g font-family="Segoe UI,Arial" font-weight="800" font-size="13" fill="#3b3022" text-anchor="end"><text x="52" y="14">12.5</text><text x="52" y="28">+ 3.27</text></g><path d="M14 33h42" stroke="#3b3022" stroke-width="2.5"/><text x="52" y="48" font-family="Segoe UI,Arial" font-weight="800" font-size="13" fill="#a3201b" text-anchor="end">15.8</text><path d="M44 2v48" stroke="#a3201b" stroke-width="1.5" stroke-dasharray="3 2"/></svg>',
+ 5:'<svg viewBox="0 0 72 52"><rect x="6" y="30" width="44" height="14" fill="#f3e2a8" stroke="#7a5a16" stroke-width="1.5"/><path d="M10 30v6M16 30v4M22 30v6M28 30v4M34 30v6M40 30v4M46 30v6" stroke="#7a5a16" stroke-width="1.2"/><rect x="56" y="4" width="8" height="38" rx="4" fill="#fff" stroke="#555" stroke-width="1.5"/><rect x="58.5" y="18" width="3" height="24" fill="#c62828"/><circle cx="60" cy="44" r="6" fill="#c62828" stroke="#555" stroke-width="1.5"/></svg>',
+ 6:'<svg viewBox="0 0 72 52"><path d="M14 40 Q10 26 22 20 Q30 8 44 14 Q60 14 58 30 Q62 44 46 46 Q26 50 14 40 Z" fill="#b9bec4" stroke="#5f666d" stroke-width="2"/><path d="M24 24 Q30 18 38 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="36" y="40" font-family="Segoe UI,Arial" font-weight="900" font-size="18" fill="#3b3022" text-anchor="middle">?</text></svg>'
+};
+function drawBoard(){
+ const b=$('board');b.innerHTML='';
+ CASES.forEach(c=>{
+  const best=load('best'+c.n,null),locked=c.n===6&&toPass().length>0;
+  const f=el('button','folder'+(locked?' locked':''));f.type='button';
+  let status='';
+  if(c.n<6) status=passed(c.n)?'<span class="ps">PASSED ✓</span>':`<span class="ps no">To pass: ${PASS_MIN} of 8 badges</span>`;
+  // design 12/18: pin, picture for each case, a row of 8 badge slots (best run), PASSED / TOP SECRET stamps
+  const dots='<span class="dots" aria-hidden="true">'+Array.from({length:c.count},(_,i)=>`<i${best!=null&&i<best?' class="on"':''}></i>`).join('')+'</span>';
+  f.innerHTML=`<span class="fpin" aria-hidden="true"></span><span class="fpic" aria-hidden="true">${CASEPIC[c.n]||''}</span><span class="st">CASE ${c.n}</span><span class="tt">${c.title}</span><span class="dd">${c.desc}</span>`+
+   `<span class="bb${best?' got':''}">${best==null?'Not opened yet':`Best: ★ ${best} of ${c.count} badges`}</span>${dots}${status}`+
+   (locked?`<span class="lock">🔒 Locked. Pass ${toPass().map(n=>'Case '+n).join(', ')} first.</span><span class="secret" aria-hidden="true">TOP SECRET</span>`:'');
+  if(locked) f.setAttribute('aria-disabled','true');
+  f.addEventListener('click',()=>openCase(c.n));b.append(f);
+ });
+ drawEc();if(window.FIT)FIT.fresh();
+}
+function drawEc(){const ec=$('ecBoard');ec.innerHTML='';}
+
+/* ---------- game state ---------- */
+let G=null;   // the case being played
+let K=null;   // the clue being played
+let firstOpen=true;
+function openCase(n){
+ if(n===6&&toPass().length){$('boardMsg').textContent=`Case 6 is locked. Pass ${toPass().map(k=>'Case '+k).join(', ')} first (at least ${PASS_MIN} of 8 badges each).`;if($('boardView').hidden)backToBoard();return;}
+ $('boardMsg').textContent='';
+ const c=CASES[n-1];
+ G={c,clues:makeClues(n),i:0,badges:0,log:[],streak:0,missedAny:false,start:Date.now(),times:[],lastAct:0,untrusted:false};
+ $('boardView').hidden=true;$('caseView').hidden=false;
+ $('stamp').textContent=`CASE ${n} · ${c.title.toUpperCase()}`;
+ $('rules').innerHTML=RULES[n];
+ const bw=$('badges');bw.innerHTML='<span class="lbl" aria-hidden="true">This case</span>';
+ for(let i=0;i<G.clues.length;i++) bw.append(el('span','badge'));
+ bw.setAttribute('aria-label',`Badges in this case: 0 of ${G.clues.length}`);
+ say(firstOpen?'open':null,'case'+n);firstOpen=false;
+ showClue();
+ window.scrollTo(0,0);if(window.FIT)FIT.fresh();
+}
+function makeClues(n){
+ if(n===1) return shuffle(C1).slice(0,8).map(x=>({m:x[0],e:x[1],u:x[2],ex:x[3]}));
+ if(n===2) return shuffle(C2).slice(0,8).map(x=>({s:x[0],sf:x[1]}));
+ if(n===3) return shuffle(C3);
+ if(n===4) return shuffle(C4).slice(0,8);
+ if(n===5){const t=shuffle(['ruler_mm','ruler_cm','cyl','thermo','beaker']).concat(shuffle(['ruler_mm','cyl','thermo']));return t.map(k=>({k,v:INST[k].gen()}));}
+ return shuffle(METALS).map(genMetal);
+}
+function backToBoard(){
+ say();$('caseView').hidden=true;$('boardView').hidden=false;
+ const bw=$('badges');bw.innerHTML='';bw.setAttribute('aria-label','No case open');
+ drawBoard();setTimeout(()=>$('board').querySelector('.folder').focus(),0);
+}
+$('backBtn').addEventListener('click',backToBoard);
+function showClue(){
+ K={miss:0,step:0,stepMiss:0};
+ $('stage').innerHTML='';$('next').hidden=true;$('solved').classList.remove('show');
+ $('clue').textContent=`Clue ${G.i+1} of ${G.clues.length}`;
+ setProf('');
+ const n=G.c.n,c=G.clues[G.i];
+ ({1:runCount,2:runRound,3:runCalc,4:runAdd,5:runRead,6:runMetal})[n](c);
+}
+function task(html,focus){$('task').innerHTML=html;if(focus!==false) setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body||!$('stage').contains(document.activeElement)||document.activeElement.disabled)$('task').focus();},0);}
+function note(html){$('msg').innerHTML='<span class="h">Detective\'s note</span>'+html;}
+function ex(t){$('exhibit').innerHTML=t;}
+
+/* a mistake: count it, explain, lock 2 s. After 2 mistakes in one step, also show a hint. */
+function miss(html,voice,hintFn){
+ K.miss++;K.stepMiss++;G.streak=0;G.missedAny=true;setProf('think');
+ if(K.stepMiss>=2&&hintFn){hintFn();say('wrong',...voice,'hint');note(`<span class="no">Not yet.</span> ${html} <b>Hint:</b> look at the dashed frame. <span id="w" aria-hidden="true"></span>`);}
+ else{say('wrong',...voice);note(`<span class="no">Not yet.</span> ${html} <span id="w" aria-hidden="true"></span>`);}
+ lockStage(2);
+}
+function lockStage(sec){
+ const active=document.activeElement;
+ const els=[...document.querySelectorAll('#stage button,#stage input')].filter(e=>!e.disabled);
+ els.forEach(e=>e.disabled=true);$('stage').classList.add('waiting');
+ let s=sec;const tick=()=>{const w=$('w');
+  if(s>0){if(w)w.textContent=`Try again in ${s} s.`;s--;setTimeout(tick,1000);}
+  else{if(w)w.textContent='Try again now.';els.forEach(e=>e.disabled=false);$('stage').classList.remove('waiting');setProf('');
+   $('live').textContent='You can try again now.';if(active&&els.includes(active))active.focus();}};
+ tick();
+}
+function nextStep(){K.step++;K.stepMiss=0;}
+function hintOn(e){e.classList.add('hint');}
+
+/* the clue is done. gaveUp = the answer was shown */
+function solveClue(summary,answer,opt){
+ opt=opt||{};const perfect=K.miss===0&&!opt.gaveUp;let promo=false;
+ if(perfect){
+  G.badges++;const slot=$('badges').children[G.badges];slot.classList.add('on');
+  slot.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="#fff8d0" stroke="#6b4f00" stroke-width="1.2"/></svg>';
+  $('badges').setAttribute('aria-label',`Badges in this case: ${G.badges} of ${G.clues.length}`);
+  const t0=load('total',0),before=rankOf(t0);save('total',t0+1);
+  if(rankOf(t0+1)!==before){promo=true;const r=$('rank');r.classList.remove('up');void r.offsetWidth;r.classList.add('up');}
+  showRank();G.streak++;
+ } else G.streak=0;
+ G.log.push({clue:G.i+1,answer:answer.replace(/\s+:/,':').trim(),star:perfect});
+ if(!opt.gaveUp) $('solved').classList.add('show');setProf(opt.gaveUp?'':'delight');
+ let html=opt.gaveUp?`<span class="no">Here is the answer.</span> ${summary}`:`<span class="ok">${perfect?'Case solved!':'Solved!'}</span> ${summary}`;
+ if(!perfect&&!opt.gaveUp) html+=' <i>(A badge needs no mistakes. You will get the next one!)</i>';
+ if(promo) html+=` <b>Promoted! You are now: ${rankOf(load('total',0))[1]}.</b>`;
+ note(html);
+ const last=G.i>=G.clues.length-1;
+ const praise=perfect?'right':'second';
+ const pre=opt.pre||[];
+ if(opt.gaveUp) say('together',last?'closed':null);
+ else if(promo) say(...pre,'promo');
+ else if(last) say(...pre,praise,'closed');
+ else if(G.streak===5) say(...pre,'streak5'); else if(G.streak===3) say(...pre,'streak3'); else say(...pre,praise);
+ $('next').textContent=last?'Close the case →':'Next clue →';$('next').hidden=false;$('next').focus();
+}
+$('next').addEventListener('click',()=>{skipPraise();G.i++;if(G.i>=G.clues.length) closeCase(); else showClue();});
+function closeCase(){
+ const n=G.c.n,best=load('best'+n,null);if(best==null||G.badges>best) save('best'+n,G.badges);
+ let passNote='';
+ if(n<6){
+  const wasLocked=toPass().length>0;
+  if(G.badges>=PASS_MIN){const old=load('pass'+n,null);if(!passed(n)||G.badges>old.b){const d=today();save('pass'+n,{b:G.badges,d,m:passSig(n,G.badges,d)});}
+   passNote=`<p><b>Case ${n} passed ✓</b></p>`+(wasLocked&&!toPass().length?'<p><b>Case 6 is open!</b></p>':'');}
+  else passNote=`<p>To pass this case, win at least <b>${PASS_MIN} of 8</b> badges. Play it again!</p>`;
+ } else {
+  const r={v:G.badges,t:Math.round((Date.now()-G.start)/1000),d:today(),x:playFlag()};r.m=recSig(r);
+  const old=validRec(load('ec',null));
+  if(r.v<EC_MIN) passNote=`<p>Try for at least <b>${EC_MIN} of 8</b> badges. Play Case 6 again: the metals and numbers change every time.</p>`;
+  else{if(!old||r.v>old.v||(r.v===old.v&&r.t<old.t))save('ec',r);passNote=`<p><b>You solved the Mystery Metals!</b> The metals and numbers change every time.</p>`;}
+ }
+ $('clue').textContent='';ex('');$('next').hidden=true;$('solved').classList.remove('show');setProf('delight');
+ task(`Case ${n} is closed. You won ${G.badges} of ${G.clues.length} badges.`);
+ const s=$('stage');s.innerHTML='';
+ const box=el('div','closed');
+ box.innerHTML=`<div class="big" aria-hidden="true">CASE CLOSED</div><p>${G.badges===G.clues.length?'A perfect case. Every clue solved with no mistakes!':'Clues with a ★ were solved with no mistakes. Try the case again to win the others.'}</p>${passNote}`;
+ const ul=el('ul');G.log.forEach(r=>{ul.append(el('li','',`${r.star?'★':'○'} Clue ${r.clue}: <b>${r.answer}</b>${r.star?'':' <span class="sr">(no badge)</span>'}`));});
+ box.append(ul);
+ const row=el('div','row');row.style.justifyContent='center';
+ const again=el('button','btn','Play this case again');again.type='button';again.addEventListener('click',()=>openCase(n));
+ row.append(again);
+ if(n<5||(n===5&&!toPass().length)){const nx=el('button','btn solid',`Case ${n+1} →`);nx.type='button';nx.addEventListener('click',()=>openCase(n+1));row.append(nx);}
+ const bd=el('button','btn','Case board');bd.type='button';bd.addEventListener('click',backToBoard);row.append(bd);
+ 
+ box.append(row);s.append(box);
+ note(G.missedAny?'Good work! Practice makes perfect.':'Nothing gets past you!');
+ say('closed',G.missedAny?'goodwork':'perfect',n<6?'nextcase':null);
+}
+
+/* ---------- shared pieces ---------- */
+function digitRow(s,o){
+ o=o||{};const row=el('div','numrow');row.setAttribute('role','group');row.setAttribute('aria-label',o.label||'');
+ const btns=[];let k=0;
+ for(const ch of s){
+  if(ch==='.'){const d=el('span','dot','.');d.setAttribute('aria-hidden','true');row.append(d);continue;}
+  const b=el('button','dg',ch);b.type='button';b.dataset.k=k;b.setAttribute('aria-label',`Digit ${k+1}: ${ch}`);
+  const kk=k;b.addEventListener('click',()=>o.onTap&&o.onTap(kk,b));
+  b.addEventListener('mouseenter',()=>lens(b));b.addEventListener('focus',()=>lens(b));
+  b.addEventListener('mouseleave',()=>lens(null));b.addEventListener('blur',()=>lens(null));
+  row.append(b);btns.push(b);k++;
+ }
+ if(o.exp){const t=el('span','times',`× 10<sup>${o.exp}</sup>`);row.append(t);}
+ if(o.unit){row.append(el('span','unit',o.unit));}
+ return {row,btns};
+}
+function lens(b){
+ const L=$('lens');if(!b||b.disabled){L.classList.remove('show');return;}
+ const f=$('file').getBoundingClientRect(),r=b.getBoundingClientRect();
+ const z=window.FIT?FIT.px($('file')):1;L.style.left=((r.left-f.left+r.width/2)/z-48)+'px';L.style.top=((r.top-f.top+r.height/2)/z-48)+'px';L.classList.add('show');
+}
+function setTag(b,txt,cls){let t=b.querySelector('.tag');if(!t){t=el('span');t.setAttribute('aria-hidden','true');b.append(t);}
+ t.className='tag anim'+(cls?' '+cls:'');t.textContent=txt;}
+/* "tap the last digit you keep" */
+function tapKeep(row,btns,keepK,why,onOk){
+ btns.forEach((b,k)=>b.addEventListener('click',()=>{
+  if(b.disabled)return;typeKey();
+  if(k===keepK){
+   btns.forEach((x,i)=>{x.disabled=true;x.classList.remove('hint');x.classList.add(i<=keepK?'keep':'drop');
+    x.setAttribute('aria-label',`Digit ${i+1}: ${x.textContent.trim().charAt(0)}, ${i<=keepK?'kept':'dropped'}`);
+    setTag(x,i<=keepK?'KEEP':'DROP',i<=keepK?'keep':'drop');});
+   const cut=el('span','cut','✂');cut.setAttribute('aria-hidden','true');btns[keepK].after(cut);
+   onOk();
+  } else miss(why(k),['why_count'],()=>hintOn(btns[keepK]));
+ }));
+}
+/* the rounding hill */
+const HX=t=>70+460*t,HY=t=>150-90*Math.sin(Math.PI*t);
+function hill(R,num,stepNo,onOk){
+ const box=el('div','hill');
+ let pts='';for(let i=0;i<=40;i++){const t=i/40;pts+=` L ${HX(t).toFixed(1)} ${HY(t).toFixed(1)}`;}
+ box.innerHTML=`<svg viewBox="0 0 600 210" role="img" aria-label="A hill between ${R.low} on the left and ${R.high} on the right. The top of the hill is the halfway point, ${R.half}.">
+  <path d="M0 150${pts} L600 150 L600 210 L0 210 Z" fill="#8fb86a"/><path d="M0 150${pts} L600 150" fill="none" stroke="#3e5c2a" stroke-width="4"/>
+  <line x1="300" y1="54" x2="300" y2="150" stroke="#1d1a16" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="210" y="14" width="180" height="30" rx="6" fill="#fff" stroke="#1d1a16"/><text x="300" y="35" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1a16">halfway: ${R.half}</text>
+  <g font-size="24" font-weight="800" text-anchor="middle" fill="#1d1a16">
+   <rect x="${HX(0)-62}" y="163" width="124" height="36" rx="7" fill="#fff" stroke="#1d1a16"/><text x="${HX(0)}" y="189">${R.low}</text>
+   <rect x="${HX(1)-62}" y="163" width="124" height="36" rx="7" fill="#fff" stroke="#1d1a16"/><text x="${HX(1)}" y="189">${R.high}</text></g>
+  <g class="ball" style="display:none"><circle r="13" fill="#a3201b" stroke="#1d1a16" stroke-width="2"/><path d="M-5 -6 a7 7 0 0 1 8 -2" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <rect x="-58" y="-50" width="116" height="26" rx="6" fill="#fff" stroke="#1d1a16"/><text y="-31" text-anchor="middle" font-size="17" font-weight="800" fill="#1d1a16">${num}</text></g>
+ </svg>`;
+ const ch=el('div','choices');
+ const bLow=el('button','choice',`Round down: ${R.low}`),bHigh=el('button','choice',`Round up: ${R.high}`);
+ [bLow,bHigh].forEach(b=>{b.type='button';ch.append(b);});
+ const go=up=>{
+  typeKey();
+  if(up===R.up){[bLow,bHigh].forEach(b=>{b.disabled=true;b.classList.remove('hint');});(up?bHigh:bLow).classList.add('right');
+   roll(box.querySelector('svg'),R,()=>onOk(R.ans));}
+  else miss(`The first digit you drop is <b>${R.first}</b>. ${R.up?'5 or more: round <b>up</b>.':'4 or less: round <b>down</b> (keep the digit the same).'}`,
+   [R.up?'why_up':'why_down'],()=>hintOn(R.up?bHigh:bLow));
+ };
+ bLow.addEventListener('click',()=>go(false));bHigh.addEventListener('click',()=>go(true));
+ return {box,ch,stepText:`<b>Step ${stepNo}:</b> The first digit you drop is <b>${R.first}</b>. Which way does the ball roll?`};
+}
+function roll(svg,R,done){
+ const g=svg.querySelector('.ball');g.style.display='';
+ const set=t=>g.setAttribute('transform',`translate(${HX(t).toFixed(1)},${(HY(t)-13).toFixed(1)})`);
+ const t1=R.up?1:0;
+ svg.setAttribute('aria-label',svg.getAttribute('aria-label')+` The ball starts at ${R.t>=.5?'or past ':'before '}the top and rolls to ${R.ans}.`);
+ if(calm()){set(t1);done();return;}
+ set(R.t);let st=null;
+ setTimeout(()=>{const step=ts=>{if(st==null)st=ts;const p=Math.min(1,(ts-st)/1000);set(R.t+(t1-R.t)*p*p);if(p<1)requestAnimationFrame(step);else done();};requestAnimationFrame(step);},450);
+}
+/* a pick-one row of measurement cards */
+function cards(items,onPick){
+ const ch=el('div','choices');const bs=items.map((it,i)=>{
+  const b=el('button','mcard',`<span class="ml">${it.label}</span><span class="mv">${it.v} ${it.u}</span><span class="mc"></span>`);b.type='button';
+  b.addEventListener('click',()=>{typeKey();onPick(i,bs);});ch.append(b);return b;});
+ return {ch,bs};
+}
+
+/* ================= CASE 1: which digits count ================= */
+const WHY={leading:'zeros in front never count (they only hold the place)',nonzero:'nonzero digits always count',
+ between:'zeros between nonzero digits count',trailing:'zeros at the end count because there is a decimal point'};
+const SAYS={leading:"I'm a zero in front. I only hold the place, so I don't count.",nonzero:"I'm not a zero. Nonzero digits always count!",
+ between:"I'm a zero between other digits. I count!",trailing:"I'm a zero at the end, and there is a decimal point. I count!"};
+function runCount(c){
+ const info=sigInfo(c.m);let guess=null,tries=0,isDone=false;
+ ex(`Evidence: ${c.ex}`);
+ task('<b>Step 1:</b> Look at the number. How many digits count? Pick your guess.',G.i>0);
+ const st=$('stage');
+ const gw=el('div','guess');gw.setAttribute('role','group');gw.setAttribute('aria-label','Your guess: how many digits count?');
+ gw.append(el('span','q','How many digits count?'));
+ const gb=[];for(let n=1;n<=info.d.length;n++){const b=el('button','gbtn',String(n));b.type='button';b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>{if(isDone)return;typeKey();guess=n;gb.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+   btns.forEach(x=>x.disabled=false);task('<b>Step 2:</b> Prove it. Tap every digit that <b>counts</b>. Then press <b>Check the evidence</b>.',false);tally();});
+  gw.append(b);gb.push(b);}
+ const {row,btns}=digitRow(c.m,{label:`The measurement ${c.m}${c.e?' times 10 to the '+c.e.replace('−','minus '):''} ${c.u}, one button per digit`,exp:c.e,unit:c.u});
+ btns.forEach(b=>b.disabled=true);
+ const tl=el('p','tally');tl.setAttribute('aria-live','polite');
+ const chk=el('button','btn solid','Check the evidence');chk.type='button';chk.disabled=true;
+ const rw=el('div','row');rw.append(chk);
+ st.append(gw,row,tl,rw);
+ note('Guess first, then prove it. Zeros are the tricky suspects!');
+ const picked=()=>btns.filter(b=>b.getAttribute('aria-pressed')==='true').length;
+ function tally(){if(isDone||guess==null)return;const p=picked();tl.textContent=`You picked ${p} digit${p===1?'':'s'}. Your guess: ${guess}.`;chk.disabled=p===0;}
+ btns.forEach((b,k)=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{
+  if(isDone){interrogate(b,k);return;}
+  typeKey();const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.classList.toggle('picked',on);
+  if(on) setTag(b,'?');else{const t=b.querySelector('.tag');if(t)t.remove();}tally();});});
+ function interrogate(b,k){
+  const d=info.d[k];row.querySelectorAll('.ask').forEach(x=>x.remove());
+  const a=el('span','ask',SAYS[d.why]);a.setAttribute('aria-hidden','true');row.append(a);
+  const z=window.FIT?FIT.px(row):1,bx=e=>{const r=e.getBoundingClientRect();return {left:r.left/z,top:r.top/z,width:r.width/z,height:r.height/z};},rr=bx(row),br=bx(b);
+  let left=br.left-rr.left+br.width/2-30;left=Math.max(0,Math.min(left,rr.width-a.offsetWidth));
+  a.style.left=left+'px';a.style.top=(br.top-rr.top-a.offsetHeight-12)+'px';
+  a.style.setProperty('--tail',Math.max(10,Math.min(a.offsetWidth-26,br.left-rr.left+br.width/2-left-8))+'px');
+  $('live').textContent=`Digit ${k+1}, ${d.ch}: ${SAYS[d.why]}`;
+ }
+ function reveal(){
+  isDone=true;btns.forEach((b,k)=>{const d=info.d[k];b.classList.remove('picked');b.classList.add('locked');b.removeAttribute('aria-pressed');b.disabled=false;
+   setTag(b,d.sig?'✓ YES':'✗ NO',d.sig?'yes':'no');b.setAttribute('aria-label',`Digit ${k+1}: ${d.ch}, ${d.sig?'counts':'does not count'}. Press to ask why.`);});
+  gb.forEach(b=>b.disabled=true);tl.textContent='';chk.remove();
+ }
+ const sigList=()=>info.d.filter(d=>d.sig).map(d=>d.ch).join(', ');
+ const reasons=()=>{const seen=new Set(),o=[];info.d.forEach(d=>{if(!seen.has(d.why)){seen.add(d.why);o.push(`<li>${WHY[d.why]}</li>`);}});return '<ul>'+o.join('')+'</ul>';};
+ chk.addEventListener('click',()=>{
+  const p=btns.map(b=>b.getAttribute('aria-pressed')==='true');
+  const bad=info.d.map((d,k)=>d.sig!==p[k]);
+  if(!bad.includes(true)){
+   reveal();
+   const gnote=guess===info.count?'':` Your first guess was ${guess}. Next time, count before you tap.`;
+   solveClue(`<b>${info.count}</b> digits count: ${sigList()}.${gnote} Why:${reasons()}Tap any digit to ask it why.`,`${c.m}${c.e?' × 10^'+c.e:''} ${c.u}: ${info.count} significant figures`);
+  } else {
+   tries++;const k=bad.indexOf(true),d=info.d[k];
+   if(tries<2){miss(`Look again at digit ${k+1} (${d.ch}): ${WHY[d.why]}.`,['why_'+d.why]);}
+   else{
+    K.miss++;G.streak=0;G.missedAny=true;setProf('think');
+    reveal();bad.forEach((x,i)=>{if(x)btns[i].classList.add('missed');});
+    solveClue(`<b>${info.count}</b> digits count: ${sigList()}. The dashed frames show the digits to look at again. Why:${reasons()}Tap any digit to ask it why.`,`${c.m}${c.e?' × 10^'+c.e:''} ${c.u}: ${info.count} significant figures`,{gaveUp:true});
+   }
+  }
+ });
+}
+
+/* ================= CASE 2: rounding hill ================= */
+function runRound(c){
+ const info=sigInfo(c.s),keepK=keepForSig(c.s,c.sf),R=roundAt(c.s,keepK);
+ ex('A calculator gave this number. The detective needs it shorter.');
+ task(`<b>Step 1:</b> Round <b>${c.s}</b> to <b>${c.sf}</b> significant figures. Tap the <b>last digit you keep</b>.`,G.i>0);
+ const {row,btns}=digitRow(c.s,{label:`The number ${c.s}, one button per digit`});
+ $('stage').append(row);
+ note(`Count significant digits from the first nonzero digit. You need ${c.sf}.`);
+ const sigIdx=info.d.map((d,i)=>d.sig?i:-1).filter(i=>i>=0);
+ tapKeep(row,btns,keepK,k=>{const d=info.d[k];if(!d.sig) return 'Zeros in front do not count. Start counting at the first nonzero digit.';
+   const n=sigIdx.indexOf(k)+1;return `If you stop at digit ${k+1}, you keep ${n} significant figure${n===1?'':'s'}. You need ${c.sf}.`;},
+  ()=>{nextStep();const H=hill(R,c.s,2,ans=>solveClue(`${c.s} rounded to ${c.sf} significant figures is <b>${ans}</b>.`,`${c.s} → ${ans}`,{pre:G.i===0?['roll']:[]}));
+   $('stage').append(H.box,H.ch);task(H.stepText);note(`You keep <b>${R.low}</b>. Now look at the first digit you drop.`);});
+}
+
+/* ================= CASE 3: calculator cleanup ================= */
+function runCalc(c){
+ const na=sigCount(c.a[0]),nb=sigCount(c.b[0]),n=Math.min(na,nb),weak=na<nb?0:1;
+ ex(`<b>${c.q}.</b> ${c.f}`);
+ task('<b>Step 1:</b> Which measurement has the <b>fewest significant figures</b>? It decides how exact the answer can be.',G.i>0);
+ const st=$('stage');
+ const C=cards([{label:c.a[2],v:c.a[0],u:c.a[1]},{label:c.b[2],v:c.b[0],u:c.b[1]}],(i,bs)=>{
+  if(K.step!==0)return;
+  if(i===weak){
+   bs.forEach((b,j)=>{b.disabled=true;b.classList.remove('hint');b.querySelector('.mc').textContent=`${j===0?na:nb} significant figures`;});bs[weak].classList.add('right');
+   nextStep();step2();
+  } else miss(`${(i===0?c.a:c.b)[0]} ${(i===0?c.a:c.b)[1]} has ${i===0?na:nb} significant figures. Is there one with fewer?`,['why_weak'],()=>hintOn(bs[weak]));
+ });
+ st.append(C.ch);note('Count the significant figures in each measurement.');
+ function step2(){
+  const f=el('p','formula',`${c.f.split(' = ')[0]} = ${c.a[0]} ${c.a[1]} ${c.op} ${c.b[0]} ${c.b[1]} =`);
+  const calc=el('div','calc');calc.append(el('p','brand','CALCULATOR'));
+  const {row,btns}=digitRow(c.calc,{label:`The calculator shows ${c.calc}, one button per digit`});calc.append(row);
+  st.append(f,calc);
+  task(`<b>Step 2:</b> The calculator shows too many digits. Keep <b>${n}</b> significant figures: tap the <b>last digit you keep</b>.`);
+  note(`The answer keeps <b>${n}</b> significant figures, the same as ${(weak===0?c.a:c.b)[0]} ${(weak===0?c.a:c.b)[1]}.`);
+  const info=sigInfo(c.calc),sigIdx=info.d.map((d,i)=>d.sig?i:-1).filter(i=>i>=0),keepK=keepForSig(c.calc,n),R=roundAt(c.calc,keepK);
+  tapKeep(row,btns,keepK,k=>{const d=info.d[k];if(!d.sig) return 'Zeros in front do not count. Start counting at the first nonzero digit.';
+    const m=sigIdx.indexOf(k)+1;return `That keeps ${m} significant figure${m===1?'':'s'}. You need ${n}.`;},
+   ()=>{say('snip');nextStep();const H=hill(R,c.calc,3,ans=>solveClue(`${c.q}: <b>${ans} ${c.unit}</b> (${n} significant figures, like ${(weak===0?c.a:c.b)[0]} ${(weak===0?c.a:c.b)[1]}).`,`${ans} ${c.unit}`));
+    st.append(H.box,H.ch);task(H.stepText);});
+ }
+}
+
+/* ================= CASE 4: line up the decimals ================= */
+function runAdd(c){
+ const dps=c.parts.map(decPlaces),minDp=Math.min(...dps),weak=dps.indexOf(minDp);
+ ex(`<b>${c.q}</b>`);
+ task('<b>Step 1:</b> Adding or subtracting? Look at <b>decimal places</b>. Which measurement has the <b>fewest decimal places</b>?',G.i>0);
+ const st=$('stage');
+ const C=cards(c.parts.map((p,i)=>({label:i===0?'first':i===1?'second':'third',v:p,u:c.unit})),(i,bs)=>{
+  if(K.step!==0)return;
+  if(i===weak){bs.forEach((b,j)=>{b.disabled=true;b.classList.remove('hint');b.querySelector('.mc').textContent=`${dps[j]} decimal place${dps[j]===1?'':'s'}`;});bs[weak].classList.add('right');nextStep();step2();}
+  else miss(`${c.parts[i]} has ${dps[i]} decimal place${dps[i]===1?'':'s'}. Is there one with fewer? (Do not count significant figures here.)`,['why_add','why_fewdp'],()=>hintOn(bs[weak]));
+ });
+ st.append(C.ch);note('Decimal places = digits after the decimal point. 12.52 has 2. 349.0 has 1. 13 has 0.');
+ function step2(){
+  // build a grid lined up at the decimal point
+  const rows=c.parts.concat([c.calc]);
+  const intW=Math.max(...rows.map(s=>(s.split('.')[0]).length)),decW=Math.max(...rows.map(decPlaces));
+  const cols=1+intW+(decW?1+decW:0)+1;
+  const grid=el('div','stack');grid.style.gridTemplateColumns=`auto repeat(${intW},auto)${decW?` auto repeat(${decW},auto)`:''} auto`;
+  grid.setAttribute('role','group');
+  grid.setAttribute('aria-label',`Lined up: ${c.parts.map((p,i)=>(i?c.ops[i-1]+' ':'')+p).join(' ')} = ${c.calc} ${c.unit}. The answer digits are buttons.`);
+  const ansBtns=[];
+  rows.forEach((s,ri)=>{
+   const isAns=ri===rows.length-1;
+   if(isAns){const ln=el('div','line');grid.append(ln);}
+   grid.append(el('span','c op',isAns?'':(ri===0?'':c.ops[ri-1])));
+   const [ip,dp]=s.split('.');
+   const cells=[];for(let i=0;i<intW-ip.length;i++) cells.push({ch:'',place:intW-i});
+   for(let i=0;i<ip.length;i++) cells.push({ch:ip[i],place:ip.length-i}); // place 1 = units
+   if(decW){cells.push({ch:s.includes('.')?'.':'',dot:true});for(let i=0;i<decW;i++) cells.push({ch:dp&&dp[i]!=null?dp[i]:'',dec:i+1});}
+   cells.forEach(cl=>{
+    let e;
+    if(isAns&&cl.ch&&!cl.dot){e=el('button','dg',cl.ch);e.type='button';ansBtns.push(e);}
+    else e=el('span','c',cl.ch);
+    e.classList.add('c');if(cl.dec)e.dataset.dec=cl.dec;if(cl.place)e.dataset.place=cl.place;if(cl.dot)e.dataset.dot=1;
+    if(cl.dec&&cl.dec>minDp) e.classList.add('beyond');
+    if(minDp===0?cl.dot:(cl.dec===minDp+1)) e.classList.add('wall');
+    if(!e.textContent) e.setAttribute('aria-hidden','true');
+    grid.append(e);
+   });
+   grid.append(el('span','c u',isAns?c.unit:c.unit));
+  });
+  ansBtns.forEach((b,k)=>{b.setAttribute('aria-label',`Answer digit ${k+1}: ${b.textContent}`);
+   b.addEventListener('mouseenter',()=>lens(b));b.addEventListener('focus',()=>lens(b));b.addEventListener('mouseleave',()=>lens(null));b.addEventListener('blur',()=>lens(null));});
+  st.append(grid);
+  const keepK=keepForDp(c.calc,minDp),R=roundAt(c.calc,keepK);
+  task(`<b>Step 2:</b> The red line is the <b>wall</b>: ${minDp} decimal place${minDp===1?'':'s'}. Digits past the wall are not trustworthy. Tap the <b>last digit you keep</b> in the answer.`);
+  note(`Keep the answer to <b>${minDp}</b> decimal place${minDp===1?'':'s'}, like ${c.parts[weak]} ${c.unit}.`);
+  tapKeep(grid,ansBtns,keepK,k=>k<keepK?'Keep going: the answer can keep digits up to the wall.':'That digit is past the wall. Stop at the wall.',
+   ()=>{grid.querySelectorAll('.cut').forEach(x=>x.remove());say('snip');nextStep();
+    const H=hill(R,c.calc,3,ans=>solveClue(`${c.q.replace(/\?$/,'')}: <b>${ans} ${c.unit}</b> (${minDp} decimal place${minDp===1?'':'s'}, like ${c.parts[weak]} ${c.unit}).`,`${ans} ${c.unit}`));
+    st.append(H.box,H.ch);task(H.stepText);});
+ }
+}
+
+/* ================= CASE 5: read the instrument ================= */
+const r1=x=>Math.round(x*100)/100;
+const INST={
+ ruler_mm:{name:'a ruler with small marks',what:'How long is the metal bar? (It starts at 0 cm.)',unit:'cm',mark:0.1,dec:2,tol:0.031,marks:['1 cm','0.1 cm','0.01 cm'],right:1,gen:()=>r1(rnd(2,8)+rnd(0,9)/10+rnd(3,7)/100),draw:v=>svgRuler(v,true),shape:'wide',edge:'The end of the bar'},
+ ruler_cm:{name:'a cheap ruler with only centimeter marks',what:'How long is the pencil? (It starts at 0 cm.)',unit:'cm',mark:1,dec:1,tol:0.16,marks:['10 cm','1 cm','0.1 cm'],right:1,gen:()=>r1(rnd(2,8)+rnd(3,7)/10),draw:v=>svgRuler(v,false),shape:'wide',edge:'The end of the pencil'},
+ cyl:{name:'a graduated cylinder',what:'How much water is in the graduated cylinder?',unit:'mL',mark:1,dec:1,tol:0.26,marks:['10 mL','1 mL','0.1 mL'],right:1,gen:()=>r1(rnd(12,45)+rnd(2,8)/10),draw:v=>svgCyl(v),shape:'tall',edge:'The bottom of the curved water surface'},
+ thermo:{name:'a thermometer',what:'What temperature does the thermometer show?',unit:'°C',mark:1,dec:1,tol:0.26,marks:['10 °C','1 °C','0.1 °C'],right:1,gen:()=>r1(rnd(15,35)+rnd(2,8)/10),draw:v=>svgThermo(v),shape:'tall',edge:'The top of the red liquid'},
+ beaker:{name:'a beaker',what:'About how much water is in the beaker?',unit:'mL',mark:10,dec:0,tol:2.6,marks:['100 mL','10 mL','1 mL'],right:1,gen:()=>rnd(2,8)*10+rnd(3,7),draw:v=>svgBeaker(v),shape:'tall',edge:'The water surface'}};
+function describe(I,v){
+ const md=I.mark<1?1:0,A=Math.floor(v/I.mark+1e-9)*I.mark,B=A+I.mark,f=Math.round((v-A)/I.mark*10);
+ return `${I.edge} sits between the ${A.toFixed(md)} and ${B.toFixed(md)} ${I.unit} marks, about ${f} tenths of the way from ${A.toFixed(md)} to ${B.toFixed(md)}.`;
+}
+function svgRuler(v,fine){
+ const w0=Math.max(0,Math.floor(v)-1),S=180,X=c=>50+(c-w0)*S;let t='';
+ for(let m=w0*10;m<=(w0+3)*10;m++){const c=m/10,cm=m%10===0,half=m%5===0;if(!fine&&!cm)continue;
+  const L=cm?40:half?26:15;t+=`<line x1="${X(c)}" y1="100" x2="${X(c)}" y2="${100+L}" stroke="#1d1a16" stroke-width="${cm?2.6:1.4}"/>`;
+  if(cm) t+=`<text x="${X(c)}" y="${100+L+24}" text-anchor="middle" font-size="22" font-weight="700" fill="#1d1a16">${c}</text>`;}
+ const obj=fine?`<rect x="0" y="48" width="${X(v)}" height="38" fill="#9fb3c2" stroke="#3d4b57" stroke-width="2"/><rect x="0" y="54" width="${X(v)-6}" height="6" fill="#d7e2ea"/>`
+  :`<rect x="0" y="52" width="${X(v)-30}" height="30" fill="#f2c230" stroke="#6b5310" stroke-width="2"/><path d="M${X(v)-30} 52 L${X(v)} 67 L${X(v)-30} 82 Z" fill="#f3d9ae" stroke="#6b5310" stroke-width="2"/><path d="M${X(v)-8} 63 L${X(v)} 67 L${X(v)-8} 71 Z" fill="#333"/>`;
+ return `<svg viewBox="0 0 640 200" role="img" aria-labelledby="instDesc"><rect x="20" y="100" width="600" height="92" rx="4" fill="#f3dc9a" stroke="#8a6d12" stroke-width="2"/>
+  ${t}${obj}<line x1="${X(v)}" y1="86" x2="${X(v)}" y2="100" stroke="#a3201b" stroke-width="2" stroke-dasharray="3 2"/><text x="612" y="185" text-anchor="end" font-size="18" font-weight="700" fill="#1d1a16">cm</text></svg>`;
+}
+function svgCyl(v){
+ const w0=Math.floor(v)-3,S=50,Y=x=>330-(x-w0)*S,yl=Y(v);let t='';
+ for(let m=w0;m<=w0+6;m++){const lab=m%2===0;t+=`<line x1="82" y1="${Y(m)}" x2="${lab?132:112}" y2="${Y(m)}" stroke="#1d1a16" stroke-width="${lab?2.6:1.6}"/>`;
+  if(lab) t+=`<text x="138" y="${Y(m)+7}" font-size="21" font-weight="700" fill="#1d1a16" stroke="#fff" stroke-width="4" paint-order="stroke">${m}</text>`;}
+ return `<svg viewBox="0 0 300 360" role="img" aria-labelledby="instDesc"><rect x="80" y="4" width="140" height="352" fill="#eef6fb" stroke="#5d6d7a" stroke-width="3"/>
+  <path d="M80 ${yl-18} C105 ${yl+6} 195 ${yl+6} 220 ${yl-18} L220 356 L80 356 Z" fill="#7cb7e0" fill-opacity=".75"/>
+  <path d="M80 ${yl-18} C105 ${yl+6} 195 ${yl+6} 220 ${yl-18}" fill="none" stroke="#1f5f8a" stroke-width="2.5"/>${t}
+  <text x="290" y="24" text-anchor="end" font-size="18" font-weight="700" fill="#1d1a16">mL</text></svg>`;
+}
+function svgThermo(v){
+ const w0=Math.floor(v)-3,S=50,Y=x=>330-(x-w0)*S;let t='';
+ for(let m=w0;m<=w0+6;m++){const lab=m%2===0;t+=`<line x1="131" y1="${Y(m)}" x2="${lab?168:152}" y2="${Y(m)}" stroke="#1d1a16" stroke-width="${lab?2.6:1.6}"/>`;
+  if(lab) t+=`<text x="174" y="${Y(m)+7}" font-size="21" font-weight="700" fill="#1d1a16">${m}</text>`;}
+ return `<svg viewBox="0 0 240 360" role="img" aria-labelledby="instDesc"><rect x="95" y="4" width="36" height="352" rx="6" fill="#fff" stroke="#5d6d7a" stroke-width="3"/>
+  <rect x="106" y="${Y(v)}" width="14" height="${356-Y(v)}" fill="#c62828"/>${t}<text x="232" y="24" text-anchor="end" font-size="18" font-weight="700" fill="#1d1a16">°C</text></svg>`;
+}
+function svgBeaker(v){
+ const S=3,Y=x=>320-x*S;let t='';
+ for(let m=10;m<=100;m+=10){t+=`<line x1="62" y1="${Y(m)}" x2="${m%50===0?110:96}" y2="${Y(m)}" stroke="#1d1a16" stroke-width="2.2"/><text x="116" y="${Y(m)+7}" font-size="19" font-weight="700" fill="#1d1a16" stroke="#fff" stroke-width="4" paint-order="stroke">${m}</text>`;}
+ return `<svg viewBox="0 0 320 350" role="img" aria-labelledby="instDesc"><path d="M50 6 L60 14 L60 330 Q60 342 72 342 L248 342 Q260 342 260 330 L260 14" fill="#eef6fb" stroke="#5d6d7a" stroke-width="3"/>
+  <rect x="62" y="${Y(v)}" width="196" height="${340-Y(v)}" fill="#7cb7e0" fill-opacity=".75"/><line x1="62" y1="${Y(v)}" x2="258" y2="${Y(v)}" stroke="#1f5f8a" stroke-width="2.5"/>${t}
+  <text x="250" y="34" text-anchor="end" font-size="18" font-weight="700" fill="#1d1a16">mL</text></svg>`;
+}
+/* show an instrument + "what are the smallest marks worth" + type a reading. done(readingString) */
+function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
+ const wrap=el('div','inst');const pic=el('div','pic '+I.shape);pic.innerHTML=I.draw(v)+'<p class="zoom">Zoomed-in view</p>';wrap.append(pic);
+ const side=el('div');side.style.flex='1 1 260px';wrap.append(side);parent.append(wrap);
+ const did='d'+Math.random().toString(36).slice(2,8);pic.innerHTML=pic.innerHTML.replace('aria-labelledby="instDesc"','aria-labelledby="'+did+'"');
+ const ds=el('details','desc','<summary>Describe the picture in words</summary>');const dp=el('p','',describe(I,v));dp.id=did;ds.append(dp);side.append(ds);
+ const expert=v.toFixed(I.dec);
+ if(skipMarks){askReading();return;}
+ task(`<b>Step ${stepA}:</b> Look at ${I.name}. What is the space between the <b>smallest marks</b> worth?`);
+ const ch=el('div','choices');side.append(ch);
+ const bs=I.marks.map((m,i)=>{const b=el('button','choice',m);b.type='button';ch.append(b);b.addEventListener('click',()=>{
+  typeKey();
+  if(i===I.right){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();askReading();}
+  else miss(`Count the marks between two numbers. ${i<I.right?'That is too big.':'That is too small: the instrument has no marks that close.'}`,['why_read'],()=>hintOn(bs[I.right]));});return b;});
+ function askReading(){
+  const md=I.mark<1?2:I.mark===1?1:0;
+  task(`<b>Step ${stepB}:</b> Type your reading. Write the digits you are sure of, then <b>estimate one more digit</b>.`);
+  note(`The marks are ${I.mark} ${I.unit} apart, so read to ${I.dec===0?'the nearest 1':I.dec===1?'0.1':'0.01'} ${I.unit} (${I.dec} decimal place${I.dec===1?'':'s'}).${I===INST.cyl?' Read the bottom of the curve.':''}`);
+  const rr=el('div','readrow');const id='rd'+Math.random().toString(36).slice(2,7);
+  rr.innerHTML=`<label for="${id}">Your reading:</label><input id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="u">${I.unit}</span>`;
+  const go=el('button','btn solid','Check reading');go.type='button';rr.append(go);side.append(rr);
+  const inp=rr.querySelector('input');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!go.disabled)doRead();}else if(e.key.length===1)typeKey();});
+  setTimeout(()=>inp.focus(),0);
+  go.addEventListener('click',()=>doRead());
+  function doRead(){
+   let s=inp.value.trim().replace(',','.').replace(/[^\d.]/g,'');
+   if(!/^\d+(\.\d+)?$/.test(s)){note('Type a number, for example <b>'+(I.dec?'12.3':'45')+'</b>.');inp.focus();return;}
+   const dp=decPlaces(s),x=parseFloat(s);
+   if(dp<I.dec) miss(`Add your estimated digit: the reading needs <b>${I.dec}</b> decimal place${I.dec===1?'':'s'}. An estimate is OK!`,['why_read'],()=>{inp.value=expert;inp.classList.add('hint');});
+   else if(dp>I.dec) miss(`Too many digits. You can estimate only <b>one</b> digit past the marks: ${I.dec} decimal place${I.dec===1?'':'s'}.`,['why_read'],()=>{inp.value=expert;inp.classList.add('hint');});
+   else if(Math.abs(x-v)>I.tol) miss(`Look again. ${describe(I,v)}`,I===INST.cyl?['why_meniscus']:[],()=>{inp.value=expert;inp.classList.add('hint');});
+   else{inp.disabled=true;go.disabled=true;done(s,expert);}
+  }
+ }
+}
+function runRead(c){
+ const I=INST[c.k];
+ ex(`<b>${I.what}</b>`);
+ readInstrument(I,c.v,1,2,$('stage'),(s,expert)=>solveClue(`Your reading: <b>${s} ${I.unit}</b>. The detective read <b>${expert} ${I.unit}</b>. The last digit is an estimate, so readings a little apart are both fine.`,`${s} ${I.unit}`));
+ note('Read the rules card: find the value of the smallest marks first.');
+}
+
+/* ================= CASE 6: mystery metals ================= */
+function genMetal(m){
+ const v1T=rnd(18,30)*10+rnd(2,8);let volT,v2T;do{volT=rnd(25,110);v2T=v1T+volT;}while(v2T%10<2||v2T%10>8);
+ const vol=volT/10,mass=Math.round(m.d*vol*(1+(Math.random()-.5)*.012)*100)/100;
+ const ms=mass.toFixed(2),vs=vol.toFixed(1),n=Math.min(sigCount(ms),sigCount(vs)),d=mass/vol;
+ return {m,v1:v1T/10,v2:v2T/10,mass:ms,vol:vs,n,d,dens:roundSig(d,n)};
+}
+/* a lab top-loading balance with a mystery metal on the pan. All metals are the same neutral silver on purpose:
+   a true color (copper is reddish) would give the answer away. */
+function svgBalance(mass,shape){
+ const u='b'+Math.random().toString(36).slice(2,7);
+ const metal={
+  cylinder:`<path d="M136 58 L136 106 A34 9 0 0 0 204 106 L204 58 Z" fill="url(#${u}m)" stroke="#4f575e" stroke-width="1.5"/>
+   <ellipse cx="170" cy="58" rx="34" ry="9" fill="#e3e8ec" stroke="#4f575e" stroke-width="1.5"/><ellipse cx="160" cy="56" rx="12" ry="3" fill="#fff" opacity=".7"/>`,
+  block:`<rect x="134" y="66" width="62" height="42" fill="url(#${u}m)" stroke="#4f575e" stroke-width="1.5"/>
+   <path d="M134 66 L152 52 L214 52 L196 66 Z" fill="#e3e8ec" stroke="#4f575e" stroke-width="1.5" stroke-linejoin="round"/>
+   <path d="M196 66 L214 52 L214 94 L196 108 Z" fill="#7a838b" stroke="#4f575e" stroke-width="1.5" stroke-linejoin="round"/><path d="M142 72 L142 100" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>`,
+  nugget:`<path d="M138 104 C126 92 134 70 152 66 C160 52 184 50 196 62 C212 64 216 86 208 98 C202 108 184 109 170 108 C156 109 144 109 138 104 Z" fill="url(#${u}n)" stroke="#4f575e" stroke-width="1.5"/>
+   <ellipse cx="160" cy="72" rx="10" ry="5" fill="#fff" opacity=".6" transform="rotate(-20 160 72)"/><ellipse cx="190" cy="80" rx="4" ry="2.5" fill="#fff" opacity=".45"/>`}[shape];
+ return `<svg viewBox="0 0 360 236" role="img" aria-label="A lab balance with a mystery metal ${shape} on its pan, tagged as evidence. The display shows ${mass} grams.">
+  <defs>
+   <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset="1" stop-color="#cfd5da"/></linearGradient>
+   <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e6ea"/><stop offset="1" stop-color="#a7b0b8"/></linearGradient>
+   <radialGradient id="${u}p" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3cad0"/><stop offset="1" stop-color="#7d8790"/></radialGradient>
+   <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d666e"/><stop offset=".35" stop-color="#c9d1d7"/><stop offset=".5" stop-color="#f4f7f9"/><stop offset=".72" stop-color="#9aa3ab"/><stop offset="1" stop-color="#59626a"/></linearGradient>
+   <radialGradient id="${u}n" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2f5f7"/><stop offset=".55" stop-color="#a7b0b7"/><stop offset="1" stop-color="#5b646b"/></radialGradient>
+  </defs>
+  <ellipse cx="180" cy="226" rx="166" ry="8" fill="#000" opacity=".15"/>
+  <path d="M48 128 L312 128 L340 150 L20 150 Z" fill="url(#${u}t)" stroke="#6b7680" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="300" y="144" text-anchor="end" font-size="9.5" fill="#4b5560">Max 500 g · d = 0.01 g</text>
+  <rect x="20" y="150" width="320" height="68" rx="10" fill="url(#${u}f)" stroke="#6b7680" stroke-width="1.5"/>
+  <rect x="34" y="160" width="292" height="48" rx="8" fill="#2e3740"/>
+  <rect x="46" y="170" width="52" height="28" rx="6" fill="#c9302c"/><text x="72" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">TARE</text>
+  <rect x="106" y="170" width="56" height="28" rx="6" fill="#5c6670"/><text x="134" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">ON/OFF</text>
+  <rect x="190" y="166" width="126" height="36" rx="4" fill="#142014" stroke="#5c6670" stroke-width="2"/>
+  <text x="296" y="193" text-anchor="end" font-family="Consolas,'Courier New',monospace" font-size="25" font-weight="700" fill="#8ef08e">${mass}</text>
+  <text x="309" y="193" text-anchor="end" font-size="13" font-weight="700" fill="#cfe0c0">g</text>
+  <rect x="172" y="108" width="16" height="22" fill="#8d969e" stroke="#5c6670"/>
+  <ellipse cx="180" cy="110" rx="102" ry="15" fill="url(#${u}p)" stroke="#5c6670" stroke-width="1.5"/>
+  <ellipse cx="180" cy="108" rx="90" ry="11" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+  ${metal}
+  <path d="M204 62 Q222 44 240 40" fill="none" stroke="#3d2c08" stroke-width="1.5"/>
+  <g transform="translate(236 22) rotate(12)"><rect width="66" height="32" rx="4" fill="#e9cf8f" stroke="#7a5a16" stroke-width="1.5"/>
+   <circle cx="8" cy="16" r="3" fill="#fbf5e6" stroke="#7a5a16"/><text x="38" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#3d2c08">EVIDENCE</text>
+   <text x="38" y="28" text-anchor="middle" font-size="14" font-weight="900" fill="#a3201b">?</text></g>
+ </svg>`;
+}
+function runMetal(c){
+ const st=$('stage');
+ ex(`<b>Mystery metal ${G.i+1}.</b> Find its density, then name it. The balance shows its mass.`);
+ // a digital balance with the metal on its pan; the screen shows the mass
+ const bal=el('div','balance');
+ const shape=['cylinder','block','nugget','cylinder'][G.i%4];
+ bal.innerHTML=`<h3>The balance: mass of the metal</h3>${svgBalance(c.mass,shape)}
+  <p>The balance shows the <b>mass of the metal: ${c.mass} g</b>. You will need it for the density.</p>`;
+ st.append(bal);
+ const part=el('div');st.append(part);
+ note('First, read the water in the cylinder <b>before</b> the metal goes in.');
+ const I=INST.cyl;
+ const h1=el('h3','','Before: water only (V<sub>1</sub>)');h1.style.margin='6px 0 0';part.append(h1);
+ readInstrument(I,c.v1,1,1,part,(s1)=>{
+  nextStep();
+  const p2=el('div');st.append(p2);p2.scrollIntoView({block:'nearest'});const h2=el('h3','','After: the metal sank (V<sub>2</sub>)');h2.style.margin='10px 0 0';p2.append(h2);
+  note(`V<sub>1</sub> = ${c.v1.toFixed(1)} mL (the detective's reading; we use it from here). Now the metal sinks and the water rises.`);
+  readInstrument(I,c.v2,2,2,p2,()=>{
+   nextStep();
+   note(`V<sub>2</sub> = ${c.v2.toFixed(1)} mL (the detective's reading).`);
+   const p3=el('div');p3.append(el('h3','','Step 3: Volume of the metal'));st.append(p3);p3.scrollIntoView({block:'nearest'});
+   const raw=(Math.round((c.v2-c.v1)*10)/10).toFixed(1);
+   task(`<b>Step 3:</b> Volume of the metal = V<sub>2</sub> − V<sub>1</sub> = ${c.v2.toFixed(1)} mL − ${c.v1.toFixed(1)} mL. Which answer follows the <b>subtracting</b> rule?`);
+   const opts=shuffle([raw,raw+'0',String(Math.round(+raw))]);
+   const ch=el('div','choices');p3.append(ch);
+   const bs=opts.map(o=>{const b=el('button','choice',`${o} mL`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
+    typeKey();
+    if(o===raw){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step4();}
+    else miss('Both readings have 1 decimal place, so the answer has 1 decimal place.',['why_add'],()=>hintOn(bs[opts.indexOf(raw)]));});return b;});
+  },true);
+ });
+ function step4(){
+  const p4=el('div');p4.append(el('h3','','Step 4: Density'));st.append(p4);p4.scrollIntoView({block:'nearest'});
+  const full=String(+c.d.toPrecision(10));
+  const set=[c.dens];[full,roundSig(c.d,c.n+1),c.n>1?roundSig(c.d,c.n-1):null,truncSig(c.d,c.n)].forEach(x=>{if(x&&!set.includes(x)&&set.length<4)set.push(x);});
+  const opts=shuffle(set);
+  task(`<b>Step 4:</b> Density = mass ÷ volume = ${c.mass} g ÷ ${c.vol} mL. Which answer follows the <b>dividing</b> rule?`);
+  note(`${c.mass} g has ${sigCount(c.mass)} significant figures. ${c.vol} mL has ${sigCount(c.vol)}.`);
+  const ch=el('div','choices');p4.append(ch);
+  const bs=opts.map(o=>{const b=el('button','choice',`${o} g/mL`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
+   typeKey();
+   if(o===c.dens){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step5();}
+   else{const k=sigCount(o);
+    const why=k>c.n?`Too many digits. Keep <b>${c.n}</b> significant figures, like the least exact measurement.`:k<c.n?`Too few digits. Keep <b>${c.n}</b> significant figures.`:'Check the rounding: look at the first digit you drop.';
+    miss(why,[k>c.n?'why_exact':k<c.n?'why_weak':'why_first'],()=>hintOn(bs[opts.indexOf(c.dens)]));}});return b;});
+ }
+ function step5(){
+  const p5=el('div');p5.append(el('h3','','Step 5: Name the metal'));st.append(p5);p5.scrollIntoView({block:'nearest'});
+  task(`<b>Step 5:</b> The density is <b>${c.dens} g/mL</b>. Which metal is it? Find the closest density in the table.`);
+  note('Compare your density with each metal in the table.');say('why_table');
+  const tb=el('table','dens');tb.innerHTML='<caption>Densities of some metals</caption><thead><tr><th scope="col">Metal</th><th scope="col">Density (g/mL)</th></tr></thead><tbody>'+
+   METALS.map(x=>`<tr><td>${x.n[0].toUpperCase()+x.n.slice(1)}</td><td>${x.d.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+  p5.append(tb);
+  const ch=el('div','choices');p5.append(ch);
+  const bs=METALS.map(x=>{const b=el('button','choice',x.n[0].toUpperCase()+x.n.slice(1));b.type='button';ch.append(b);b.addEventListener('click',()=>{
+   typeKey();
+   if(x===c.m){bs.forEach(y=>{y.disabled=true;y.classList.remove('hint');});b.classList.add('right');
+    solveClue(`Density = <b>${c.dens} g/mL</b>. The mystery metal is <b>${x.n}</b> (${x.d.toFixed(2)} g/mL)!`,`${c.dens} g/mL: ${x.n}`);}
+   else miss(`${x.n[0].toUpperCase()+x.n.slice(1)} is ${x.d.toFixed(2)} g/mL. Your metal is ${c.dens} g/mL. Which density is closest?`,[],()=>hintOn(bs[METALS.indexOf(c.m)]));});return b;});
+ }
+}
+
+
+/* ---------- start ---------- */
+showRank();drawBoard();
+$('sayText').textContent='Pick a case, detective!';
+})();
+</script>
+</body>
+</html>
