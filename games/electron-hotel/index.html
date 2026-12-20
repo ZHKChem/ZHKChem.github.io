@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electron Hotel: Electron Configurations, Valence Electrons, and Ions</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the bellhop blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/* ===== ELECTRON HOTEL: a hotel at night ===== */
+:root{--red:#9c2340;--navy:#27306b}
+body{background:radial-gradient(circle at 12% 18%,#ffffff66 0 1.2px,transparent 2px) 0 0/190px 150px,radial-gradient(circle at 70% 60%,#ffe9a866 0 1.4px,transparent 2.2px) 0 0/230px 210px,linear-gradient(170deg,#2a2f6b,#1b1f4d 60%,#101333)}
+.rank{background:#101333}
+.lv{background:linear-gradient(#fffdf6,#f1effa);border-radius:12px}
+.lv::before,.lv::after{display:none}
+.lv .stub{border-radius:12px 0 0 12px;border-right:3px solid #e2b93b}
+.reduce .prof.hop,.reduce .tk.on{animation:none}
+sub,sup{line-height:0}
+.cfg{font-weight:700;white-space:nowrap}
+.bench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:stretch}
+/* the first floor is first in the page order and at the bottom of the picture, so Tab goes up the hotel in filling order */
+.hotel{display:flex;flex-direction:column-reverse;justify-content:flex-start;border-radius:12px 12px 8px 8px;background:#efe3cf;border:3px solid #27306b;overflow:hidden;max-width:560px;width:100%;justify-self:center;align-self:end}
+.roof{background:#9c2340;color:#fff;font:800 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-align:center;padding:5px}
+.nuc,.corebar{font-size:14px;font-weight:700;text-align:center;padding:4px 8px}
+.nuc{background:#27306b;color:#fff}
+.corebar{background:repeating-linear-gradient(45deg,#d7d9ea 0 8px,#e6e7f2 8px 16px);border-top:2px solid #27306b;color:#1d1a16;padding:7px 8px}
+.fl{display:grid;grid-template-columns:40px minmax(0,1fr) 62px;gap:6px;align-items:center;padding:3px 6px;border-top:2px solid #b49f7c}
+.fl .fn{font-weight:800;font-size:19px;text-align:center}
+.rms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.room{display:block;width:100%;height:40px;padding:0;border:2px solid #5a4630;border-radius:7px 7px 3px 3px;background:#4b4f73;cursor:pointer}
+.room{position:relative}.room svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+.room.on{background:#ffeaa6}
+button.room:hover{border-color:#9c2340;box-shadow:0 0 0 2px #9c2340}
+button.room:focus-visible{outline:3px solid #000;outline-offset:0;box-shadow:0 0 0 6px #ffd54a}
+span.room{cursor:default}
+.fl.bad{background:repeating-linear-gradient(45deg,#f6cfd3 0 7px,#fbe4e6 7px 14px)}
+.fl .tag{font-size:12px;font-weight:800;line-height:1.1;text-align:center}
+.fl.bad .tag{color:#8a1426}
+.fl.val{background:#d9f0dc}
+.fl.val .tag{color:#1d6b32}
+.fill{font:700 13px "Segoe UI",Arial,sans-serif;min-height:32px;padding:2px 4px;border-radius:7px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;width:100%}
+.desk{background:#fff;border:2px solid #c9a227;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.desk p{margin:0;font-size:15px}
+.tile{align-self:center;width:112px;border:3px solid #27306b;border-radius:9px;background:#f7f5ff;text-align:center;padding:2px 4px 5px;line-height:1.15}
+.tile .z{font-weight:800;font-size:17px}.tile .sy{font-weight:800;font-size:36px;line-height:1.05}.tile .nm,.tile .ms{font-size:14px}
+.tile span{display:block}
+.queue{display:flex;flex-wrap:wrap;gap:2px;min-height:26px;max-width:230px}
+.queue svg{width:20px;height:24px}
+.desk .btn{width:100%}
+.ask{font-size:18px;margin:8px 0 2px}
+.opts .btn{min-width:90px}
+.opts .plan svg{display:block;width:150px;height:44px}
+.typ .wide{width:min(300px,100%)}
+.prev{font-size:17px;min-height:1.6em;margin:2px 0}
+.sumup{background:#eef8ef;border:2px solid var(--green);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:16px}
+.sumup p{margin:2px 0}
+.fitdlg .ptwrap{overflow-x:auto}
+table.pt{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:14px}
+table.pt caption{text-align:left;font-size:15px;padding:4px 0 8px}
+table.pt th{font-size:12px;padding:2px 0;text-align:center}
+table.pt td{border:0;text-align:center;padding:2px 0;line-height:1.1;height:34px}
+table.pt td.c{border:1px solid #5b5b6b}
+table.pt td small{display:block;font-size:11px}
+table.pt b{font-size:15px}
+.bs{background:#ffe3a8}.bp{background:#cfe3ff}.bd{background:#f6cfd9}.bf{background:#d6efcf}
+.ptkey{padding-left:20px;font-size:15px}.ptkey span{padding:0 6px;border:1px solid #5b5b6b;font-weight:700}
+@media (max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}}
+/* ===== HOTEL DESIGN (12/19/2026): night city, neon sign, curtains, elevator, front desk, guest book ===== */
+:root{--brass:#e2b93b;--brass2:#8a6510;--wine:#8e1f3a;--wine2:#5f1124;--night:#151a47}
+body{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 160%22 width=%22900%22 height=%22160%22%3E%3Cpath fill=%22%231c2156%22 d=%22M0 12h75v148h-75z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M75 56h69v104h-69z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M144 67h54v93h-54z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M198 90h89v70h-89z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M287 26h67v134h-67z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M354 13h75v147h-75z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M429 48h51v112h-51z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M480 12h81v148h-81z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M561 85h90v75h-90z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M651 42h92v118h-92z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M743 33h56v127h-56z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M799 36h92v124h-92z%22/%3E%3Cpath fill=%22%231c2156%22 d=%22M891 69h9v91h-9z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M0 119h61v41h-61z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M8 128h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M47 143h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M61 99h64v61h-64z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M108 108h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M69 123h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M82 123h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M95 123h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M69 138h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M108 138h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M125 63h70v97h-70z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M133 72h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M146 72h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M133 87h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M159 87h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M146 102h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M146 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M159 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M172 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M146 132h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M185 132h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M133 147h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M195 121h82v39h-82z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M203 130h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M242 130h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M203 145h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M277 81h51v79h-51z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M285 90h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M285 105h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M298 105h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M285 135h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M298 135h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M311 135h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M328 84h63v76h-63z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M362 93h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M336 108h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M375 123h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M349 138h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M391 78h81v82h-81z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M399 87h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M412 87h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M451 87h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M425 102h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M438 102h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M451 102h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M399 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M412 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M451 117h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M399 132h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M425 132h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M451 132h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M425 147h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M438 147h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M472 76h55v84h-55z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M480 100h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M506 115h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M480 130h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M480 145h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M527 103h58v57h-58z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M574 112h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M561 127h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M574 127h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M585 58h65v102h-65z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M619 82h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M632 82h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M593 97h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M606 97h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M632 97h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M632 112h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M593 127h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M619 142h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M650 119h51v41h-51z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M684 128h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M658 143h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M684 143h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M701 122h50v38h-50z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M709 146h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M751 124h66v36h-66z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M785 133h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M772 148h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M817 109h74v51h-74z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M825 118h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M838 118h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M851 118h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M864 118h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M851 148h5v7h-5z%22/%3E%3Cpath fill=%22%23e9c766%22 opacity=%22.55%22 d=%22M864 148h5v7h-5z%22/%3E%3Cpath fill=%22%2312163d%22 d=%22M891 124h9v36h-9z%22/%3E%3C/svg%3E") repeat-x left bottom/900px 160px fixed,radial-gradient(circle at 12% 18%,#ffffff88 0 1.2px,transparent 2px) 0 0/190px 150px,radial-gradient(circle at 70% 60%,#ffe9a888 0 1.4px,transparent 2.2px) 0 0/230px 210px,linear-gradient(#141844,#2b2a6a 55%,#5a3a72)}
+.rank{background:#0f1233;border-color:var(--brass)}
+/* the menu is the front of the hotel; every level is a window */
+.facade{border:4px solid #3b1420;border-radius:16px 16px 6px 6px;overflow:hidden;background:repeating-linear-gradient(#0000 0 13px,#00000024 13px 15px),repeating-linear-gradient(90deg,#0000 0 40px,#0000001a 40px 42px),#8a4a3c;box-shadow:0 14px 34px #000000a0}
+.neon{background:#1a0f2c;color:#ffe9a8;text-align:center;font:800 clamp(20px,3vw,32px)/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:.2em;padding:9px 8px 10px;text-shadow:0 0 7px #ff9d3c,0 0 20px #ff5a5a;border-bottom:10px solid #d9bd86;box-shadow:inset 0 -3px 0 #8a6510}
+.neon i{display:block;font-style:normal;font-size:.5em;letter-spacing:.5em;color:#f3c63f;text-shadow:none}
+.facade .map{padding:16px 18px 4px!important}
+.door{display:block;width:100%;height:66px;margin-top:12px}
+.lv{border:5px solid #f0dfba;border-radius:24px 24px 6px 6px;background:linear-gradient(#fff3c9,#ffe7a3);box-shadow:0 0 0 2px #4b2a1c,0 6px 12px #00000080;overflow:hidden}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px #4b2a1c,0 0 26px 4px #ffd970}
+.lv:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #000,0 0 0 9px #000}
+.lv .stub{border-radius:0;border-right:4px solid var(--brass);background:repeating-linear-gradient(90deg,#8e1f3a 0 9px,#75172e 9px 16px)}
+.lv .stub b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 35% 30%,#fff0b8,#e2b93b 70%);color:#2a1a05;border:2px solid #5d4208;margin-top:4px}
+.lv.passed{background:linear-gradient(#fffbe8,#ffdf80)}
+.lv.locked{border-style:solid;border-color:#b5a88c;background:#d9d5e2}
+.lv.locked .stub{background:repeating-linear-gradient(90deg,#4c4a63 0 9px,#3d3b54 9px 16px)}
+.lv.locked .stub b{background:#c9c6d6}
+/* inside a level */
+#stage{background:radial-gradient(circle at 50% 50%,#c9a22724 0 3px,transparent 4px) 0 0/26px 26px,radial-gradient(circle at 50% 50%,#c9a22724 0 3px,transparent 4px) 13px 13px/26px 26px,linear-gradient(#fffaf0,#f6ead2);border:2px solid var(--brass);box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c9a227,0 10px 24px #00000080}
+/* the hotel stands under the night sky */
+.bench{position:relative;border-radius:12px;padding:8px 10px 0 12px;background:linear-gradient(#5d5f6e,#43454f) bottom/100% 9px no-repeat,radial-gradient(circle at 52px 34px,#fff6cf 0 15px,#fff6cf33 16px 25px,transparent 27px),radial-gradient(circle,#ffffffa0 0 1px,transparent 1.7px) 20px 12px/83px 61px,linear-gradient(#141844,#3a3478)}
+.desk{margin-bottom:17px}
+.hotel{border:3px solid #3b1420;border-bottom:0;border-radius:10px 10px 0 0;margin-bottom:9px;overflow:hidden;background:repeating-linear-gradient(#0000 0 9px,#0000001f 9px 10px),repeating-linear-gradient(90deg,#0000 0 27px,#00000014 27px 28px),#c98f6d}
+.roof{background:#1a0f2c;color:#ffe9a8;font-size:17px;letter-spacing:.2em;padding:7px 4px 6px;text-shadow:0 0 6px #ff9d3c,0 0 15px #ff5a5a;border-bottom:7px solid #e6cd9b;position:relative}
+.roof::before,.roof::after{content:"★";position:absolute;top:7px;color:#f3c63f;letter-spacing:0}
+.roof::before{left:14px}.roof::after{right:14px}
+.hotel.lit .roof{animation:neon 1.1s ease-out}
+@keyframes neon{0%{color:#8d7a4c;text-shadow:none}100%{color:#ffe9a8;text-shadow:0 0 6px #ff9d3c,0 0 15px #ff5a5a}}
+/* a floor: elevator on the left, then the rooms */
+.fl{border-top:5px solid #e6cd9b;padding:0 6px 0 0;grid-template-columns:46px minmax(0,1fr) 62px;align-items:stretch}
+.fl>.rms,.fl>.fill,.fl>.tag{margin:4px 0;align-self:center}
+.fl .fn{display:grid;place-items:center;font-size:18px;color:#fff;background:linear-gradient(90deg,transparent 49%,#8d94a8 49% 51%,transparent 51%),#333a55;border-right:3px solid #3b1420}
+.fl .fn b{display:grid;place-items:center;min-width:34px;height:27px;border-radius:7px;background:#20253c;border:1px solid #8d94a8}
+.fl.car .fn b{background:linear-gradient(#fff3c0,#f3cf63);color:#241805;border:2px solid #5d4208;box-shadow:0 0 10px 2px #ffd970}
+.fl.bad{background:repeating-linear-gradient(45deg,#f6cfd3 0 7px,#fbe4e6 7px 14px)}
+.fl.val{background:#d9f0dc}
+.room{border:3px solid #f3e3c0;border-radius:9px 9px 2px 2px;background:#262c58;height:42px;box-shadow:0 0 0 1px #4b2a1c;overflow:hidden}
+.room.on{background:#ffe592;box-shadow:0 0 0 1px #4b2a1c,0 0 9px 1px #ffe08a}
+button.room:hover{border-color:#fff;box-shadow:0 0 0 3px var(--wine2)}
+.room.new svg{animation:lamp .35s ease-out}
+@keyframes lamp{0%{filter:brightness(.35)}60%{filter:brightness(1.25)}}
+.reduce .room.new svg,.reduce .hotel.lit .roof{animation:none}
+.fill{border:2px solid var(--brass2);background:#fff6d8;color:#3b2705}
+/* floors that are already full: rows of lit windows behind a sign */
+.corebar{border-top:5px solid #e6cd9b;padding:8px;background:linear-gradient(90deg,transparent 0 5px,#ffd970 5px 19px,transparent 19px) 0 5px/25px 14px,#7a3f33}
+.corebar span{display:inline-block;background:#fffaf0;border:2px solid #5d4208;border-radius:6px;padding:2px 10px}
+/* the lobby, with awning and doors */
+.nuc{position:relative;padding:15px 8px 6px;border-top:5px solid #e6cd9b;background:repeating-linear-gradient(90deg,#8e1f3a 0 16px,#fff3da 16px 32px) top/100% 9px no-repeat,radial-gradient(circle at 12% 70%,#ffd970 0 5px,#ffd97044 6px 16px,transparent 17px),radial-gradient(circle at 88% 70%,#ffd970 0 5px,#ffd97044 6px 16px,transparent 17px),#2b1a2e}
+/* the front desk */
+.desk{border:0;border-radius:12px 12px 4px 4px;background:linear-gradient(#f7ecd2,#fffaf0 60%);box-shadow:inset 0 0 0 2px #c9a227,0 0 0 4px #6a3f1f;border-bottom:12px solid #7d4a24}
+.dkh{align-self:stretch;text-align:center;font-weight:800;font-size:14px;letter-spacing:.08em;color:#5f1124}
+.dkh svg{width:30px;height:22px;vertical-align:-4px;margin-right:6px}
+/* the element card is a key tag */
+.tile{position:relative;border:3px solid var(--brass2);border-radius:22px 22px 10px 10px;background:linear-gradient(#fff6d2,#f5d985);padding:17px 6px 6px;width:118px;box-shadow:0 3px 7px #00000055}
+.tile::before{content:"";position:absolute;top:5px;left:50%;width:11px;height:11px;margin-left:-6px;border-radius:50%;background:#3b2a18;border:2px solid #fff3c0}
+.queue{justify-content:center;align-self:center;background:repeating-linear-gradient(90deg,#f3d4da 0 6px,#efc9d1 6px 12px);border:2px solid #8e1f3a;border-radius:6px;padding:2px 5px}
+.queue svg{width:24px;height:25px}
+/* answers are key tags too */
+.btn{border-color:#5f1124;color:#4a0d1c}
+.btn.solid{background:#27306b;border-color:#27306b;color:#fff}
+.btn.go{background:linear-gradient(#a3284a,#7f1832);border-color:#4f0d1e;color:#fff;box-shadow:inset 0 0 0 1px #e2b93b}
+.opts .btn:not(.plan){position:relative;padding-left:34px;background:linear-gradient(#fffdf2,#f9e6ae);border-color:var(--brass2);color:#33220a;border-radius:20px 8px 8px 20px;box-shadow:0 2px 4px #00000038}
+.opts .btn:not(.plan)::before{content:"";position:absolute;left:11px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#3b2a18}
+.opts .btn:hover:not(:disabled){background:#ffe9a6}
+.opts .plan{background:#fff}
+/* the guest book */
+.note{position:relative;border:0;border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#d8c69a 0,transparent 12px),#fffdf2;box-shadow:0 0 0 6px #6b1a2e,0 0 0 8px #c9a227,0 10px 20px #00000080;margin:6px 8px 8px}
+.note::after{content:"";position:absolute;right:20px;top:-6px;width:16px;height:40px;background:#c0392b;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.note h3{border-bottom:2px solid #c9a227;padding-bottom:3px;margin-right:34px;color:#5f1124}
+.bubble{border-color:#5f1124}.bubble::before{border-right-color:#5f1124}
+.sumup{border-style:double;border-width:4px}
+.endpic{display:block;width:min(420px,100%);height:150px;margin:4px 0}
+body.fit .fitbar h1{color:#ffe9a8;letter-spacing:.06em!important}
+body.fit .fitbtn,body.fit .fitdlg .fitbtn{color:#5f1124;border-color:#e2b93b;background:#fffaf0}
+body.fit .fitbtn:hover{background:#ffe9a6}
+body.fit .fitdlg{border-color:#8e1f3a}
+/* phones: the rooms use the whole width; the Fill button goes under them */
+@media (max-width:600px){.fl{grid-template-columns:42px minmax(0,1fr)}.fl .fn{grid-row:1/3}.fl>.fill,.fl>.tag{grid-column:2;margin:0 0 4px;justify-self:start;width:auto;padding:2px 12px}.fl>.tag:empty{display:none}.rms{gap:3px}.bench{padding:8px 8px 10px}}
+/* a little lower, so the text stays big in a short window */
+body.fitted .room{height:37px}body.fitted .fl{border-top-width:4px}body.fitted .fl>.rms,body.fitted .fl>.fill,body.fitted .fl>.tag{margin:3px 0}
+body.fitted .roof{font-size:15px;padding:4px 4px 3px;border-bottom-width:5px}.fitted .roof::before,.fitted .roof::after{top:4px}
+body.fitted .desk{gap:4px;padding:6px 10px}body.fitted .tile{padding:15px 6px 4px}body.fitted .tile .sy{font-size:29px}
+body.fitted .queue svg{width:18px;height:21px}body.fitted .queue{max-width:none;min-height:0}
+body.fitted .bench{padding-top:6px}body.fitted .nuc{padding:12px 8px 4px}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+#fit_pt{width:min(980px,calc(100vw - 24px))}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+/* a tall window: the guest book goes under the hotel */
+@media (orientation:portrait){body.fitted .lay{grid-template-columns:minmax(0,1fr)}}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 4px;font-size:17px;line-height:1.35}
+body.fitted .ask{margin:6px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+<header>
+ <h1>Electron Hotel<small>Give every electron the right room.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Game settings">
+ <label><input type="checkbox" id="snd" checked> Sound</label>
+ <label><input type="checkbox" id="rm"> Reduce motion</label>
+</div>
+<div id="ptBox"></div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Menu: choose a level</h2>
+ <details class="how panel">
+  <summary>How to play</summary>
+  <p>An atom is a hotel. The guests are electrons. Each floor is a subshell, such as 2s or 2p. Each room is an orbital.</p>
+  <ul>
+   <li><b>Press a room</b> to put a guest in. Press again for a second guest. Press once more to empty the room.</li>
+   <li>When the guests are in, press <b>Check the rooms</b>. If a rule is broken, you see which floor to look at.</li>
+   <li><b>House rules:</b> fill the lowest floor first. A room holds 2 guests, with opposite arrows. On one floor, every room gets 1 guest before any room gets 2.</li>
+   <li>The floors are in <b>filling order</b>, from the bottom up. That is why 4s comes before 3d.</li>
+   <li>The <b>guest book</b> next to the hotel has the rules and an example. The <b>periodic table</b> is at the top.</li>
+   <li>An order with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+  </ul>
+  <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them.</p>
+  <p>Chromium and copper fill their rooms in a different way, so they are not in this game.</p>
+ </details>
+ <div class="facade"><div class="neon" aria-hidden="true"><i>★★★★★</i>ELECTRON HOTEL</div><div class="map" id="map"></div><svg class="door" viewBox="0 0 600 66" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-900" width="2400" y="58" height="8" fill="#4d4f5c"/><rect x="215" y="14" width="170" height="46" fill="#2b1a2e"/><rect x="222" y="20" width="156" height="40" fill="#ffe08a"/><path d="M261 20V60M300 20V60M339 20V60" stroke="#5d4208" stroke-width="4"/><circle cx="292" cy="42" r="2.6" fill="#5d4208"/><circle cx="308" cy="42" r="2.6" fill="#5d4208"/><path d="M196 4H404L416 20H184Z" fill="#8e1f3a"/><path d="M222 4H248L242 20H213ZM274 4H300V20H271ZM326 4H352L358 20H329ZM378 4H404L416 20H387Z" fill="#fff3da"/><path d="M270 60H330L352 66H248Z" fill="#b3263f"/><g fill="#2f6b3c"><circle cx="172" cy="38" r="13"/><circle cx="428" cy="38" r="13"/></g><path d="M163 48H181L178 60H166ZM419 48H437L434 60H422Z" fill="#a86a3a"/><g fill="#ffd970"><circle cx="130" cy="26" r="6"/><circle cx="470" cy="26" r="6"/></g><path d="M130 32V58M470 32V58" stroke="#1a0f2c" stroke-width="4"/></svg></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Start over (erase my stars and passes on this computer)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Menu</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="The professor, dressed as a bellhop, smiles"></svg>
+    <div class="bubble" id="bubble"><span class="sr">The bellhop says: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+  </div>
+ </div>
+</section>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'ehl_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'pt',label:'Periodic table',nodes:['#ptBox']},{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+/*END-FIT-JS*/</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+/* ---------- elements and subshells ---------- */
+const SYM=('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn '+
+ 'Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
+const ENAME={1:'hydrogen',2:'helium',3:'lithium',4:'beryllium',5:'boron',6:'carbon',7:'nitrogen',8:'oxygen',9:'fluorine',10:'neon',11:'sodium',12:'magnesium',13:'aluminum',14:'silicon',15:'phosphorus',16:'sulfur',17:'chlorine',18:'argon',19:'potassium',20:'calcium',
+ 21:'scandium',22:'titanium',23:'vanadium',25:'manganese',26:'iron',27:'cobalt',28:'nickel',30:'zinc',31:'gallium',32:'germanium',33:'arsenic',34:'selenium',35:'bromine',36:'krypton',37:'rubidium',38:'strontium',
+ 49:'indium',50:'tin',51:'antimony',52:'tellurium',53:'iodine',54:'xenon',55:'cesium',56:'barium'};
+const MASS=[0,'1.01','4.00','6.94','9.01','10.81','12.01','14.01','16.00','19.00','20.18'];   /* shown in Level 1 only */
+/* [name, rooms (orbitals)] in filling order. Chromium and copper do not follow it, so they are never in an order. */
+const SUB=[['1s',1],['2s',1],['2p',3],['3s',1],['3p',3],['4s',1],['3d',5],['4p',3],['5s',1],['4d',5],['5p',3],['6s',1]];
+const NOBLE=[2,10,18,36,54],CORE_END={0:0,2:1,10:3,18:5,36:8,54:11},ROW_END=[1,3,5,8,11,12];   /* CORE_END: how many subshells a noble gas fills */
+function occ(e){const o=[];for(let i=0;e>0;i++){const n=Math.min(e,2*SUB[i][1]);o.push([SUB[i][0],n]);e-=n;}return o;}
+function coreOf(Z){let c=0;NOBLE.forEach(n=>{if(n<Z)c=n;});return c;}
+function cfgH(list,core){return '<span class="cfg">'+(core?`[${SYM[core-1]}] `:'')+list.map(x=>`${x[0]}<sup>${x[1]}</sup>`).join(' ')+'</span>';}
+function shortList(Z){return occ(Z).slice(CORE_END[coreOf(Z)]);}
+function fullH(Z){return cfgH(occ(Z));}
+function shortH(Z){return cfgH(shortList(Z),coreOf(Z));}
+function isD(Z){return Z>=21&&Z<=30||Z>=39&&Z<=48;}
+function topN(Z){return Math.max(...occ(Z).map(x=>+x[0][0]));}
+function valence(Z){const n=topN(Z);return occ(Z).reduce((s,x)=>s+(+x[0][0]===n?x[1]:0),0);}
+function sy(Z){return SYM[Z-1];}
+function ionH(Z,q){const a=Math.abs(q);return `${sy(Z)}<sup>${a>1?a:''}${q>0?'+':'−'}</sup>`;}
+const CATION={3:1,11:1,19:1,37:1,12:2,20:2,38:2,13:3},ANION={7:-3,15:-3,8:-2,16:-2,34:-2,9:-1,17:-1,35:-1,53:-1},METAL2=[25,26,27,28,30];   /* METAL2: form a 2+ ion by losing the 4s electrons */
+const MAIN=[];for(let z=3;z<=56;z++)if(!isD(z))MAIN.push(z);
+
+/* ---------- pictures ---------- */
+/* one guest = one electron: a round face on an arrow. up = true: the arrow points up */
+function guest(x,up){
+ const tip=up?`M${x-5} 10 L${x} 3 L${x+5} 10`:`M${x-5} 34 L${x} 41 L${x+5} 34`,c=up?'#1b4fa0':'#a3341a';
+ return `<path d="M${x} 4 V40" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="${tip}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`+
+  `<circle cx="${x}" cy="22" r="8" fill="#fff" stroke="${c}" stroke-width="2"/><circle cx="${x-3}" cy="20" r="1.2" fill="#1d1a16"/><circle cx="${x+3}" cy="20" r="1.2" fill="#1d1a16"/><path d="M${x-3.4} 24 Q${x} 27.4 ${x+3.4} 24" fill="none" stroke="#1d1a16" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+/* what is in a room: 0, 1, 2, or 'x' = two guests that point the same way (only in wrong answers) */
+function inRoom(g,dx){dx=dx||0;return g===0?'':g===1?guest(20+dx,true):guest(20+dx,true)+guest(42+dx,g==='x');}
+function roomSVG(g){
+ const cu=g?'#b3314f':'#5a2440',in0=g?'<path d="M0 37H62V44H0Z" fill="#c98a4b"/>':'<path d="M33 12a7 7 0 1 0 6 11 8 8 0 0 1-6-11z" fill="#cfd3f2"/><circle cx="24" cy="12" r="1" fill="#fff"/><circle cx="45" cy="30" r="1" fill="#fff"/>';
+ return `<svg viewBox="0 0 62 44" preserveAspectRatio="none" aria-hidden="true">${in0}<path d="M0 0H9Q9 22 4 44H0ZM62 0H53Q53 22 58 44H62Z" fill="${cu}"/><path d="M0 0H62V3H0Z" fill="#d9ad35"/></svg><svg class="gs" viewBox="0 0 62 44" aria-hidden="true">${inRoom(g)}</svg>`;
+}
+const GW=g=>g===0?'empty':g===1?'one guest, arrow up':g===2?'two guests, one arrow up and one arrow down':'two guests, both arrows up';
+function planH(p){
+ return '<svg viewBox="0 0 198 50" aria-hidden="true">'+p.map((g,i)=>`<rect x="${2+i*66}" y="2" width="62" height="46" rx="6" fill="${g===0?'#dcdcea':'#ffeaa6'}" stroke="#5a4630" stroke-width="2"/><g transform="translate(0 3)">${inRoom(g,2+i*66)}</g>`).join('')+'</svg><span class="sr">'+p.map((g,i)=>`Room ${i+1}: ${GW(g)}`).join('. ')+'.</span>';
+}
+
+const NOTES={
+1:`<h3 id="nbH">Guest book</h3>
+ <p><b>Guests</b> = electrons. <b>Rooms</b> = orbitals. <b>Floors</b> = subshells (1s, 2s, 2p).</p>
+ <p>A neutral atom has as many electrons as protons: the <b>atomic number</b>.</p>
+ <p><b>House rules</b></p>
+ <ol><li>Fill the lowest floor first: 1s, then 2s, then 2p.</li><li>A room holds 2 guests at most. Their arrows point in opposite ways (opposite spins).</li>
+ <li>On one floor, give every room 1 guest before any room gets 2.</li></ol>
+ <p><b>Example:</b> nitrogen has 7 electrons: 2 on 1s, 2 on 2s, and 1 in each 2p room.</p>`,
+2:`<h3 id="nbH">Guest book</h3>
+ <p>An <b>electron configuration</b> lists the floors and the guests on each floor.</p>
+ <p>In ${cfgH([['2p',4]])} the floor is 2p. The small raised number says it has 4 electrons.</p>
+ <p><b>Filling order:</b> 1s, 2s, 2p, 3s, 3p, 4s</p>
+ <p>Full floors: s holds 2, p holds 6.</p>
+ <p><b>Example:</b> sodium, 11 electrons: ${fullH(11)}</p>
+ <p>Check: 2 + 2 + 6 + 1 = 11. The raised numbers add up to the number of electrons.</p>`,
+3:`<h3 id="nbH">Guest book</h3>
+ <p>The short form starts with a <b>noble gas</b>. Its floors are already full.</p>
+ <ol><li>Find the last noble gas <b>before</b> your element.</li><li>Write it in brackets, like [Ar].</li><li>Add the floors that come next.</li></ol>
+ <p><b>Filling order:</b> 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s</p>
+ <p>Full floors: s holds 2, p holds 6, d holds 10.</p>
+ <p><b>Example:</b> gallium, 31 electrons. [Ar] has 18, so 13 are left: ${shortH(31)}</p>`,
+4:`<h3 id="nbH">Guest book</h3>
+ <p>The <b>principal level</b> is the big number in front: 3s and 3p are both level 3.</p>
+ <p><b>Valence electrons</b> are the electrons in the <b>highest</b> level. Add them on all its floors.</p>
+ <p><b>Example:</b> bromine, ${shortH(35)}</p>
+ <ul><li>Highest level: 4</li><li>4s has 2 and 4p has 5: 7 valence electrons</li><li>3d is level 3, so do not count it.</li></ul>
+ <p>Elements in the same A group have the same number of valence electrons.</p>`,
+5:`<h3 id="nbH">Guest book</h3>
+ <p>An ion has lost or gained electrons. Main-group atoms often end with the same electrons as a <b>noble gas</b>.</p>
+ <ul><li>Metals <b>lose</b> electrons. The ion is positive.</li><li>Nonmetals <b>gain</b> electrons. The ion is negative.</li></ul>
+ <p><b>Examples:</b> Na loses 1: ${ionH(11,1)}. O gains 2: ${ionH(8,-2)}.</p>
+ <p><b>Transition metals:</b> the 4s electrons leave first, before 3d. Zn is ${shortH(30)}, so ${ionH(30,2)} is ${cfgH([['3d',10]],18)}.</p>`,
+6:`<h3 id="nbH">Guest book</h3>
+ <ol><li>Use the last noble gas before the element.</li><li>Fill the next floors in order.</li><li>Type the short form. Small raised numbers are not needed: type [Ne] 3s2 3p4.</li></ol>
+ <p><b>Order:</b> 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p</p>
+ <p><b>Full floors:</b> s 2, p 6, d 10</p>
+ <p><b>Valence electrons:</b> all electrons in the highest level.</p>
+ <p><b>Transition metal ions:</b> 4s electrons leave first.</p>`
+};
+const LEVELS=[
+ {n:1,name:'Check-In',desc:'Elements 1 to 10. Put each electron in a room.',trips:8,pass:6},
+ {n:2,name:'Guest List',desc:'Read and write electron configurations.',trips:8,pass:6},
+ {n:3,name:'Express Elevator',desc:'Skip the full floors: the noble gas short form.',trips:8,pass:6},
+ {n:4,name:'Top Level',desc:'Find the valence electrons.',trips:8,pass:6},
+ {n:5,name:'Check-Out',desc:'Electrons leave or arrive. Make ions.',trips:8,pass:6},
+ {n:6,name:'Hotel Manager Challenge',desc:'Fill the rooms. Then type the answers.',trips:5,pass:4}
+];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a bellhop ---------- */
+const PROF='The professor, dressed as a bellhop in a red jacket and a round hat,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood){
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ $('prof').innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#9c2340" stroke="#5f1124" stroke-width="1.5"/>
+  <path d="M36 95 Q52 104 68 95 L66 102 Q52 110 38 102Z" fill="#e2b93b" stroke="#8a6a10" stroke-width="1"/>
+  <path d="M52 108 V130" stroke="#5f1124" stroke-width="1.5"/>
+  <circle cx="43" cy="114" r="2.8" fill="#f3c63f"/><circle cx="43" cy="124" r="2.8" fill="#f3c63f"/><circle cx="61" cy="114" r="2.8" fill="#f3c63f"/><circle cx="61" cy="124" r="2.8" fill="#f3c63f"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M32 33 L33 14 Q52 8 71 14 L72 33 Q52 27 32 33Z" fill="#9c2340" stroke="#5f1124" stroke-width="1.5"/>
+  <ellipse cx="52" cy="13" rx="19" ry="4.5" fill="#b93653" stroke="#5f1124" stroke-width="1.2"/><circle cx="52" cy="10" r="2.6" fill="#f3c63f"/>
+  <path d="M31.8 35 Q52 28 72.2 35 L72 29 Q52 22 32 29Z" fill="#e2b93b" stroke="#8a6a10" stroke-width="1"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' smiles broadly':mood==='think'?' looks thoughtful':' smiles'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/ehl_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','why_count','why_rules','why_floor','why_pair','why_total','why_cfg','why_sum','why_core','why_top','why_val','why_pal','why_ion','why_plus','why_charge','why_tm','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1']);
+const TEXT={open1:"Welcome to the Electron Hotel!",open2:"Good evening! The guests are waiting in the lobby.",open3:"Welcome back! The front desk needs you.",
+ lv1:"Level one. Put each electron in a room. Start at the bottom.",lv2:"Level two. Now we write the guest list.",lv3:"Level three. Take the elevator past the full floors.",
+ lv4:"Level four. Who lives on the highest level?",lv5:"Level five. Some guests leave, and some arrive.",lv6:"Level six. The hotel manager challenge. Type your answers.",
+ trip1:"New guests! Read the order first.",trip2:"Next order. Count the electrons.",trip3:"Here comes another group.",
+ step1:"Right! Next question.",step2:"Yes! Go on.",step3:"Good. Keep going.",
+ right1:"Perfect! A gold star for you!",right2:"Every guest is happy. No mistakes!",right3:"Five-star service!",right4:"That is how a manager thinks!",
+ second1:"The order is done. Mistakes help us learn.",second2:"We got there! Try for a gold star next time.",
+ streak3:"Three gold stars in a row!",streak5:"Five in a row! You run this hotel!",
+ wrong1:"Not quite. Look again.",wrong2:"Hmm. Let's check the house rules.",wrong3:"Not yet. Try once more.",
+ why_count:"The atomic number tells you how many electrons there are.",why_rules:"Lowest floor first. One guest in each room before you make pairs.",why_floor:"Fill the lowest floor first. Then go up.",why_pair:"Give every room one guest. Then add the second guests.",why_total:"Count the guests again. The number is not right yet.",why_cfg:"Read the hotel from the bottom up, floor by floor.",
+ why_sum:"Add up the small raised numbers.",why_core:"Take the last noble gas before the element.",why_top:"Look for the biggest number in front.",
+ why_val:"Count only the electrons in the highest level.",why_pal:"Same column, same number of valence electrons.",why_ion:"Which noble gas is closest? Count the steps.",
+ why_plus:"The charge tells you how many electrons the atom lost.",why_charge:"Electrons are negative. Lose them, and the ion is positive.",why_tm:"In transition metals, the four s electrons leave first.",together:"Let's look at the answer together.",
+ passed:"Level passed! Well done.",allopen:"You passed levels one to five! The hotel manager challenge is open!",notyet:"Good practice! Play again. The orders change every time.",
+ perfect:"Every order perfect!",ecdone:"Challenge complete!",ecmiss:"So close! Try the challenge again.",promo1:"Promoted! You have a new rank."};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'ehl_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the bellhop's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('ehl_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('ehl_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Bellhop'],[10,'Desk Clerk'],[25,'Floor Manager'],[40,'Hotel Manager']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} star${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
+const SALT=(function(){const s='CgdRAlkCVgsBDgFQBANTDA0BBQNRUQUP',k='9725ad5876ea54a5';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.hotel'))return;   /* rooms are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+function drawMap(){
+ const m=$('map');m.innerHTML='';const left=toPass();
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Best: ${best} of ${L.trips} stars</span>`:'')+st+
+   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 4, gold 5 stars</span>':'')+'</span>'+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Stars and passes erased. Level 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- orders ---------- */
+let G=null,timerId=null;
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}
+function pl(n,w){return n+' '+w+(n===1?'':'s');}
+/* the right answer + up to 3 different wrong ones */
+function choices(right,wrong,show,sorted){
+ const o=[right];wrong.forEach(x=>{if(o.length<4&&x!=null&&!o.includes(x))o.push(x);});
+ return (sorted?o.sort((a,b)=>a-b):shuffle(o)).map(x=>({h:show?show(x):String(x),ok:x===right}));
+}
+/* guests on one floor, one per room first */
+function spread(n,r){const g=Array(r).fill(0);for(let i=0;i<n;i++)g[i%r]++;return g;}
+/* the rooms a student works with. core = noble gas whose floors are closed, want = electrons per floor at the end */
+function board(Z,core,filled,want,dir){
+ const a=CORE_END[core],b=ROW_END.find(x=>x>=occ(Z).length),have=occ(Z),fl=[];
+ for(let i=a;i<b;i++){const n=have[i]?have[i][1]:0;fl.push({n:SUB[i][0],r:SUB[i][1],g:filled?spread(n,SUB[i][1]):Array(SUB[i][1]).fill(0),want:want?want[i-a]||0:n});}
+ const B={core,fl,dir:dir||1};B.start=fl.map(f=>f.g.slice());return B;
+}
+function cnt(f){return f.g.reduce((s,x)=>s+x,0);}
+function total(B){return B.fl.reduce((s,f)=>s+cnt(f),0);}
+function need(B){return B.fl.reduce((s,f)=>s+f.want,0);}
+/* the manager walks through the hotel: the first broken rule is told. null = all good */
+function inspect(T){
+ const B=T.B,F=B.fl,low=F.findIndex(f=>cnt(f)<2*f.r),used=F.map(f=>cnt(f)>0).lastIndexOf(true),high=F.map(f=>cnt(f)>f.want).lastIndexOf(true),t=total(B),n=need(B);
+ if(T.tm&&F[0].g[0]>0)return {v:'why_tm',bad:[0],m:`There ${cnt(F[0])===1?'is still a guest':'are still guests'} on 4s. In a transition metal ion, the <b>4s electrons leave first</b>.`};
+ if(!T.q&&low>=0&&used>low)return {v:'why_floor',bad:[low,used],m:`There are guests on ${F[used].n}, but ${F[low].n} still has free space. <b>Fill the lowest floor first.</b>`};
+ if(t!==n)return {v:'why_total',bad:[],m:`${B.core?`You have ${pl(t,'guest')} outside [${sy(B.core)}]`:`You have ${pl(t,'guest')}`}. That is too ${t>n?'many':'few'}. ${T.q?`The atom ${T.q>0?'lost':'gained'} ${pl(Math.abs(T.q),'electron')}.`:`${cap(ENAME[T.Z])} has ${pl(T.Z,'electron')}${B.core?`, and [${sy(B.core)}] already has ${B.core} of them`:''}.`}`};
+ if(high>=0)return {v:T.q>0?'why_top':'why_floor',bad:[high],m:`The number of guests is right, but they are on the wrong floors. ${T.q>0?'The guests on the highest level leave.':'<b>Fill the lowest floor first.</b>'}`};
+ const h=F.findIndex(f=>f.g.includes(2)&&f.g.includes(0));
+ if(h>=0)return {v:'why_pair',bad:[h],m:`On ${F[h].n}, one room has 2 guests and another room is empty. <b>Give every room 1 guest first.</b>`};
+ return null;
+}
+function boardStep(T,q,okText){return {kind:'board',id:'board',q,tip:'',work:()=>T.B.fl.map(f=>`${f.n}: ${f.want}`).join(', '),right:okText,voice:'why_rules'};}
+function coreStep(Z){
+ const c=coreOf(Z),i=NOBLE.indexOf(c);
+ return {kind:'pick',id:'core',q:`Which <b>noble gas</b> starts the short form of ${ENAME[Z]}?`,opts:choices(c,[NOBLE[i+1],NOBLE[i-1],NOBLE[i+2],NOBLE[i-2],NOBLE[i-3]],x=>`[${sy(x)}] (${x} electrons)`,true),
+  tip:'Use the last noble gas <b>before</b> the element. It must have fewer electrons than the element.',work:()=>`${cap(ENAME[Z])} has ${Z} electrons. The last noble gas before it is ${sy(c)}, with ${c}.`,
+  right:()=>`[${sy(c)}] has ${c} electrons, so ${Z} − ${c} = ${Z-c} ${Z-c===1?'is':'are'} left to place.`,voice:'why_core'};
+}
+/* wrong configurations, made from typical mistakes */
+function cfgWrong(Z,short){
+ const core=short?coreOf(Z):0,L=short?shortList(Z):occ(Z),w=[],k=L.length-1,last=L[k],room=SUB.find(s=>s[0]===last[0])[1]*2,cp=()=>L.map(x=>x.slice());
+ const d=L.findIndex(x=>x[0][1]==='d');let c;
+ if(d>=0){c=cp();c[d][0]=(+c[d][0][0]+1)+'d';w.push(cfgH(c,core));if(k>d){c=cp();c.splice(d,1);w.push(cfgH(c,core));}}
+ if(!short&&last[0]==='4s'){c=cp();c[k][0]='3d';w.push(cfgH(c));}
+ if(!short&&k>=3){c=cp();c.splice(2,1);w.push(cfgH(c));}
+ c=cp();c[k][1]=last[1]<room?last[1]+1:last[1]-1;if(c[k][1]>0)w.push(cfgH(c,core));
+ c=cp();c[k][1]=last[1]-1;if(c[k][1]>0)w.push(cfgH(c,core));
+ if(short){const i=NOBLE.indexOf(core);if(NOBLE[i+1])w.push(cfgH(L,NOBLE[i+1]));if(i>0)w.push(cfgH(L,NOBLE[i-1]));}
+ else {c=cp();c[0][1]=1;w.push(cfgH(c));if(k>0){c=cp();c.pop();w.push(cfgH(c));}}
+ return w;
+}
+function cfgStep(Z,short){
+ const R=short?shortH(Z):fullH(Z),w=cfgWrong(Z,short);
+ return {kind:'pick',id:'cfg',q:`Which is the electron configuration of ${ENAME[Z]}${short?', in short form':''}?`,opts:choices(R,short?shuffle(w.slice(0,4)):shuffle(w.slice(0,4)).concat(w.slice(4))),
+  tip:short?'Read the hotel from the bottom: first the noble gas, then each floor with its number of guests.':'Read the hotel from the bottom, floor by floor. The raised number is the number of guests on that floor.',
+  work:()=>(short?shortList(Z):occ(Z)).map(x=>`${x[0]} has ${x[1]}`).join(', '),right:()=>`${cap(ENAME[Z])} is ${R}.`,voice:'why_cfg'};
+}
+const doneB=T=>()=>`Every guest has the right room.`;
+function makeOrder(lv,Z,kind){
+ const T={lv,Z,si:0,ticket:true,done:false},N=ENAME[Z],c=coreOf(Z);let s=[];
+ if(lv===1){
+  T.B=board(Z,0);const mass=Math.round(+MASS[Z]);
+  s.push({kind:'pick',id:'count',q:`How many electrons does a neutral ${N} atom have?`,opts:choices(Z,[mass,Z+1,Z-1>0?Z-1:null,Z+2,Z+3],String,true),
+   tip:'Look at the whole number on the element card. It is the <b>atomic number</b>: the number of protons. A neutral atom has the same number of electrons.',work:()=>`The atomic number of ${N} is ${Z}.`,right:()=>`Atomic number ${Z} means ${pl(Z,'proton')} and ${pl(Z,'electron')}.`,voice:'why_count'});
+  const p=Z-4;
+  if(Z>=6&&Z<=9){
+   const A={2:[[1,1,0],[2,0,0],['x',0,0]],3:[[1,1,1],[2,1,0],['x',1,0]],4:[[2,1,1],[2,2,0],['x',1,1]],5:[[2,2,1],['x',2,1],[2,'x',1]]}[p];
+   s.push({kind:'pick',id:'plan',q:`${p} guests go to the 2p floor. Which plan follows the house rules?`,opts:shuffle(A.map((a,i)=>({h:planH(a),ok:i===0,cls:'plan',say:'That plan'}))),
+    tip:p===5?'Two guests in one room must have arrows that point in <b>opposite</b> ways.':'Give every room 1 guest first. Two guests in one room must have arrows that point in <b>opposite</b> ways.',
+    work:()=>`${p} guests, 3 rooms: ${spread(p,3).map((g,i)=>`room ${i+1} gets ${g}`).join(', ')}.`,right:()=>'Every room has 1 guest before a room gets 2, and arrows in one room are opposite.',voice:'why_rules'});
+  } else {
+   const o=occ(Z),top=o[o.length-1][0];
+   s.push({kind:'pick',id:'top',q:'Which floor will the last guest go to?',opts:['1s','2s','2p'].map(x=>({h:x,ok:x===top})),tip:'Fill from the bottom. 1s holds 2 guests, 2s holds 2, and 2p holds 6.',
+    work:()=>o.map(x=>`${x[1]} on ${x[0]}`).join(', '),right:()=>`The last guest goes to ${top}.`,voice:'why_rules'});
+  }
+  s.push(boardStep(T,`Check in all ${Z===1?'':Z+' '}guests. Then press “Check the rooms.”`.replace('all guests','the guest'),()=>`${cap(N)} is ${fullH(Z)}.`));
+ } else if(lv===2){
+  T.B=board(Z,0);T.rev=kind==='rev';
+  if(T.rev)s.push({kind:'pick',id:'who',q:`Which element has this configuration: ${fullH(Z)}?`,opts:choices(Z,shuffle([Z+1,Z-1]).concat(Z>10?Z-8:null,Z+2,Z-2),x=>`${sy(x)} (${x})`,true),
+   tip:'Add up the raised numbers. That is the number of electrons, and it is the same as the atomic number.',work:()=>`${occ(Z).map(x=>x[1]).join(' + ')} = ${Z}`,right:()=>`${occ(Z).map(x=>x[1]).join(' + ')} = ${Z}, so it is ${N}.`,voice:'why_sum'},
+   boardStep(T,`Now check in the ${Z} guests of ${N}.`,()=>'The hotel matches the configuration.'));
+  else s.push(boardStep(T,`Check in the ${Z} guests of ${N}.`,doneB(T)),cfgStep(Z,false));
+ } else if(lv===3||lv===6){
+  T.B=board(Z,c);s.push(coreStep(Z),boardStep(T,`Put the other electrons of ${N} in the next rooms.`,doneB(T)));
+  if(lv===3)s.push(cfgStep(Z,true));
+  else {
+   s.push({kind:'type',id:'cfg',unit:'short form',cfg:true,q:`Type the short electron configuration of ${N}.`,tip:'Start with the noble gas in brackets. Then write each floor and its number of guests, like [Ne] 3s2 3p4.',
+    work:()=>shortH(Z),right:()=>`${cap(N)} is ${shortH(Z)}.`,voice:'why_cfg'});
+   if(isD(Z)){const d=shortList(Z)[1][1];s.push({kind:'type',id:'num',ans:d,unit:'a whole number',q:`${cap(N)} forms the ${ionH(Z,2)} ion. How many <b>3d</b> electrons does the ion have?`,tip:'The atom loses 2 electrons. The 4s electrons leave first.',
+    work:()=>`${cfgH(shortList(Z),c)} loses its two 4s electrons: ${cfgH([['3d',d]],c)}`,right:()=>`${ionH(Z,2)} is ${cfgH([['3d',d]],c)}.`,voice:'why_tm'});}
+   else s.push(valStep(Z,true));
+  }
+ } else if(lv===4){
+  T.B=board(Z,c,true);const n=topN(Z),v=valence(Z),g=v,same=MAIN.filter(z=>z!==Z&&valence(z)===g&&z!==2&&Math.abs(topN(z)-n)<=2);
+  const other=shuffle([Z-1,Z+1,Z-2,Z+2].filter(z=>MAIN.includes(z)&&valence(z)!==g)),pal=rnd(same);
+  const bad=other.concat(shuffle(MAIN.filter(z=>valence(z)!==g)));
+  s.push({kind:'pick',id:'top',q:`What is the <b>highest level</b> that has electrons in ${N}?`,opts:choices(n,[n-1,n+1,n-2>0?n-2:null,n+2],x=>`Level ${x}`,true),tip:'Look at the big number in front of each floor name. Take the biggest one, not the last one written.',
+   work:()=>`The floors outside [${sy(c)}] are ${shortList(Z).map(x=>x[0]).join(', ')}. The biggest number is ${n}.`,right:()=>`The highest level is ${n}.`,voice:'why_top'},valStep(Z,false),
+   {kind:'pick',id:'pal',q:`Which element has the <b>same number</b> of valence electrons as ${N}?`,opts:choices(pal,bad,x=>`${cap(ENAME[x])} (${sy(x)})`),tip:'Open the periodic table at the top. Elements in the same A group (the same column) have the same number of valence electrons.',
+    work:()=>`${cap(N)} is in group ${g}A. ${cap(ENAME[pal])} is in the same column.`,right:()=>`${cap(ENAME[pal])} and ${N} are both in group ${g}A.`,voice:'why_pal'});
+ } else if(lv===5){
+  const tm=kind==='tm',q=T.q=tm?2:CATION[Z]||ANION[Z],a=Math.abs(q),e=Z-q;T.tm=tm;
+  const L=shortList(Z),want=tm?[0,L[1][1]]:q>0?[]:L.map((x,i)=>i===L.length-1?x[1]+a:x[1]);   /* an anion only adds to its last p floor */
+  T.B=board(Z,c,true,want,q>0?-1:1);
+  const LG=x=>(x>0?'Loses ':'Gains ')+Math.abs(x);
+  if(tm)s.push({kind:'pick',id:'q',q:`${cap(N)} forms the ${ionH(Z,2)} ion. What happens to its electrons?`,opts:shuffle([2,-2,1,-1]).map(x=>({h:LG(x),ok:x===2})),tip:'Electrons are negative. A positive ion has <b>fewer</b> electrons than the atom. The charge tells how many.',work:()=>'2+ means 2 electrons were lost.',right:()=>'A 2+ ion has lost 2 electrons.',voice:'why_plus'});
+  else s.push({kind:'pick',id:'q',q:`What does ${N} do to get the same electrons as a <b>noble gas</b>?`,opts:choices(q,[-q,q>0?q+1>3?1:q+1:q-1<-3?-1:q-1,q>0?(q===1?3:q-1):(q===-1?-3:q+1)],LG),
+   tip:`Find ${N} in the periodic table. Which noble gas is closest? Count the steps to it.`,work:()=>`${cap(N)} has ${Z} electrons. The closest noble gas, ${sy(e)}, has ${e}.`,right:()=>`${cap(N)} ${q>0?'loses':'gains'} ${pl(a,'electron')}. Then it has ${e}, like ${ENAME[e]}.`,voice:'why_ion'});
+  s.push(boardStep(T,q>0?`Check out ${pl(a,'guest')}: press a room to send a guest away.`:`Check in ${a} more guest${a===1?'':'s'}.`,()=>q>0?`The right ${a===1?'guest':'guests'} left.`:'The top floor is full now.'));
+  if(tm){const d=L[1][1];s.push({kind:'pick',id:'cfg',q:`Which is the electron configuration of ${ionH(Z,2)}?`,opts:shuffle([[['3d',d]],[['4s',2],['3d',d-2]],[['4s',2],['3d',d]],[['4s',1],['3d',d-1]]].map((x,i)=>({h:cfgH(x,c),ok:i===0}))),
+   tip:'Read the hotel again. Floor 4s is empty now.',work:()=>`${shortH(Z)} without the two 4s electrons`,right:()=>`${ionH(Z,2)} is ${cfgH([['3d',d]],c)}.`,voice:'why_tm'});}
+  else s.push({kind:'pick',id:'ion',q:'What is the symbol of the ion?',opts:shuffle([q,-q,q>0?(q===1?2:q-1):(q===-1?-2:q+1)].map((x,i)=>({h:ionH(Z,x),ok:i===0}))),tip:'Electrons are negative. Losing electrons makes the ion <b>positive</b>. Gaining electrons makes it <b>negative</b>.',
+   work:()=>`${Z} protons and ${e} electrons: ${Z} − ${e} = ${q>0?q+'+':a+'−'}`,right:()=>`${Z} protons and ${e} electrons make ${ionH(Z,q)}.`,voice:'why_charge'});
+ }
+ T.steps=s;return T;
+}
+function valStep(Z,typed){
+ const n=topN(Z),v=valence(Z),f=occ(Z).filter(x=>+x[0][0]===n),last=f[f.length-1][1],out=Z-coreOf(Z);
+ const s={id:'val',q:`How many <b>valence electrons</b> does ${ENAME[Z]} have?`,tip:`Count all electrons in the <b>highest</b> level only. Add its s and p floors.${isDpast(Z)?' The d floor belongs to a lower level.':''}`,
+  work:()=>`Level ${n}: ${f.map(x=>`${x[1]} on ${x[0]}`).join(' + ')} = ${v}`,right:()=>`${f.map(x=>`${x[0]} has ${x[1]}`).join(' and ')}: ${pl(v,'valence electron')}.`,voice:'why_val'};
+ if(typed)return Object.assign(s,{kind:'type',ans:v,unit:'a whole number'});
+ return Object.assign(s,{kind:'pick',opts:choices(v,[last,out,v+1,v-1>0?v-1:null,v+2,n],String,true)});
+}
+function isDpast(Z){return shortList(Z).some(x=>x[0][1]==='d');}
+function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
+/* which elements come in a round */
+function pickRound(n){
+ const some=(a,k)=>shuffle(a).slice(0,k),D=[21,22,23,25,26,27,28,30],P=range(31,36).concat(range(49,54));
+ if(n===1)return some(range(1,10),8).map(z=>[z]);
+ if(n===2)return some(range(8,20),8).map((z,i)=>[z,i%2?'rev':'']);
+ if(n===3)return shuffle(some(D,3).concat(some(P,3),some(range(11,20).concat(37,38,55,56),2))).map(z=>[z]);
+ if(n===4)return shuffle(some(P,4).concat(some(range(3,20).concat(37,38,55,56).filter(z=>z!==10&&z!==18),4))).map(z=>[z]);
+ if(n===5)return shuffle(some(Object.keys(CATION).map(Number),3).concat(some(Object.keys(ANION).map(Number),3)).map(z=>[z]).concat(some(METAL2,2).map(z=>[z,'tm'])));
+ return shuffle(some(METAL2,1).concat(some(range(31,36),2),some(range(11,20),2))).map(z=>[z]);
+}
+
+/* ---------- a round ---------- */
+function startLevel(n){
+ const L=LEVELS[n-1];G={L,trips:pickRound(n).map(a=>makeOrder(n,a[0],a[1])),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').textContent=`Level ${n}: ${L.name}`;$('notebook').innerHTML=NOTES[n];
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawTix();showOrder();$('lvH').focus();window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)} of ${n}.</span>`;
+}
+
+/* ---------- the hotel ---------- */
+function hotelHTML(T){
+ const B=T.B,s=T.steps[T.si],live=!T.done&&s.kind==='board',closed=!T.done&&s.id==='core',hide=!T.done&&s.id==='who';
+ const val=T.done&&(T.lv===4||T.lv===6&&!isD(T.Z))?topN(T.Z):0,bad=live&&T.bad||[],fb=live&&T.lv!==5&&T.lv>2;
+ const lift=B.fl.map(f=>cnt(f)>0).lastIndexOf(true);   /* the elevator waits at the highest floor in use */
+ let h=`<div class="nuc">Nucleus: ${hide?'?':T.Z} proton${T.Z===1&&!hide?'':'s'}</div>`;
+ if(closed)h+='<div class="corebar"><span>[ ? ] Which floors are already full?</span></div>';
+ else {
+  if(B.core)h+=`<div class="corebar"><span>[${sy(B.core)}] floor${B.core>2?`s 1s to ${SUB[CORE_END[B.core]-1][0]}`:' 1s'}: full, ${B.core} guests</span></div>`;
+  B.fl.forEach((f,i)=>{
+   const v=val&&+f.n[0]===val&&cnt(f)>0,b=bad.includes(i),tag=b?'Look here':v?'valence':'';
+   h+=`<div class="fl${b?' bad':''}${v?' val':''}${i===lift?' car':''}"><span class="fn" aria-hidden="true"><b>${f.n}</b></span><div class="rms">`+f.g.map((g,j)=>{const nm=`${f.n}, room ${j+1}: ${GW(g)}`;
+    return live?`<button type="button" class="room${g?' on':''}" data-f="${i}" data-r="${j}" aria-label="${nm}">${roomSVG(g)}</button>`:`<span class="room${g?' on':''}">${roomSVG(g)}</span>`;}).join('')+'</div>'+
+    (fb&&f.r>1&&!b?`<button type="button" class="fill" data-fill="${i}">${cnt(f)===2*f.r?'Empty':'Fill'} ${f.n}</button>`:`<span class="tag">${tag}</span>`)+'</div>';
+  });
+ }
+ h+='<div class="roof" aria-hidden="true">ELECTRON HOTEL</div>';
+ const say=closed?'The floors are closed.':B.fl.map(f=>`${f.n}: ${pl(cnt(f),'guest')}`).join(', ')+'.';
+ return `<div class="hotel${T.done&&T.ticket?' lit':''}" id="hotel" role="${live?'group':'img'}" aria-label="The hotel, from the lowest floor up. ${B.core&&!closed?`The ${ENAME[B.core]} floors are full. `:''}${say}">${h}</div>`;
+}
+const BELL='<svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 17a11 11 0 0 1 22 0z" fill="#e2b93b" stroke="#5d4208" stroke-width="1.6"/><rect x="2" y="17" width="26" height="4" rx="1.5" fill="#5f1124"/><path d="M15 6V3" stroke="#5d4208" stroke-width="2"/><circle cx="15" cy="2.6" r="2" fill="#5d4208"/></svg>';
+/* a waiting guest with a suitcase */
+const WAIT='<svg viewBox="0 0 34 44">'+guest(10,true)+'<rect x="20" y="28" width="13" height="11" rx="2" fill="#8a4a1f" stroke="#3b1f0c" stroke-width="1.4"/><path d="M24 28V25H29V28" fill="none" stroke="#3b1f0c" stroke-width="1.6"/></svg>';
+function deskHTML(T){
+ const s=T.steps[T.si],live=!T.done&&s.kind==='board',hide=!T.done&&s.id==='who',B=T.B,Z=T.Z,t=total(B);
+ let h=hide?'<div class="tile"><span class="z">?</span><span class="sy">?</span><span class="nm">mystery guest</span></div>'
+  :`<div class="tile"><span class="z"><span class="sr">Atomic number </span>${Z}</span><span class="sy">${T.q&&T.done?ionH(Z,T.q):sy(Z)}</span><span class="nm">${ENAME[Z]}${T.q&&T.done?' ion':''}</span>${T.lv===1?`<span class="ms"><span class="sr">Atomic mass </span>${MASS[Z]}</span>`:''}</div>`;
+ if(T.lv===4&&!T.done||T.lv===5&&!T.done&&!live)h+=`<p>${T.lv===5?'Atom: ':''}${shortH(Z)}</p>`;
+ if(live){
+  if(T.lv<3){const w=Z-t;h+=`<p id="cntT">Checked in: <b>${t}</b>. ${w>=0?`Still waiting: <b>${w}</b>.`:`That is <b>${-w} too many</b>.`}</p>${w>0?`<div class="queue" aria-hidden="true">${WAIT.repeat(w)}</div>`:''}`;}
+  else if(T.lv===5)h+=`<p id="cntT">Guests now: ${B.core} in [${sy(B.core)}] + ${t} = <b>${B.core+t}</b>. The atom had ${Z}.</p>`;
+  else h+=`<p id="cntT">Guests: ${B.core} in [${sy(B.core)}] + ${t} = <b>${B.core+t}</b></p>`;
+  h+=`<button type="button" class="btn go" id="chk">Check the rooms</button><button type="button" class="btn" id="clr">${T.q?'Start again':'Empty the rooms'}</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}`;
+ }
+ return `<div class="desk"><div class="dkh">${BELL}Front desk</div>${h}</div>`;
+}
+function storyHTML(T){
+ const s=T.steps[T.si],N=ENAME[T.Z];
+ if(T.lv===2&&T.rev&&!T.done&&s.id==='who')return 'A mystery guest list arrived. Find the element.';
+ if(T.lv===4)return `Look at the hotel of <b>${N}</b>.`;
+ if(T.lv===5)return T.tm?`The <b>${N}</b> atom is a transition metal. Make its 2+ ion.`:`Make the ion of <b>${N}</b>. It has the same electrons as a noble gas.`;
+ return `The electrons of <b>${N}</b> need rooms.`;
+}
+function sumHTML(T){
+ const Z=T.Z,N=cap(ENAME[Z]),v=valence(Z),V=`<b>Valence electrons:</b> ${v}.`;let s;
+ if(T.lv<3)s=`<p><b>${N}</b> (${Z} electrons): ${fullH(Z)}</p>`;
+ else if(T.lv===5){const e=Z-T.q;s=T.tm?`<p><b>${cap(ENAME[Z])} atom:</b> ${shortH(Z)}. <b>${ionH(Z,2)} ion:</b> ${cfgH([['3d',T.B.fl[1].want]],18)}. The 4s electrons left first.</p>`:`<p><b>${ionH(Z,T.q)}</b> has ${e} electrons, the same as ${ENAME[e]}.${e===2?' Two electrons fill level 1.':''}</p>`;}
+ else s=`<p><b>${N}:</b> ${shortH(Z)}${isD(Z)?(T.lv===6?`. <b>${ionH(Z,2)}:</b> ${cfgH([['3d',shortList(Z)[1][1]]],18)}.`:'. It is in the d block.'):`. ${T.lv===3?'':V}`}</p>`;
+ return `<div class="sumup">${s}</div>`;
+}
+
+/* ---------- show an order ---------- */
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ let h=`<p class="trip"><b>Order ${G.i+1} of ${n}.</b> ${storyHTML(T)}</p><div class="bench" id="bench">${hotelHTML(T)}${deskHTML(T)}</div>`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn${o.cls?' '+o.cls:''}" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (${s.unit}):</label><input id="ansIn" ${s.cfg?'class="wide"':'inputmode="numeric"'} autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>${s.cfg?'<p class="prev" id="prev"></p>':''}`;
+ } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next order →':'See my stars'}</button></div>`;
+ h+='<div class="fb" id="fb" role="status" aria-live="polite"></div>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ wireBench(T);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});
+  if(s.cfg){const pv=()=>{const r=readCfg($('ansIn').value);$('prev').innerHTML=r?'The hotel reads: '+cfgH(r.l,r.core):'Example: type [Ne] 3s2 3p4';};$('ansIn').addEventListener('input',pv);pv();}}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn,button.room');if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+}
+function wireBench(T){
+ if(!$('chk'))return;const B=T.B;
+ $('bench').querySelectorAll('button.room').forEach(b=>b.addEventListener('click',()=>{const f=B.fl[+b.dataset.f],r=+b.dataset.r;f.g[r]=(f.g[r]+(B.dir>0?1:2))%3;clack();redraw(T,`button.room[data-f="${b.dataset.f}"][data-r="${r}"]`);}));
+ $('bench').querySelectorAll('.fill').forEach(b=>b.addEventListener('click',()=>{const f=B.fl[+b.dataset.fill];f.g.fill(cnt(f)===2*f.r?0:2);clack();redraw(T,`.fill[data-fill="${b.dataset.fill}"]`);}));
+ $('chk').addEventListener('click',()=>checkRooms(T));
+ $('clr').addEventListener('click',()=>{B.fl.forEach((f,i)=>{f.g=B.start[i].slice();});redraw(T,'#clr');});
+ if($('showB'))$('showB').addEventListener('click',()=>{B.fl.forEach(f=>{f.g=spread(f.want,f.r);});T.ticket=false;G.streak=0;stepDone(T,T.steps[T.si],false);say('think','together');});
+}
+/* after a press only the hotel and the desk are drawn again, and the focus stays on the same room */
+function redraw(T,sel){T.bad=[];$('bench').innerHTML=hotelHTML(T)+deskHTML(T);wireBench(T);const f=$('bench').querySelector(sel);if(f){f.focus({preventScroll:true});if(f.classList.contains('on'))f.classList.add('new');}}
+function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+
+/* ---------- answers ---------- */
+function checkRooms(T){
+ const s=T.steps[T.si],r=inspect(T);if(T.done)return;
+ if(!r){T.bad=[];stepDone(T,s,true);return;}
+ T.bmiss=(T.bmiss||0)+1;T.ticket=false;T.bad=r.bad;G.streak=0;buzz();
+ T.fbm=[`<b>Not yet.</b> ${r.m}${T.bmiss>=2?`<br><b>Guests on each floor:</b> ${s.work()}. Or press “Show me.”`:''}`,'bad'];
+ say('think','wrong',r.v);
+ $('bench').innerHTML=hotelHTML(T)+deskHTML(T);wireBench(T);fb(T.fbm[0],'bad');$('chk').focus({preventScroll:true});
+}
+function stepDone(T,s,okay){
+ T.si++;const msg=(okay?'<b>Right.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.fbm=[msg,okay?'good':''];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ T.scored=true;T.done=true;T.si--;   /* the order is finished */
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Gold star!</b> ${s.right()}`:msg,okay?'good':''];
+ showOrder('first');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
+ T.fbm=[`<b>${head}</b> ${s.tip}${s.miss>=2?`<br><b>Work it out:</b> ${s.work()}`:''}`,'bad'];say('think','wrong',s.voice);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,o.say?`${o.say} is not right.`:`“${cap(o.h)}” is not right.`);showOrder('first');
+}
+/* a typed configuration: [Ar] 4s2 3d10 4p3, with or without spaces, ^ or raised numbers. null = cannot be read */
+function readCfg(v){
+ let t=String(v).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>SUPD[c]).replace(/[\s,^.()]+/g,''),core=0;
+ const m=/^\[?(he|ne|ar|kr|xe)\]?/i.exec(t);if(m){core=SYM.findIndex(x=>x.toLowerCase()===m[1].toLowerCase())+1;t=t.slice(m[0].length);}
+ const l=[];t=t.toLowerCase();while(t){const k=/^(\d)([spdf])(\d{1,2})(?=\d[spdf]|$)/.exec(t);if(!k)return null;l.push([k[1]+k[2],+k[3]]);t=t.slice(k[0].length);}
+ return l.length?{core,l}:null;
+}
+function sameCfg(r,Z){
+ const key=l=>l.map(x=>x.join(':')).sort().join(' '),c=r.core;
+ return c<Z&&key(r.l)===key(occ(Z).slice(CORE_END[c]));   /* the short form with the last noble gas, or a longer true form */
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;let good;
+ if(s.cfg){const r=readCfg(v);if(!r){fb('Type a noble gas and floors, like [Ne] 3s2 3p4.','bad');return;}
+  good=sameCfg(r,T.Z);
+  if(good&&r.core!==coreOf(T.Z)){fb(`That is true, but use the short form. Start with [${sy(coreOf(T.Z))}].`);return;}}
+ else {const x=/^\s*\d+\s*$/.test(v)?+v:NaN;if(!isFinite(x)){fb('Type a whole number, like 4.','bad');return;}good=x===s.ans;}
+ if(good){stepDone(T,s,true);return;}
+ const safe=String(v).replace(/[<>&]/g,'');
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Here is the answer.</b> ${s.work()}. ${s.cfg?'':r()}`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${safe} is not right.`);showOrder('first');
+}
+
+/* ---------- the periodic table (opens from the top bar) ---------- */
+(function(){
+ const at={};let z=1;const put=(r,c)=>{at[r+'-'+c]=z++;};
+ put(1,1);put(1,18);[2,3].forEach(r=>{[1,2,13,14,15,16,17,18].forEach(c=>put(r,c));});[4,5].forEach(r=>{for(let c=1;c<=18;c++)put(r,c);});
+ [6,7].forEach(r=>{for(let c=1;c<=3;c++)put(r,c);for(let c=4;c<=17;c++)put(r+2,c);for(let c=4;c<=18;c++)put(r,c);});
+ const A={1:'1A',2:'2A',13:'3A',14:'4A',15:'5A',16:'6A',17:'7A',18:'8A'},blk=(r,c)=>r>7?'f':c<3||r===1?'s':c>12?'p':'d';
+ let h='<table class="pt"><caption>The table is a map of the floors. The row number is the level for s and p. The d block is one level lower: 3d is in row 4.</caption><thead><tr><th scope="col">Row</th>';
+ for(let c=1;c<=18;c++)h+=`<th scope="col">${A[c]||'<span class="sr">d block</span>'}</th>`;h+='</tr></thead><tbody>';
+ for(let r=1;r<=9;r++){h+=`<tr><th scope="row">${r<8?r:`${r-2} <span class="sr">f block</span>`}</th>`;for(let c=1;c<=18;c++){const n=at[r+'-'+c];h+=n?`<td class="c b${blk(r,c)}"><small>${n}</small><b>${sy(n)}</b></td>`:'<td></td>';}h+='</tr>';}
+ $('ptBox').innerHTML='<div class="ptwrap" tabindex="0" role="region" aria-label="Periodic table">'+h+'</tbody></table></div><ul class="ptkey"><li><span class="bs">s block</span> groups 1A and 2A, and helium</li><li><span class="bp">p block</span> groups 3A to 8A, without helium</li><li><span class="bd">d block</span> the middle: transition metals</li><li><span class="bf">f block</span> the two rows at the bottom</li></ul>';
+})();
+
+/* ---------- next order / end of round ---------- */
+function next(){
+ skipPraise();
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function endPic(v,n){
+ const w=n>5?n/2:n,x0=210-w*27+6;let s='<rect x="'+(x0-14)+'" y="34" width="'+(w*54+16)+'" height="112" fill="#b87a5a" stroke="#3b1420" stroke-width="3"/><rect x="'+(x0-22)+'" y="6" width="'+(w*54+32)+'" height="30" rx="4" fill="#1a0f2c"/><text x="210" y="27" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="2" fill="#ffe9a8">'+'★'.repeat(v)+'</text>';
+ for(let i=0;i<n;i++){const x=x0+(i%w)*54,y=n>5?(i<w?95:46):66,on=i<v;s+=`<rect x="${x}" y="${y}" width="42" height="40" rx="6" fill="${on?'#ffe592':'#262c58'}" stroke="#f3e3c0" stroke-width="3"/>`+(on?`<path transform="translate(${x+6} ${y+5}) scale(.88)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/>`:`<path d="M${x+2} ${y+2}H${x+11}Q${x+11} ${y+20} ${x+6} ${y+38}H${x+2}Z" fill="#5a2440"/>`);}
+ return `<svg class="endpic" viewBox="0 0 420 150" role="img" aria-label="The hotel: ${v} of ${n} windows are lit, one for every gold star">${s}</svg>`;
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Level ${L.n} finished</h2><p style="font-size:20px">You earned <b>${v} of ${L.trips}</b> gold stars.</p>${endPic(v,L.trips)}`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Level ${L.n} passed!</p><p>${left.length?`Still to pass before Level 6 opens: Level${left.length>1?'s':''} ${left.join(', ')}.`:'You passed Levels 1 to 5: <b>Level 6 is open!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Not passed yet: you need ${L.pass} of ${L.trips}. Play again; the orders change every time.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Hotel Manager Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'A perfect result!':'For gold: all 5 stars.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${L.trips} stars to pass and win a bronze medal. Play again; the orders change every time.</p>`;say('','ecmiss',promo);}
+ }
+ h+=`<div class="row"><button type="button" class="btn solid" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the menu</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();$('doneH').focus();
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+applyRM();drawProf('');drawMap();
+
+})();
+</script>
+</body>
+</html>
