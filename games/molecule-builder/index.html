@@ -962,6 +962,8 @@ function pickRound(n){
 }
 
 /* ---------- a round ---------- */
+/* move the focus; when the game fits its frame, the page around it (Canvas) must not jump */
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
 function startLevel(n){
  const L=LEVELS[n-1];G={L,trips:pickRound(n).map(m=>makeOrder(n,m)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
  $('mapView').hidden=true;$('lvView').hidden=false;
@@ -969,9 +971,9 @@ function startLevel(n){
  $('timer').hidden=n!==6;clearInterval(timerId);
  if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
  if(window.FIT)FIT.fresh();
- drawSide();drawTix();showOrder();$('lvH').focus();window.scrollTo(0,0);
+ drawSide();drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
 }
-$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);});
 /* notebook or calculator next to the order (no counting in Level 4, so no calculator there) */
 function drawSide(){
  const has=G.L.n!==4,c=has&&G.side==='c';$('sideBtns').hidden=!has;$('notebook').hidden=c;$('calcHost').hidden=!c;
@@ -1141,7 +1143,7 @@ function finish(){
  $('stage').innerHTML=h;
  
  $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
- showRank();$('doneH').focus();
+ showRank();focusCalm($('doneH'));
 }
 
 /* ---------- settings ---------- */
