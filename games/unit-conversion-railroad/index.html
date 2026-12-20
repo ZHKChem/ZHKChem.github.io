@@ -214,7 +214,7 @@ body.fit .fitbtn{border-color:#fff7e0}
 body.fit .fitdlg .fitbtn{border-color:#0c6469}
 
 body.fit .rank{font-size:14px;padding:2px 12px}
-body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .boardmsg{margin:6px 14px 0;min-height:1.5em}
 body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 30px;padding:14px 14px 0}
 /* narrow tickets (a small window): slimmer stub, smaller title, and the check mark moves onto the stub, so long titles fit */
 body.fitted .lv{container-type:inline-size;grid-template-columns:auto minmax(0,1fr)}
@@ -223,6 +223,25 @@ body.fitted .lv .stub{width:74px}
  body.fitted .lv .body,body.fitted .lv.passed .body{padding:12px 14px 14px 11px}body.fitted .lv .punch{left:10px;right:auto;width:34px;height:34px}}
 @container (max-width:200px){body.fitted .lv .tt{font-size:17.5px}}
 @media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* tickets 12/20: all the same size, they fill the screen (fillMap), each with a picture and a status line at the bottom */
+.map{grid-auto-rows:1fr}
+body:not(.fitted) .map{height:auto!important}
+.lv .body{display:flex;flex-direction:column;min-width:0}
+body.fitted .lv .stub{width:66px}
+.lv .tt{font-size:16.6px;letter-spacing:-.01em}
+body.fitted .lv .body,body.fitted .lv.passed .body{padding:12px 13px 10px}
+body.fitted .lv .dd{min-height:2.7em}
+.lv .dd{line-height:1.35}
+.lv .scene{flex:1 1 84px;min-height:84px;margin:9px 0 8px;position:relative;border-radius:8px;overflow:hidden;border:1px solid #b9a97c;background:#d6eaf0}
+body.fitted .lv .scene{flex-basis:44px;min-height:44px}
+.lv .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lv .ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;min-height:27px}
+.lv .ft .bb,.lv .ft .ps,.lv .ft .lock{margin:0}
+.lv .ft .lock{font-size:14px;line-height:1.3}.lv .ft>:not(.bb):not(.ps):not(.lock){font-size:13.5px;margin:0}
+.lv.passed .body{padding-right:16px}
+.lv .punch,body.fitted .lv .punch{left:16px;right:auto;top:auto;bottom:12px;width:34px;height:34px}
+.lv.locked .scene{filter:grayscale(1) opacity(.75)}
+@container (max-width:265px){body.fitted .lv .punch{left:11px}body.fitted .lv .tt{font-size:17.5px}}
 body.fitted .top{margin-bottom:6px}
 body.fitted .back{min-height:34px;padding:3px 12px}
 body.fitted .lay{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
@@ -807,7 +826,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='AwFSUQVSBFEAX1AHV1AACVJSVgYLBVVT',k='e17e3d6d2ffcbc68';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='XgFVBAIOBgYLWwdcDQsAAw9SUVMMWVcE',k='810048439b188862';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -837,21 +856,48 @@ function playFlag(){
 },true));
 
 /* ---------- station map ---------- */
+function levelList(a){return a.length>2&&a[a.length-1]-a[0]===a.length-1?`Levels ${a[0]} to ${a[a.length-1]}`:a.length>1?`Levels ${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:`Level ${a[0]}`;}
+/* the small picture on each ticket (decoration). Keep the main things between x 40 and 260, y 18 and 84: the edges may be cut off. */
+function sceneSVG(n){
+ const loco=(x,c)=>`<g transform="translate(${x} 0)"><path d="M0 40h14v-3h-3v-5h18v5h-3v3h20v28h-46z" fill="${c}"/><rect x="4" y="44" width="12" height="10" rx="1.500" fill="#ffe9a6"/><path d="M36 40v-13h9v13z" fill="#26313a"/><path d="M46 58l9 12h-9z" fill="#26313a"/><rect x="0" y="62" width="46" height="4" fill="#c9a227"/><g fill="#26313a" stroke="#e9dcb8" stroke-width="2"><circle cx="10" cy="71" r="6.500"/><circle cx="25" cy="71" r="6.500"/><circle cx="39" cy="71" r="6.500"/></g></g>`;
+ const puff=(x,y)=>`<g fill="#fff" opacity=".9"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x-9}" cy="${y-5}" r="7"/><circle cx="${x-22}" cy="${y-7}" r="5"/></g>`;
+ const txt=(x,y,s,f,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="${f}" fill="${c||'#1d1a16'}">${s}</text>`;
+ const card=(x,a,b)=>`<g><rect x="${x-3}" y="26" width="52" height="42" rx="5" fill="#fffaf0" stroke="#7a5a16" stroke-width="2"/>${txt(x+23,43,a,13)}<path d="M${x+7} 47.500h32" stroke="#1d1a16" stroke-width="2"/>${txt(x+23,62,b,12.5)}</g>`;
+ const car=(x,c,s)=>`<g><path d="M${x-5} 66h6" stroke="#26313a" stroke-width="3"/><rect x="${x}" y="44" width="30" height="23" rx="3" fill="${c}"/>${txt(x+15,61,s,15,'#fff')}<g fill="#26313a" stroke="#e9dcb8" stroke-width="2"><circle cx="${x+8}" cy="72" r="5.500"/><circle cx="${x+22}" cy="72" r="5.500"/></g></g>`;
+ let ties='';for(let x=-60;x<360;x+=14)ties+=`<rect x="${x}" y="79" width="7" height="5" fill="#6b4f35"/>`;
+ const base=`<rect x="-60" y="-60" width="420" height="220" fill="#d6eaf0"/><path d="M-60 66 Q0 34 60 58 T180 54 T300 50 T360 60 V90 H-60z" fill="#b5d0a6"/><rect x="-60" y="74" width="420" height="90" fill="#8fb27c"/>${ties}<path d="M-60 78.500h420" stroke="#4a4f55" stroke-width="2.500"/>`;
+ const art={
+  1:puff(95,18)+loco(62,'#a8261c')+card(150,'1 ft','12 in')+'<path d="M208 34a15 15 0 0 1 0 26" fill="none" stroke="#1f3550" stroke-width="4"/><path d="M214 64l-12 1 5-10z" fill="#1f3550"/>',
+  2:puff(75,18)+loco(42,'#a8261c')+card(112,'1 h','60 min')+'<path d="M172 78V28" stroke="#5b4a3a" stroke-width="3"/><path d="M172 28h20l-5 6 5 6h-20z" fill="#c9a227"/>'+card(200,'1 min','60 s'),
+  3:car(48,'#1f5f8a','k')+car(86,'#7a4b12','c')+car(124,'#1d6b32','m')+car(162,'#6a3d86','µ')+loco(203,'#a8261c'),
+  4:'<rect x="70" y="34" width="62" height="44" fill="#f3e2b0" stroke="#7a5a16" stroke-width="2"/><path d="M62 36l8-14h62l8 14z" fill="#a8261c"/><rect x="82" y="44" width="38" height="18" fill="#26313a"/>'+txt(101,58,'FARE',12,'#ffe07a')+'<g stroke="#7a5a16" stroke-width="2" fill="#f1c84b"><ellipse cx="172" cy="74" rx="16" ry="5"/><ellipse cx="172" cy="67" rx="16" ry="5"/><ellipse cx="172" cy="60" rx="16" ry="5"/><circle cx="212" cy="62" r="16"/></g>'+txt(212,68,'$',18,'#5b4200'),
+  5:'<path d="M130 80Q150 10 200 12T300 80z" fill="#7d7468"/><path d="M152 79V58a24 24 0 0 1 48 0v21z" fill="#1b1f22" stroke="#d8cdb6" stroke-width="4"/>'+car(62,'#1f5f8a','m³')+car(100,'#7a4b12','cm²')+'<path d="M130 66h26" stroke="#26313a" stroke-width="3"/>',
+  6:'<path d="M40 40h44M30 52h44M44 64h30" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M92 38h92q34 4 48 32v4H92z" fill="#1f3550"/><path d="M92 58h134l5 8H92z" fill="#c9a227"/><g fill="#d6eaf0"><rect x="102" y="44" width="16" height="10" rx="2"/><rect x="124" y="44" width="16" height="10" rx="2"/><rect x="146" y="44" width="16" height="10" rx="2"/><path d="M178 44h10q13 2 21 10h-31z"/></g><g fill="#26313a" stroke="#e9dcb8" stroke-width="2"><circle cx="110" cy="74" r="5"/><circle cx="130" cy="74" r="5"/><circle cx="186" cy="74" r="5"/><circle cx="206" cy="74" r="5"/></g>'
+ };
+ return `<svg viewBox="0 0 300 100" preserveAspectRatio="xMidYMid slice" focusable="false">${base}${art[n]}</svg>`;
+}
+/* the tickets grow to fill the screen; runs after every fit */
+function fillMap(){
+ const m=$('map');if(!m||!document.body.classList.contains('fitted')||!m.getClientRects().length)return;
+ m.style.height='';const z=FIT.px(m),s=document.querySelector('.fitstage'),free=innerHeight-s.getBoundingClientRect().bottom-14;
+ if(free>0){const rows=new Set([...m.children].map(e=>e.offsetTop)).size;m.style.height=Math.floor(Math.min(m.offsetHeight+free/z,rows*290+40))+'px';}
+}
+addEventListener('resize',()=>{const m=$('map');if(m&&m.style.height){m.style.height='';if(window.FIT)FIT.fresh();}});   // measure again without the old height, then fill
 function drawMap(){
- const m=$('map');m.innerHTML='';const left=toPass();
+ const m=$('map');m.innerHTML='';m.style.height='';const left=toPass();
  LEVELS.forEach(L=>{
   const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
   let st='';
   if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
   else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,6,7,8)):'';}
   const done=L.n<6&&passed(L.n);
-  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
-   (best!=null?`<span class="bb">Best: ${best} of ${TRIPS} tickets</span>`:'')+st+
-   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6?'<span class="bb">Medals: bronze 6, silver 7, gold 8 tickets</span>':'')+'</span>'+
+  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span><span class="scene" aria-hidden="true">${sceneSVG(L.n)}</span><span class="ft">`+
+   (best!=null?`<span class="bb">Best: ${best} of ${TRIPS} tickets</span>`:L.n<6?'<span class="bb">Not played yet</span>':'')+st+
+   (locked?`<span class="lock">🔒 <span class="sr">Locked. </span>Pass ${levelList(left)} first.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 6, silver 7, gold 8</span>':'')+'</span></span>'+
    (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
   if(done)b.classList.add('passed');
   if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
-  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first (at least ${PASS_MIN} of ${TRIPS} tickets each).`;return;}startLevel(L.n);});
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass ${levelList(left)} first (at least ${PASS_MIN} of ${TRIPS} tickets each).`;return;}startLevel(L.n);});
   m.appendChild(b);
  });
  drawEc();
@@ -982,7 +1028,7 @@ function trainSVG(T,labels,pos){
   </g></g></svg>`;
  return s;
 }
-window.onFit=()=>{placeCalc();const T=G&&G.trips[G.i],x=$('trainBox');if(!T||!x||T.moving||x.dataset.w==trainW())return;x.dataset.w=trainW();x.innerHTML=trainSVG(T,stopLabels(T,T.state!=='build'),T.state==='build'?0:T.n);};
+window.onFit=()=>{fillMap();placeCalc();const T=G&&G.trips[G.i],x=$('trainBox');if(!T||!x||T.moving||x.dataset.w==trainW())return;x.dataset.w=trainW();x.innerHTML=trainSVG(T,stopLabels(T,T.state!=='build'),T.state==='build'?0:T.n);};
 /* narrow screens get a narrower picture, so the station signs stay big enough to read */
 function trainW(){const b=$('tripBox');if(b&&b.clientWidth&&window.FIT&&FIT.active())return Math.max(560,Math.min(1400,Math.round(200*b.clientWidth/130)));return b&&b.clientWidth&&b.clientWidth<600?560:1000;}
 function trainXs(n){const W=trainW(),m=W<1000?80:150;return [...Array(n).keys()].map(i=>m+i*((W-2*m)/(n-1)));}
