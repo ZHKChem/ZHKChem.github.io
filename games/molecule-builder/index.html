@@ -830,6 +830,14 @@ function skipPraise(){
  if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
  talk(false);playNext();
 }
+
+const isOver=c=>isPraise(c)||/^(step|together)/.test(c||'');
+function movedOn(e){
+ if(!isOver(nowKey)||!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ stopVoice();nowKey=null;
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
 function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
 
 /* ---------- saved data ---------- */
@@ -842,7 +850,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='UgtQCwIAAVMOXlMPAAUGU1cLBwZSAAsC',k='a8c3688d78d7921a';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='C1AFCFIJDgBbA1VeXAACCw5QUgUCCQRR',k='8c60f177bebfe759';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
