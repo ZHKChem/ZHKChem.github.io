@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecule Builder: Lewis Structures and Molecular Shapes</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the professor blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/* ===== MOLECULE BUILDER: a ball-and-stick model kit on a wooden workbench ===== */
+:root{--red:#a8321a;--navy:#23405c}
+body{background:repeating-linear-gradient(0deg,transparent 0 118px,#8a5f2e55 118px 121px),repeating-linear-gradient(2deg,#b98a4a1f 0 3px,transparent 3px 11px),linear-gradient(170deg,#efd9b0,#e3c590 60%,#d8b67c)}
+header,.top,.bar{color:#2a1d10}
+h1 small{color:#4a3317}
+.rank{background:#23405c;border-color:#23405c}
+.back{color:#23405c;background:#fff;border-color:#23405c}
+.boardmsg{color:#7a1a14}
+.panel{background:#fffdf7;border:4px solid #23405c}
+.lead{margin:0 0 6px;text-align:center;font-size:17px;color:#2a1d10}
+/* the menu is one big molecule: every level is an atom, every passed level adds the next stick */
+.map{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;height:560px}
+.map .sticks{position:absolute;left:0;top:0;width:100%;height:560px}
+.map .sticks line{vector-effect:non-scaling-stroke}
+.lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;box-shadow:none;border-radius:20px;padding:0 5px;height:280px;overflow:visible;text-align:center}
+.lv::before,.lv::after{display:none}
+.lv:hover,.lv:focus-visible{transform:none}
+.lv .body{order:-1;height:152px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;width:100%}
+.lv.passed .body{padding:0}
+.lv .card{display:block;background:#fffdf7;border:2px solid #23405c;border-radius:12px;padding:6px 8px 8px;width:100%}
+.lv:nth-of-type(even){margin-top:252px;height:308px}
+.lv:nth-of-type(even) .body{order:1;height:auto;justify-content:flex-start}
+.lv .tt{font-size:18px}
+.lv .dd{font-size:14px;line-height:1.35}
+.lv .bb{margin-top:3px;font-size:13.5px}
+.lv .lock{margin-top:3px;font-size:14px;line-height:1.35}
+.lv .ps{margin-top:3px}
+.lv .stub{position:relative;flex:0 0 116px;width:116px;height:116px;border-radius:50%;border:2.5px solid #14233d;padding:0;transition:transform .15s;
+ background:radial-gradient(circle at 50% 46%,transparent 58%,#0000004d 100%),radial-gradient(circle at 33% 15%,#ffffffb3 0,#ffffff00 17%),var(--b);color:var(--t);box-shadow:0 9px 10px -3px #3a240a73}
+.lv:hover .stub,.lv:focus-visible .stub{transform:scale(1.07)}
+.reduce .lv .stub{transition:none}
+.lv1{--b:#f7f7f4;--t:#1b1b1b}.lv2{--b:#c62828;--t:#fff}.lv3{--b:#2b4fb3;--t:#fff}.lv4{--b:#3a3a3a;--t:#fff}.lv5{--b:#1f7a3a;--t:#fff}.lv6{--b:#f2cf3a;--t:#1b1b1b}
+.lv.locked{background:none;cursor:not-allowed}
+.lv.locked .stub{--b:#6d655a;--t:#fff;background:radial-gradient(circle at 33% 15%,#ffffff80 0,#ffffff00 17%),#6d655a;border-style:dashed}
+.lv .punch{right:-12px;top:-8px;width:38px;height:38px}
+@media (max-width:699px),(orientation:portrait){
+ .map{display:flex;flex-direction:column;gap:20px;height:auto}.map .sticks{display:none}
+ .lv,.lv:nth-of-type(even){flex-direction:row;height:auto;margin:0;text-align:left;gap:14px;padding:0}
+ .lv .body,.lv:nth-of-type(even) .body{order:1;height:auto;align-items:stretch;justify-content:center;flex:1}
+ .lv .stub{flex:0 0 92px;width:92px;height:92px;z-index:1}.lv .punch{right:-12px;top:-12px;width:32px;height:32px}
+ .lv:not(:last-of-type)::after{display:block;content:"";left:40px;right:auto;top:calc(50% + 46px);margin:0;width:12px;height:calc(100% - 44px);min-height:30px;border-radius:0;background:none;border-left:5px dashed #6b4a22}
+ .lv.passed:not(:last-of-type)::after{background:linear-gradient(90deg,#8d98a3,#e8edf1 45%,#8d98a3);border:2px solid #14233d;border-width:0 2px}
+}
+.reduce .prof.hop,.reduce .tk.on{animation:none}
+sub,sup{line-height:0}
+.need{font-size:16px}
+.bench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.board{position:relative;border:4px solid #1f6b4a;border-radius:12px;max-width:460px;width:100%;justify-self:center;align-self:center;aspect-ratio:4/3;box-shadow:0 5px 10px #3a240a4d;
+ /* a builder's cutting mat */
+ background:linear-gradient(#1f6b4a40 1.5px,transparent 1.5px) 0 0/100px 100px,linear-gradient(90deg,#1f6b4a40 1.5px,transparent 1.5px) 0 0/100px 100px,linear-gradient(#1f6b4a1c 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,#1f6b4a1c 1px,transparent 1px) 0 0/20px 20px,#eaf5ee}
+.board svg{display:block;width:100%;height:100%}
+.board.holds{border-color:#c9a227;box-shadow:0 0 0 3px #1d6b32,0 5px 10px #3a240a4d;overflow:hidden}
+.hit{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;cursor:pointer;border-radius:50%;width:14%;aspect-ratio:1}
+.hit.b{width:11.5%;border-radius:10px}
+.hit:hover{background:#f3c63f59}
+.hit:focus-visible{outline:3px solid #000;outline-offset:0;box-shadow:0 0 0 6px #ffd54a}
+.board.shake .pic{animation:shk .5s ease-in-out}
+@keyframes shk{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.board .loose{animation:fall .6s .45s ease-in both;transform-box:fill-box;transform-origin:center}
+@keyframes fall{from{transform:translateY(0)}60%{transform:translateY(13px) rotate(7deg)}to{transform:translateY(8px) rotate(4deg)}}
+.reduce .board.shake .pic,.reduce .board .loose{animation:none}
+.board.holds .pic{animation:pulse .7s ease-out}
+@keyframes pulse{40%{transform:scale(1.04)}}
+.reduce .board.holds .pic{animation:none}
+/* the parts tray of the kit */
+.rightp{background:linear-gradient(#dde5ea,#c9d4db);border:3px solid #23405c;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 3px 8px #23405c40}
+.rightp p{margin:2px 0}
+.bt{font-weight:800;font-size:16px}
+.bn{font-size:15px}
+.prs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.slot{width:34px;height:20px;border-radius:10px;background:#8fa0ac;box-shadow:inset 0 2px 4px #14233d99}
+.slot.full{border:1.5px solid #4b3a8a;box-shadow:0 2px 2px #14233d66;background:radial-gradient(circle at 10px 8.5px,#14233d 0 3.8px,transparent 4.4px),radial-gradient(circle at 21px 8.5px,#14233d 0 3.8px,transparent 4.4px),#d9cff5}
+.modes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.modes .btn{flex:1;min-height:40px;padding:4px 8px;font-size:15px;white-space:nowrap}
+.modes .btn[aria-pressed=true]{background:var(--navy);color:#fff}
+.linkb{font:inherit;font-size:15px;color:#14304a;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:32px;align-self:flex-start;padding:2px 0}
+.shp td:last-child{white-space:nowrap}
+.known{margin:4px 0;padding-left:20px;font-size:16px}
+.model{background:#fffdf7;border-radius:10px}
+.model svg{display:block;width:100%;max-height:180px}
+.mcap{font-size:15px;text-align:center}
+.ask{font-size:18px;margin:8px 0 2px}
+.opts .btn{min-width:90px}
+.sidebtns{display:flex;gap:6px;margin:0 0 8px}
+.sidebtns .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px;border-color:#23405c}
+.sidebtns .btn[aria-pressed=true]{background:#23405c;color:#fff}
+.side .kc{margin:0 auto}
+@media (max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#2a1d10}
+body.fit .fitbtn{border-color:#23405c;color:#23405c}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .lead{margin:0 0 4px}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 330px;gap:12px}
+/* a tall window: the notebook goes under the board */
+@media (orientation:portrait){body.fitted .lay{grid-template-columns:minmax(0,1fr)}}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 2px;font-size:17px;line-height:1.35}
+body.fitted .need{margin:0 0 4px}
+body.fitted .ask{margin:5px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .board{max-width:440px}
+body.fitted .note table{font-size:14px}
+body.fitted .note th,body.fitted .note td{padding:1px 5px}
+body.fitted .note .shp{font-size:13px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+ <radialGradient id="shine" cx=".28" cy=".16" r=".2"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shade" cx=".5" cy=".45" r=".56"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient></defs></svg>
+<main class="wrap" id="app">
+<header>
+ <h1>Molecule Builder<small>Count the electrons. Build the molecule. Find its shape.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Game settings">
+ <label><input type="checkbox" id="snd" checked> Sound</label>
+ <label><input type="checkbox" id="rm"> Reduce motion</label>
+</div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Menu: choose a level</h2>
+ <details class="how panel">
+  <summary>How to play</summary>
+  <p>Each order gives you a formula. Build the molecule so that it holds together, and find its shape.</p>
+  <ul>
+   <li><b>Count first:</b> add up the valence electrons of all the atoms.</li>
+   <li><b>Build:</b> press a dashed line to make a bond. Press an atom to give it a lone pair. Each press uses one pair (2 electrons) from the electron box.</li>
+   <li>A wrong pair? Press <b>Take back</b>, then press the bond or the atom.</li>
+   <li>Press <b>Shake test</b>. The molecule holds only if every atom has 8 electrons (H: 2). Atoms with a wrong count come loose.</li>
+   <li><b>Shape:</b> count the groups around the center atom. Then choose the shape and the angle.</li>
+   <li>An order with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+  </ul>
+  <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them. On the board, the plus and minus keys add a pair or take it back.</p>
+ </details>
+ <p class="lead">Each level is an atom. <b>Pass a level to add its stick.</b> Join all six atoms to finish the molecule.</p>
+ <div class="map" id="map"></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Start over (erase my stars and passes on this computer)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Menu</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="The professor, dressed as a builder, smiles"></svg>
+    <div class="bubble" id="bubble"><span class="sr">The builder says: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <div class="side">
+    <div class="sidebtns" id="sideBtns" role="group" aria-label="Show next to the order"><button type="button" class="btn" id="sbN">Notebook</button><button type="button" class="btn" id="sbC">Calculator</button></div>
+    <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+    <div id="calcHost"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'mbl_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+/*END-FIT-JS*/</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(') { if (x[i] === '(') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212'); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'minus ') + (p[1] == null ? '' : ' times 10 to the ' + String(p[1]).replace('-', 'minus ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' times ', '/': ' divided by ', '+': ' plus ', '-': ' minus ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-]/g, function (m, e, p, at) {
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' times 10 to the ' : ' to the power ') + k.replace('-', 'minus ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Clear'], ['\u232B', 'B', 'op', 'Delete the last one'], ['(', '(', 'op', 'open parenthesis'], [')', ')', 'op', 'close parenthesis'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'divided by'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'times'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'minus'], ['0', '0'], ['.', '.', '', 'point'], ['x<sup>y</sup>', '^', 'op', 'xy key: x to the power y'], ['+', '+', 'op', 'plus'],
+    ['EE', 'E', 'op', 'EE, times 10 to the power'], ['=', '=', 'eq', 'equals']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Calculator');
+    box.innerHTML = '<h3>Calculator</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      KEYS.map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Put the result in the answer box</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x) : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true) : 'empty') : 'equals ' + resSay(done));
+    }
+    function equals() {
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Not finished yet'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'Cannot divide by zero' : 'No answer'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(round3(v)); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, -1);
+      else if (x.length >= 60) { draw('The line is full'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '' }[e.key]; if (k == null) k = e.key;
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* typed answers: 107, 1.07e2, 1.07 x 10^2, 1.07×10^-5, 1,070 */
+const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+function parseAns(s){
+ s=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>'^'+SUPD[c]).replace(/\^\^/g,'').replace(/\^(-?)\^/g,'^$1');
+ s=s.replace(/\s+/g,'').replace(/,/g,'').replace(/−/g,'-');
+ s=s.replace(/^(.*?)[×xX*·]10\^?\(?(-?\d+)\)?$/,'$1e$2').replace(/^10\^\(?(-?\d+)\)?$/,'1e$1');
+ s=s.replace(/[A-Za-zµ°]+$/,'');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s))return NaN;return Number(s);
+}
+/* ---------- atoms and molecules ---------- */
+const VE={H:1,C:4,Si:4,N:5,P:5,O:6,S:6,F:7,Cl:7,Br:7};          /* valence electrons = A-group number */
+const EN={H:2.20,C:2.55,Si:1.90,N:3.04,P:2.19,O:3.44,S:2.58,F:3.98,Cl:3.16,Br:2.96};   /* Pauling scale */
+const EL={H:'hydrogen',C:'carbon',Si:'silicon',N:'nitrogen',P:'phosphorus',O:'oxygen',S:'sulfur',F:'fluorine',Cl:'chlorine',Br:'bromine'};
+/* formula, name, charge, layout, atoms, bond orders, one sentence.
+   layout c: the first atom is the center, one bond to each other atom. d: two atoms. cc: two centers (first bond), then the outer atoms, half on each. */
+const MOL=[
+ ['H2O','water',0,'c','O H H','1 1','Water covers most of Earth.'],
+ ['NH3','ammonia',0,'c','N H H H','1 1 1','Most ammonia is used to make fertilizer.'],
+ ['CH4','methane',0,'c','C H H H H','1 1 1 1','Methane is the main part of natural gas.'],
+ ['HCl','hydrogen chloride',0,'d','H Cl','1','In water it makes hydrochloric acid.'],
+ ['HF','hydrogen fluoride',0,'d','H F','1','In water it makes hydrofluoric acid.'],
+ ['Cl2','chlorine',0,'d','Cl Cl','1','Chlorine is used to make water safe to drink.'],
+ ['F2','fluorine',0,'d','F F','1','Fluorine is one of the most reactive elements.'],
+ ['CF4','carbon tetrafluoride',0,'c','C F F F F','1 1 1 1',''],
+ ['CCl4','carbon tetrachloride',0,'c','C Cl Cl Cl Cl','1 1 1 1','It was once used in fire extinguishers. It is toxic.'],
+ ['CBr4','carbon tetrabromide',0,'c','C Br Br Br Br','1 1 1 1',''],
+ ['CHCl3','chloroform',0,'c','C H Cl Cl Cl','1 1 1 1','Doctors once used chloroform to put patients to sleep.'],
+ ['CH2Cl2','dichloromethane',0,'c','C H Cl H Cl','1 1 1 1','It is a solvent: it dissolves many other substances.'],
+ ['CH3Cl','chloromethane',0,'c','C Cl H H H','1 1 1 1',''],
+ ['SiH4','silane',0,'c','Si H H H H','1 1 1 1','Silane is used to make silicon for electronics.'],
+ ['SiCl4','silicon tetrachloride',0,'c','Si Cl Cl Cl Cl','1 1 1 1',''],
+ ['NF3','nitrogen trifluoride',0,'c','N F F F','1 1 1',''],
+ ['NCl3','nitrogen trichloride',0,'c','N Cl Cl Cl','1 1 1',''],
+ ['PCl3','phosphorus trichloride',0,'c','P Cl Cl Cl','1 1 1','It is used to make other chemicals.'],
+ ['PBr3','phosphorus tribromide',0,'c','P Br Br Br','1 1 1',''],
+ ['PH3','phosphine',0,'c','P H H H','1 1 1',''],
+ ['H2S','hydrogen sulfide',0,'c','S H H','1 1','It smells like rotten eggs.'],
+ ['SCl2','sulfur dichloride',0,'c','S Cl Cl','1 1',''],
+ ['OF2','oxygen difluoride',0,'c','O F F','1 1',''],
+ ['C2H6','ethane',0,'cc','C C H H H H H H','1 1 1 1 1 1 1','Ethane is a part of natural gas.'],
+ ['H2O2','hydrogen peroxide',0,'cc','O O H H','1 1 1','A weak solution of it is sold in drugstores.'],
+ ['N2H4','hydrazine',0,'cc','N N H H H H','1 1 1 1 1','Hydrazine is used as a rocket fuel.'],
+ ['CO2','carbon dioxide',0,'c','C O O','2 2','You breathe it out.'],
+ ['CS2','carbon disulfide',0,'c','C S S','2 2',''],
+ ['HCN','hydrogen cyanide',0,'c','C H N','1 3','It is a very poisonous gas.'],
+ ['CH2O','formaldehyde',0,'c','C O H H','2 1 1','A solution of it was long used to preserve samples in biology labs.'],
+ ['COCl2','phosgene',0,'c','C O Cl Cl','2 1 1','It is a very poisonous gas.'],
+ ['SO2','sulfur dioxide',0,'c','S O O','2 1','It forms when sulfur burns.'],
+ ['SO3','sulfur trioxide',0,'c','S O O O','2 1 1','It is used to make sulfuric acid.'],
+ ['O3','ozone',0,'c','O O O','2 1','Ozone high in the air protects us from ultraviolet light.'],
+ ['NOCl','nitrosyl chloride',0,'c','N O Cl','2 1',''],
+ ['N2','nitrogen',0,'d','N N','3','About 78% of dry air is nitrogen.'],
+ ['O2','oxygen',0,'d','O O','2','About 21% of dry air is oxygen.'],
+ ['CO','carbon monoxide',0,'d','C O','3','It is a poisonous gas with no smell.'],
+ ['C2H4','ethylene',0,'cc','C C H H H H','2 1 1 1 1','Ethylene helps fruit ripen.'],
+ ['C2H2','acetylene',0,'cc','C C H H','3 1 1','Welders burn acetylene.'],
+ ['NH4','ammonium ion',1,'c','N H H H H','1 1 1 1','It is found in many fertilizers.'],
+ ['H3O','hydronium ion',1,'c','O H H H','1 1 1','Acids make it in water.'],
+ ['OH','hydroxide ion',-1,'d','O H','1','Many bases make it in water.'],
+ ['CN','cyanide ion',-1,'d','C N','3','It is very poisonous.'],
+ ['ClO','hypochlorite ion',-1,'d','Cl O','1','It is the ion in household bleach.'],
+ ['ClO2','chlorite ion',-1,'c','Cl O O','1 1',''],
+ ['ClO3','chlorate ion',-1,'c','Cl O O O','1 1 1',''],
+ ['NO2','nitrite ion',-1,'c','N O O','2 1','It is used to cure meats like bacon.'],
+ ['NO3','nitrate ion',-1,'c','N O O O','2 1 1','It is found in many fertilizers.'],
+ ['CO3','carbonate ion',-2,'c','C O O O','2 1 1','It is in chalk and seashells.'],
+ ['SO3','sulfite ion',-2,'c','S O O O','1 1 1','']
+].map(r=>{
+ const m={f:r[0],name:r[1],ch:r[2],lay:r[3],a:r[4].split(' '),o:r[5].split(' ').map(Number),use:r[6]},n=m.a.length;
+ m.b=[];if(m.lay==='c')for(let i=1;i<n;i++)m.b.push([0,i]);
+ else{m.b.push([0,1]);if(m.lay==='cc'){const k=(n-2)/2;for(let i=0;i<n-2;i++)m.b.push([i<k?0:1,i+2]);}}
+ m.tot=m.a.reduce((s,e)=>s+VE[e],0)-m.ch;
+ m.lp=m.a.map((e,i)=>((e==='H'?2:8)-2*m.b.reduce((s,b,k)=>s+(b[0]===i||b[1]===i?m.o[k]:0),0))/2);
+ m.h=r[0].replace(/(\d+)/g,'<sub>$1</sub>')+(m.ch?'<sup>'+(Math.abs(m.ch)>1?Math.abs(m.ch):'')+(m.ch>0?'+':'−')+'</sup>':'');
+ m.multi=m.o.some(x=>x>1);
+ if(m.lay==='c'){m.nb=n-1;m.nl=m.lp[0];m.key=(m.nb+m.nl)+''+m.nl;}
+ m.same=m.lay==='c'&&m.a.every(e=>e===m.a[0]);      /* ozone: there is no center to choose */
+ return m;
+});
+const SHAPE={'20':['linear','180°'],'30':['trigonal planar','120°'],'31':['bent','less than 120°'],'40':['tetrahedral','109.5°'],'41':['trigonal pyramidal','less than 109.5°'],'42':['bent','less than 109.5°']};
+const SHAPES=['linear','bent','trigonal planar','trigonal pyramidal','tetrahedral'],ANGLES=['180°','120°','less than 120°','109.5°','less than 109.5°'];
+const BW=['no bond','single bond','double bond','triple bond'];
+
+/* ---------- pictures (letters on every atom, so color is never the only clue) ---------- */
+const ACOL={H:['#ffffff','#1b1b1b'],O:['#c62828','#ffffff'],N:['#2b4fb3','#ffffff'],C:['#3a3a3a','#ffffff'],Cl:['#1f7a3a','#ffffff'],S:['#f2cf3a','#1b1b1b'],
+ F:['#bfe8a8','#1b1b1b'],Br:['#8a2b1c','#ffffff'],P:['#f0a04b','#1b1b1b'],Si:['#d8c7a3','#1b1b1b']};
+const D=Math.PI/180;
+/* flat positions on the board (400 x 300) */
+function layout(m){
+ if(m.lay==='d')return [[150,150],[250,150]];
+ if(m.lay==='c'){const n=m.a.length-1,at=[[200,50],[100,150],[300,150],[200,250]];return [[200,150]].concat(n===2?[at[1],at[2]]:at.slice(0,n));}
+ const k=(m.a.length-2)/2,L=k===1?[[50,150]]:k===2?(m.o[0]===2?[[100,66],[100,234]]:[[50,150],[150,50]]):[[150,50],[50,150],[150,250]];
+ return [[150,150],[250,150]].concat(L,L.map(p=>[400-p[0],p[1]]));
+}
+/* where the lone pairs of an atom go: free sides first */
+function pairDirs(angs,n){
+ const gap=(x,y)=>{const d=Math.abs(x-y)%360;return Math.min(d,360-d);},min=a=>angs.length?Math.min(...angs.map(b=>gap(a,b))):180;
+ let c=[0,90,180,270].filter(a=>min(a)>=44);
+ if(n===1)c.sort((x,y)=>min(y)-min(x));else if(n===2&&angs.length===1)c.sort((x,y)=>Math.abs(min(x)-90)-Math.abs(min(y)-90));
+ return c.concat([45,135,225,315].sort((x,y)=>min(y)-min(x)),[0,90,180,270].filter(a=>!c.includes(a))).slice(0,n);
+}
+function ball(x,y,e,r,o){
+ const c=ACOL[e],sub=o&&o.sub;
+ return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c[0]}" stroke="#14233d" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="${r-1}" fill="url(#shade)"/><circle cx="${x}" cy="${y}" r="${r-1}" fill="url(#shine)"/><text x="${x}" y="${y+(sub?1:r*.32)}" text-anchor="middle" font-size="${r*.86}" font-weight="800" fill="${c[1]}">${e}</text>`+
+  (sub?`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="12" font-weight="700" fill="${c[1]}">${sub}</text>`:'');
+}
+function lines(x1,y1,x2,y2,n,w,g){   /* n parallel sticks, solid, so a double bond never looks like a triple bond */
+ const L=Math.hypot(x2-x1,y2-y1),px=-(y2-y1)/L,py=(x2-x1)/L;let s='';
+ for(let i=0;i<n;i++){const k=(i-(n-1)/2)*g,at=`x1="${(x1+px*k).toFixed(1)}" y1="${(y1+py*k).toFixed(1)}" x2="${(x2+px*k).toFixed(1)}" y2="${(y2+py*k).toFixed(1)}"`;
+  s+=`<line ${at} stroke="#2c3a49" stroke-width="${w}"/>`;}return s;
+}
+function eOn(m,st,i){return 2*st.lp[i]+2*m.b.reduce((s,b,k)=>s+(b[0]===i||b[1]===i?st.o[k]:0),0);}
+/* the flat Lewis structure. opt: cnt = show "6 of 8" on each atom, loose = list of atoms that fell off */
+function boardSVG(m,st,opt){
+ const P=layout(m),lo=opt&&opt.loose||[];let s='<svg viewBox="0 0 400 300" aria-hidden="true" font-family="Segoe UI,Arial,sans-serif">';
+ m.b.forEach((b,k)=>{const p=P[b[0]],q=P[b[1]];s+=st.o[k]?lines(p[0],p[1],q[0],q[1],st.o[k],5.5,12):`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#4a6658" stroke-width="3" stroke-dasharray="4 6"/>`;});
+ m.a.forEach((e,i)=>{
+  const [x,y]=P[i],angs=m.b.filter(b=>b[0]===i||b[1]===i).map(b=>{const q=P[b[0]===i?b[1]:b[0]];return (Math.atan2(q[1]-y,q[0]-x)/D+360)%360;});
+  let g='',pd='';const bl=ball(x,y,e,24,opt&&opt.cnt?{sub:eOn(m,st,i)+'/'+(e==='H'?2:8)}:null);
+  pairDirs(angs,st.lp[i]).forEach(a=>{const cx=x+33*Math.cos(a*D),cy=y+33*Math.sin(a*D),dx=-6*Math.sin(a*D),dy=6*Math.cos(a*D);
+   pd+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="16" ry="11" transform="rotate(${a} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="#d9cff5" stroke="#4b3a8a" stroke-width="1.6"/>`;   /* a lone-pair paddle */
+   g+=`<circle cx="${(cx+dx).toFixed(1)}" cy="${(cy+dy).toFixed(1)}" r="3.6" fill="#14233d"/><circle cx="${(cx-dx).toFixed(1)}" cy="${(cy-dy).toFixed(1)}" r="3.6" fill="#14233d"/>`;});
+  g=pd+bl+g;
+  if(lo.includes(i))g+=`<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="#8a1426" stroke-width="3" stroke-dasharray="7 5"/>`;
+  s+=`<g${lo.includes(i)?' class="loose"':''}>${g}</g>`;});
+ if(m.ch)s+='<path d="M22 6 H8 V294 H22 M372 6 H386 V294 H372" fill="none" stroke="#14233d" stroke-width="2.5"/><text x="366" y="24" text-anchor="end" font-size="22" font-weight="800" fill="#14233d">'+chTxt(m)+'</text>';
+ return s+'</svg>';
+}
+function chTxt(m){return (Math.abs(m.ch)>1?Math.abs(m.ch):'')+(m.ch>0?'+':'−');}
+/* the atoms before they are joined */
+function pileSVG(m){
+ const n=m.a.length,per=n>5?4:n,rows=Math.ceil(n/per);let s='<svg viewBox="0 0 400 300" aria-hidden="true" font-family="Segoe UI,Arial,sans-serif">';
+ m.a.slice().sort((a,b)=>m.f.indexOf(a)-m.f.indexOf(b)).forEach((e,i)=>{const r=Math.floor(i/per),k=r<rows-1?per:n-per*(rows-1);s+=ball(200+((i%per)-(k-1)/2)*76,150+(r-(rows-1)/2)*80,e,28);});
+ return s+'</svg>';
+}
+/* the 3-D model. Directions in degrees, counterclockwise from the right; w = wedge (toward you), d = dashes (away) */
+const DIR={'20':['180','0'],'30':['90','210','330'],'31':['211','329'],'40':['90','210','305w','345d'],'41':['205','262w','322d'],'42':['218','322']};
+const LPD={'31':[90],'41':[90],'42':[62,118]};
+function modelSVG(m){
+ const cx=120,cy=m.key==='20'?90:m.nl?86:96,B=64;let back='',mid='',fr='',at='';
+ let s='<svg viewBox="0 0 240 180" aria-hidden="true" font-family="Segoe UI,Arial,sans-serif">';
+ (LPD[m.key]||[]).forEach(a=>{const c=Math.cos(a*D),n=-Math.sin(a*D),x=cx+38*c,y=cy+38*n;
+  back+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="24" ry="14" transform="rotate(${-a} ${x.toFixed(1)} ${y.toFixed(1)})" fill="#d9cff5" stroke="#4b3a8a" stroke-width="1.5"/>`;
+  [1,-1].forEach(k=>{back+=`<circle cx="${(cx+44*c-k*5*n).toFixed(1)}" cy="${(cy+44*n+k*5*c).toFixed(1)}" r="3.2" fill="#14233d"/>`;});});
+ DIR[m.key].forEach((d,i)=>{const a=parseFloat(d),k=d.slice(-1),c=Math.cos(a*D),n=-Math.sin(a*D),x=cx+B*c,y=cy+B*n,e=m.a[i+1],px=-n,py=c;
+  if(k==='w')fr+=`<path d="M${cx} ${cy} L${(x+px*8).toFixed(1)} ${(y+py*8).toFixed(1)} L${(x-px*8).toFixed(1)} ${(y-py*8).toFixed(1)}Z" fill="#14233d"/>`;
+  else if(k==='d')for(let t=22;t<B-8;t+=6){const w=1.5+6*t/B;back+=`<line x1="${(cx+c*t+px*w).toFixed(1)}" y1="${(cy+n*t+py*w).toFixed(1)}" x2="${(cx+c*t-px*w).toFixed(1)}" y2="${(cy+n*t-py*w).toFixed(1)}" stroke="#14233d" stroke-width="2.4"/>`;}
+  else mid+=lines(cx,cy,x,y,m.o[i],4.6,9);
+  at+=ball(+x.toFixed(1),+y.toFixed(1),e,e==='H'?13:17);});
+ return s+back+mid+fr+ball(cx,cy,m.a[0],20)+at+'</svg>';
+}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+/* a Lewis structure in words (for screen readers and for "Work it out") */
+function describe(m,st){
+ const b={},l={},js=[];m.b.forEach((x,k)=>{const t=`${m.a[x[0]]}–${m.a[x[1]]} ${BW[st.o[k]]}`;b[t]=(b[t]||0)+1;});
+ Object.keys(b).forEach(t=>js.push(b[t]===1?'one '+t:b[t]+' '+t.replace(/bond$/,'bonds')));
+ m.a.forEach((e,i)=>{if(st.lp[i]){const t=plural(st.lp[i],'lone pair')+' on '+(m.lay==='c'&&i===0&&m.a.indexOf(e,1)>0?'the center '+e:e);l[t]=(l[t]||0)+1;}});
+ Object.keys(l).forEach(t=>js.push(l[t]===1?t:t.replace(' on ',' on each of '+l[t]+' ')+' atoms'));
+ return js.join('; ');
+}
+
+/* ---------- notebooks ---------- */
+const GROUPS=`<table class="grp"><caption>Elements by group</caption><thead><tr><th scope="col">1A</th><th scope="col">4A</th><th scope="col">5A</th><th scope="col">6A</th><th scope="col">7A</th></tr></thead><tbody>
+ <tr><td>H</td><td>C, Si</td><td>N, P</td><td>O, S</td><td>F, Cl, Br</td></tr></tbody></table>
+ <p>The A-group number = the number of valence electrons of one atom.</p>`;
+const NOTES={
+1:`<h3 id="nbH">Builder’s notebook</h3>${GROUPS}
+ <p><b>Example, H<sub>2</sub>O:</b> 2 × 1 + 6 = 8 valence electrons.</p>
+ <p><b>Center atom:</b> the least electronegative atom (the smallest number). <b>H is never in the center:</b> it makes only one bond.</p>`,
+2:`<h3 id="nbH">Builder’s notebook</h3>
+ <ol><li>Count all the valence electrons.</li><li>Join the atoms with single bonds. Each bond uses 2 electrons.</li><li>Give the outer atoms lone pairs until each has 8 (H: only 2).</li><li>Put what is left on the center atom.</li></ol>
+ <p><b>How to count for one atom:</b> a lone pair = 2, and every bond = 2.</p>${GROUPS}`,
+3:`<h3 id="nbH">Builder’s notebook</h3>
+ <ol><li>Count. Join the atoms with single bonds.</li><li>Fill the outer atoms first.</li><li>Center short of 8 and the box is empty? Take a lone pair back from an <b>outer</b> atom. Make it one more bond.</li></ol>
+ <p>Double bond = 4 electrons. Triple bond = 6.</p>
+ <p>F, Cl, and Br on the outside make only one bond.</p>${GROUPS}`,
+4:`<h3 id="nbH">Builder’s notebook</h3>
+ <p>Look at the <b>center</b> atom. Each bond (single, double, or triple) = 1 group. Each lone pair = 1 group.</p>
+ <table class="shp"><caption>Groups, shape, and angle</caption><thead><tr><th scope="col">Groups</th><th scope="col">Lone pairs</th><th scope="col">Shape</th><th scope="col">Angle</th></tr></thead><tbody>
+ <tr><td>2</td><td>0</td><td>linear</td><td>180°</td></tr><tr><td>3</td><td>0</td><td>trigonal planar</td><td>120°</td></tr><tr><td>3</td><td>1</td><td>bent</td><td>less than 120°</td></tr>
+ <tr><td>4</td><td>0</td><td>tetrahedral</td><td>109.5°</td></tr><tr><td>4</td><td>1</td><td>trigonal pyramidal</td><td>less than 109.5°</td></tr><tr><td>4</td><td>2</td><td>bent</td><td>less than 109.5°</td></tr></tbody></table>
+ <p>A lone pair pushes harder than a bond, so the angle gets smaller.</p>`,
+5:`<h3 id="nbH">Builder’s notebook</h3>
+ <p>An ion has a charge. The charge changes the count:</p>
+ <ul><li><b>Negative ion:</b> add electrons. 1− adds 1. 2− adds 2.</li><li><b>Positive ion:</b> take electrons away. 1+ takes away 1.</li></ul>
+ <p><b>Example, OH<sup>−</sup>:</b> 6 (O) + 1 (H) + 1 (charge) = 8</p>
+ <p>Then build as before. The ion goes in brackets with its charge.</p>${GROUPS}`,
+6:`<h3 id="nbH">Builder’s notebook</h3>
+ <ol><li>Count. Remember the charge of an ion.</li><li>Least electronegative atom in the center, never H.</li><li>Single bonds, then outer atoms, then the center.</li><li>Center short of 8? Make a double or triple bond.</li><li>Count the groups on the center. Choose the shape and the angle.</li></ol>${GROUPS}`
+};
+const LEVELS=[
+ {n:1,name:'Count the Parts',desc:'Count the valence electrons. Choose the center atom.',trips:8,pass:6},
+ {n:2,name:'Single Bonds',desc:'Build with single bonds and lone pairs.',trips:8,pass:6},
+ {n:3,name:'Double and Triple',desc:'Some molecules need a double or triple bond.',trips:8,pass:6},
+ {n:4,name:'Shape Shop',desc:'Count the groups. Choose the shape and the angle.',trips:8,pass:6},
+ {n:5,name:'Charged Builds',desc:'Build ions. The charge changes the count.',trips:8,pass:6},
+ {n:6,name:'Master Builder Challenge',desc:'From the formula to the shape. No hints on the board.',trips:5,pass:4}
+];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a builder ---------- */
+const PROF='The professor, dressed as a builder in a yellow hard hat and an orange vest,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood){
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ $('prof').innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#2c5fa3"/>
+  <path d="M22 130 Q22 102 38 95 L46 130Z M82 130 Q82 102 66 95 L58 130Z" fill="#e8741c" stroke="#8a3f08" stroke-width="1.5"/>
+  <path d="M25 114 L42 111 M79 114 L62 111" stroke="#fff3a8" stroke-width="5"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M28 33 Q26 4 52 4 Q78 4 76 33Z" fill="#f6c828" stroke="#8a6a08" stroke-width="1.5"/>
+  <path d="M46 5 Q45 16 46 31 H58 Q59 16 58 5Z" fill="#ffdf66" stroke="#8a6a08" stroke-width="1.2"/>
+  <path d="M20 33 Q52 24 84 33 Q86 40 80 39 Q52 32 24 39 Q18 40 20 33Z" fill="#f6c828" stroke="#8a6a08" stroke-width="1.5"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' smiles broadly':mood==='think'?' looks thoughtful':' smiles'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/mbl_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','holds1','holds2','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','fell1','fell2','why_count','why_charge','why_center','why_octet','why_multi','why_group','why_shape','why_angle','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1']);
+const TEXT={open1:"Welcome to my workshop!",open2:"Hard hats on! We have molecules to build.",open3:"Welcome back, builder! The orders are waiting.",
+ lv1:"Level one. Count the valence electrons. Then choose the center atom.",lv2:"Level two. Build with single bonds and lone pairs.",lv3:"Level three. Some molecules need a double or triple bond.",
+ lv4:"Level four. Count the groups. Then find the shape.",lv5:"Level five. These are ions. The charge changes the count.",lv6:"Level six. The master builder challenge. Build it from the start.",
+ trip1:"New order! Read the formula first.",trip2:"Next order. Count before you build.",trip3:"Here comes another one. Count every atom.",
+ step1:"Right! Next question.",step2:"Yes! Keep building.",step3:"Good. Go on.",
+ holds1:"It holds! Strong work.",holds2:"The shake test is passed!",
+ right1:"Order finished! A gold star for you!",right2:"Beautiful work! No mistakes.",right3:"Perfect build!",right4:"That is how a builder thinks!",
+ second1:"The order is done. Mistakes are how builders learn.",second2:"We got there! Try for a gold star next time.",
+ streak3:"Three gold stars in a row!",streak5:"Five in a row! You run this workshop!",
+ wrong1:"Not quite. Look again.",wrong2:"Hmm. Let's check the plan.",wrong3:"Not yet. Try once more.",
+ fell1:"Oh no, it came apart! Let's fix it.",fell2:"Some atoms are loose. Look at the red rings.",
+ why_count:"Use the group number of each atom. Count every atom.",why_charge:"Do not forget the charge. Negative adds electrons. Positive takes them away.",
+ why_center:"The least electronegative atom goes in the center. Never hydrogen.",why_octet:"Every atom needs eight electrons. Hydrogen needs only two.",
+ why_multi:"Move a lone pair from an outer atom into the bond.",why_group:"Each bond is one group. Each lone pair is one group.",
+ why_shape:"Count the groups. Then count how many are lone pairs.",why_angle:"A lone pair pushes harder, so the angle gets smaller.",together:"Let's look at it together.",
+ passed:"Level passed! Well done, builder.",allopen:"You passed levels one to five! The master builder challenge is open!",notyet:"Good practice! Play again. The orders change every time.",
+ perfect:"Every order perfect!",ecdone:"Challenge complete!",ecmiss:"So close! Try the challenge again.",promo1:"Promoted! You have a new rank."};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],holds:['holds1','holds2'],fell:['fell1','fell2'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'mbl_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the professor's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed|holds)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('mbl_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('mbl_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Helper'],[10,'Apprentice'],[25,'Builder'],[40,'Master Builder']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} star${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
+const SALT=(function(){const s='UgtQCwIAAVMOXlMPAAUGU1cLBwZSAAsC',k='a8c3688d78d7921a';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc,.hit,.modes,.linkb'))return;   /* calculator keys and pairs on the board are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+const PUNCH=`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+function drawMap(){
+ const m=$('map');const left=toPass(),Y=[218,312];
+ /* the sticks between the six atoms; a stick is solid when the level before it is passed */
+ m.innerHTML='<svg class="sticks" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true">'+[1,2,3,4,5].map(i=>{const a=`x1="${i*100-50}" y1="${Y[(i-1)%2]}" x2="${i*100+50}" y2="${Y[i%2]}"`;
+  return passed(i)?`<line ${a} stroke="#14233d" stroke-width="20"/><line ${a} stroke="#b9c4cd" stroke-width="13"/><line ${a} stroke="#eef2f5" stroke-width="4"/>`:`<line ${a} stroke="#6b4a22" stroke-width="6" stroke-dasharray="4 11" stroke-linecap="round"/>`;}).join('')+'</svg>';
+ LEVELS.forEach(L=>{
+  const b=el('button','lv lv'+L.n);b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b>${done?PUNCH:''}</span><span class="body"><span class="card"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Best: ${best} of ${L.trips} stars</span>`:'')+st+
+   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 4, gold 5 stars</span>':'')+'</span></span>';
+  if(done)b.classList.add('passed');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Stars and passes erased. Level 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- orders ---------- */
+let G=null,timerId=null;
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}
+function counts(m){const c={};m.a.forEach(e=>{c[e]=(c[e]||0)+1;});return Object.keys(c).sort((a,b)=>m.f.indexOf(a)-m.f.indexOf(b)).map(e=>[e,c[e]]);}
+function countLine(m){return counts(m).map(([e,n])=>`${n>1?n+' '+e+' × ':e+' '}${VE[e]}`).join(' + ')+(m.ch?` ${m.ch<0?'+':'−'} ${Math.abs(m.ch)} (charge)`:'')+` = ${m.tot}`;}
+/* 4 answer choices: the right one + typical mistakes, smallest first */
+function numOpts(ans,wrong){
+ const o=[ans];wrong.forEach(x=>{if(o.length<4&&x>0&&!o.includes(x))o.push(x);});
+ return o.sort((a,b)=>a-b).map(x=>({h:String(x),ok:x===ans}));
+}
+function countStep(m,typ){
+ const once=counts(m).reduce((s,x)=>s+VE[x[0]],0),neutral=m.tot+m.ch,s={id:'count',ans:m.tot,unit:'electrons',q:`How many <b>valence electrons</b> does ${m.h} have in all?`,
+  tip:`Find the group of each element in the notebook. Count every atom, not only every element.${m.ch?` Then use the charge: ${m.ch<0?`${chTxt(m)} means ${plural(-m.ch,'extra electron')}`:`${chTxt(m)} means ${plural(m.ch,'electron')} fewer`}.`:''}`,
+  work:()=>countLine(m),right:()=>`${m.h} has ${m.tot} valence electrons, or ${m.tot/2} pairs.`,voice:m.ch?'why_charge':'why_count'};
+ if(typ)s.kind='type';else{s.kind='pick';s.opts=numOpts(m.tot,(m.ch?[neutral,neutral+m.ch]:[]).concat([once,m.tot+2,m.tot-2,m.tot+4,m.tot+6]));}
+ return s;
+}
+function centerStep(m){
+ const els=counts(m).map(x=>x[0]),c=m.a[0],o=shuffle(els).map(e=>({h:`${e} (${EL[e]})`,ok:e===c}));
+ o.push({h:'any atom: it does not matter',ok:false});
+ return {kind:'pick',id:'center',q:'Which atom goes in the <b>center</b>?',info:'Electronegativity: '+els.map(e=>`${e} ${EN[e].toFixed(2)}`).join(', '),opts:o,
+  tip:'Choose the least electronegative atom (the smallest number), but never H. H makes only one bond.',
+  work:()=>els.includes('H')?`H is never in the center${els.length===2?`, so ${c} is`:`. Of the others, ${c} has the smallest number`}`:`${c} has the smallest number: ${EN[c].toFixed(2)}`,
+  right:()=>`${c} goes in the center.`,voice:'why_center'};
+}
+function buildStep(m){
+ const nb=m.b.length,hasH=m.a.includes('H');
+ return {kind:'build',id:'build',q:`Build ${m.h}. Put all ${m.tot} electrons on the board.`,
+  tip:'Each atom needs 8 electrons'+(hasH?' (H needs only 2)':'')+'. Every bond counts for both of its atoms.',
+  work:()=>`The finished structure has: ${describe(m,m)}`,
+  right:()=>`It holds! Every atom has 8 electrons${hasH?' (H has 2)':''}.`,voice:m.multi?'why_multi':'why_octet'};
+}
+function grpTxt(m){return `${plural(m.nb,'bonded atom')} + ${plural(m.nl,'lone pair')} = ${m.nb+m.nl} groups`;}
+function groupStep(m){return {kind:'pick',id:'grp',q:`How many <b>electron groups</b> are around the center ${m.a[0]}?`,opts:numOpts(m.nb+m.nl,[m.nb,m.o.reduce((a,b)=>a+b,0)+m.nl,2,3,4,5]),
+ tip:'Look only at the center atom. Count each bond as 1 group, also a double or triple bond. Count each lone pair as 1 group.',work:()=>grpTxt(m),right:()=>grpTxt(m)+'.',voice:'why_group'};}
+function shapeStep(m){const s=SHAPE[m.key][0];return {kind:'pick',id:'shape',q:`What is the <b>shape</b> of ${m.h}?`,opts:SHAPES.map(x=>({h:x,ok:x===s})),
+ tip:`Count the groups on the center ${m.a[0]}. Then ask: how many of them are lone pairs?`,work:()=>`${grpTxt(m)}. With ${m.nl?plural(m.nl,'lone pair'):'no lone pairs'}, the shape is ${s}`,
+ right:()=>`${m.nb+m.nl} groups, ${m.nl?plural(m.nl,'lone pair'):'no lone pairs'}: <b>${s}</b>.`,voice:'why_shape'};}
+function angleStep(m){const a=SHAPE[m.key][1];return {kind:'pick',id:'angle',q:'What is the <b>bond angle</b>?',opts:ANGLES.map(x=>({h:x,ok:x===a})),
+ tip:'2 groups start from 180°, 3 groups from 120°, and 4 groups from 109.5°. A lone pair on the center makes the angle smaller.',work:()=>`${m.nb+m.nl} groups and ${m.nl?plural(m.nl,'lone pair'):'no lone pairs'}: ${a}`,
+ right:()=>`The bond angle is <b>${a}</b>.`,voice:'why_angle'};}
+function makeOrder(lv,m){
+ const T={lv,m,si:0,ticket:true,done:false,st:{o:m.b.map(()=>0),lp:m.a.map(()=>0)},loose:[],built:lv===4,mode:1};
+ if(lv===4)T.st={o:m.o.slice(),lp:m.lp.slice()};
+ T.steps=lv===1?[countStep(m),centerStep(m)]:lv===4?[groupStep(m),shapeStep(m),angleStep(m)]:lv===6?[countStep(m,true),centerStep(m),buildStep(m),shapeStep(m),angleStep(m)]:[countStep(m),buildStep(m)];
+ return T;
+}
+const ONE=MOL.filter(m=>m.lay==='c'&&!m.same);
+function bankOf(n){return n===1?ONE:n===2?MOL.filter(m=>!m.ch&&!m.multi):n===3?MOL.filter(m=>!m.ch&&m.multi):n===5?MOL.filter(m=>m.ch):n===4?MOL.filter(m=>m.lay==='c'):ONE;}
+/* Level 4: all six kinds of shape + 2 more. Level 6: five different kinds, and always at least one ion and one multiple bond */
+function pickRound(n){
+ const L=LEVELS[n-1],b=shuffle(bankOf(n));if(n!==4&&n!==6)return b.slice(0,L.trips);
+ for(;;){const x=shuffle(bankOf(n)),o=[];shuffle(Object.keys(SHAPE)).slice(0,n===4?6:5).forEach(k=>o.push(x.find(m=>m.key===k)));
+  if(n===4){x.filter(m=>!o.includes(m)).slice(0,2).forEach(m=>o.push(m));return shuffle(o);}
+  if(o.some(m=>m.ch)&&o.some(m=>m.multi)&&o.filter(m=>m.ch).length<3)return shuffle(o);}
+}
+
+/* ---------- a round ---------- */
+function startLevel(n){
+ const L=LEVELS[n-1];G={L,trips:pickRound(n).map(m=>makeOrder(n,m)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').textContent=`Level ${n}: ${L.name}`;$('notebook').innerHTML=NOTES[n];$('calcHost').innerHTML='';G.calc=null;
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawSide();drawTix();showOrder();$('lvH').focus();window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+/* notebook or calculator next to the order (no counting in Level 4, so no calculator there) */
+function drawSide(){
+ const has=G.L.n!==4,c=has&&G.side==='c';$('sideBtns').hidden=!has;$('notebook').hidden=c;$('calcHost').hidden=!c;
+ $('sbN').setAttribute('aria-pressed',String(!c));$('sbC').setAttribute('aria-pressed',String(c));
+ if(c&&!G.calc){G.calc=CALC.make({help:'Example: 5 + 3 × 7 = 26',use:G.L.n===6?s=>{const i=$('ansIn');if(i){i.value=String(+s);i.focus();}}:null});$('calcHost').append(G.calc);}
+}
+$('sbN').addEventListener('click',()=>{G.side='n';drawSide();});$('sbC').addEventListener('click',()=>{G.side='c';drawSide();});
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#5b4021'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)} of ${n}.</span>`;
+}
+
+/* ---------- the board ---------- */
+function used(T){return 2*T.st.o.reduce((a,b)=>a+b,0)+2*T.st.lp.reduce((a,b)=>a+b,0);}
+function leftE(T){return T.m.tot-used(T);}
+function isBuild(T){return !T.done&&T.steps[T.si].kind==='build';}
+function hitLabel(T,kind,i){
+ const m=T.m;if(kind==='b'){const b=m.b[i];return `${m.a[b[0]]} to ${m.a[b[1]]}${same(m,m.a[b[1]])}: ${BW[T.st.o[i]]}`;}
+ const c=T.lv===2||T.loose.length?`, ${eOn(m,T.st,i)} of ${m.a[i]==='H'?2:8} electrons`:'';return `${m.a[i]}${m.lay==='c'&&!i?' in the center':same(m,m.a[i],i)}: ${T.st.lp[i]?plural(T.st.lp[i],'lone pair'):'no lone pairs'}${c}`;
+ function same(m,e,k){const ix=m.a.map((x,j)=>x===e?j:-1).filter(j=>j>=0&&!(m.lay==='c'&&!j));return ix.length>1?' '+(ix.indexOf(k==null?m.b[i][1]:k)+1):'';}
+}
+/* hit places: transparent buttons over the picture, in percent of the board */
+function hitsHTML(T){
+ const P=layout(T.m);let h='';const btn=(k,i,x,y)=>`<button type="button" class="hit ${k}" data-k="${k}" data-i="${i}" style="left:${x/4}%;top:${y/3}%"></button>`;
+ T.m.a.forEach((e,i)=>{h+=btn('a',i,P[i][0],P[i][1]);});
+ T.m.b.forEach((b,i)=>{h+=btn('b',i,(P[b[0]][0]+P[b[1]][0])/2,(P[b[0]][1]+P[b[1]][1])/2);});return h;
+}
+function boxHTML(T){
+ const n=Math.max(0,leftE(T)/2);let p='';for(let i=0;i<T.m.tot/2;i++)p+=`<span class="slot${i<n?' full':''}"></span>`;
+ return `<p class="bt">Electron box</p><div class="prs" aria-hidden="true">${p}</div><p class="bn"><b>${leftE(T)}</b> of ${T.m.tot} electrons left</p>`;
+}
+function drawBoard(T){
+ const b=$('board');if(!b)return;b.querySelector('.pic').innerHTML=boardSVG(T.m,T.st,{cnt:T.lv===2||T.loose.length>0,loose:T.loose});
+ b.querySelectorAll('.hit').forEach(x=>x.setAttribute('aria-label',hitLabel(T,x.dataset.k,+x.dataset.i)));
+ $('ebox').innerHTML=boxHTML(T);
+ $('mAdd').setAttribute('aria-pressed',String(T.mode>0));$('mRem').setAttribute('aria-pressed',String(T.mode<0));
+}
+function put(k,i,d){
+ const T=G.trips[G.i];if(!isBuild(T))return;const a=k==='b'?T.st.o:T.st.lp,mx=k==='b'?3:4;
+ if(d>0&&leftE(T)<=0){fb('The electron box is empty. Press <b>Take back</b>, take a pair from one place, and then add it in another place.');return;}
+ if(d>0&&a[i]>=mx){fb(k==='b'?'A triple bond is the most two atoms can share here.':'Four pairs are the most one atom can hold.');return;}
+ if(d<0&&!a[i]){fb(`There is no pair to take back here.`);return;}
+ a[i]+=d;T.loose=[];T.fbm=null;if($('fb').textContent)fb('');clack();drawBoard(T);$('live').textContent=hitLabel(T,k,i)+`. ${leftE(T)} electrons left in the box.`;
+}
+/* the shake test. null = it holds; otherwise {free, loose, head, tip}. free = no star is lost (nothing is wrong yet, or a fine point) */
+function shake(T){
+ const m=T.m,L=leftE(T);if(L>0)return {free:true,loose:[],msg:`There ${L===2?'is still 1 pair':`are still ${L/2} pairs`} in the electron box. Put all the electrons on the board first.`};
+ const apart=m.b.map((b,k)=>T.st.o[k]?-1:b[1]).filter(i=>i>=0);
+ if(apart.length)return {loose:apart,head:'An atom is not joined, so it falls off.',tip:'Join every atom with at least one bond first. Then add the lone pairs.'};
+ const bad=m.a.map((e,i)=>eOn(m,T.st,i)===(e==='H'?2:8)?-1:i).filter(i=>i>=0);
+ if(bad.length){const seen=new Set(),w=[];bad.forEach(i=>{const t=`${m.a[i]} has ${eOn(m,T.st,i)} electrons but needs ${m.a[i]==='H'?2:8}`;if(!seen.has(t)){seen.add(t);w.push(t);}});
+  const short=bad.every(i=>eOn(m,T.st,i)<8&&m.a[i]!=='H'),over=bad.find(i=>m.a[i]==='H');
+  return {loose:bad,head:'It does not hold. '+w.slice(0,3).join('. ')+'.',tip:over!=null?'H makes one bond and never has a lone pair.':short?'You used all the electrons. Take a lone pair back from a neighbor atom. Use it to make one more bond between the two atoms.':'An atom with too many electrons must give a pair to another place.'};}
+ const hal=m.b.findIndex((b,k)=>m.lay==='c'&&/^(F|Cl|Br)$/.test(m.a[b[1]])&&T.st.o[k]>1);
+ if(hal>=0)return {free:true,loose:[],msg:`Good count: every atom is full. One more change: ${m.a[m.b[hal][1]]} on the outside makes only one bond. Give the extra bond to ${m.a.slice(1).find(e=>!/^(F|Cl|Br)$/.test(e))}.`};
+ if(m.nb===2&&m.nl===0&&m.a[1]===m.a[2]&&T.st.o[0]!==T.st.o[1])return {free:true,loose:[],msg:`Good count: every atom is full. One more change: the two ${m.a[1]} atoms are the same, so share the bonds equally. Make two double bonds.`};
+ return null;
+}
+function test(){
+ const T=G.trips[G.i],s=T.steps[T.si];if(!isBuild(T))return;const r=shake(T);
+ if(!r){T.built=true;T.loose=[];stepDone(T,s,true);return;}
+ if(r.free){fb(r.msg);return;}
+ T.loose=r.loose;s.tip=r.tip;
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();T.st={o:T.m.o.slice(),lp:T.m.lp.slice()};T.loose=[];T.built=true;
+  s.right=()=>`<b>Here is the finished structure.</b> ${cap(describe(T.m,T.m))}.`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,r.head);showOrder('testBtn');
+}
+
+/* ---------- show an order ---------- */
+function factsHTML(T){   /* the panel on the right: what is known so far, and the 3-D model at the end */
+ const m=T.m,k=T.known||{},li=[];if(k.count)li.push(`${m.tot} valence electrons`);if(k.center)li.push(`Center: ${m.a[0]}`);
+ if(T.built&&T.lv!==4)li.push('Every atom is full');if(k.grp)li.push(`${m.nb+m.nl} groups on the center`);if(k.shape)li.push('Shape: '+SHAPE[m.key][0]);if(k.angle)li.push('Angle: '+SHAPE[m.key][1]);
+ const md=m.lay==='c'&&(k.shape||T.done);
+ return (md?`<div class="model" role="img" aria-label="3-D model of ${m.name}: ${SHAPE[m.key][0]}">${modelSVG(m)}</div><p class="mcap"><b>${cap(SHAPE[m.key][0])}</b>${T.done?', '+SHAPE[m.key][1]:''}${/4[01]/.test(m.key)?'. Wedge: toward you. Dashes: away.':''}</p>`
+  :T.done?'':`<p class="bt">What you know</p>`)+(md&&T.done?'':li.length?`<ul class="known">${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="bn">Start with question 1.</p>');
+}
+function showOrder(focus){
+ const T=G.trips[G.i],m=T.m,n=G.L.trips,s=T.steps[T.si],bld=isBuild(T),joined=T.built||T.done||bld;
+ const st=T.built||bld?T.st:m,centered=T.known&&T.known.center;
+ let h=`<p class="trip"><b>Order ${G.i+1} of ${n}.</b> ${T.lv===1||T.lv===4?'Here is':'Build'} <b>${m.h}</b>, ${m.name}.${T.done&&m.use?' '+m.use:''}</p><div class="bench"><div class="board${T.done?' holds':''}" id="board">`;
+ if(bld)h+='<div class="pic"></div>'+hitsHTML(T);
+ else if(joined)h+=`<div class="pic" role="img" aria-label="Lewis structure of ${m.name}: ${describe(m,st)}${m.ch?`; in brackets with the charge ${chTxt(m)}`:''}.">${boardSVG(m,st)}</div>`;
+ else if(centered)h+=`<div class="pic" role="img" aria-label="${m.a[0]} in the center, with ${m.a.slice(1).join(', ')} around it. No bonds yet.">${boardSVG(m,{o:m.b.map(()=>0),lp:m.a.map(()=>0)})}</div>`;
+ else h+=`<div class="pic" role="img" aria-label="Loose atoms: ${counts(m).map(x=>x[1]+' '+x[0]).join(', ')}${m.ch?`. The ion has the charge ${chTxt(m)}`:''}.">${pileSVG(m)}</div>`;
+ h+='</div><div class="rightp">'+(bld?`<div class="ebox" id="ebox"></div><div class="modes" role="group" aria-label="What a press on the board does"><button type="button" class="btn" id="mAdd">+ Add a pair</button><button type="button" class="btn" id="mRem">− Take back</button></div>
+  <button type="button" class="linkb" id="clr">Clear the board</button>`:factsHTML(T))+'</div></div>';
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.info)h+=`<p class="need">${s.info}</p>`;
+  if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (in ${s.unit}):</label><input id="ansIn" inputmode="numeric" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
+  else h+=`<p class="need">Press a <b>dashed line</b> to make a bond. Press an <b>atom</b> to give it a lone pair. Each press uses 2 electrons.</p><div class="row"><button type="button" class="btn go" id="testBtn">Shake test</button></div>`;
+ } else h+=`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next order →':'See my stars'}</button></div>`;
+ h+='<div class="fb" id="fb" role="status" aria-live="polite"></div><span class="sr" id="live" role="status"></span>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+ if(bld){drawBoard(T);
+  $('board').querySelectorAll('.hit').forEach(x=>{x.addEventListener('click',()=>put(x.dataset.k,+x.dataset.i,T.mode));
+   x.addEventListener('keydown',e=>{const d=e.key==='+'||e.key==='='?1:/^(-|Backspace|Delete)$/.test(e.key)?-1:0;if(d){e.preventDefault();put(x.dataset.k,+x.dataset.i,d);}});});
+  $('mAdd').addEventListener('click',()=>{T.mode=1;drawBoard(T);});$('mRem').addEventListener('click',()=>{T.mode=-1;drawBoard(T);});
+  $('clr').addEventListener('click',()=>{T.st={o:m.b.map(()=>0),lp:m.a.map(()=>0)};T.loose=[];T.mode=1;fb('The board is clear. All the electrons are back in the box.');drawBoard(T);});
+  $('testBtn').addEventListener('click',test);
+  if(T.loose.length){$('board').classList.add('shake');}}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=focus==='first'?$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,.hit,#nextBtn'):$(focus);if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+}
+function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=t?[t,cls]:null;}
+
+/* ---------- answers ---------- */
+function stepDone(T,s,okay){
+ (T.known=T.known||{})[s.id]=true;T.si++;
+ const msg=(okay?'<b>Right.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.fbm=[msg,okay?'good':'bad'];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('',s.id==='build'?'holds':'step');}return;}
+ /* the order is finished */
+ T.scored=true;T.done=true;
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Gold star!</b> ${s.right()}`:msg,okay?'good':'bad'];showOrder('first');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
+ const show=s.miss>=2;T.fbm=[`<b>${head}</b> ${s.tip}${show?`<br><b>Work it out:</b> ${s.work()}.`:''}`,'bad'];
+ say('think',s.kind==='build'?'fell':'wrong',s.voice);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s&&s.opts&&s.opts[i];if(T.done||!o||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,`“${cap(o.h)}” is not right.`);showOrder('first');
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si];if(T.done||s.kind!=='type')return;const x=parseAns(v);
+ if(!isFinite(x)){fb('Type a number, like 12.','bad');return;}
+ if(x===s.ans){stepDone(T,s,true);return;}
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Here is the answer.</b> ${s.work()}. ${r()}`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${String(v).replace(/[<>&]/g,'')} is not right.`);showOrder('first');
+}
+
+/* ---------- next order / end of round ---------- */
+function next(){
+ skipPraise();
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Level ${L.n} finished</h2><p style="font-size:20px">You earned <b>${v} of ${L.trips}</b> gold stars.</p>`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Level ${L.n} passed!</p><p>${left.length?`Still to pass before Level 6 opens: Level${left.length>1?'s':''} ${left.join(', ')}.`:'You passed Levels 1 to 5: <b>Level 6 is open!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Not passed yet: you need ${L.pass} of ${L.trips}. Play again; the orders change every time.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Master Builder Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'A perfect result!':'For gold: all 5 stars.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${L.trips} stars to pass and win a bronze medal. Play again; the orders change every time.</p>`;say('','ecmiss',promo);}
+ }
+ h+=`<div class="row"><button type="button" class="btn solid" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the menu</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();$('doneH').focus();
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+applyRM();drawProf('');drawMap();
+
+})();
+</script>
+</body>
+</html>
