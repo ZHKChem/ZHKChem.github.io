@@ -881,6 +881,8 @@ function pickRound(n){
 }
 
 /* ---------- a round ---------- */
+/* move the focus; when the game fits its frame, the page around it (Canvas) must not jump */
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
 function startLevel(n){
  const L=LEVELS[n-1];G={L,trips:pickRound(n).map(a=>makeOrder(n,a[0],a[1])),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0};
  $('mapView').hidden=true;$('lvView').hidden=false;
@@ -888,9 +890,9 @@ function startLevel(n){
  $('timer').hidden=n!==6;clearInterval(timerId);
  if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
  if(window.FIT)FIT.fresh();
- drawTix();showOrder();$('lvH').focus();window.scrollTo(0,0);
+ drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
 }
-$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);});
 const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
 function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
@@ -1075,7 +1077,7 @@ function finish(){
  $('stage').innerHTML=h;
  
  $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
- showRank();$('doneH').focus();
+ showRank();focusCalm($('doneH'));
 }
 
 /* ---------- settings ---------- */
