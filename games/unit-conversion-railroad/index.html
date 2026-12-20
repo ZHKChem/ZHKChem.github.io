@@ -883,6 +883,8 @@ function makeTrip(b,L){
  const cards=shuffle(pieces.concat(extra)).map((c,k)=>({k,id:c.id,p:c.p,top:Math.random()<0.5?0:1,slot:-1}));
  return {story,v,dec,su:parseU(su),gu:parseU(gu),path:pieces,cards,n:pieces.length,ticket:true,miss:0,state:'build',ansMiss:0};
 }
+/* move the focus; when the game fits its frame, the page around it (Canvas) must not jump */
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
 function startLevel(n){
  const L=LEVELS[n-1];
  G={L,trips:shuffle(L.bank).slice(0,TRIPS).map(b=>makeTrip(b,L)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0};
@@ -891,9 +893,9 @@ function startLevel(n){
  $('timer').hidden=n!==6;clearInterval(timerId);
  if(n===6)timerId=setInterval(()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));},1000);
  if(window.FIT)FIT.fresh();
- drawTix();showTrip();$('lvH').focus();window.scrollTo(0,0);
+ drawTix();showTrip();focusCalm($('lvH'));window.scrollTo(0,0);
 }
-$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);});
 function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" viewBox="0 0 34 22" aria-hidden="true"><path d="M2 3 H32 V8 A3 3 0 0 0 32 14 V19 H2 V14 A3 3 0 0 0 2 8Z" fill="${on?'#e2b32c':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/>${on?'<path d="M10 11 L15 15 L24 7" stroke="#5b3d00" stroke-width="2.5" fill="none"/>':''}</svg>`;}
 const GOLD=`<svg class="gt" viewBox="0 0 120 48" aria-hidden="true"><path d="M3 4 H117 V18 A6 6 0 0 0 117 30 V44 H3 V30 A6 6 0 0 0 3 18Z" fill="#f3c63f" stroke="#7a5a10" stroke-width="2.5"/>
  <path d="M30 7 V41" stroke="#7a5a10" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="16" cy="24" r="6" fill="#fff7e0" stroke="#7a5a10" stroke-width="1.5"/>
@@ -1173,7 +1175,7 @@ function finish(){
  $('tripBox').innerHTML=h;
  
  $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
- showRank();$('doneH').focus();
+ showRank();focusCalm($('doneH'));
 }
 
 /* ---------- settings ---------- */
