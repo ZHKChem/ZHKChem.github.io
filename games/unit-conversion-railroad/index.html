@@ -274,7 +274,7 @@ body.fitted .ansline{margin:4px 0}
    <li>When only the station's unit is left, press <b>Run the train</b>.</li>
    <li>In <b>Levels 4 and 6</b> you find the number too. A <b>calculator</b> opens next to the question, or you can use your own.</li>
    <li>A trip with no mistakes earns a <b>golden ticket</b>. Get <b>6 of 8 tickets</b> to pass a level.</li>
-   <li><b>Level 6</b> opens after you pass Levels 1 to 5.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 6 tickets, silver for 7, gold for all 8.</li>
   </ul>
   <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them.</p>
  </details>
@@ -796,7 +796,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='UlUEAwAFBQQEAVNTBVBVBgMGAFQOUlQG',k='4ea7637168e70cc7';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AAFcVQcBUAMHCFIGAQZQCFFSWAIJVgEB',k='f19a17b651db45f9';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
