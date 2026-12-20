@@ -286,13 +286,15 @@ body{background:linear-gradient(#ffffff14,transparent 45%),
 .ticket .trip .no{display:inline-block;background:var(--red);color:#fff;border-radius:5px;padding:0 9px;margin-right:6px}
 .ticket .eqn{display:inline-flex}
 .ticket .need{display:inline-block;margin:0 0 0 22px!important}
+.ticket .eqn .k,.ticket .need{font-size:16px}
+.tray .flag{font-size:14px}
 /* the kitchen scene */
 .scene{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 96px minmax(0,1fr);gap:10px;padding:9px 10px 12px;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #8a6238;
  background:linear-gradient(#0000 0 66%,#e2b077 66%,#c48b4f 72%,#a87039),repeating-linear-gradient(#0000 0 22px,#e4cfa8 22px 24px),repeating-linear-gradient(90deg,#fdf1d8 0 50px,#e4cfa8 50px 52px)}
 .tray,.tray.prod,.tray.out{border:0;padding:0;background:none;align-items:center}
 .tray .cap{align-self:stretch;min-height:0;background:#2f3a36;color:#fff;border-radius:7px;padding:3px 10px;font-size:15px;text-align:center}
 .tray.prod .cap{background:#1d5a30}
-.tray .cap .st{font-weight:600;font-size:13px;color:#dfe8e2}
+.tray .cap .st{font-weight:600;font-size:15px;color:#dfe8e2}
 .tray .flag{background:#fff;color:var(--wrong);border-radius:99px;padding:0 9px;margin-left:4px;white-space:nowrap}
 .tray .items{align-self:stretch;flex:1;margin-top:7px;padding:8px 10px;gap:3px 3px;border-radius:12px;background:linear-gradient(#f7f9fa,#e4e9ec);border:4px solid #a9b3ba;box-shadow:inset 0 2px 5px #00000038,0 5px 7px #0000004d}
 .tray.prod .items{background:linear-gradient(#fffaf0,#f7e6c6);border-color:#8f5d2c}
@@ -319,10 +321,10 @@ body{background:linear-gradient(#ffffff14,transparent 45%),
 .btrack .bar1{display:block;height:18px;border-radius:5px;animation:growb .6s ease-out;transform-origin:left}
 @keyframes growb{from{transform:scaleX(0)}}
 .reduce .btrack .bar1{animation:none}
-.brow .lt{justify-self:start;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:0 9px;white-space:nowrap}
+.brow .lt{justify-self:start;background:var(--red);color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:0 7px;white-space:nowrap}
 @media (min-width:1250px){.bars{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:16px}.bars .bh{grid-row:1/3;align-self:center;line-height:1.35}.bars .brow{grid-column:2}}
 /* question and answers */
-.ask .k{display:inline-block;background:var(--navy);color:#fff;font-size:14px;font-weight:700;border-radius:99px;padding:2px 12px;margin-right:6px;vertical-align:1px}
+.ask .k{display:inline-block;background:var(--navy);color:#fff;font-size:15px;font-weight:700;border-radius:99px;padding:2px 12px;margin-right:6px;vertical-align:1px}
 .opts,body.fitted .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:6px 0}
 .opts .btn{min-height:46px!important;font-size:17px;background:#fff;box-shadow:0 3px 0 var(--navy)}
 .opts .btn:hover:not(:disabled){background:#ffe9b0}
@@ -348,7 +350,7 @@ body{background:linear-gradient(#ffffff14,transparent 45%),
 .done .served{width:120px;height:104px}
 .done .row{justify-content:center;margin-top:14px!important}
 .done .passmark,.done .nyetmark{font-size:19px}
-@media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod .items{min-height:64px}.brow{grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}.bline{grid-template-columns:minmax(30px,1fr) 60px 94px;gap:5px}.brow .lt{font-size:12px;padding:0 6px}.ticket .eqn{font-size:18px}}
+@media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod .items{min-height:64px}.brow{grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}.bline{grid-template-columns:minmax(30px,1fr) 60px 94px;gap:5px}.brow .lt{font-size:13px;padding:0 5px}.ticket .eqn{font-size:18px}}
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
 </head>
 <body>
@@ -386,6 +388,7 @@ body{background:linear-gradient(#ffffff14,transparent 45%),
 </section>
 
 <section id="lvView" hidden aria-labelledby="lvH">
+ <div class="sr" role="status" id="live"></div>
  <div class="top">
   <button type="button" class="back" id="backBtn">← Menu</button>
   <h2 id="lvH" tabindex="-1"></h2>
@@ -858,6 +861,17 @@ function skipPraise(){
  if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
  talk(false);playNext();
 }
+
+const isOver=c=>isPraise(c)||/^(step|together|jar_empty)/.test(c||'');
+function movedOn(e){
+ if(!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
 function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
 
 /* ---------- saved data ---------- */
@@ -870,7 +884,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='Vg5TBlUEAgZSDAIFBABdBQBYVlMDAgEC',k='b922fa40b8a4a3d7';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='DAZXVQdVDlUGUgEIUgEPAFpQUgBRUw1R',k='816a408c6fb97262';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1125,9 +1139,9 @@ function showOrder(focus){
   else h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (in ${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
   if(isInt(T)&&T.test)h+=`<div class="row" id="testRow"><b>Test kitchen:</b><button type="button" class="btn" id="cook1">Cook one batch</button><button type="button" class="btn" id="cook0"${T.cooked?'':' disabled'}>Put it all back</button></div>`;
  } else h+=sumHTML(T);
- const FB='<div class="fb" id="fb" role="status" aria-live="polite"></div>';
+ const FB='<div class="fb" id="fb"></div>';
  h+=T.done?`<div class="endrow">${FB}<button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next order →':'See my stars'}</button></div>`:FB;
- $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);else announce('');
  $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
  if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
  if($('cook1')){$('cook1').addEventListener('click',()=>cook(T));$('cook0').addEventListener('click',()=>{T.cooked=0;showOrder('cook1');fb('Everything is back on the counter.');});}
@@ -1135,7 +1149,10 @@ function showOrder(focus){
  if(focus){const f=focus==='first'?$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn'):$(focus);if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
  if(!T.greeted){T.greeted=true;if(G.i===0){if(G.L.n===3||G.L.n===4)say('','lv'+G.L.n,'jar_look');else say('','open','lv'+G.L.n);}else say('','trip');}
 }
-function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+/* the feedback box is drawn again after every answer, so a screen reader may miss it; this area always stays on the page and is read aloud */
+let liveT=null;
+function announce(x){clearTimeout(liveT);$('live').textContent='';liveT=setTimeout(()=>{$('live').textContent=x;},80);}
+function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;announce(f.textContent);if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
 /* the test kitchen: one batch at a time */
 function cook(T){
  if(T.cooked>=T.m){fb(`You cannot cook another batch: the ${nm(T,T.R[T.lim])} ran out. ${cap(Q(T,T.left,T.R[1-T.lim]))} left over.`);return;}
