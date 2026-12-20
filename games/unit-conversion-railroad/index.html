@@ -394,6 +394,17 @@ var FIT = (function () {
 
 FIT.init({store:'ucr_',bar:['h1','#rankText'],drop:['header'],maxW:1340,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
 
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
 <script id="calcScript">/*CALC-JS*/
@@ -784,8 +795,8 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
  $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} ticket${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
 
 
-const PASS_MIN=6,EC_MIN=6,EC_PTS=3;
-const SALT=(function(){const s='UARUAA4PBVQECVcHA1EEBgFXUFcAWFRW',k='6414897a60ac6b27';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
+const SALT=(function(){const s='AAdXDAVQClECDgJUVwYOBlFUU1sLB1tT',k='f7283f8d0740b587';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -821,11 +832,11 @@ function drawMap(){
   const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
   let st='';
   if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
-  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?`<span class="ps">PASSED</span>`:'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,6,7,8)):'';}
   const done=L.n<6&&passed(L.n);
   b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
    (best!=null?`<span class="bb">Best: ${best} of ${TRIPS} tickets</span>`:'')+st+
-   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6?'':'')+'</span>'+
+   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6?'<span class="bb">Medals: bronze 6, silver 7, gold 8 tickets</span>':'')+'</span>'+
    (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
   if(done)b.classList.add('passed');
   if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
@@ -1144,8 +1155,8 @@ function finish(){
  } else {
   h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Express Challenge passed!</p>`;say('delight',perf,'ecdone',promo);}
-  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${TRIPS} tickets to pass. Play again; the trips change every time.</p>`;say('','ecmiss',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Express Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,6,7,8),MEDAL.next(MEDAL.of(v,6,7,8),6,7,8,"tickets"));say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${TRIPS} tickets to pass and win a bronze medal. Play again; the trips change every time.</p>`;say('','ecmiss',promo);}
  }
  h+=`<div class="row"><button type="button" class="btn solid" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the station map</button></div></div>`;
  $('tripBox').innerHTML=h;
