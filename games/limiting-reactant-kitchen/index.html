@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limiting Reactant Kitchen: Limiting Reactant, Theoretical Yield, and Percent Yield</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the chef blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/* ===== KITCHEN ===== */
+:root{--red:#a83a1a;--navy:#4a2545}
+body{background:linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px) 0 0/54px 54px,linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px) 0 0/54px 54px,linear-gradient(170deg,#4d2b48,#371c34 60%,#28132a)}
+.rank{background:#28132a}
+.lv{background:linear-gradient(#fffaf0,#f6ead0);border-radius:12px}
+.lv::before,.lv::after{display:none}
+.lv .stub{border-radius:12px 0 0 12px;border-right:3px solid #c9a227}
+.lv .body{background:repeating-linear-gradient(transparent 0 27px,#e6d5b0 27px 28px);border-radius:0 12px 12px 0}
+.reduce .prof.hop,.reduce .tk.on{animation:none}
+sub,sup{line-height:0}
+.eqn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;background:#fff;border:2px solid #c9a227;border-radius:8px;padding:5px 12px;font-size:18px;font-weight:700;margin:6px 0}
+.eqn .k{font-weight:600;font-size:14px;color:var(--soft)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 62px minmax(0,1fr);gap:8px;align-items:stretch;background:linear-gradient(#f7dfc0 0 78%,#b98b5e 78%);border:2px solid #8a6238;border-radius:12px;padding:8px}
+.tray{background:#fffdf8;border:2px solid #8a6238;border-radius:10px;padding:4px 6px 6px;min-height:150px;display:flex;flex-direction:column}
+.tray.out{border-color:var(--red);border-width:3px}
+.tray.prod{border-color:var(--green)}
+.tray .cap{font-size:14px;font-weight:700;line-height:1.3;min-height:2.6em}
+.tray .flag{font-size:13px;font-weight:800;color:var(--wrong)}
+.items{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font-size:25px;line-height:1.15}
+.items svg{width:37px;height:31px}
+.items .new{animation:pop .4s ease-out}
+.reduce .items .new{animation:none}
+.pot{align-self:center;text-align:center}
+.pot svg{width:62px;height:74px;display:block}
+.cooking .pot svg{animation:wob .4s infinite alternate}
+@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.reduce .cooking .pot svg{animation:none}
+.jar{display:block;width:92px;height:104px;margin:auto auto 0}
+.jar .fill{transition:transform 1.4s ease-in-out;transform-box:fill-box;transform-origin:bottom}
+.reduce .jar .fill{transition:none}
+.bars{margin:8px 0 4px;font-size:15px}
+.bars .bh{font-weight:700;margin:0 0 2px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;min-height:25px}
+.bline{display:flex;align-items:center;gap:8px}
+.bar1{height:17px;border-radius:4px;background:#6d4a86;min-width:4px}
+.brow.lim .bar1{background:repeating-linear-gradient(45deg,#a83a1a 0 7px,#c65a38 7px 11px)}
+.bline b{white-space:nowrap}
+.ask{font-size:18px;margin:8px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:15px;background:#fff;border:1px solid #c9bfa8;border-radius:8px;padding:5px 10px;margin:4px 0}
+.opts .btn{min-width:96px}
+.sidebtns{display:flex;gap:6px;margin:0 0 8px}
+.sidebtns .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px;border-color:#fff7e0}
+.sidebtns .btn[aria-pressed=true]{background:#ffe07a;color:#2a1228}
+.side .kc{margin:0 auto}
+.sumup{background:#eef8ef;border:2px solid var(--green);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:16px}
+.sumup p{margin:2px 0}
+@media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod{grid-column:1/-1;min-height:90px}.brow{grid-template-columns:100px minmax(0,1fr)}}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 2px;font-size:17px;line-height:1.35}
+body.fitted .eqn{margin:4px 0;padding:3px 12px}
+body.fitted .need{margin:0 0 4px}
+body.fitted .tray{min-height:142px}
+body.fitted .jar{width:80px;height:90px}
+body.fitted .bars{margin:5px 0 2px}
+body.fitted .ask{margin:5px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+<header>
+ <h1>Limiting Reactant Kitchen<small>Find what runs out first. Find how much you can make.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Game settings">
+ <label><input type="checkbox" id="snd" checked> Sound</label>
+ <label><input type="checkbox" id="rm"> Reduce motion</label>
+</div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Menu: choose a level</h2>
+ <details class="how panel">
+  <summary>How to play</summary>
+  <p>Each order gives you a recipe and two amounts. One of them runs out first. That one decides how much you can make.</p>
+  <ul>
+   <li><b>Answer the questions</b> for each order: What runs out first? How much can you make? What is left over?</li>
+   <li>In chemistry, the recipe is a <b>balanced equation</b>. The reactant that runs out first is the <b>limiting reactant</b>.</li>
+   <li>In <b>Levels 1 and 2</b>, if you make a mistake, the <b>test kitchen</b> opens. Press <b>Cook one batch</b> and watch what runs out.</li>
+   <li>From <b>Level 3</b> on you can open a <b>calculator</b> or the <b>notebook</b> next to the order.</li>
+   <li>An order with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars (4 of 5 stars in Level 4).</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+  </ul>
+  <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them.</p>
+ </details>
+ <div class="map" id="map"></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Start over (erase my stars and passes on this computer)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Menu</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="The professor, dressed as a chef, smiles"></svg>
+    <div class="bubble" id="bubble"><span class="sr">The chef says: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <div class="side">
+    <div class="sidebtns" id="sideBtns" role="group" aria-label="Show next to the order"><button type="button" class="btn" id="sbN">Notebook</button><button type="button" class="btn" id="sbC">Calculator</button></div>
+    <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+    <div id="calcHost"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'lrk_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+/*END-FIT-JS*/</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(') { if (x[i] === '(') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212'); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'minus ') + (p[1] == null ? '' : ' times 10 to the ' + String(p[1]).replace('-', 'minus ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' times ', '/': ' divided by ', '+': ' plus ', '-': ' minus ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-]/g, function (m, e, p, at) {
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' times 10 to the ' : ' to the power ') + k.replace('-', 'minus ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Clear'], ['\u232B', 'B', 'op', 'Delete the last one'], ['(', '(', 'op', 'open parenthesis'], [')', ')', 'op', 'close parenthesis'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'divided by'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'times'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'minus'], ['0', '0'], ['.', '.', '', 'point'], ['x<sup>y</sup>', '^', 'op', 'xy key: x to the power y'], ['+', '+', 'op', 'plus'],
+    ['EE', 'E', 'op', 'EE, times 10 to the power'], ['=', '=', 'eq', 'equals']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Calculator');
+    box.innerHTML = '<h3>Calculator</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      KEYS.map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Put the result in the answer box</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x) : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true) : 'empty') : 'equals ' + resSay(done));
+    }
+    function equals() {
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Not finished yet'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'Cannot divide by zero' : 'No answer'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(round3(v)); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, -1);
+      else if (x.length >= 60) { draw('The line is full'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '' }[e.key]; if (k == null) k = e.key;
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* ---------- numbers ---------- */
+function fmt(x){
+ if(!isFinite(x))return '?';const a=Math.abs(x);
+ if(a!==0&&(a>=1e5||a<1e-3)){let e=Math.floor(Math.log10(a)),ms=(x/Math.pow(10,e)).toPrecision(3);
+  if(Math.abs(+ms)>=10){e++;ms=(x/Math.pow(10,e)).toPrecision(3);}return ms+' × 10<sup>'+e+'</sup>';}
+ const s=x.toPrecision(3);return s.includes('e')?String(Number(s)):s;
+}
+/* typed answers: 107, 1.07e2, 1.07 x 10^2, 1.07×10^-5, 1,070 */
+const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+function parseAns(s){
+ s=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>'^'+SUPD[c]).replace(/\^\^/g,'').replace(/\^(-?)\^/g,'^$1');
+ s=s.replace(/\s+/g,'').replace(/,/g,'').replace(/−/g,'-');
+ s=s.replace(/^(.*?)[×xX*·]10\^?\(?(-?\d+)\)?$/,'$1e$2').replace(/^10\^\(?(-?\d+)\)?$/,'1e$1');
+ s=s.replace(/[A-Za-zµ°]+$/,'');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s))return NaN;return Number(s);
+}
+/* a whole number stays whole; others show up to 3 significant figures without extra zeros (used in Levels 1 and 2) */
+function plainN(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(+x.toPrecision(3));}
+
+/* ---------- chemicals ---------- */
+const AM={H:1.008,C:12.01,N:14.01,O:16.00,Na:22.99,Mg:24.31,Al:26.98,P:30.97,S:32.07,Cl:35.45,Fe:55.85};   /* PubChem, 2 decimals */
+const NAME={H2:'hydrogen',O2:'oxygen',H2O:'water',N2:'nitrogen',NH3:'ammonia',CH4:'methane',CO2:'carbon dioxide',CO:'carbon monoxide',NO:'nitrogen monoxide',
+ NO2:'nitrogen dioxide',Cl2:'chlorine',HCl:'hydrogen chloride',SO2:'sulfur dioxide',SO3:'sulfur trioxide',CH3OH:'methanol',Na:'sodium',NaCl:'sodium chloride',
+ Mg:'magnesium',MgO:'magnesium oxide',Al:'aluminum',Al2O3:'aluminum oxide',AlCl3:'aluminum chloride',Fe:'iron',Fe2O3:'iron(III) oxide',P4:'phosphorus',PCl3:'phosphorus trichloride',C3H8:'propane'};
+function atoms(f){const m={};f.replace(/([A-Z][a-z]?)(\d*)/g,(_,e,n)=>{m[e]=(m[e]||0)+(n?+n:1);});return m;}
+function MM(f){const a=atoms(f);return +Object.keys(a).reduce((s,e)=>s+AM[e]*a[e],0).toFixed(2);}
+function F(f){return f.replace(/(\d+)/g,'<sub>$1</sub>');}
+/* [reactant 1, reactant 2], [coefficients], product, its coefficient, other product (coefficient+formula), one sentence */
+const RX=[
+ [['H2','O2'],[2,1],'H2O',2,'','Rocket engines can burn hydrogen like this.'],
+ [['N2','H2'],[1,3],'NH3',2,'','Most ammonia is used to make fertilizer.'],
+ [['CH4','O2'],[1,2],'CO2',1,'2H2O','A gas stove burns methane.'],
+ [['CO','O2'],[2,1],'CO2',2,'','The catalytic converter in a car does this to clean the exhaust.'],
+ [['NO','O2'],[2,1],'NO2',2,'','Nitrogen dioxide is a brown gas found in smog.'],
+ [['H2','Cl2'],[1,1],'HCl',2,'','Hydrogen chloride dissolves in water to make hydrochloric acid.'],
+ [['SO2','O2'],[2,1],'SO3',2,'','This is one step in making sulfuric acid.'],
+ [['CO','H2'],[1,2],'CH3OH',1,'','Methanol is used to make other chemicals and fuels.'],
+ [['Na','Cl2'],[2,1],'NaCl',2,'','Sodium chloride is table salt.'],
+ [['Mg','O2'],[2,1],'MgO',2,'','Burning magnesium gives a bright white light.'],
+ [['Al','O2'],[4,3],'Al2O3',2,'','A thin layer of aluminum oxide protects aluminum metal.'],
+ [['Al','Cl2'],[2,3],'AlCl3',2,'','Aluminum chloride helps some other reactions go faster.'],
+ [['Fe','O2'],[4,3],'Fe2O3',2,'','Rust is mostly iron(III) oxide that also holds some water.'],
+ [['P4','Cl2'],[1,6],'PCl3',4,'','Phosphorus trichloride is used to make other chemicals.'],
+ [['C3H8','O2'],[1,5],'CO2',3,'4H2O','A gas grill burns propane.'],
+ [['Fe2O3','CO'],[1,3],'Fe',2,'3CO2','Factories make iron from iron ore this way.']
+];
+const RXM=RX.slice(0,8);                       /* Level 2: every substance is a molecule with a drawing in MOLE */
+/* ---------- kitchen recipes: two ingredients [one, many, picture, needed] and the dish [one, many, picture] ---------- */
+const FOOD=[
+ [['slice of bread','slices of bread','🍞',2],['slice of cheese','slices of cheese','🧀',1],['cheese sandwich','cheese sandwiches','🥪']],
+ [['egg','eggs','🥚',2],['strip of bacon','strips of bacon','🥓',3],['breakfast plate','breakfast plates','🍳']],
+ [['banana','bananas','🍌',1],['strawberry','strawberries','🍓',4],['smoothie','smoothies','🥤']],
+ [['cookie','cookies','🍪',2],['scoop of ice cream','scoops of ice cream','🍨',1],['ice cream sandwich','ice cream sandwiches','🍦']],
+ [['tomato','tomatoes','🍅',3],['cucumber','cucumbers','🥒',1],['salad','salads','🥗']],
+ [['lemon','lemons','🍋',2],['egg','eggs','🥚',3],['lemon cake','lemon cakes','🍰']],
+ [['pancake','pancakes','🥞',3],['strawberry','strawberries','🍓',2],['pancake plate','pancake plates','🍽️']],
+ [['carrot','carrots','🥕',3],['potato','potatoes','🥔',2],['bowl of soup','bowls of soup','🍲']],
+ [['apple','apples','🍎',4],['lemon','lemons','🍋',1],['apple pie','apple pies','🥧']],
+ [['taco','tacos','🌮',3],['avocado','avocados','🥑',1],['taco plate','taco plates','🍽️']]
+];
+
+/* ---------- molecule drawings (letters on every atom, so color is never the only clue) ---------- */
+const MOLE={H2:'H17,20 H31,20',O2:'O14,20 O33,20',N2:'N14,20 N33,20',Cl2:'Cl14,20 Cl33,20',HCl:'Cl17,20 H34,20',CO:'C14,20 O33,20',NO:'N14,20 O33,20',
+ H2O:'O24,15 H11,26 H37,26',NO2:'N24,13 O11,26 O37,26',SO2:'S24,13 O11,26 O37,26',CO2:'C24,20 O10,20 O38,20',SO3:'S24,21 O24,9 O11,30 O37,30',
+ NH3:'N24,17 H10,24 H38,24 H24,32',CH4:'C24,20 H24,8 H10,20 H38,20 H24,32',CH3OH:'C17,20 O32,20 H42,11 H6,20 H17,8 H17,32'};
+const ACOL={H:['#ffffff','#1b1b1b'],O:['#c62828','#ffffff'],N:['#2b4fb3','#ffffff'],C:['#3a3a3a','#ffffff'],Cl:['#1f7a3a','#ffffff'],S:['#f2cf3a','#1b1b1b']};
+function molSVG(f){
+ return `<svg viewBox="-2 -1 52 42" aria-hidden="true">`+MOLE[f].split(' ').map(a=>{const m=/([A-Z][a-z]?)(\d+),(\d+)/.exec(a),r=m[1]==='H'?7.5:10,c=ACOL[m[1]];
+  return `<circle cx="${m[2]}" cy="${m[3]}" r="${r}" fill="${c[0]}" stroke="#1b1b1b" stroke-width="1.2"/><text x="${m[2]}" y="${+m[3]+3.6}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" fill="${c[1]}">${m[1]}</text>`;}).join('')+'</svg>';
+}
+
+const NOTES={
+1:`<h3 id="nbH">Chef’s notebook</h3>
+ <p>Do not look only at which number is smaller. Ask: <b>how many dishes could each ingredient make?</b></p>
+ <p><b>Example:</b> 1 sandwich needs 2 bread + 1 cheese. You have 10 bread and 6 cheese.</p>
+ <ul><li>Bread: 10 ÷ 2 = 5 sandwiches</li><li>Cheese: 6 ÷ 1 = 6 sandwiches</li></ul>
+ <p>Bread makes fewer, so <b>bread runs out first</b>, even though you have more bread. You can make 5.</p>
+ <p>Cheese used: 5. Left over: 6 − 5 = 1.</p>`,
+2:`<h3 id="nbH">Chef’s notebook</h3>
+ <p>A balanced equation is a recipe for molecules. The big numbers in front (coefficients) say how many you need.</p>
+ <p><b>Example:</b> 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O. You have 6 H<sub>2</sub> and 5 O<sub>2</sub>.</p>
+ <ul><li>H<sub>2</sub>: 6 ÷ 2 × 2 = 6 H<sub>2</sub>O</li><li>O<sub>2</sub>: 5 ÷ 1 × 2 = 10 H<sub>2</sub>O</li></ul>
+ <p>H<sub>2</sub> makes less, so H<sub>2</sub> is the <b>limiting reactant</b>. O<sub>2</sub> is in <b>excess</b>: some is left over.</p>`,
+3:`<h3 id="nbH">Chef’s notebook</h3>
+ <p>Moles work just like molecules. The coefficients are also the <b>mole ratio</b>.</p>
+ <ol><li>Find the moles of product each reactant could make.</li><li>The smaller amount is the <b>theoretical yield</b>. Its reactant is the limiting reactant.</li>
+ <li>Left over = what you had − what was used.</li></ol>
+ <p><b>Example:</b> 1.20 mol N<sub>2</sub> × <span class="frac"><span class="t">2 mol NH<sub>3</sub></span><span class="b">1 mol N<sub>2</sub></span></span> = 2.40 mol NH<sub>3</sub></p>`,
+4:`<h3 id="nbH">Chef’s notebook</h3>
+ <p>A balance gives grams, but the recipe counts moles. So go:</p>
+ <p><b>grams → moles → moles of product → grams of product</b></p>
+ <ol><li>Divide by the molar mass of the reactant.</li><li>Multiply by the mole ratio.</li><li>Multiply by the molar mass of the product.</li></ol>
+ <p>Do it for <b>both</b> reactants. The smaller answer is the theoretical yield. Never add the two answers.</p>`,
+5:`<h3 id="nbH">Chef’s notebook</h3>
+ <p><b>Theoretical yield:</b> the most you could make.<br><b>Actual yield:</b> what you really got.</p>
+ <p>Percent yield = <span class="frac"><span class="t">actual yield</span><span class="b">theoretical yield</span></span> × 100%</p>
+ <p><b>Example:</b> <span class="frac"><span class="t">18.0 g</span><span class="b">24.0 g</span></span> × 100% = 75.0%</p>
+ <p>Some product is usually lost, like batter that stays in the bowl. So the actual yield is usually smaller.</p>`,
+6:`<h3 id="nbH">Chef’s notebook</h3>
+ <ol><li>For each reactant: grams ÷ its molar mass × mole ratio × molar mass of the product.</li><li>The smaller answer is the theoretical yield.</li>
+ <li>Percent yield = actual ÷ theoretical × 100%.</li></ol>
+ <p>Mole ratio = coefficient of the product ÷ coefficient of the reactant.</p>
+ <p>Round to 3 significant figures. An answer within 1% counts.</p>`
+};
+const LEVELS=[
+ {n:1,name:'Sandwich Station',desc:'Food recipes. What runs out first?',trips:8,pass:6},
+ {n:2,name:'Molecule Kitchen',desc:'The recipe is a balanced equation. Count molecules.',trips:8,pass:6},
+ {n:3,name:'Mole Kitchen',desc:'The same three questions, in moles.',trips:8,pass:6},
+ {n:4,name:'Gram Kitchen',desc:'Start with grams. Find the theoretical yield.',trips:5,pass:4},
+ {n:5,name:'Burned Batch',desc:'Some product is lost. Find the percent yield.',trips:8,pass:6},
+ {n:6,name:'Head Chef Challenge',desc:'Grams to percent yield. You type the answers.',trips:5,pass:4}
+];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a chef ---------- */
+const PROF='The professor, dressed as a chef in a white hat and jacket,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood){
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ $('prof').innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <path d="M38 94 Q52 106 66 94 L60 108 L52 102 L44 108Z" fill="#a83a1a"/>
+  <path d="M52 106 V130" stroke="#b9b3a7" stroke-width="1.5"/>
+  <circle cx="44" cy="114" r="2.6" fill="#4a2545"/><circle cx="44" cy="124" r="2.6" fill="#4a2545"/><circle cx="60" cy="114" r="2.6" fill="#4a2545"/><circle cx="60" cy="124" r="2.6" fill="#4a2545"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M30 34 L28 20 Q14 18 19 8 Q26 -1 36 5 Q42 -3 52 1 Q62 -3 68 5 Q78 -1 85 8 Q90 18 76 20 L74 34Z" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <path d="M40 30 L38 14 M52 30 V12 M64 30 L66 14" stroke="#d8d2c6" stroke-width="1.6" fill="none"/>
+  <rect x="27" y="30" width="50" height="9" rx="3" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' smiles broadly':mood==='think'?' looks thoughtful':' smiles'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/lrk_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','why_lim','why_test','why_make','why_left','why_gram','why_theo','why_pct','calcline','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1']);
+const TEXT={open1:"Welcome to my kitchen!",open2:"Aprons on! We have orders to fill.",open3:"Welcome back, chef! The orders are waiting.",
+ lv1:"Level one. Find the ingredient that runs out first.",lv2:"Level two. Now the recipe is a balanced equation.",lv3:"Level three. The same questions, but in moles.",
+ lv4:"Level four. Turn grams into moles first.",lv5:"Level five. Compare what you got with what you could get.",lv6:"Level six. The head chef challenge. Type your answers.",
+ trip1:"New order! Read the recipe first.",trip2:"Next order. What will run out first?",trip3:"Here comes another one. Check both amounts.",
+ step1:"Right! Next question.",step2:"Yes! Keep cooking.",step3:"Good. Go on.",
+ right1:"Order up! A gold star for you!",right2:"Delicious work! No mistakes.",right3:"Perfect order!",right4:"That is how a chef thinks!",
+ second1:"The order is done. Mistakes are how cooks learn.",second2:"We got there! Try for a gold star next time.",
+ streak3:"Three gold stars in a row!",streak5:"Five in a row! You run this kitchen!",
+ wrong1:"Not quite. Look again.",wrong2:"Hmm. Let's check the recipe.",wrong3:"Not yet. Try once more.",
+ why_lim:"Ask how much each one could make. The smaller amount wins.",why_test:"Open the test kitchen. Cook one batch at a time, and watch.",
+ why_make:"The one that runs out first decides how much you can make.",why_left:"Find how much was used. Then subtract it from what you had.",
+ why_gram:"Grams to moles, then the mole ratio, then back to grams.",why_theo:"The theoretical yield is the smaller amount. Never add them.",
+ why_pct:"Actual yield on the top. Theoretical yield on the bottom.",calcline:"Here is the calculator line.",together:"Let's look at the numbers together.",
+ passed:"Level passed! Well done, chef.",allopen:"You passed levels one to five! The head chef challenge is open!",notyet:"Good practice! Play again. The orders change every time.",
+ perfect:"Every order perfect!",ecdone:"Challenge complete!",ecmiss:"So close! Try the challenge again.",promo1:"Promoted! You have a new rank."};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'lrk_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the chef's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('lrk_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('lrk_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Dishwasher'],[10,'Line Cook'],[25,'Sous Chef'],[40,'Head Chef']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} star${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
+const SALT=(function(){const s='UQZTBVEGBAQCDVoEVVFaBAdQVlAHAAcA',k='e121bc2229950bc6';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc'))return;   /* calculator keys are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+function drawMap(){
+ const m=$('map');m.innerHTML='';const left=toPass();
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Best: ${best} of ${L.trips} stars</span>`:'')+st+
+   (locked?`<span class="lock">🔒 Locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} to open it.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 4, gold 5 stars</span>':'')+'</span>'+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Stars and passes erased. Level 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- orders ---------- */
+let G=null,timerId=null;
+const isInt=T=>T.lv<3;
+/* an amount of a substance: "10 slices of bread", "5 N2 molecules", "1.50 mol N2", "12.0 g N2" */
+function Q(T,v,R){return T.lv===1?`${v} ${+v===1?R.one:R.many}`:T.lv===2?`${v} ${R.h} molecule${+v===1?'':'s'}`:`${v} ${T.lv===3?'mol':'g'} ${R.h}`;}
+function nm(T,R){return T.lv===1?R.many:R.h;}
+function sub(f){return {f,h:F(f),many:NAME[f],M:MM(f)};}
+function base(lv,r){
+ if(lv===1){const R=x=>({one:x[0],many:x[1],icon:x[2],h:x[1]});return {lv,R:[R(r[0]),R(r[1])],c:[r[0][3],r[1][3]],P:R(r[2]),p:1,by:'',use:''};}
+ return {lv,R:r[0].map(sub),c:r[1],P:sub(r[2]),p:r[3],by:r[4],use:r[5]};
+}
+/* 4 different answer choices: the right one + typical mistakes, smallest first */
+function numOpts(ans,wrong,show,gap){
+ const o=[ans];wrong.forEach(x=>{if(o.length<4&&x>0&&isFinite(x)&&o.every(y=>gap?Math.abs(x/y-1)>gap&&show(x)!==show(y):x!==y))o.push(x);});
+ return o.sort((a,b)=>a-b).map(x=>({h:show(x),ok:x===ans}));
+}
+function limStep(T,q){
+ const o=T.R.map((R,i)=>({h:T.lv===1?R.many:`${R.h} (${R.many})`,ok:i===T.lim}));o.push({h:'both run out together',ok:false});
+ const w=()=>T.R.map((R,i)=>`${Q(T,T.amt[i],R)} could make ${Q(T,T.can[i],T.P)}`).join('. ')+'.';
+ return {kind:'pick',id:'lim',q,opts:o,tip:`Find how ${isInt(T)?'many':'much'} ${T.lv===1?T.P.many:T.lv===2?T.P.h+' molecules':T.P.h} <b>each</b> one could make. Do not just compare the two numbers you start with.`,
+  work:w,right:()=>(T.lv<4?'':w()+' ')+`${cap(nm(T,T.R[T.lim]))} could make less, so ${T.lv===1?'it runs out first':`${T.R[T.lim].h} is the <b>limiting reactant</b>`}.`,voice:'why_lim'};
+}
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}
+function eqStep(v,c,p){return `${v} ÷ ${c} × ${p}`;}
+function makeInt(lv,r,big){
+ const T=base(lv,r);let m,x,ok,tries=0;
+ do{tries++;T.lim=ri(0,1);const e=1-T.lim;m=ri(2,lv===1?5:4);x=ri(1,6);T.amt=[0,0];T.amt[T.lim]=T.c[T.lim]*m;T.amt[e]=T.c[e]*m+x;
+  const ce=T.amt[e]/T.c[e]*T.p;   /* Level 1 may show halves (7 bread = 3.5 sandwiches); molecules come out whole */
+  ok=T.amt[e]<=16&&T.amt[T.lim]<=16&&T.amt[T.lim]>=3&&(lv===1?ce*2%1===0:ce%1===0);
+  /* every second order: the one you have MORE of runs out first */
+  if(ok&&tries<300)ok=big?T.amt[T.lim]>T.amt[e]:T.amt[T.lim]<=T.amt[e];
+ }while(!ok);
+ const L=T.lim,e=1-L;T.m=m;T.cooked=0;T.can=T.amt.map((a,i)=>plainN(a/T.c[i]*T.p));
+ const make=m*T.p,used=m*T.c[e],left=x;T.make=String(make);T.left=String(left);
+ const P=T.P,Re=T.R[e],many=lv===1?P.many:P.h+' molecules',eMany=lv===1?Re.many:Re.h+' molecules';
+ T.steps=[limStep(T,lv===1?'Which ingredient <b>runs out first</b>?':'Which one is the <b>limiting reactant</b> (runs out first)?'),
+  {kind:'pick',id:'make',q:`How many ${many} can you make?`,opts:numOpts(make,[+T.can[e],T.amt[L],T.amt[e],make+T.p,make-T.p,make+1,make+2].map(Math.floor),String),
+   tip:`Only the ${lv===1?'ingredient that runs out first':'limiting reactant'} decides. Use the recipe: ${T.c[L]} ${nm(T,T.R[L])} make${lv===1?'':T.c[L]===1?'s':''} ${T.p} ${lv===1?P.one:P.h}.`,
+   work:()=>`${T.amt[L]} ÷ ${T.c[L]}${T.p>1?' × '+T.p:''} = ${make}`,right:()=>`${Q(T,T.amt[L],T.R[L])} make ${Q(T,make,P)}.`,voice:'why_make'},
+  {kind:'pick',id:'left',q:`How many ${eMany} are <b>left over</b>?`,opts:numOpts(left,[Math.abs(T.amt[e]-T.amt[L]),T.amt[e],used,left+1,left-1,left+2,left+3],String),
+   tip:`First find how many ${eMany} were <b>used</b>. Then subtract: had − used = left over.`,
+   work:()=>`Used: ${m} batch${m===1?'':'es'} × ${T.c[e]} = ${used}. Left over: ${T.amt[e]} − ${used} = ${left}`,right:()=>`Used ${used} of ${T.amt[e]}, so ${left} ${left===1?'is':'are'} left over.`,voice:'why_left'}];
+ return T;
+}
+function makeMol(r,big){
+ const T=base(3,r);let L,e,x,y,used,make,tries=0,ok;
+ do{tries++;L=T.lim=ri(0,1);e=1-L;x=+(1+Math.random()*5).toFixed(2);used=x*T.c[e]/T.c[L];y=+(used*(1.15+Math.random()*0.65)).toFixed(2);make=x*T.p/T.c[L];
+  used=+used.toFixed(2);ok=used>=1&&y<10&&y-used>=0.2&&make>=1&&make<10;if(ok&&tries<300)ok=big?x>y:x<=y;
+ }while(!ok);
+ T.amt=[];T.amt[L]=x.toFixed(2);T.amt[e]=y.toFixed(2);const left=+(y-used).toFixed(2),f2=v=>v.toFixed(2)+' mol';
+ T.can=T.amt.map((a,i)=>fmt(a*T.p/T.c[i]));T.make=T.can[L];T.left=left.toFixed(2);T.frac=left/y;
+ T.steps=[limStep(T,'Which one is the <b>limiting reactant</b>?'),
+  {kind:'pick',id:'make',q:`What is the <b>theoretical yield</b> of ${T.P.h}, in moles?`,opts:numOpts(+make,[+T.can[e],x*T.c[L]/T.p,+make+ +T.can[e],x,make/2,make*2,make*1.5],v=>fmt(v)+' mol',0.04),
+   tip:`Start with the moles of the limiting reactant, ${T.R[L].h}. Multiply by the mole ratio: ${T.p} mol ${T.P.h} for every ${T.c[L]} mol ${T.R[L].h}.`,
+   work:()=>`${T.amt[L]} × ${T.p} ÷ ${T.c[L]} = ${T.make} mol ${T.P.h}`,right:()=>`${Q(T,T.amt[L],T.R[L])} make${'s'} ${Q(T,T.make,T.P)}.`,voice:'why_make'},
+  {kind:'pick',id:'left',q:`How many moles of ${T.R[e].h} are <b>left over</b>?`,opts:numOpts(left,[+Math.abs(y-x).toFixed(2),used,y,+(left*2).toFixed(2),+(left/2).toFixed(2),+(left+1).toFixed(2)],f2,0.04),
+   tip:`First find the moles of ${T.R[e].h} that were <b>used</b>: moles of ${T.R[L].h} × ${T.c[e]} ÷ ${T.c[L]}. Then subtract: had − used.`,
+   work:()=>`Used: ${T.amt[L]} × ${T.c[e]} ÷ ${T.c[L]} = ${used.toFixed(2)} mol. Left over: ${T.amt[e]} − ${used.toFixed(2)} = ${T.left} mol`,right:()=>`Used ${used.toFixed(2)} mol of ${T.amt[e]} mol, so ${T.left} mol ${T.R[e].h} is left over.`,voice:'why_left'}];
+ return T;
+}
+const goodN=s=>!(/^\d+0$/.test(s))&&!/×/.test(s);   /* no whole number that ends in 0: are its zeros significant? */
+function makeGram(lv,r,big){
+ const T=base(lv,r);let L,e,a,tries=0,ok,g;const k=i=>T.p*T.P.M/(T.c[i]*T.R[i].M);   /* grams of product per gram of reactant i */
+ do{tries++;L=T.lim=ri(0,1);e=1-L;a=[0,0];a[L]=+(4+Math.random()*40).toPrecision(3);a[e]=+(a[L]*k(L)*(1.18+Math.random()*0.7)/k(e)).toPrecision(3);
+  g=a.map((m,i)=>m*k(i));T.amt=a.map(fmt);T.can=g.map(fmt);
+  ok=a.every(m=>m>=2&&m<100)&&g.every(m=>m>=2&&m<400)&&T.can.every(goodN)&&T.amt.every(goodN);if(ok&&tries<300)ok=big?a[L]>a[e]:a[L]<=a[e];
+ }while(!ok);
+ T.g=g;T.make=T.can[L];T.frac=1-g[L]/g[e];T.left=fmt(a[e]*T.frac);
+ const P=T.P,th=+T.make;
+ let act;do{act=fmt(th*(0.55+Math.random()*0.4));}while(!goodN(act)||Math.abs(act/th-0.5)<0.03);T.act=act;const pct=act/th*100;T.pct=fmt(pct);
+ const gs=i=>{const R=T.R[i],M=R.M.toFixed(2),Mp=P.M.toFixed(2),line=()=>`${T.amt[i]} ÷ ${M} × ${T.p} ÷ ${T.c[i]} × ${Mp} = ${T.can[i]} g`;
+  const fr=(t,b)=>`<span class="frac"><span class="t">${t}</span><span class="sr"> over </span><span class="b">${b}</span></span>`,X='<span aria-hidden="true">×</span><span class="sr"> times </span>';
+  const s={id:'g'+i,ans:g[i],unit:'g '+P.h,q:`How many grams of ${P.h} could <b>${Q(T,T.amt[i],R)}</b> make?`,
+   tip:`Go from grams of ${R.h} to moles of ${R.h}, then to moles of ${P.h}, then to grams of ${P.h}.`,work:line,right:()=>`${Q(T,T.amt[i],R)} could make ${Q(T,T.can[i],P)}.`,voice:'why_gram'};
+  if(lv===4){s.kind='pick';s.opts=numOpts(g[i],[a[i]/R.M*T.c[i]/T.p*P.M,a[i]*T.p/T.c[i],a[i]/P.M*T.p/T.c[i]*R.M,a[i]/R.M*P.M/T.p,g[i]*2,g[i]/2,g[i]*1.5],v=>fmt(v)+' g',0.06);
+   s.chain=`<span>${T.amt[i]} g ${R.h}</span>${X}${fr('1 mol '+R.h,M+' g '+R.h)}${X}${fr(T.p+' mol '+P.h,T.c[i]+' mol '+R.h)}${X}${fr(Mp+' g '+P.h,'1 mol '+P.h)}<span>= ? g ${P.h}</span>`;}
+  else s.kind='type';return s;};
+ const lim=limStep(T,'Which one is the <b>limiting reactant</b>?');
+ const theo={kind:'pick',id:'make',q:`What is the <b>theoretical yield</b> of ${P.h}?`,opts:numOpts(th,[+T.can[e],g[0]+g[1]].concat(lv===5?[+act]:[(g[0]+g[1])/2]),v=>fmt(v)+' g',0.01),
+  tip:'It is the amount the limiting reactant makes. When the limiting reactant is gone, the reaction stops.',work:()=>`Smaller amount: ${T.make} g ${P.h}`,right:()=>`The theoretical yield is ${T.make} g ${P.h}, the smaller amount.`,voice:'why_theo'};
+ const pc={id:'pct',ans:pct,unit:'%',q:`The kitchen really made ${act} g ${P.h}. What is the <b>percent yield</b>?`,tip:'Percent yield = actual yield ÷ theoretical yield × 100%.',
+  work:()=>`${act} ÷ ${T.make} × 100 = ${T.pct}%`,right:()=>`${act} g ÷ ${T.make} g × 100% = ${T.pct}%.`,voice:'why_pct'};
+ if(lv===4)T.steps=[gs(0),gs(1),lim,theo];
+ else if(lv===5){pc.kind='pick';pc.opts=numOpts(pct,[act/T.can[e]*100,th/act*100,100-pct,act/(g[0]+g[1])*100,pct*0.8],v=>fmt(v)+'%',0.02);T.steps=[lim,theo,pc];}
+ else {pc.kind='type';T.steps=[gs(0),gs(1),lim,pc];}
+ return T;
+}
+function makeOrder(lv,r,big){const T=lv<3?makeInt(lv,r,big):lv===3?makeMol(r,big):makeGram(lv,r,big);
+ return Object.assign(T,{si:0,ticket:true,done:false,known:[lv===5,lv===5]});}
+function bankOf(n){return n===1?FOOD:n===2?RXM:RX;}
+
+/* ---------- a round ---------- */
+function startLevel(n){
+ const L=LEVELS[n-1],pickd=shuffle(bankOf(n)).slice(0,L.trips);
+ const flip=ri(0,1);G={L,trips:pickd.map((r,i)=>makeOrder(n,r,(i+flip)%2===0)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').textContent=`Level ${n}: ${L.name}`;$('notebook').innerHTML=NOTES[n];$('calcHost').innerHTML='';G.calc=null;
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawSide();drawTix();showOrder();$('lvH').focus();window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);clearInterval(cookT);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();$('map').querySelectorAll('button')[n-1].focus();});
+/* notebook or calculator next to the order (calculator from Level 3 on) */
+function drawSide(){
+ const has=G.L.n>=3,c=has&&G.side==='c';$('sideBtns').hidden=!has;$('notebook').hidden=c;$('calcHost').hidden=!c;
+ $('sbN').setAttribute('aria-pressed',String(!c));$('sbC').setAttribute('aria-pressed',String(c));
+ if(c&&!G.calc){G.calc=CALC.make({help:'Round your result to 3 significant figures.',use:G.L.n===6?s=>{const i=$('ansIn');if(i){i.value=s;i.focus();}}:null});$('calcHost').append(G.calc);}
+}
+$('sbN').addEventListener('click',()=>{G.side='n';drawSide();});$('sbC').addEventListener('click',()=>{G.side='c';drawSide();});
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)} of ${n}.</span>`;
+}
+
+/* ---------- pictures ---------- */
+const POT=`<svg viewBox="0 0 62 74" aria-hidden="true"><path d="M4 12 H42 M34 5 L44 12 L34 19" transform="translate(7 0)" stroke="#4a2545" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="10" y="36" width="42" height="28" rx="6" fill="#5c6670" stroke="#22282e" stroke-width="2"/><rect x="6" y="31" width="50" height="7" rx="3" fill="#7b8792" stroke="#22282e" stroke-width="2"/><path d="M27 31 V26 H35 V31" fill="none" stroke="#22282e" stroke-width="2.5"/>
+ <path d="M16 73 q3 -7 0 -8 M31 73 q4 -8 0 -8 M46 73 q3 -7 0 -8" stroke="#d2521f" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`;
+const JCOL=['#8fb6e0','#e3b27a','#8fcf9a'];
+function jarSVG(level,k,h){
+ return `<svg class="jar" viewBox="0 0 92 104" aria-hidden="true"><rect x="20" y="4" width="52" height="12" rx="3" fill="#8a6238" stroke="#4b3418" stroke-width="2"/>
+  <path d="M22 16 H70 V22 Q82 26 82 36 V92 Q82 100 74 100 H18 Q10 100 10 92 V36 Q10 26 22 22Z" fill="#ffffff" stroke="#4b3418" stroke-width="2.5"/>
+  <rect class="fill" x="13" y="34" width="66" height="63" rx="5" fill="${JCOL[k]}" style="transform:scaleY(${level})"/></svg>`;
+}
+function itemPic(T,R,n,fresh){let s='';for(let i=0;i<n;i++){const c=fresh&&i>=n-T.p?' class="new"':'';s+=T.lv===1?`<span${c}>${R.icon}</span>`:molSVG(R.f).replace('<svg','<svg'+c);}return s;}
+function sceneHTML(T){
+ const lv=T.lv,caps=[];let trays;
+ if(isInt(T)){
+  const now=T.R.map((R,i)=>T.amt[i]-T.cooked*T.c[i]),made=T.cooked*T.p,stop=T.cooked>=T.m;
+  trays=T.R.map((R,i)=>{const t=Q(T,now[i],R);caps.push(t);return `<div class="tray${stop&&now[i]===0?' out':''}"><div class="cap">${cap(t)}${stop&&now[i]===0?' <span class="flag">Ran out!</span>':''}</div><div class="items">${itemPic(T,R,now[i])}</div></div>`;});
+  const pt=Q(T,made,T.P);caps.push(pt+' made');
+  trays.push(`<div class="tray prod"><div class="cap">Made: ${pt}</div><div class="items">${itemPic(T,T.P,made,made>0)}</div></div>`);
+ } else {
+  const mx=Math.max(+T.amt[0],+T.amt[1]),d=T.done;
+  trays=T.R.map((R,i)=>{const lim=i===T.lim,full=0.25+0.7*T.amt[i]/mx,lev=d?(lim?0:full*T.frac):full;
+   const t=d?(lim?`${R.h}: all used`:`About ${T.left} ${lv===3?'mol':'g'} ${R.h} left`):Q(T,T.amt[i],R);caps.push(t);
+   return `<div class="tray${d&&lim?' out':''}"><div class="cap">${t}${d&&lim?' <span class="flag">Ran out!</span>':''}</div>${jarSVG(lev,i)}</div>`;});
+  const sh=lv>=5&&(d||T.si>=T.steps.length-1),got=sh?`${T.act} g ${T.P.h} made`:d?`${Q(T,T.make,T.P)} made`:`? ${lv===3?'mol':'g'} ${T.P.h}`;caps.push(got);
+  trays.push(`<div class="tray prod"><div class="cap">${got}</div>${jarSVG(d||sh?0.8:0,2)}</div>`);
+ }
+ const say=caps.map(c=>c.replace(/<[^>]+>/g,'')).join('; ');
+ return `<div class="scene" id="scene" role="img" aria-label="The kitchen. ${say}.">${trays[0]}${trays[1]}<div class="pot">${POT}</div>${trays[2]}</div>`;
+}
+function barsHTML(T){
+ const mx=Math.max(+T.can[0],+T.can[1]),at=id=>T.steps.findIndex(s=>s.id===id),shown=T.done||(T.lv<4&&T.si>at('make')),dn=T.done||T.si>at('lim');   /* Levels 1 to 3: the numbers stay hidden until the student has found the yield */
+ return `<div class="bars"><p class="bh">How ${isInt(T)?'many':'much'} ${T.lv===1?T.P.many:T.lv===2?T.P.h+' molecules':T.P.h} each one could make:</p>`+T.R.map((R,i)=>{const k=T.known[i]||shown,l=dn&&i===T.lim,tag=l?` <span>${T.lv===1?'runs out first':'limiting'}</span>`:'';
+  return `<div class="brow${l?' lim':''}"><span>From the ${nm(T,R)}</span><span class="bline">${k?`<span class="bar1" aria-hidden="true" style="width:${Math.round(50*T.can[i]/mx)}%"></span><b>${T.can[i]}${isInt(T)?'':T.lv===3?' mol':' g'}</b>${tag}`:'<b>?</b>'+tag}</span></div>`;}).join('')+'</div>';
+}
+function eqHTML(T){
+ if(T.lv===1)return `<div class="eqn"><span class="k">Recipe:</span> ${T.R.map((R,i)=>`<span>${T.c[i]} ${T.c[i]===1?R.one:R.many} <span aria-hidden="true">${R.icon}</span></span>`).join(' + ')} <span aria-hidden="true">→</span><span class="sr">makes</span> <span>1 ${T.P.one} <span aria-hidden="true">${T.P.icon}</span></span></div>`;
+ const c=(n,f)=>(n>1?n+' ':'')+F(f),by=T.by?/^(\d*)(.*)$/.exec(T.by):null;
+ let s=`<div class="eqn"><span class="k">Recipe:</span> <span>${c(T.c[0],T.R[0].f)} + ${c(T.c[1],T.R[1].f)} <span aria-hidden="true">→</span><span class="sr"> makes </span> ${c(T.p,T.P.f)}${by?' + '+c(+by[1]||1,by[2]):''}</span></div>`;
+ if(T.lv===4||T.lv===6)s+=`<p class="need"><b>Molar masses (g/mol):</b> ${T.R.concat(T.P).map(R=>`${R.h} ${R.M.toFixed(2)}`).join(', ')}</p>`;
+ return s;
+}
+function storyHTML(T){
+ const P=T.P,a=`<b>${Q(T,T.amt[0],T.R[0])}</b> and <b>${Q(T,T.amt[1],T.R[1])}</b>`;
+ if(T.lv===1)return `You have ${a}. Make as many ${P.many} as you can.`;
+ const by=T.by?` (${cap(F(T.by.replace(/^\d+/,'')))} also forms. This order is only about ${P.h}.)`:'';
+ return `${T.use} You have ${a}. Make as much ${P.many} (${P.h}) as you can.${by}${T.lv===5?` The kitchen really made <b>${T.act} g ${P.h}</b>.`:''}`;
+}
+
+/* ---------- show an order ---------- */
+let cookT=null;
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ let h=`<p class="trip"><b>Order ${G.i+1} of ${n}.</b> ${storyHTML(T)}</p>${eqHTML(T)}<div id="sceneBox">${sceneHTML(T)}</div>${barsHTML(T)}`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.chain)h+=`<div class="chain">${s.chain}</div>`;
+  if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (in ${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
+  if(isInt(T)&&T.test)h+=`<div class="row" id="testRow"><b>Test kitchen:</b><button type="button" class="btn" id="cook1">Cook one batch</button><button type="button" class="btn" id="cook0"${T.cooked?'':' disabled'}>Put it all back</button></div>`;
+ } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next order →':'See my stars'}</button></div>`;
+ h+='<div class="fb" id="fb" role="status" aria-live="polite"></div>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+ if($('cook1')){$('cook1').addEventListener('click',()=>cook(T));$('cook0').addEventListener('click',()=>{T.cooked=0;showOrder('cook1');fb('Everything is back on the counter.');});}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=focus==='first'?$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn'):$(focus);if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+}
+function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+/* the test kitchen: one batch at a time */
+function cook(T){
+ if(T.cooked>=T.m){fb(`You cannot cook another batch: the ${nm(T,T.R[T.lim])} ran out. ${cap(Q(T,T.left,T.R[1-T.lim]))} left over.`);return;}
+ T.cooked++;clack();showOrder('cook1');
+ fb(`Batch ${T.cooked} is done. It used ${Q(T,T.c[0],T.R[0])} and ${Q(T,T.c[1],T.R[1])}.${T.cooked>=T.m?` Now the ${nm(T,T.R[T.lim])} ran out, so you cannot cook more.`:''}`);
+}
+function sumHTML(T){
+ const L=T.R[T.lim],E=T.R[1-T.lim],u=T.lv===3?' mol':' g';let s;
+ if(T.lv===1)s=`<p><b>Runs out first:</b> ${L.many}. <b>You can make:</b> ${Q(T,T.make,T.P)}. <b>Left over:</b> ${Q(T,T.left,E)}.</p>`;
+ else if(T.lv<4)s=`<p><b>Limiting reactant:</b> ${L.h}. <b>Theoretical yield:</b> ${Q(T,T.make,T.P)}. <b>Left over:</b> ${Q(T,T.left,E)}.</p>`;
+ else s=`<p><b>Limiting reactant:</b> ${L.h}. <b>Theoretical yield:</b> ${T.make} g ${T.P.h}.${T.lv>4?` <b>Percent yield:</b> ${T.pct}%.`:''} ${E.h} is in excess.</p>`;
+ if(+T.amt[T.lim]>+T.amt[1-T.lim])s+=`<p>Look: you had <b>more</b>${T.lv>3?' grams of':''} ${nm(T,L)}, but ${T.lv===1?'they':'it'} still ran out first. The recipe decides, not the bigger number.</p>`;
+ return `<div class="sumup">${s}</div>`;
+}
+
+/* ---------- answers ---------- */
+function stepDone(T,s,okay){
+ if(s.id==='g0')T.known[0]=true;if(s.id==='g1')T.known[1]=true;T.si++;
+ const msg=(okay?'<b>Right.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.cooked=isInt(T)?0:undefined;T.fbm=[msg,okay?'good':'bad'];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ /* the order is finished */
+ T.scored=true;
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Gold star!</b> ${s.right()}`:msg,okay?'good':'bad'];
+ const reduce=document.body.classList.contains('reduce');
+ if(isInt(T)){T.done=true;T.cooked=reduce?T.m:0;showOrder('first');if(!reduce)runCook(T);}
+ else{const b=reduce?'':sceneHTML(T);T.done=true;showOrder('first');   /* start from the full jars, then let them empty */
+  if(!reduce){const box=$('sceneBox'),end=[...box.querySelectorAll('.jar .fill')].map(f=>f.style.transform);const fills=[...box.querySelectorAll('.jar .fill')];
+   const tmp=el('div','',b),st=[...tmp.querySelectorAll('.jar .fill')].map(f=>f.style.transform);fills.forEach((f,i)=>{f.style.transition='none';f.style.transform=st[i];});
+   void box.offsetWidth;fills.forEach((f,i)=>{f.style.transition='';f.style.transform=end[i];});}}
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function runCook(T){
+ clearInterval(cookT);const box=()=>$('sceneBox');if(box())box().classList.add('cooking');
+ cookT=setInterval(()=>{if(!G||G.trips[G.i]!==T||T.cooked>=T.m||!box()){clearInterval(cookT);if(box())box().classList.remove('cooking');return;}
+  T.cooked++;clack();box().innerHTML=sceneHTML(T);if(T.cooked>=T.m){clearInterval(cookT);box().classList.remove('cooking');}},550);
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();const first=isInt(T)&&!T.test;if(isInt(T))T.test=true;
+ const show=s.miss>=2;T.fbm=[`<b>${head}</b> ${s.tip}${show?`<br><b>Work it out:</b> ${s.work()}`:''}${first?' You can also use the test kitchen: cook one batch at a time and watch.':''}`,'bad'];
+ say('think','wrong',first?'why_test':s.voice,show&&s.kind==='type'?'calcline':null);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,`“${cap(o.h)}” is not right.`);showOrder('first');
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si],x=parseAns(String(v).replace(/%\s*$/,''));if(T.done)return;
+ if(!isFinite(x)){fb('Type a number, like 12.5.','bad');return;}
+ if(Math.abs(x-s.ans)<=Math.abs(s.ans)*0.01){stepDone(T,s,true);return;}
+ const safe=String(v).replace(/[<>&]/g,'');
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Here is the answer.</b> ${s.work()}. ${r()}`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${safe} is not right.`);showOrder('first');
+}
+
+/* ---------- next order / end of round ---------- */
+function next(){
+ skipPraise();clearInterval(cookT);
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Level ${L.n} finished</h2><p style="font-size:20px">You earned <b>${v} of ${L.trips}</b> gold stars.</p>`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Level ${L.n} passed!</p><p>${left.length?`Still to pass before Level 6 opens: Level${left.length>1?'s':''} ${left.join(', ')}.`:'You passed Levels 1 to 5: <b>Level 6 is open!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Not passed yet: you need ${L.pass} of ${L.trips}. Play again; the orders change every time.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Head Chef Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'A perfect result!':'For gold: all 5 stars.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${L.trips} stars to pass and win a bronze medal. Play again; the orders change every time.</p>`;say('','ecmiss',promo);}
+ }
+ h+=`<div class="row"><button type="button" class="btn solid" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the menu</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();$('doneH').focus();
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+applyRM();drawProf('');drawMap();
+
+})();
+</script>
+</body>
+</html>
