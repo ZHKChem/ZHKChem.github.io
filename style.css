@@ -1,7 +1,10 @@
-@font-face{font-family:"Bricolage Grotesque";src:url(font/bricolage-grotesque.ttf) format("truetype");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
-:root{--ink:#16242e;--soft:#485863;--line:#cfd8dc;--paper:#fff;--wash:#f3f7f7;--teal:#0b5c60;--teal-d:#083f43;
- --serif:"Bricolage Grotesque","Segoe UI",Arial,sans-serif;
- --sans:"Bricolage Grotesque","Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;--plum:#3a2463;--butter:#ffd23e;--lilac:#c9b5ff;color-scheme:light}
+/* Fonts: SIL Open Font License, license files in font/. Colors: Persimmon, Plum Noir, Cool Blue (Pinterest Palette 2026) plus tints. */
+@font-face{font-family:"Instrument Serif";src:url(font/instrument-serif.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(font/instrument-serif-italic.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url(font/inter.ttf) format("truetype");font-weight:100 900;font-display:swap}
+:root{--ink:#351e28;--soft:#6a525d;--line:#dfd8db;--paper:#fff;--wash:#eef7ff;--teal:#a8330f;--teal-d:#7d240a;
+ --plum:#351e28;--orange:#ff5c34;--blue:#d7efff;--lit:#a9d8fb;
+ --serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Inter","Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -9,15 +12,15 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)
 .in{max-width:1120px;margin:0 auto;padding:0 28px}
 a{color:var(--teal);text-underline-offset:3px}
 a:hover{color:var(--teal-d);text-decoration-thickness:2px}
-a:focus-visible{outline:3px solid #b45f06;outline-offset:3px;border-radius:2px}
+a:focus-visible{outline:3px solid #1c6ea4;outline-offset:3px;border-radius:2px}
 img{max-width:100%;height:auto;display:block}
-h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
 sub{line-height:0}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:16px;top:12px;background:#fff;padding:8px 14px;z-index:5}
 
 .top .in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;padding-top:22px;padding-bottom:18px}
-.brand{font:800 25px/1 var(--serif);color:var(--ink);text-decoration:none}
+.brand{font:400 30px/1 var(--serif);color:var(--ink);text-decoration:none}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 26px}
 .top nav a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--ink)}
 .top nav a:hover{text-decoration:underline}
@@ -32,12 +35,12 @@ sub{line-height:0}
 .btn:hover{background:var(--teal-d);color:#fff}
 
 .part{padding-top:72px}
-.part>h1{font-size:44px}.part>h2{font-size:36px}
+.part>h1{font-size:clamp(40px,11vw,60px)}.part>h2{font-size:36px}
 .part>p{color:var(--soft);margin:10px 0 0;max-width:42em}
 .games{list-style:none;margin:34px 0 0;padding:0}
 .games li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:center;padding:36px 0;border-top:1px solid var(--line)}
 .games img{border:1px solid var(--line);border-radius:3px;width:100%}
-.games h2{font-size:27px}
+.games h2{font-size:36px}
 .games p{margin:12px 0 0;max-width:36em}
 .facts{color:var(--soft);font-size:16px}
 .play{font-weight:600}
@@ -65,23 +68,23 @@ footer p{margin:0}
 /* home page: course covers made of element tiles */
 .home .hero{background:none;border:0}
 .home .hero .in{padding-top:34px;padding-bottom:30px;gap:64px}
-.home .hero h1{font-size:clamp(42px,6vw,72px);font-weight:800;line-height:.98;letter-spacing:-.035em}
-.home .hero .motto{font:400 22px/1.4 var(--sans);margin:22px 0 0}
-.t0{fill:#e3eae9}.t1{fill:var(--butter)}.t2{fill:var(--lilac)}.hero svg text{font:700 14px var(--sans);text-anchor:middle;fill:var(--ink)}
-.home .part{padding-top:26px}.home .part>h2{font-size:30px}.home .part>.facts{margin-top:6px}
+.home .hero h1{font-size:clamp(50px,7vw,84px);line-height:.98}
+.home .hero .motto{font:italic 400 28px/1.3 var(--serif);margin:18px 0 0}
+.t0{fill:#e6eef4}.t1{fill:var(--orange)}.t2{fill:var(--lit)}.hero svg text{font:700 14px var(--sans);text-anchor:middle;fill:var(--ink)}
+.home .part{padding-top:26px}.home .part>h2{font-size:38px}.home .part>.facts{margin-top:6px}
 .home .courses{gap:24px;margin-top:22px}
 .course{position:relative;border-radius:18px;padding:44px 32px 28px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-.intro{background:var(--teal);--t:var(--butter);--d:#c79a12}.org{background:var(--plum);--t:var(--lilac);--d:#8f78cf}
-.home .course h3{margin:0;font-size:32px}
-.course a{color:#fff;text-decoration:none}.course a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.intro{background:var(--orange);--t:#fff1ea;--d:#c23c19;--n:var(--ink)}.org{background:var(--plum);--t:var(--blue);--d:#8fb6d0;--n:var(--blue)}
+.home .course h3{margin:0;font-size:40px}
+.course a{color:var(--n);text-decoration:none}.course a::after{content:"";position:absolute;inset:0;border-radius:18px}
 .course:hover a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-.course a:focus-visible{outline:0}.course a:focus-visible::after{outline:4px solid #b45f06;outline-offset:4px}
+.course a:focus-visible{outline:0}.course a:focus-visible::after{outline:4px solid #1c6ea4;outline-offset:4px}
 .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;container-type:inline-size}.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .el{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1/1.16;background:var(--t);color:var(--ink);border-radius:10px;box-shadow:0 7px 0 var(--d);padding:7% 9% 6%;transition:transform .25s cubic-bezier(.3,1.6,.6,1)}
-.el i,.el em{font-style:normal;font-weight:600;font-size:2.7cqw;line-height:1.1}.el b{font-weight:800;font-size:10.2cqw;line-height:.9;letter-spacing:-.04em;margin:0 -20%;text-align:center}.el em{text-align:center}
+.el i,.el em{font-style:normal;font-weight:600;font-size:2.7cqw;line-height:1.1}.el b{font-weight:800;font-size:10.2cqw;line-height:.9;letter-spacing:-.05em;margin:0 -20%;text-align:center}.el em{text-align:center}
 .n5 .el i,.n5 .el em{font-size:3.1cqw}.n5 .el b{font-size:12.2cqw}
 @media (prefers-reduced-motion:no-preference){.course:hover .el{transform:translateY(-8px)}.el:nth-child(2){transition-delay:.04s}.el:nth-child(3){transition-delay:.08s}.el:nth-child(4){transition-delay:.12s}.el:nth-child(5){transition-delay:.16s}.el:nth-child(6){transition-delay:.2s}}
-@media (max-width:820px){.home .hero .in{gap:30px;padding-top:20px}.home .courses{gap:18px}.course{padding:26px 18px 20px;gap:28px}.home .course h3{font-size:27px}.tiles{gap:5px}.el{border-radius:7px;box-shadow:0 5px 0 var(--d)}}
+@media (max-width:820px){.home .hero .in{gap:30px;padding-top:20px}.home .courses{gap:18px}.course{padding:26px 18px 20px;gap:28px}.home .course h3{font-size:34px}.tiles{gap:5px}.el{border-radius:7px;box-shadow:0 5px 0 var(--d)}}
 @media (max-width:560px){.el em{display:none}.el{aspect-ratio:1/1.05}.el i,.n5 .el i{font-size:4cqw}}
 
 /* Home page on a computer: everything fits on one screen. Small windows and strong zoom go back to the scrolling layout above. */
@@ -91,18 +94,18 @@ footer p{margin:0}
  .home .top .in{padding-top:10px;padding-bottom:8px}
  .home main{flex:1;display:flex;flex-direction:column}
  .home .hero .in{display:flex;justify-content:space-between;gap:40px;padding-top:clamp(10px,2vh,30px);padding-bottom:clamp(10px,2vh,30px)}
- .home .hero h1{font-size:clamp(40px,8.6vh,92px)}
- .home .hero .motto{font-size:clamp(18px,3vh,28px);margin:clamp(8px,1.8vh,20px) 0 0}
+ .home .hero h1{font-size:clamp(44px,9.6vh,107px)}
+ .home .hero .motto{font-size:clamp(23px,3.9vh,38px);margin:clamp(8px,1.8vh,20px) 0 0}
  .home .hero svg{width:auto;height:clamp(118px,24vh,340px)}
  .home .part{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:10px}
- .home .part>h2{font-size:clamp(25px,3.8vh,36px)}
+ .home .part>h2{font-size:clamp(28px,4.6vh,44px)}
  .home .part>p{margin-top:2px;max-width:none}
  .home .courses{gap:24px;margin-top:clamp(8px,1.6vh,18px);flex:1;max-height:480px}
  .home .course{padding:clamp(16px,3.6vh,48px) 34px clamp(12px,2.2vh,30px);gap:clamp(12px,2.4vh,34px)}
- .home .course h3{font-size:clamp(26px,4.4vh,40px)}
+ .home .course h3{font-size:clamp(30px,5.2vh,50px)}
  .home .know{margin-top:0}
  .home .know .in{padding-top:10px;padding-bottom:10px}
- .home .know h2{font-size:21px}
+ .home .know h2{font-size:24px}
  .home .know dl{gap:0 36px;margin-top:4px}
  .home .know dl,.home footer .in{font-size:14px;line-height:1.4}
  .home .know dd{margin-top:0}
@@ -117,4 +120,31 @@ footer p{margin:0}
  .home .know dl{font-size:17px}
  .home footer .in{font-size:15px}
 }
-@media (min-width:1000px) and (min-height:600px) and (max-height:700px){.home .tiles{max-width:78%}}   /* short laptop windows */
+@media (min-width:1000px) and (min-height:600px) and (max-height:700px){.home .tiles{max-width:66%}}   /* short laptop windows */
+
+/* Course pages on a computer: all the games on one screen, as cards. Small windows and strong zoom keep the scrolling list. */
+@media (min-width:1000px) and (min-height:600px){
+ .list{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+ .list .in{max-width:1280px;width:100%}
+ .list .top .in{padding-top:8px;padding-bottom:6px;font-size:16px}
+ .list main{flex:1;display:flex;flex-direction:column;padding-top:4px;padding-bottom:8px}
+ .list .part>h1{font-size:clamp(28px,5vh,46px)}
+ .list .part>p{margin-top:3px;max-width:none}
+ .list .games{flex:1;max-height:760px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(8px,1.6vh,20px) 20px;margin-top:clamp(8px,1.4vh,18px)}
+ .list .games li{grid-column:span 2;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 14px;align-items:start;align-content:start;padding:clamp(8px,1.4vh,18px) 14px;border:1px solid var(--line);border-radius:12px}
+ .list .games li:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+ .list .games li>div{display:contents}
+ .list .games img{grid-column:1;grid-row:1/3}
+ .list .games h2{grid-column:2;grid-row:1;font-size:clamp(18px,2.9vh,26px)}
+ .list .games p{grid-column:1/-1;margin:clamp(4px,.9vh,10px) 0 0;max-width:none}
+ .list .games .facts{grid-column:2;grid-row:2;font-size:14px;margin-top:3px}
+ .list .games li p:last-child{align-self:end}
+ .list footer .in{font-size:13px;line-height:1.35;padding-top:5px;padding-bottom:7px}
+}
+@media (min-width:1600px) and (min-height:850px){
+ .list{font-size:18px}
+ .list .in{max-width:1560px}
+ .list .top .in{font-size:18px}
+ .list .games .facts{font-size:16px}
+ .list footer .in{font-size:15px}
+}
