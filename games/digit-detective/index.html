@@ -414,7 +414,7 @@ body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
    <li>Made a mistake? Read the detective's note. You can try again after 2 seconds. After two mistakes, a dashed frame shows the answer.</li>
    <li>The <b>Detective's rules</b> card next to each case has everything you need.</li>
    <li><b>Pass</b> a case: finish it with at least <b>6 of 8 badges</b>. Pass Cases 1 to 5 and <b>Case 6</b> opens.</li>
-   
+   <li><b>Medals in Case 6:</b> bronze for 6 badges, silver for 7, gold for all 8.</li>
    <li>Keyboard: press <kbd>Tab</kbd> to move and <kbd>Enter</kbd> to choose. Sound and motion can be turned off in Settings at the top.</li>
   </ul>
  </details>
@@ -574,6 +574,17 @@ var FIT = (function () {
 })();
 
 FIT.init({store:'dd_',bar:['h1','.hud'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['#how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#ecBoard','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
 
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
@@ -828,8 +839,8 @@ function showRank(){
 $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{save('best'+c.n,null);save('pass'+c.n,null);});showRank();drawBoard();$('boardMsg').textContent='Rank and badges reset. Case 6 is locked again.';if(window.FIT)FIT.close('ec');});
 
 
-const PASS_MIN=6,EC_MIN=6,EC_PTS=3;
-const SALT=(function(){const s='VwYFVVMPDgpVAwtRVVUEVFAFBQJUBg8I',k='33576778c692377b';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
+const SALT=(function(){const s='UFNSU1QOXAIPUwsAAFAABldQUgRTB10A',k='4fb116e09f9cf230';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -903,6 +914,7 @@ function drawBoard(){
   const f=el('button','folder'+(locked?' locked':''));f.type='button';
   let status='';
   if(c.n<6) status=passed(c.n)?'<span class="ps">PASSED ✓</span>':`<span class="ps no">To pass: ${PASS_MIN} of 8 badges</span>`;
+  if(c.n===6&&!locked){const g=validRec(load('ec',null));status=g&&g.v>=6?MEDAL.chip(MEDAL.of(g.v,6,7,8)):'<span class="ps no">Medals: 6, 7, or 8 badges</span>';}
   // design 12/18: pin, picture for each case, a row of 8 badge slots (best run), PASSED / TOP SECRET stamps
   const dots='<span class="dots" aria-hidden="true">'+Array.from({length:c.count},(_,i)=>`<i${best!=null&&i<best?' class="on"':''}></i>`).join('')+'</span>';
   f.innerHTML=`<span class="fpin" aria-hidden="true"></span><span class="fpic" aria-hidden="true">${CASEPIC[c.n]||''}</span><span class="st">CASE ${c.n}</span><span class="tt">${c.title}</span><span class="dd">${c.desc}</span>`+
@@ -1018,8 +1030,8 @@ function closeCase(){
  } else {
   const r={v:G.badges,t:Math.round((Date.now()-G.start)/1000),d:today(),x:playFlag()};r.m=recSig(r);
   const old=validRec(load('ec',null));
-  if(r.v<EC_MIN) passNote=`<p>Try for at least <b>${EC_MIN} of 8</b> badges. Play Case 6 again: the metals and numbers change every time.</p>`;
-  else{if(!old||r.v>old.v||(r.v===old.v&&r.t<old.t))save('ec',r);passNote=`<p><b>You solved the Mystery Metals!</b> The metals and numbers change every time.</p>`;}
+  if(r.v<EC_MIN) passNote=`<p>No medal yet: bronze needs <b>${EC_MIN} of 8</b> badges. Play Case 6 again: the metals and numbers change every time.</p>`;
+  else{if(!old||r.v>old.v||(r.v===old.v&&r.t<old.t))save('ec',r);passNote=MEDAL.big(MEDAL.of(r.v,6,7,8),MEDAL.next(MEDAL.of(r.v,6,7,8),6,7,8,'badges'))+`<p><b>You solved the Mystery Metals!</b> The metals and numbers change every time.</p>`;}
  }
  $('clue').textContent='';ex('');$('next').hidden=true;$('solved').classList.remove('show');setProf('delight');
  task(`Case ${n} is closed. You won ${G.badges} of ${G.clues.length} badges.`);
