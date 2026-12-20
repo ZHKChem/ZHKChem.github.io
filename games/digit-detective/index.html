@@ -787,9 +787,9 @@ function playNext(){
  if(!queue.length){playing=null;nowKey=null;return;}
  const c=queue.shift();nowKey=c;$('sayText').textContent=TEXT[c]||'';
  if(!$('snd').checked||!RECORDED.has(c)){waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);return;}
- playing=new Audio(AUDIO_DIR+'dd_'+c+'.mp3');
- playing.onended=playNext;playing.onerror=()=>{waitT=setTimeout(playNext,900);};
- playing.play().catch(()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);});
+ const me=playing=new Audio(AUDIO_DIR+'dd_'+c+'.mp3');   /* a clip that was stopped or replaced must not move the queue on */
+ me.onended=playNext;me.onerror=()=>{waitT=setTimeout(playNext,900);};
+ me.play().catch(()=>{if(playing===me){clearTimeout(waitT);waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);}});
 }
 function say(...keys){
  if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}
@@ -803,6 +803,18 @@ function skipPraise(){
  if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}
  $('sayText').textContent='';playNext();
 }
+
+const isOver=c=>isPraise(c)||/^(together|snip|roll)/.test(c||'');
+function movedOn(e){
+ const b=e.target.closest&&e.target.closest('button,input');
+ if(!b||!($('stage').contains(b)||b===$('next')))return;
+ if(e.type==='keydown'&&!/^([0-9.]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}
+ $('sayText').textContent='';playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
 /* ---------- typewriter key: made in the browser, no file ---------- */
 let AC=null;
 function typeKey(){
@@ -840,7 +852,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='VlYAUlRcX1RVV1cFUlFQBlFVAAVTVV5W',k='2c001dffcbef43c0';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='U1BVVAQAXwZSDQtVAgNWVVRTVQMDCV4E',k='7ee6a8f4d896daec';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
