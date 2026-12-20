@@ -108,7 +108,7 @@ footer p{margin:0}
  .home .know dd{margin-top:0}
  .home footer .in{padding-top:7px;padding-bottom:8px}
 }
-@media (min-width:1000px) and (min-height:600px){.home footer p{display:inline}.home footer p+p{margin-left:.35em}}
+@media (min-width:1000px) and (min-height:600px){.home footer p,.list footer p{display:inline}.home footer p+p,.list footer p+p{margin-left:.35em}}
 @media (min-width:1600px) and (min-height:850px){   /* large monitors */
  .home{font-size:19px}
  .home .in{max-width:1560px}
