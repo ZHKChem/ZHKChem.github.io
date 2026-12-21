@@ -198,6 +198,7 @@ sub,sup{line-height:0}
 .modes .btn[aria-pressed=true]{background:var(--navy);color:#fff}
 .linkb{font:inherit;font-size:15px;color:#14304a;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:32px;align-self:flex-start;padding:2px 0}
 .shp td:last-child{white-space:nowrap}
+@media (max-width:400px){.shp td:last-child{white-space:normal}} /* 12/21: the shape table fits 320 px phones (WCAG 1.4.10) */
 .known{margin:4px 0;padding-left:20px;font-size:16px}
 .model{background:#fffdf7;border-radius:10px}
 .model svg{display:block;width:100%;max-height:180px}
@@ -876,7 +877,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='UQADAAdbAQ8MUVMKD1MFBVQAVA1XWwte',k='b3083c8857d26d27';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UQAKAFZZWwcOXlMKAAcGVFQAXQ0GWVFW',k='b398bab078d2901f';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
