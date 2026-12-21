@@ -168,7 +168,7 @@ span.room{cursor:default}
 .prev{font-size:17px;min-height:1.6em;margin:2px 0}
 .sumup{background:#eef8ef;border:2px solid var(--green);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:16px}
 .sumup p{margin:2px 0}
-.fitdlg .ptwrap{overflow-x:auto}
+.fitdlg .ptwrap{overflow-x:auto;position:relative}
 table.pt{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:14px}
 table.pt caption{text-align:left;font-size:15px;padding:4px 0 8px}
 table.pt th{font-size:12px;padding:2px 0;text-align:center}
@@ -777,7 +777,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='AQcCUl1SUAEACAYIAg9RDQYBVlNVAQMF',k='27aee43260b938c4';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UgZWUwACAAZTCwJUUlVQW1UAAlIIUVMC',k='a65d8dc5e3fecbbb';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
