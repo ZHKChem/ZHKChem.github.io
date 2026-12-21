@@ -1039,7 +1039,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: stops in Level 6 */
-const SALT=(function(){const s='U1IAXFJTUQYCBwZVVAYEAl0OUVQECAJW',k='d62e1157d51110aa';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BgdTDlNXBgJRUVJXAAMBAghbAgYFDFVS',k='1ca705b37ce3e5da';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1209,7 +1209,7 @@ function pickRound(n){
  if(n===3){const ca=rnd(IONS.slice(0,3)),an=rnd(IONS.slice(3));return shuffle(some(['HCl','HBr','CH2O','CH3F'],3).map(k=>()=>turnStop(k)).concat([ca,an].map(i=>()=>turnStop('H2O',i)),some(Object.keys(PAIR),3).map((k,i)=>()=>hbStop(k,i===1))));}
  if(n===4){const a=some(SETS.filter(s=>s.k==='m'),4).concat(some(SETS.filter(s=>s.k==='g'),4));return shuffle(a).map((s,i)=>()=>rankStop(s,i%3));}
  if(n===5){const m=some(MASSES,8);return shuffle(['melt','melt','melt','boil','boil','boil','freeze','cond']).map((t,i)=>()=>heatStop(t,m[i]));}
- const m=some(MASSES,2);
+ const gm=()=>(ri(105,995)/10).toFixed(1),m=[gm(),gm()];   // Level 6: new masses every play (10.5-99.5 g, 3 significant figures), 12/21/2026
  return shuffle([()=>heatStop(rnd(['melt','freeze']),m[0],true),()=>heatStop(rnd(['boil','cond']),m[1],true),()=>rankStop(rnd(SETS.filter(s=>s.k==='m')),0,true),()=>rankStop(rnd(SETS.filter(s=>s.k==='g')),ri(0,1),true),()=>gripStop(rnd(rnd([['CH3F','CH2O','CH3OCH3','CHCl3'],HBND,NONP])),true)]);
 }
 
