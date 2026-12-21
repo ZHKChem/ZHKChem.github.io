@@ -404,6 +404,19 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 .boardmsg:not(:empty){background:#12082b;border-radius:8px;padding:4px 12px;width:fit-content}
 /* PLAY TEST 12/20/2026: the rules fit a phone */
 @media (max-width:600px){.ruletab{font-size:14.5px}.ruletab th,.ruletab td{padding:5px 4px;overflow-wrap:break-word;hyphens:auto}}
+/* ONE LINE 12/21/2026: every reaction stays on one line, so students can compare the left and right sides.
+   fitLines() makes the text smaller when a line is too wide; a scroll bar appears only if it still cannot fit. */
+.eq,.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.ions.oneline{flex-wrap:nowrap;justify-content:safe center}
+.ions.oneline{gap:0 .2em;padding:10px 0 8px}
+.hall.one{padding-left:4px;padding-right:4px}.hall.one>.box{padding-left:0;padding-right:0}
+.ions .tm{font-size:.95em;padding:.1em .32em;min-height:2.1em;border-width:2px}
+.ions span.tm{line-height:1.75em}
+.ions>span:not(.tm){padding:0 .18em}
+.coef{flex-wrap:wrap}
+.coefq{display:flex;flex-wrap:nowrap;gap:0 .3em;align-items:center;max-width:100%}
+.coefq input{font-size:1em;width:max(32px,2.5em);height:max(32px,2.3em);margin-right:.2em;flex:none}
+.opts.eqo .btn{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
 </head>
 <body>
@@ -605,7 +618,7 @@ const ION={Li:['Li',1,'lithium'],Na:['Na',1,'sodium'],K:['K',1,'potassium'],NH4:
  Fe:['Fe',3,'iron(III)'],Al:['Al',3,'aluminum'],
  NO3:['NO3',-1,'nitrate',1],Ac:['C2H3O2',-1,'acetate',1],Cl:['Cl',-1,'chloride'],Br:['Br',-1,'bromide'],I:['I',-1,'iodide'],OH:['OH',-1,'hydroxide',1],HCO3:['HCO3',-1,'hydrogen carbonate',1],
  SO4:['SO4',-2,'sulfate',1],S:['S',-2,'sulfide'],CO3:['CO3',-2,'carbonate',1],SO3:['SO3',-2,'sulfite',1],PO4:['PO4',-3,'phosphate',1]};
-const ACID={Cl:'hydrochloric acid',Br:'hydrobromic acid',NO3:'nitric acid',SO4:'sulfuric acid',Ac:'acetic acid'};
+const ACID={Cl:'hydrochloric acid',Br:'hydrobromic acid',NO3:'nitric acid',SO4:'sulfuric acid',Ac:'acetic acid',PO4:'phosphoric acid'};
 const CATS=['Li','Na','K','NH4','Ag','Mg','Ca','Sr','Ba','Pb','Cu','Ni','Zn','Fe','Al'],ANS=['NO3','Ac','Cl','Br','I','SO4','OH','S','CO3','PO4'];
 const q=k=>ION[k][1],gcd=(a,b)=>b?gcd(b,a%b):a;
 /* plain formula -> HTML with small lowered numbers */
@@ -669,6 +682,8 @@ CATS.forEach(c1=>ANS.forEach(a2=>{if(!okC(c1,a2))return;CATS.forEach(c2=>{if(c2=
  const R=reaction(c1,a1,c2,a2);if(R&&Math.max(...R.k)<=3&&(R.kind==='ppt'||c1<c2))POOL[R.kind].push(R);
 });});}));
 [['Cl','Na'],['Cl','K'],['Cl','Li'],['Br','Na'],['Br','K'],['NO3','Na'],['NO3','K'],['NO3','Li'],['SO4','Na'],['SO4','K'],['Ac','Na'],['Ac','K']].forEach(x=>POOL.acid.push(reaction('H',x[0],x[1],'OH')));
+/* Level 6 only (12/21/2026): more acid-base dances with a coefficient above 1, so this dance changes from play to play */
+const ACID6=[['SO4','Li'],['PO4','Na'],['PO4','K']].map(x=>reaction('H',x[0],x[1],'OH'));
 [['Cl','Na','CO3'],['Cl','K','CO3'],['NO3','Na','CO3'],['NO3','K','CO3'],['SO4','Na','CO3'],['Br','Na','CO3'],['Cl','Na','HCO3'],['Cl','K','HCO3'],['NO3','Na','HCO3'],['SO4','Na','HCO3'],['Ac','Na','HCO3'],
  ['Cl','Na','SO3'],['Cl','K','SO3'],['Br','Na','SO3'],['Cl','Na','S'],['Cl','K','S'],['Br','K','S']].forEach(x=>POOL.gas.push(reaction('H',x[0],x[1],x[2])));
 [['Cl','Na'],['Cl','K'],['NO3','Na'],['NO3','K'],['SO4','Na'],['SO4','K'],['Br','Na']].forEach(x=>POOL.gas.push(reaction('NH4',x[0],x[1],'OH')));
@@ -894,7 +909,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='BFZXAlECVVFZVlJQUg1XBloCAVQDVwJT',k='b06f31a2adcac425';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='X18CVQNVUgdaUQRXAltXBgELVANRAAUF',k='99c1affdbc5f3b25';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1067,7 +1082,7 @@ function pickRound(n){
  if(n===3)return shuffle(solids(5).concat(none(3)));
  if(n===4)return shuffle(acids(3).concat(gases(5)));
  if(n===5)return shuffle(solids(5).concat(some(POOL.acid.filter(R=>['Cl','Br','NO3'].includes(R.a1)),2),some(POOL.gas.filter(R=>R.a2==='CO3'&&R.a1!=='SO4'),1)));
- return shuffle(solids(2,R=>Math.max(...R.k)>1).concat(none(1),some(POOL.acid.filter(R=>Math.max(...R.k)>1),1),some(POOL.gas.filter(R=>Math.max(...R.k)>1),1)));
+ return shuffle(solids(2,R=>Math.max(...R.k)>1).concat(none(1),some(POOL.acid.filter(R=>Math.max(...R.k)>1).concat(ACID6),1),some(POOL.gas.filter(R=>Math.max(...R.k)>1),1)));
 }
 
 /* ---------- a round ---------- */
@@ -1118,7 +1133,7 @@ function benchHTML(T){
  const top=`<div class="eq">${left} → ${right==='?'?'<span class="q">?</span>':right}</div>`;
  if(T.lv===5&&!d){
   const on=s.kind==='spec',tm=(x,sd,i)=>on&&x.k?`<button type="button" class="tm ${q(x.k)>0?'c1':'a1'}${x.off?' x':''}" data-sd="${sd}" data-i="${i}" aria-pressed="${x.off}">${x.h}</button>`:`<span class="tm${x.off?' x':''}">${x.h}${x.off?'<span class="sr"> crossed out</span>':''}</span>`;
-  return top+`<div class="hall one"><div class="box"><p class="bh">Complete ionic equation</p><div class="ions">${T.I.L.map((x,i)=>tm(x,'L',i)).join('<span>+</span>')}<span>→</span>${T.I.P.map((x,i)=>tm(x,'P',i)).join('<span>+</span>')}</div>${on?`<div class="row" style="justify-content:center"><button type="button" class="btn go" id="chk">Check</button><button type="button" class="btn" id="clr">Clear</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}</div>`:''}</div></div>`;
+  return top+`<div class="hall one"><div class="box"><p class="bh">Complete ionic equation</p><div class="ions oneline">${T.I.L.map((x,i)=>tm(x,'L',i)).join('<span>+</span>')}<span>→</span>${T.I.P.map((x,i)=>tm(x,'P',i)).join('<span>+</span>')}</div>${on?`<div class="row" style="justify-content:center"><button type="button" class="btn go" id="chk">Check</button><button type="button" class="btn" id="clr">Clear</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}</div>`:''}</div></div>`;
  }
  if(live)return top+`<div class="hall live">${MB}${came}<div class="box"><p class="bh">New pairs</p><div class="spots">${spotHTML(T,0)}${spotHTML(T,1)}</div><div class="row" style="justify-content:center"><button type="button" class="btn go" id="chk">Check the pairs</button><button type="button" class="btn" id="clr">Empty the floor</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}</div></div></div>`;
  /* formulas of the new pairs appear only after the student found them */
@@ -1149,9 +1164,9 @@ function showOrder(focus){
  let h=`<p class="trip"><b>Dance ${G.i+1} of ${n}.</b> ${storyHTML(T)}</p><div id="bench">${benchHTML(T)}</div>`;
  if(!T.done){
   h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
-  if(s.kind==='pick')h+=`<div class="opts${s.wide?' wide':s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>16)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  if(s.kind==='pick')h+=`<div class="opts${s.id==='eq'||s.id==='net'?' eqo':''}${s.wide?' wide':s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>16)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+='<div class="typ"><label for="ansIn"><b>Your answer</b> (a formula):</label><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div><p class="prev" id="prev"></p>';
-  else if(s.kind==='coef'){const t=T.R.L.concat(T.R.R),l=T.R.L.length;h+=`<div class="coef">${t.map((x,i)=>`${i===l?'<span>→</span>':i?'<span>+</span>':''}<span><input inputmode="numeric" maxlength="2" autocomplete="off" id="co${i}" aria-label="Number in front of ${x.f}" value="${(T.co||[])[i]||''}">${fH(x.f)}<small>(${x.s})</small></span>`).join('')} <button type="button" class="btn go" id="coBtn">Check</button></div>`;}
+  else if(s.kind==='coef'){const t=T.R.L.concat(T.R.R),l=T.R.L.length;h+=`<div class="coef"><div class="coefq oneline">${t.map((x,i)=>`${i===l?'<span>→</span>':i?'<span>+</span>':''}<span><input inputmode="numeric" maxlength="2" autocomplete="off" id="co${i}" aria-label="Number in front of ${x.f}" value="${(T.co||[])[i]||''}">${fH(x.f)}<small>(${x.s})</small></span>`).join('')}</div> <button type="button" class="btn go" id="coBtn">Check</button></div>`;}
  } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next dance →':'See my stars'}</button></div>`;
  h+='<div class="fb" id="fb"></div>';
  $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
@@ -1164,7 +1179,21 @@ function showOrder(focus){
  if($('nextBtn'))$('nextBtn').addEventListener('click',next);
  if(focus){const f=$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,.coef input,#nextBtn,button.add,button.tm');if(f)f.focus(calm());}
  if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+ fitLines();
 }
+/* ONE LINE 12/21/2026: shrink a reaction line until it fits its box (never below 12 px; on a phone the line scrolls sideways instead) */
+function fitLines(){
+ document.querySelectorAll('#stage .eq, #stage .oneline, #stage .opts.eqo .btn').forEach(el=>{
+  el.style.fontSize='';const w=el.clientWidth;if(!w)return;
+  const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,el.classList.contains('ions')?11:12);let f=base;
+  for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}
+  /* a banner that still scrolls (phones) can be scrolled with the keyboard too */
+  if(el.classList.contains('eq')){if(el.scrollWidth>w+1){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Reaction (scrolls sideways)');}else{el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}}
+ });
+}
+let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
+window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('stage'));
 function wireBench(T){
  if(!$('chk'))return;const B=$('bench'),s=T.steps[T.si];
  $('clr').addEventListener('click',()=>{if(T.P&&s.kind==='pair')T.P=[{},{}];if(s.kind==='spec')T.I.L.concat(T.I.P).forEach(x=>{x.off=false;});redraw(T,'#clr');});
@@ -1180,7 +1209,7 @@ function wireBench(T){
 }
 function solve(T){const R=T.R;if(T.steps[T.si].kind==='pair')T.P=[[R.c1,R.a2],[R.c2,R.a1]].map(p=>{const r=ratio(p[0],p[1]);return {[p[0]]:r[0],[p[1]]:r[1]};});else T.I.L.concat(T.I.P).forEach(x=>{x.off=x.sp;});}
 /* only the dance floor is drawn again, and the focus stays on the same button */
-function redraw(T,sel,fresh){T.bad=[];$('bench').innerHTML=benchHTML(T);wireBench(T);const f=$('bench').querySelector(sel);if(f)f.focus({preventScroll:true});if(fresh){const a=$('bench').querySelectorAll(fresh);if(a.length)a[a.length-1].classList.add('new');}}
+function redraw(T,sel,fresh){T.bad=[];$('bench').innerHTML=benchHTML(T);wireBench(T);fitLines();const f=$('bench').querySelector(sel);if(f)f.focus({preventScroll:true});if(fresh){const a=$('bench').querySelectorAll(fresh);if(a.length)a[a.length-1].classList.add('new');}}
 function announce(t){const L=$('live');L.textContent='';setTimeout(()=>{L.innerHTML=t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<br>/g,' ');},60);}
 function fb(t,cls){const f=$('fb');if(!f)return;announce(t);f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
 
