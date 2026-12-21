@@ -777,7 +777,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='UgZWUwACAAZTCwJUUlVQW1UAAlIIUVMC',k='a65d8dc5e3fecbbb';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BQFRAVlXBVEEDVwDAg4EDQIHBQBRBFZV',k='6126a1fb25823964';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -982,7 +982,7 @@ function pickRound(n){
  if(n===3)return shuffle(some(D,3).concat(some(P,3),some(range(11,20).concat(37,38,55,56),2))).map(z=>[z]);
  if(n===4)return shuffle(some(P,4).concat(some(range(3,20).concat(37,38,55,56).filter(z=>z!==10&&z!==18),4))).map(z=>[z]);
  if(n===5)return shuffle(some(Object.keys(CATION).map(Number),3).concat(some(Object.keys(ANION).map(Number),3)).map(z=>[z]).concat(some(METAL2,2).map(z=>[z,'tm'])));
- return shuffle(some(METAL2,1).concat(some(range(31,36),2),some(range(11,20),2))).map(z=>[z]);
+ return shuffle(some(METAL2,1).concat(some(P,2),some(range(11,20).concat(37,38,55,56),2))).map(z=>[z]);   // Level 6 pool widened 12/21/2026 (27 elements, same lists as Level 3)
 }
 
 /* ---------- a round ---------- */
