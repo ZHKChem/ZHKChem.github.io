@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Post Office: Quantum Numbers and Why We Need Them</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a3221b;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3a66;--blue:#1b4fa0;--rust:#a3341a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:radial-gradient(circle at 15% 20%,#ffffff40 0 1.2px,transparent 2px) 0 0/170px 140px,radial-gradient(circle at 70% 65%,#ffffff30 0 1.3px,transparent 2px) 0 0/220px 200px,linear-gradient(170deg,#1b4170,#122d52 60%,#0b1d36)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+sub,sup{line-height:0}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0b1d36;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:#6d140f;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.opts .btn:hover:not(:disabled){background:#e8f0fb}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(min-content,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc,.reduce .prof.hop,.reduce .tk.on,.reduce .gt{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+.gt{display:inline-block;vertical-align:middle;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.fb:empty{background:none;border-color:transparent}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:90px}
+.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.two .btn{white-space:normal;text-align:left}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.timer{font-weight:700;font-size:16px}
+.done{text-align:center}.done .row{justify-content:center}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+.ask{font-size:18px;margin:8px 0 2px}
+.sumup{background:#eef8ef;border:4px double var(--green);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:16px}
+.sumup p{margin:2px 0}
+.cfg{font-weight:700;white-space:nowrap}
+.prev{font-size:17px;min-height:1.6em;margin:2px 0}
+/* key table (opens from the top bar) */
+table.key{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+table.key caption{text-align:left;font-weight:700;padding:4px 0 8px}
+table.key th,table.key td{border:1px solid #8f8778;padding:5px 8px;text-align:left;vertical-align:top}
+table.key thead th{background:#e1ebf7}
+/* ===== the menu: the front of the post office ===== */
+.facade{border:4px solid #0b1d36;border-radius:14px 14px 6px 6px;overflow:hidden;box-shadow:0 14px 34px #000000a0;
+ background:repeating-linear-gradient(135deg,#a3221b 0 14px,#fff 14px 28px,#1f3a66 28px 42px,#fff 42px 56px) top/100% 10px no-repeat,repeating-linear-gradient(#0000 0 22px,#0000000d 22px 24px),#e9dfc8}
+.sign{margin-top:10px;background:#1f3a66;color:#ffe9a8;text-align:center;font:800 clamp(20px,3vw,32px)/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:.16em;padding:9px 8px 10px;border-top:4px solid #c9a227;border-bottom:4px solid #c9a227}
+.sign i{display:block;font-style:normal;font-size:.45em;letter-spacing:.3em;color:#f3c63f}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;padding:16px 18px 4px;grid-auto-rows:1fr}
+/* every level is an airmail envelope */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:7px solid transparent;border-radius:10px;padding:0;display:grid;grid-template-columns:66px minmax(0,1fr) 104px;
+ background:linear-gradient(#fffdf6,#f7f0de) padding-box,repeating-linear-gradient(135deg,#a3221b 0 10px,#fff 10px 20px,#1f3a66 20px 30px,#fff 30px 40px) border-box;box-shadow:0 6px 14px #00000070;transition:transform .15s}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.4deg)}
+.lv:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #000,0 0 0 9px #000}
+.lv .stub{background:#1f3a66;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{display:grid;place-items:center;width:46px;height:50px;font-size:27px;letter-spacing:0;background:#fff3c9;color:#2a1a05;border:3px dashed #c9a227;border-radius:4px}
+.lv .body{display:block;padding:10px 4px 10px 12px;align-self:center}
+.lv .tt{display:block;font-size:22px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .dd{display:block;font-size:16px;line-height:1.4;color:#3b3022}
+.lv .bb{display:block;margin-top:6px;font-weight:700;font-size:15px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:14px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv .lock{display:block;margin-top:6px;font-weight:800;font-size:16px;color:#3b3022}
+.lv .first{display:inline-block;margin-top:6px;font-weight:800;font-size:15px;padding:2px 10px;border-radius:6px;background:#a3221b;color:#fff;white-space:nowrap}
+.lv .art{align-self:center;justify-self:center;width:94px;height:94px}
+.lv .punch{position:absolute;right:4px;top:4px;width:34px;height:34px}
+.lv.passed{background:linear-gradient(#fffbe8,#ffe9a8) padding-box,repeating-linear-gradient(135deg,#a3221b 0 10px,#fff 10px 20px,#1f3a66 20px 30px,#fff 30px 40px) border-box}
+.lv.locked{cursor:not-allowed;background:linear-gradient(#e2ddd2,#cdc5b4) padding-box,repeating-linear-gradient(135deg,#6d655a 0 10px,#d6d0c4 10px 20px) border-box}
+.lv.locked .stub{background:#5b5668}
+.lv.upnext{box-shadow:0 0 0 3px #0b1d36,0 0 0 7px #ffd970,0 6px 14px #00000080}
+.front{display:flex;align-items:flex-end;gap:14px;margin-top:10px;padding:0 18px;background:linear-gradient(#5b5d6a,#5b5d6a) bottom/100% 8px no-repeat}
+.front .prof{flex:0 0 76px;width:76px;height:95px;margin-bottom:8px}
+#menuSay{flex:0 1 auto;min-height:0;font-size:18px;font-weight:600;padding:10px 16px;margin-bottom:34px}
+.front .door{flex:1 1 260px;min-width:0;height:84px}
+#hear{min-height:40px;padding:3px 12px;font-size:15px;margin-left:8px;white-space:nowrap}
+@media (min-width:601px) and (max-width:900px){.lv{grid-template-columns:54px minmax(0,1fr) 78px}.lv .art{width:70px;height:70px}.lv .tt{font-size:20px}}
+@media (max-width:600px){.map{grid-auto-rows:auto}.lv{grid-template-columns:58px minmax(0,1fr) 84px}.lv .art{width:78px;height:78px}.front{padding:0 10px}.front .door{display:none}#menuSay{flex:1;font-size:17px;margin-bottom:24px}}
+/* ===== inside a level: the town map ===== */
+#stage{background:linear-gradient(#fffaf0,#f3ead6);border:2px solid #c9a227;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #c9a227,0 10px 24px #00000080}
+/* the map never gets narrower than its widest street (the fit layer then makes the whole game smaller instead) */
+.bench{display:grid;grid-template-columns:minmax(min-content,1fr) 220px;gap:12px;align-items:stretch}
+@media (max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}}
+.map2{display:flex;flex-direction:column;gap:8px;background:#7fae6a;border:3px solid #2f5a2a;border-radius:12px;padding:8px;
+ background:radial-gradient(circle at 20% 30%,#ffffff1f 0 2px,transparent 3px) 0 0/34px 30px,#86b571}
+/* a town: the n sign on the left, the streets on the right */
+.town{display:grid;grid-template-columns:62px minmax(max-content,1fr);border-radius:10px;overflow:hidden;border:3px solid #1f3a66;background:#f4efe3}
+.tname{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1f3a66;color:#fff;text-align:center;padding:4px 2px;line-height:1.1}
+.tname small{font-size:12px;font-weight:700;letter-spacing:.06em;color:#ffe9a8}
+.tname b{font-size:21px;white-space:nowrap}
+/* short streets share a row (4s next to 4p), so a whole atom fits on the screen */
+.sts{display:flex;flex-direction:column}
+.strow{display:flex}
+/* a street: the sign, then the houses; the road is the gray line under the houses */
+.st{flex:1 1 auto;display:grid;grid-template-columns:58px max-content auto;gap:6px;align-items:center;padding:4px 8px 9px 6px;box-shadow:inset 0 -7px 0 #c7c0b2,inset 1px 1px 0 #9b9488}
+.st .hs{flex-wrap:nowrap;justify-content:flex-start}
+/* the f street has 7 houses: 4 on the first line, 3 on the second */
+.st.kf .hs{flex-wrap:wrap;max-width:400px}
+#notesBtn{display:none}
+.sn{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #1d1a16;border-radius:6px;padding:1px 2px;line-height:1.1;background:#fff}
+.sn b{font-size:19px}.sn small{font-size:12px;font-weight:700;white-space:nowrap}
+.ks .sn{background:#ffe3a8}.kp .sn{background:#cfe3ff}.kd .sn{background:#f6cfd9}.kf .sn{background:#d6efcf}
+.hs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.hz{position:relative;display:flex;flex-direction:column;align-items:center;background:#fffdf6;border:2px solid #6b4a2c;border-radius:3px;padding:0 3px 3px;margin-top:9px;min-width:66px}
+.hz::before{content:"";position:absolute;left:-4px;right:-4px;top:-11px;height:11px;background:#a3221b;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hz .ml{font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1.3}
+.hz.glow{background:#fff3b0;box-shadow:0 0 0 3px #e2a400,0 0 14px 3px #ffd84d}
+.hz.glow::after{content:"★";position:absolute;right:-9px;top:-16px;color:#8a5a00;font-size:16px}
+.mb{display:flex;gap:4px}
+.mbx{display:block;position:relative;width:40px;height:44px;padding:0;border:2px solid #1f3a66;border-radius:12px 12px 3px 3px;cursor:default}
+.mbx svg{position:absolute;inset:0;width:100%;height:100%}
+.mbx.u{background:#dfe9fa}.mbx.d{background:#fae3dc}
+.mbx.on{background:#fff}
+.mbx.mine{box-shadow:0 0 0 3px #f3c63f}
+button.mbx{cursor:pointer}
+button.mbx:hover{border-color:#a3221b;box-shadow:0 0 0 2px #a3221b}
+button.mbx.mine:hover{box-shadow:0 0 0 3px #f3c63f,0 0 0 5px #a3221b}
+button.mbx:focus-visible{outline:3px solid #000;outline-offset:1px;box-shadow:0 0 0 6px #ffd54a}
+.mbx.new svg{animation:drop .35s ease-out}
+@keyframes drop{0%{transform:translateY(-40%);opacity:0}100%{transform:none;opacity:1}}
+.reduce .mbx.new svg{animation:none}
+.st.bad{background:repeating-linear-gradient(45deg,#f6cfd3 0 7px,#fbe4e6 7px 14px)}
+.st .tag{font-size:13px;font-weight:800;color:#8a1426;line-height:1.1;text-align:center;max-width:56px}
+.st .tag:empty{display:none}
+/* Level 2: streets that are open or closed */
+.slot{font:700 14px "Segoe UI",Arial,sans-serif;min-height:40px;border:2px dashed #5b4a2c;border-radius:8px;background:#fff;color:#1d1a16;padding:3px 6px;cursor:pointer;text-align:center;line-height:1.15}
+span.slot{cursor:default}
+.slot[aria-pressed="true"],.open .slot{border-style:solid;background:#1f3a66;color:#fff}
+.st.slotrow{grid-template-columns:96px max-content auto;min-height:56px}
+@media (max-width:600px){.st.slotrow{grid-template-columns:88px minmax(0,1fr)}}
+.nost{font-size:14px;font-style:italic;color:#4b4338}
+/* the counter at the post office */
+.desk{display:flex;flex-direction:column;justify-content:center;gap:8px;background:linear-gradient(#f7ecd2,#fffaf0 60%);border-radius:12px 12px 4px 4px;box-shadow:inset 0 0 0 2px #c9a227,0 0 0 4px #5b3a1e;border-bottom:12px solid #6d4523;padding:8px 12px;margin-bottom:14px}
+.dkh{text-align:center;font-weight:800;font-size:14px;letter-spacing:.08em;color:#1f3a66}
+.desk p{margin:0;font-size:15px}
+.desk .btn{width:100%}
+/* the letter: an airmail envelope with the address */
+.letter{align-self:center;width:100%;max-width:240px;border:6px solid transparent;border-radius:6px;padding:6px 10px;line-height:1.35;font-size:16px;
+ background:linear-gradient(#fffdf6,#fffdf6) padding-box,repeating-linear-gradient(135deg,#a3221b 0 8px,#fff 8px 16px,#1f3a66 16px 24px,#fff 24px 32px) border-box;box-shadow:0 2px 5px #00000050}
+.letter .to{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;color:#a3221b}
+.atomcard{align-self:center;text-align:center;border:3px solid #1f3a66;border-radius:10px;background:#f7f5ff;padding:4px 10px;width:100%;max-width:240px}
+.atomcard .sy{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.atomcard .nm{display:block;font-size:15px}
+.atomcard .cf{display:block;font-size:15px;margin-top:3px}.atomcard .cfg{white-space:normal}
+.endpic{display:block;width:min(420px,100%);height:150px;margin:4px auto}
+/* the airmail stripe on the speech bubble and notes */
+.bubble{border-color:#1f3a66}.bubble::before{border-right-color:#1f3a66}
+.note{position:relative;border:0;border-radius:6px;background:#fffdf2;box-shadow:0 0 0 6px #1f3a66,0 0 0 8px #c9a227,0 10px 20px #00000080;margin:6px 8px 8px}
+.note h3{border-bottom:2px solid #c9a227;padding-bottom:3px;color:#1f3a66}
+.honesty{display:block;width:fit-content;max-width:100%}
+body.fit .fitbar h1{color:#ffe9a8;letter-spacing:.06em!important}
+body.fit .fitbtn,body.fit .fitdlg .fitbtn{color:#1f3a66;border-color:#e2b93b;background:#fffaf0}
+body.fit .fitbtn:hover{background:#ffe9a6}
+body.fit .fitdlg{border-color:#1f3a66}
+@media (max-width:600px){.opts.two{grid-template-columns:minmax(0,1fr)}.town{grid-template-columns:44px minmax(0,1fr)}.tname b{font-size:17px}.strow{flex-wrap:wrap}.st{grid-template-columns:48px minmax(0,1fr)}.st .hs{flex-wrap:wrap}.st .tag{grid-column:2}.hz{min-width:60px}}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+#fit_key{width:min(900px,calc(100vw - 24px))}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:42px;padding:4px 14px}
+body.fitted .lay{grid-template-columns:minmax(min-content,1fr) 300px;gap:12px}
+@media (orientation:portrait){body.fitted .lay{grid-template-columns:minmax(0,1fr)}}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 4px;font-size:17px;line-height:1.35}
+body.fitted .ask{margin:6px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+
+@media (max-width:1100px) and (orientation:landscape){body.fitted .lay{grid-template-columns:minmax(min-content,1fr)}body.fitted .sidecol{display:contents}body.fitted .story{order:-1;margin:0}body.fitted .story .prof{flex:0 0 52px;width:52px;height:65px}body.fitted .bubble{min-height:0}body.fitted #notebook{display:none}body.fitted #notesBtn{display:inline-block}}
+/*END-FIT-CSS*/
+#stage .done .medal{justify-content:center!important;margin:8px auto!important}</style>
+</head>
+<body>
+<main class="wrap" id="app">
+<header>
+ <h1>Quantum Post Office<small>Every electron has its own address.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Game settings">
+ <label><input type="checkbox" id="snd" checked> Sound</label>
+ <label><input type="checkbox" id="rm"> Reduce motion</label>
+</div>
+<div id="keyBox"></div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Menu: choose a level</h2>
+ <details class="how panel">
+  <summary>How to play</summary>
+  <p><b>Why do we need quantum numbers?</b> An electron is tiny and fast. We can never follow its path. We can only say where it is likely to be: its <b>orbital</b>. So chemists give every electron an address of four <b>quantum numbers</b>. The address tells the electron’s energy, the shape and direction of its orbital, and its spin. No two electrons in one atom have the same address.</p>
+  <p>In this game, an electron is a letter. You deliver it to its address:</p>
+  <ul>
+   <li><b>Town = n</b>, the principal quantum number: the energy level (1, 2, 3, 4). A bigger n means a bigger orbital with more energy.</li>
+   <li><b>Street = l</b>: the sublevel and its shape (0 = s, 1 = p, 2 = d, 3 = f). l goes from 0 to n − 1.</li>
+   <li><b>House = m<sub>l</sub></b>: one orbital. m<sub>l</sub> goes from −l to +l.</li>
+   <li><b>Mailbox = m<sub>s</sub></b>: the spin. Every house has an up mailbox (m<sub>s</sub> = +½, arrow up) and a down mailbox (m<sub>s</sub> = −½, arrow down).</li>
+  </ul>
+  <ul>
+   <li><b>Press a mailbox</b> to put the letter in. Press it again to take the letter out. Then press <b>Check the delivery</b>.</li>
+   <li>The <b>notes</b> next to the map have the rules and an example. <b>Address key</b> at the top has all four numbers in one table.</li>
+   <li>A letter with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+  </ul>
+  <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them.</p>
+  <p>Chromium and copper fill their orbitals in a different way, so they are not in this game.</p>
+ </details>
+ <div class="facade"><div class="sign" aria-hidden="true"><i>✉ ✉ ✉</i>QUANTUM POST OFFICE</div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Listen</button></div><svg class="door" viewBox="0 0 600 84" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-900" width="2400" y="76" height="8" fill="#5b5d6a"/><rect x="230" y="14" width="140" height="64" fill="#3b2a18"/><rect x="238" y="22" width="124" height="56" fill="#ffe08a"/><path d="M300 22V78" stroke="#5d4208" stroke-width="4"/><circle cx="292" cy="52" r="2.6" fill="#5d4208"/><circle cx="308" cy="52" r="2.6" fill="#5d4208"/><rect x="222" y="2" width="156" height="14" rx="3" fill="#1f3a66"/><text x="300" y="13" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="800" fill="#ffe9a8" letter-spacing="2">POST</text><g transform="translate(440 30)"><rect x="0" y="12" width="40" height="34" rx="4" fill="#1f3a66"/><path d="M0 16Q20 -4 40 16" fill="#1f3a66"/><rect x="8" y="18" width="24" height="4" rx="2" fill="#0b1d36"/><rect x="16" y="46" width="8" height="8" fill="#3b3b3b"/><path d="M42 20V6H54V12H44" fill="#a3221b"/></g><g fill="#2f6b3c"><circle cx="180" cy="56" r="14"/></g><path d="M171 66H189L186 78H174Z" fill="#a86a3a"/></svg></div></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Start over (erase my stars and passes on this computer)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Menu</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+  <button type="button" class="back" id="notesBtn" aria-haspopup="dialog">Notes</button>
+ </div>
+ <dialog class="fitdlg" id="notesDlg" aria-labelledby="notesH"><div class="fithead"><h2 id="notesH" tabindex="-1">Mail carrier notes</h2><button type="button" class="fitbtn" id="notesX">Close</button></div><div id="notesIn"></div></dialog>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="The professor, dressed as a mail carrier, smiles"></svg>
+    <div class="bubble" id="bubble"><span class="sr">The mail carrier says: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+  </div>
+ </div>
+</section>
+<div class="sr" role="status" id="live"></div>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'qpo_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'key',label:'Address key',nodes:['#keyBox']},{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). \u00a9 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}
+function pl(n,w){return n+' '+w+(n===1?'':'s');}
+
+/* ---------- quantum numbers ---------- */
+const LET=['s','p','d','f'];
+const K=(n,l,ml,s)=>n+'_'+l+'_'+ml+'_'+s;          /* one mailbox = one full address */
+const HK=(n,l,ml)=>n+'_'+l+'_'+ml;                  /* one house = one orbital */
+function unK(k){const a=k.split('_');return {n:+a[0],l:+a[1],ml:+a[2],s:a[3]};}
+const sgn=x=>x>0?'+'+x:x<0?'−'+(-x):'0';
+const sgnW=x=>x>0?'plus '+x:x<0?'minus '+(-x):'0';
+const half=s=>s==='u'?'+½':s==='d'?'−½':s;          /* s may also be a wrong value such as '0' or '+1' (only in wrong answers) */
+const halfW=s=>s==='u'?'plus one half':'minus one half';
+const ML='m<sub>l</sub>',MS='m<sub>s</sub>';
+const nm=(n,l)=>n+LET[l];
+function addrH(a){return `n = ${a.n}, l = ${a.l}, ${ML} = ${sgn(a.ml)}`+(a.s?`, ${MS} = ${half(a.s)}`:'');}
+function mlList(l){return range(-l,l).map(sgn).join(', ');}
+function validA(a){return a.n>=1&&a.l>=0&&a.l<a.n&&Math.abs(a.ml)<=a.l&&(a.s==='u'||a.s==='d');}
+function randA(minN,maxN,pL){   /* a random possible address; pL = chance that l is at least 1 */
+ const n=ri(Math.max(minN,pL&&Math.random()<pL?2:1),maxN),l=pL&&Math.random()<pL&&n>1?ri(1,n-1):ri(0,n-1);return {n,l,ml:ri(-l,l),s:rnd(['u','d'])};
+}
+/* the towns on the map: the town of the letter, and a neighbor when both fit (at most 5 streets) */
+function townsFor(n){const o=[n],b=n===1?2:n===4?0:n===3?2:rnd([1,3]);if(b)o.push(b);return o;}
+
+/* ---------- elements (for Levels 5 and 6) ---------- */
+const SYM=('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr').split(' ');
+const ENAME={3:'lithium',4:'beryllium',5:'boron',6:'carbon',7:'nitrogen',8:'oxygen',9:'fluorine',10:'neon',11:'sodium',12:'magnesium',13:'aluminum',14:'silicon',15:'phosphorus',16:'sulfur',17:'chlorine',18:'argon',19:'potassium',20:'calcium',
+ 21:'scandium',22:'titanium',23:'vanadium',25:'manganese',26:'iron',27:'cobalt',28:'nickel',30:'zinc',31:'gallium',32:'germanium',33:'arsenic',34:'selenium',35:'bromine',36:'krypton'};
+/* [name, orbitals] in filling order. Chromium and copper do not follow it, so they are never used. */
+const SUB=[['1s',1],['2s',1],['2p',3],['3s',1],['3p',3],['4s',1],['3d',5],['4p',3]];
+function occ(e){const o=[];for(let i=0;e>0;i++){const n=Math.min(e,2*SUB[i][1]);o.push([SUB[i][0],n]);e-=n;}return o;}
+function cfgH(list){return '<span class="cfg">'+list.map(x=>`${x[0]}<sup>${x[1]}</sup>`).join(' ')+'</span>';}
+function fullH(Z){return cfgH(occ(Z));}
+const sy=Z=>SYM[Z-1];
+/* letters on one street, one per house first (all up, from the left), then the second letters (down) */
+function hundKeys(n,l,c){const r=2*l+1,k=[];for(let i=0;i<c;i++)k.push(K(n,l,-l+(i%r),i<r?'u':'d'));return k;}
+function countWhere(Z,f){return occ(Z).reduce((s,x)=>s+(f(+x[0][0],LET.indexOf(x[0][1]))?x[1]:0),0);}
+const ATOMS_A=range(5,20),ATOMS_B=[21,22,23,25,26,27,28,31,32,33,34,35,36];
+
+/* ---------- pictures ---------- */
+/* a mailbox: up (m_s = +1/2) or down (m_s = -1/2); a letter has an arrow on it */
+function mbSVG(s,full,mine){
+ const up=s==='u',c=up?'#1b4fa0':'#a3341a',ar=up?'M15 29V8M9 14L15 7L21 14':'M15 5V26M9 20L15 27L21 20';
+ return '<svg viewBox="0 0 30 34" aria-hidden="true">'+(full?`<rect x="3" y="10" width="24" height="15" rx="2" fill="${mine?'#fff3b0':'#fff'}" stroke="#5a4630" stroke-width="1.6"/><path d="M3 11L15 19L27 11" fill="none" stroke="#5a4630" stroke-width="1.4"/><path d="${ar}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`
+  :`<path d="${ar}" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round"/>`)+'</svg>';
+}
+const ENV='<svg viewBox="0 0 40 28" aria-hidden="true" style="width:34px;height:24px;vertical-align:-6px"><rect x="1" y="1" width="38" height="26" rx="3" fill="#fffdf6" stroke="#1f3a66" stroke-width="2"/><path d="M1 3L20 16L39 3" fill="none" stroke="#a3221b" stroke-width="2"/></svg>';
+
+const NOTES={
+1:`<h3 id="nbH">Mail carrier notes</h3>
+ <p><b>Why addresses?</b> We cannot follow an electron’s path. We can only say where it is likely to be: its <b>orbital</b>. Quantum numbers name the orbital.</p>
+ <ul><li><b>n</b> = town = energy level: 1, 2, 3, 4. Bigger n: bigger orbital, more energy.</li>
+ <li><b>l</b> = street = sublevel (its shape): 0 = s, 1 = p, 2 = d, 3 = f.</li></ul>
+ <p><b>Example:</b> n = 3 and l = 2 is the <b>3d</b> sublevel: town 3, d street.</p>
+ <p>To write the name: n first, then the letter for l.</p>`,
+2:`<h3 id="nbH">Mail carrier notes</h3>
+ <p><b>Allowed values</b></p>
+ <ul><li><b>l</b> goes from 0 to n − 1. Town 3 has 3 streets: s, p, d.</li>
+ <li><b>${ML}</b> goes from −l to +l. Each value is one house: one orbital.</li>
+ <li><b>${MS}</b> is +½ (up) or −½ (down): the spin.</li></ul>
+ <p><b>Example:</b> l = 1 (p): ${ML} = −1, 0, +1. That is 3 orbitals.</p>
+ <p>Orbitals: s has 1, p has 3, d has 5, f has 7.</p>`,
+3:`<h3 id="nbH">Mail carrier notes</h3>
+ <p>A full address has four numbers, in this order:</p>
+ <ol><li><b>n</b>: the town</li><li><b>l</b>: the street</li><li><b>${ML}</b>: the house (the number on its roof)</li><li><b>${MS}</b>: the mailbox, up (+½) or down (−½)</li></ol>
+ <p><b>Example:</b> n = 2, l = 1, ${ML} = −1, ${MS} = −½: town 2, p street, house −1, down mailbox.</p>`,
+4:`<h3 id="nbH">Mail carrier notes</h3>
+ <p><b>Pauli exclusion principle:</b> no two electrons in one atom have the same four quantum numbers.</p>
+ <ul><li>One orbital (one house) has only 2 addresses: ${MS} = +½ and ${MS} = −½.</li>
+ <li>So an orbital holds <b>2 electrons</b> at most, with opposite spins.</li>
+ <li>A sublevel holds: s 2, p 6, d 10, f 14.</li>
+ <li>Level n holds 2n² electrons: 2, 8, 18, 32.</li></ul>
+ <p>This rule is why we need all four numbers.</p>`,
+5:`<h3 id="nbH">Mail carrier notes</h3>
+ <p>An atom fills its orbitals in this order:</p>
+ <p>1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p</p>
+ <ul><li>On one street, every house gets 1 letter before any house gets 2.</li>
+ <li>Single letters on one street point the same way (up).</li>
+ <li>A second letter in a house points down.</li></ul>
+ <p><b>Example:</b> nitrogen, ${fullH(7)}: one letter in each 2p house.</p>`,
+6:`<h3 id="nbH">Mail carrier notes</h3>
+ <ul><li>n: 1, 2, 3, …</li><li>l: 0 to n − 1 (s, p, d, f)</li><li>${ML}: −l to +l</li><li>${MS}: +½ or −½</li></ul>
+ <p>Orbitals in a sublevel: s 1, p 3, d 5, f 7. Two electrons per orbital.</p>
+ <p>Level n holds 2n² electrons.</p>
+ <p>Type a sublevel like this: 3d</p>`
+};
+const LEVELS=[
+ {n:1,name:'Read the Address',desc:'Find the town (n) and the street (l).',trips:8,pass:6},
+ {n:2,name:'Which Streets Exist?',desc:'Learn which values of l, m<sub>l</sub>, and m<sub>s</sub> are allowed.',trips:8,pass:6},
+ {n:3,name:'Exact Delivery',desc:'Use all four numbers: the house and the mailbox.',trips:8,pass:6},
+ {n:4,name:'No Two Alike',desc:'Why one orbital holds only 2 electrons.',trips:8,pass:6},
+ {n:5,name:'Whole‑Atom Mail',desc:'Deliver the last electron of real atoms.',trips:8,pass:6},
+ {n:6,name:'Postmaster Challenge',desc:'Deliver letters. Then type the answers.',trips:5,pass:4}
+];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a mail carrier ---------- */
+const PROF='The professor, dressed as a mail carrier in a blue cap and jacket with a mailbag,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood,id){
+ const P=$(id||'prof');
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ P.innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#1f4e8c" stroke="#10294a" stroke-width="1.5"/>
+  <path d="M40 94 L52 108 L64 94Z" fill="#f4f1e8" stroke="#8a8578" stroke-width="1"/>
+  <path d="M20 104 L78 130" stroke="#7a4a22" stroke-width="7" stroke-linecap="round"/>
+  <rect x="66" y="112" width="30" height="18" rx="3" fill="#8a5a2e" stroke="#4b2e14" stroke-width="1.5"/><path d="M66 118H96" stroke="#4b2e14" stroke-width="1.5"/>
+  <rect x="73" y="106" width="16" height="9" rx="1" fill="#fffdf6" stroke="#a3221b" stroke-width="1.2" transform="rotate(-12 81 110)"/>
+  <circle cx="34" cy="112" r="4" fill="#f3c63f" stroke="#8a6a10" stroke-width="1"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M28 36 Q28 12 52 11 Q76 12 76 36Z" fill="#1f4e8c" stroke="#10294a" stroke-width="1.5"/>
+  <path d="M26 35 Q52 29 84 38 L82 43 Q52 35 27 40Z" fill="#10294a"/>
+  <rect x="45" y="18" width="14" height="10" rx="2" fill="#f3c63f" stroke="#8a6a10" stroke-width="1"/><path d="M47 20L52 24L57 20" stroke="#8a6a10" stroke-width="1.2" fill="none"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ if(id)return;
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' smiles broadly':mood==='think'?' looks thoughtful':' smiles'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/qpo_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','why_n','why_l','why_name','why_town','why_street','why_house','why_spin','why_lrange','why_mlrange','why_msvals','why_meaning','why_pauli','why_max','why_fill','why_hund','why_count','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1','menu1','menu2','menu3','menu4']);   /* Rex voice, recorded 12/21/2026, cut by _build\cut_voice.py */
+const TEXT={open1:"Welcome to the Quantum Post Office!",open2:"Good morning! The letters are ready to go.",open3:"Welcome back! The mail bag is full.",
+ lv1:"Level one. Find the town and the street.",lv2:"Level two. Which streets and houses exist?",lv3:"Level three. Use all four numbers.",
+ lv4:"Level four. No two letters share an address.",lv5:"Level five. Deliver the mail of real atoms.",lv6:"Level six. The postmaster challenge. Type your answers.",
+ trip1:"New letter! Read the address first.",trip2:"Next letter. Check every number.",trip3:"Here comes another letter.",
+ step1:"Right! Next question.",step2:"Yes! Go on.",step3:"Good. Keep going.",
+ right1:"Perfect! A gold star for you!",right2:"Delivered to the right address!",right3:"First-class delivery!",right4:"That is how a postmaster thinks!",
+ second1:"The letter is delivered. Mistakes help us learn.",second2:"We got there! Try for a gold star next time.",
+ streak3:"Three gold stars in a row!",streak5:"Five in a row! You know this town!",
+ wrong1:"Not quite. Look again.",wrong2:"Hmm. Let's read the address again.",wrong3:"Not yet. Try once more.",
+ why_n:"n is the town. It is the energy level.",why_l:"l is the street. Zero is s, one is p, two is d, three is f.",why_name:"Write the number n first. Then the letter for l.",
+ why_town:"Find the town first. It is the number n.",why_street:"Find the town, then the street.",why_house:"The house number is m l. Read the roof.",why_spin:"Up is plus one half. Down is minus one half.",
+ why_lrange:"l goes from zero up to n minus one.",why_mlrange:"m l goes from minus l to plus l.",why_msvals:"m s can only be plus one half or minus one half.",
+ why_meaning:"Each quantum number tells one part of the address.",why_pauli:"No two electrons in one atom have the same four numbers.",why_max:"Each orbital holds two electrons.",
+ why_fill:"Fill the next street in filling order.",why_hund:"One letter in every house before any house gets two.",why_count:"Count the letters that match.",
+ together:"Let's look at the answer together.",
+ passed:"Level passed! Well done.",allopen:"You passed levels one to five! The postmaster challenge is open!",notyet:"Good practice! Play again. The letters change every time.",
+ perfect:"Every letter perfect!",ecdone:"Challenge complete!",ecmiss:"So close! Try the challenge again.",promo1:"Promoted! You have a new rank.",
+ menu1:"Good morning! Start with level one.",menu2:"Welcome back! Your next level is marked.",menu3:"Levels one to five are done. Level six is open!",menu4:"You passed every level. You are the postmaster!"};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('prof0').classList.toggle('talk',!!on&&$('lvView').hidden);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'qpo_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+function hush(){if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}}
+/* say(mood, key, key, ...): the mail carrier's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ hush();clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){queue=queue.filter(c=>!isPraise(c));if(!isPraise(nowKey))return;hush();talk(false);playNext();}
+
+const isOver=c=>isPraise(c)||/^(step|together)/.test(c||'');
+function movedOn(e){
+ if(!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ hush();talk(false);playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
+function stopVoice(){queue=[];hush();clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('qpo_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('qpo_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Mail Sorter'],[10,'Letter Carrier'],[25,'Route Leader'],[40,'Postmaster']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} star${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: letters in Level 6 */
+const SALT=(function(){const s='VABQAFVXV1ADUQEHVwUBCFIFVFUNVwQD',k='64c145af1715e350';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.map2'))return;   /* mailboxes are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+/* one small picture for each level; decoration only */
+function levelArt(n,locked){
+ const T=(x,y,t,s,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="${s}" fill="${c||'#241805'}">${t}</text>`;
+ const house=(x,y,lab)=>`<path d="M${x} ${y+14}L${x+20} ${y}L${x+40} ${y+14}Z" fill="#a3221b"/><rect x="${x+3}" y="${y+14}" width="34" height="30" fill="#fffdf6" stroke="#6b4a2c" stroke-width="2"/>`+(lab?T(x+20,y+30,lab,11):'');
+ let a='';
+ if(locked)a='<path d="M28 42V29a16 16 0 0 1 32 0V42" fill="none" stroke="#4c4a63" stroke-width="7"/><rect x="18" y="40" width="52" height="38" rx="7" fill="#e2b93b" stroke="#5d4208" stroke-width="3"/><circle cx="44" cy="56" r="5" fill="#3b2a18"/><path d="M44 57V68" stroke="#3b2a18" stroke-width="5" stroke-linecap="round"/>';
+ else if(n===1)a='<rect x="6" y="20" width="76" height="50" rx="4" fill="#fffdf6" stroke="#1f3a66" stroke-width="3"/><path d="M6 24L44 50L82 24" fill="none" stroke="#a3221b" stroke-width="3"/>'+T(44,66,'n, l',15,'#1f3a66');
+ else if(n===2)a='<path d="M40 14V86" stroke="#5b4a2c" stroke-width="5"/><path d="M14 16H66L76 26L66 36H14Z" fill="#cfe3ff" stroke="#1f3a66" stroke-width="2.5"/>'+T(42,32,'p: l = 1',12)+'<path d="M74 42H22L12 52L22 62H74Z" fill="#f6cfd9" stroke="#1f3a66" stroke-width="2.5"/>'+T(44,58,'d: l = 2',12);
+ else if(n===3)a=house(24,12,'−1')+'<rect x="31" y="58" width="11" height="13" rx="4" fill="#dfe9fa" stroke="#1f3a66" stroke-width="2"/><rect x="46" y="58" width="11" height="13" rx="4" fill="#fae3dc" stroke="#1f3a66" stroke-width="2"/><path d="M36.5 69V61M33.5 64L36.5 60L39.5 64" stroke="#1b4fa0" stroke-width="2" fill="none"/><path d="M51.5 60V68M48.5 65L51.5 69L54.5 65" stroke="#a3341a" stroke-width="2" fill="none"/>'+T(44,86,'+½ −½',11);
+ else if(n===4)a='<rect x="4" y="22" width="36" height="26" rx="3" fill="#fffdf6" stroke="#1f3a66" stroke-width="2.5"/><rect x="48" y="22" width="36" height="26" rx="3" fill="#fffdf6" stroke="#1f3a66" stroke-width="2.5"/><path d="M22 44V27M17 32L22 26L27 32" stroke="#1b4fa0" stroke-width="3" fill="none"/><path d="M66 26V43M61 38L66 44L71 38" stroke="#a3341a" stroke-width="3" fill="none"/>'+T(44,76,'≠',30,'#a3221b');
+ else if(n===5)a='<circle cx="44" cy="44" r="8" fill="#a3221b"/><ellipse cx="44" cy="44" rx="38" ry="14" fill="none" stroke="#1f3a66" stroke-width="2.5"/><ellipse cx="44" cy="44" rx="38" ry="14" fill="none" stroke="#1f3a66" stroke-width="2.5" transform="rotate(60 44 44)"/><ellipse cx="44" cy="44" rx="38" ry="14" fill="none" stroke="#1f3a66" stroke-width="2.5" transform="rotate(-60 44 44)"/><rect x="66" y="8" width="20" height="14" rx="2" fill="#fffdf6" stroke="#a3221b" stroke-width="2"/>';
+ else a='<path d="M26 52L18 84L32 76L40 86L46 56ZM62 52L70 84L56 76L48 86L42 56Z" fill="#1f3a66" stroke="#0b1d36" stroke-width="2"/><circle cx="44" cy="34" r="30" fill="#e2b93b" stroke="#5d4208" stroke-width="3"/><g transform="translate(24 13) scale(1.180)"><path d="'+STAR+'" fill="#fffaf0" stroke="#5d4208" stroke-width="1.6"/></g>';
+ return `<svg class="art" viewBox="0 0 88 88" aria-hidden="true">${a}</svg>`;
+}
+/* the mail carrier speaks on the menu when there is news (and any time the student presses Listen) */
+let menuKey='menu1',menuSaid='menu1';
+function menuNews(){if(menuKey!==menuSaid){menuSaid=menuKey;say('',menuKey);}}
+function hearShow(){$('hear').hidden=!$('snd').checked;}
+$('hear').addEventListener('click',()=>say('',menuKey));
+function drawMap(){
+ $('boardMsg').textContent='';
+ const m=$('map');m.innerHTML='';const left=toPass(),all6=load('best6',0)>=LEVELS[5].pass,nx=left[0]||(all6?0:6),fresh=LEVELS.every(L=>load('best'+L.n,null)==null);
+ drawProf('','prof0');menuKey=fresh?'menu1':left.length?'menu2':all6?'menu4':'menu3';$('menuT').textContent=TEXT[menuKey];
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="stub" aria-hidden="true">LEVEL<b>${L.n}</b></span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Best: ${best} of ${L.trips} stars</span>`:'')+st+
+   (locked?`<span class="lock">Pass Level${left.length>1?'s':''} ${left.length===5?'1 to 5':left.join(', ')} first.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 4, gold 5 stars</span>':'')+(L.n===nx?`<span class="first">${fresh?'Start here':'Next'}</span>`:'')+'</span>'+levelArt(L.n,locked)+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');if(L.n===nx)b.classList.add('upnext');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Stars and passes erased. Level 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- questions ---------- */
+let G=null,timerId=null;
+/* the right answer + up to 3 different wrong ones */
+function choices(right,wrong,show,sorted){
+ const o=[right];wrong.forEach(x=>{if(o.length<4&&x!=null&&!o.includes(x))o.push(x);});
+ return (sorted?o.sort((a,b)=>a-b):shuffle(o)).map(x=>({h:show?show(x):String(x),ok:x===right}));
+}
+function textOpts(ok,bad){return shuffle([{h:ok,ok:true}].concat(bad.slice(0,3).map(h=>({h,ok:false}))));}
+/* the map of a letter. fixed = letters that are already in their mailboxes */
+function mkBoard(towns,o){o=o||{};return {towns:towns.slice().sort((a,b)=>b-a),show:o.show||null,fixed:new Set(o.fixed||[]),mine:new Set(),mode:'one',glow:o.glow||null,open:new Set(),tog:o.tog||0};}
+function streetsOf(B,n){return B.show&&B.show[n]?B.show[n]:range(0,n-1);}
+function oneOf(B){return B.mine.size?unK([...B.mine][0]):null;}
+const NEED={m:'Press a mailbox to put the letter in. Then press “Check the delivery.”',v:'why_street',bad:[]};
+
+/* concept questions: what each number means, and why we need them */
+const POOL1=[
+ {q:'What does <b>n</b> tell you about an electron?',ok:'Its level: the size and energy of its orbital',bad:['The shape of its orbital','Its spin: up or down','How many protons the atom has'],tip:'n is the town: the energy level. A bigger n means a bigger orbital and more energy.'},
+ {q:'What does <b>l</b> tell you about an electron?',ok:'The shape of its orbital: s, p, d, or f',bad:['Its energy level','Its spin: up or down','Its mass'],tip:'l is the street: the sublevel. Each sublevel has its own shape.'},
+ {q:'Why do we need quantum numbers?',ok:'We cannot follow an electron’s path, so we name its orbital and spin instead',bad:['They show the exact path of the electron, like a planet','They count the protons in the nucleus','They give the mass of each electron'],tip:'An electron is too small and fast to track. An orbital is where it is likely to be. The numbers name the orbital and the spin.'},
+ {q:'An electron moves from n = 2 to n = 3. Its orbital gets…',ok:'bigger, with more energy',bad:['smaller, with less energy','a new spin, but the same size','the same size and energy'],tip:'A bigger n means a bigger orbital, farther from the nucleus, with more energy.'},
+ {q:'What is an <b>orbital</b>?',ok:'A region where an electron is likely to be found',bad:['A fixed circle that the electron travels on','The nucleus of the atom','A particle in the nucleus'],tip:'In the quantum model, an orbital is a region of space, like a cloud. It is a “house” for up to 2 electrons.'}
+];
+const POOL2=[
+ {q:`What does <b>${ML}</b> tell you?`,ok:'Which orbital of the sublevel: its direction in space',bad:['The energy level','The spin of the electron','The number of protons'],tip:`${ML} is the house number. Each value is one orbital, pointing its own way.`},
+ {q:`What does <b>${MS}</b> tell you?`,ok:'The spin of the electron: up (+½) or down (−½)',bad:['The shape of the orbital','The energy level','Which orbital it is in'],tip:`${MS} is the mailbox: up or down. It describes the electron’s spin.`},
+ {q:'How many electrons can one orbital hold?',ok:'2, with opposite spins',bad:['1','8','As many as you like'],tip:`One house has two mailboxes: ${MS} = +½ and ${MS} = −½.`},
+ {q:'Which list has all the allowed values of <b>l</b> when n = 3?',ok:'0, 1, 2',bad:['1, 2, 3','0, 1, 2, 3','−2, −1, 0, +1, +2'],tip:'l goes from 0 up to n − 1.'}
+];
+function conceptStep(c){return {kind:'pick',id:'why',q:c.q,opts:textOpts(c.ok,c.bad),tip:c.tip,work:()=>c.ok+'.',right:()=>c.ok+'.',voice:'why_meaning'};}
+
+/* --- board steps --- */
+function streetStep(n,l){
+ return {kind:'board',mode:'one',q:`Put the letter in any mailbox on the <b>${nm(n,l)}</b> street.`,
+  check:B=>{const a=oneOf(B);if(!a)return NEED;
+   if(a.n!==n)return {m:`That mailbox is in town n = ${a.n}. The letter says <b>n = ${n}</b>.`,v:'why_town',bad:[a.n+'_'+a.l]};
+   if(a.l!==l)return {m:`That is the ${LET[a.l]} street (l = ${a.l}). The letter says <b>l = ${l}</b>: the ${LET[l]} street.`,v:'why_l',bad:[a.n+'_'+a.l]};return null;},
+  solve:B=>{B.mine.clear();B.mine.add(K(n,l,-l,'u'));},
+  work:()=>`n = ${n} is town ${n}. l = ${l} is the ${LET[l]} street`,right:()=>`Delivered to ${nm(n,l)}: n = ${n}, l = ${l}.`,voice:'why_street'};
+}
+function exactStep(a,q){
+ const k=K(a.n,a.l,a.ml,a.s);
+ return {kind:'board',mode:'one',q:q||`Deliver the letter to its exact mailbox.`,
+  check:B=>{const b=oneOf(B);if(!b)return NEED;
+   if(b.n!==a.n)return {m:`That mailbox is in town n = ${b.n}. The letter says <b>n = ${a.n}</b>.`,v:'why_town',bad:[b.n+'_'+b.l]};
+   if(b.l!==a.l)return {m:`That is the ${LET[b.l]} street (l = ${b.l}). The letter says <b>l = ${a.l}</b>: the ${LET[a.l]} street.`,v:'why_l',bad:[b.n+'_'+b.l]};
+   if(b.ml!==a.ml)return {m:`Right street. That house has ${ML} = ${sgn(b.ml)} on its roof. The letter says <b>${ML} = ${sgn(a.ml)}</b>.`,v:'why_house',bad:[b.n+'_'+b.l]};
+   if(b.s!==a.s)return {m:`Right house. That is the ${b.s==='u'?'up':'down'} mailbox (${MS} = ${half(b.s)}). The letter says <b>${MS} = ${half(a.s)}</b>: the ${a.s==='u'?'up':'down'} mailbox.`,v:'why_spin',bad:[b.n+'_'+b.l]};return null;},
+  solve:B=>{B.mine.clear();B.mine.add(k);},
+  work:()=>`town ${a.n}, ${LET[a.l]} street, house ${sgn(a.ml)}, ${a.s==='u'?'up':'down'} mailbox`,right:()=>`Delivered: ${addrH(a)}.`,voice:'why_house'};
+}
+function toggleStep(n){
+ return {kind:'board',mode:'tog',q:`Town n = ${n} is being built. <b>Open every street that exists</b> in this town. Then press “Check the delivery.”`,
+  check:B=>{const miss=range(0,n-1).filter(l=>!B.open.has(l)),extra=[...B.open].filter(l=>l>=n).sort();
+   if(extra.length)return {m:`There is no ${LET[extra[0]]} street in town ${n}: l = ${extra[0]} is not smaller than n = ${n}.`,v:'why_lrange',bad:[]};
+   if(miss.length)return {m:`Town ${n} also has a${miss[0]===0?'n':''} ${LET[miss[0]]} street. l can be 0 up to n − 1 = ${n-1}.`,v:'why_lrange',bad:[]};return null;},
+  solve:B=>{B.open=new Set(range(0,n-1));},
+  work:()=>`l = ${range(0,n-1).join(', ')}: ${range(0,n-1).map(l=>LET[l]).join(', ')}`,right:()=>`Town ${n} has ${pl(n,'street')}: ${range(0,n-1).map(l=>LET[l]).join(', ')}.`,voice:'why_lrange'};
+}
+function fillStep(n,l){
+ const keys=[];range(-l,l).forEach(ml=>{keys.push(K(n,l,ml,'u'),K(n,l,ml,'d'));});
+ return {kind:'board',mode:'many',q:`Fill the <b>${nm(n,l)}</b> street: put a letter in every mailbox.`,
+  check:B=>{const out=[...B.mine].filter(k=>!keys.includes(k)),have=keys.filter(k=>B.mine.has(k)||B.fixed.has(k)).length;
+   if(out.length){const a=unK(out[0]);return {m:`A letter is on the ${nm(a.n,a.l)} street. Fill only ${nm(n,l)}.`,v:'why_street',bad:[a.n+'_'+a.l]};}
+   if(have<keys.length)return {m:`The ${nm(n,l)} street has ${pl(have,'letter')}. It holds ${keys.length}: ${2*l+1} houses, 2 mailboxes each.`,v:'why_max',bad:[n+'_'+l]};return null;},
+  solve:B=>{keys.forEach(k=>{if(!B.fixed.has(k))B.mine.add(k);});},
+  work:()=>`${2*l+1} houses × 2 = ${keys.length} letters`,right:()=>`The ${nm(n,l)} street is full: ${keys.length} electrons.`,voice:'why_max'};
+}
+
+/* ---------- one letter (an order) ---------- */
+function makeOrder(lv,kind,extra){
+ const T={lv,si:0,ticket:true,done:false,why:extra};let s=[];
+ if(lv===1){
+  const pairs=[];range(1,4).forEach(n=>range(0,n-1).forEach(l=>pairs.push([n,l])));const [n,l]=rnd(pairs);
+  T.B=mkBoard(townsFor(n));T.letter=kind==='name'?`the <b>${nm(n,l)}</b> sublevel`:`<b>n = ${n}</b><br><b>l = ${l}</b>`;
+  T.story=kind==='name'?'This letter has only a sublevel name. What are n and l?':'Read the address on the letter.';
+  const nameStep={kind:'pick',id:'name',q:`The letter says n = ${n} and l = ${l}. Which <b>sublevel</b> is that?`,opts:choices(nm(n,l),shuffle([nm(n+1,l),n>1?nm(n-1,l):null,nm(n,(l+1)%4),nm(n,l?l-1:2)])),
+   tip:'Write n first. Then the letter for l: 0 = s, 1 = p, 2 = d, 3 = f.',work:()=>`n = ${n}, l = ${l} = ${LET[l]}`,right:()=>`n = ${n} and l = ${l} make <b>${nm(n,l)}</b>.`,voice:'why_name'};
+  if(kind==='name')s.push({kind:'pick',id:'n',q:`What is <b>n</b> for the ${nm(n,l)} sublevel?`,opts:choices(n,[n+1,n-1>0?n-1:null,n+2,l],String,true),tip:'n is the number in front of the letter.',work:()=>`${nm(n,l)} starts with ${n}`,right:()=>`n = ${n}: town ${n}.`,voice:'why_n'},
+   {kind:'pick',id:'l',q:`What is <b>l</b> for the ${nm(n,l)} sublevel?`,opts:[0,1,2,3].map(x=>({h:`l = ${x} (${LET[x]})`,ok:x===l})),tip:'The letter tells l: s = 0, p = 1, d = 2, f = 3.',work:()=>`${LET[l]} means l = ${l}`,right:()=>`${LET[l]} is l = ${l}.`,voice:'why_l'});
+  else if(kind==='why')s.push(conceptStep(T.why),nameStep);
+  else s.push({kind:'pick',id:'l',q:`The letter says <b>l = ${l}</b>. Which street (sublevel letter) is that?`,opts:LET.map((x,i)=>({h:`${x} street`,ok:i===l})),tip:'l = 0 is s, l = 1 is p, l = 2 is d, l = 3 is f.',work:()=>`l = ${l} is ${LET[l]}`,right:()=>`l = ${l} is the <b>${LET[l]}</b> street.`,voice:'why_l'},nameStep);
+  s.push(streetStep(n,l));T.sum=`<b>${nm(n,l)}</b>: n = ${n} (town ${n}), l = ${l} (${LET[l]} street).`;
+ } else if(lv===2){
+  if(kind==='tog'||kind==='why'){
+   const n=ri(2,4),l=ri(1,n-1);T.B=mkBoard([n],{tog:n});T.letter=`<b>Building:</b><br>town <b>n = ${n}</b>`;T.story=`The post office opens a new route in town ${n}.`;
+   if(kind==='why')s.push(conceptStep(T.why));
+   s.push(toggleStep(n),{kind:'pick',id:'h',q:`How many houses (orbitals) are on the <b>${LET[l]}</b> street?`,opts:choices(2*l+1,[l+1,2*l,l,2*l+3,1],String,true),
+    tip:`${ML} goes from −l to +l. For l = ${l}, count the values from −${l} to +${l}, and 0 too.`,work:()=>`${ML} = ${mlList(l)}`,right:()=>`${ML} = ${mlList(l)}: ${2*l+1} orbitals.`,voice:'why_mlrange'});
+   if(kind==='tog')s.push({kind:'pick',id:'ml',q:`Which ${ML} values are on the <b>${LET[l]}</b> street (l = ${l})?`,opts:textOpts(mlList(l),[range(0,l).join(', '),range(1,l+1).join(', '),l===1?'0, +1, +2':'−1, 0, +1']),
+    tip:'m<sub>l</sub> goes from −l to +l, one step at a time.',work:()=>`from −${l} to +${l}`,right:()=>`${ML} = ${mlList(l)}.`,voice:'why_mlrange'});
+   T.sum=`Town ${n}: l = ${range(0,n-1).join(', ')}. The ${LET[l]} street has ${2*l+1} orbitals (${ML} = ${mlList(l)}).`;
+  } else {   /* which address is not possible, and why */
+   const good=[];while(good.length<3){const a=randA(1,4,.6),h=addrH(a);if(!good.some(g=>addrH(g)===h))good.push(a);}
+   const t=rnd(['l','ml','ms']);let b;
+   if(t==='l'){const n=ri(1,3);b={n,l:Math.min(3,n+ri(0,1)),ml:0,s:rnd(['u','d'])};}
+   else if(t==='ml'){const n=ri(2,4),l=ri(1,Math.min(2,n-1));b={n,l,ml:rnd([l+1,-(l+1)]),s:rnd(['u','d'])};}
+   else {const a=randA(2,4,.6);b=Object.assign({},a,{s:rnd(['0','+1','−1'])});}
+   const why={l:'The value of l must be smaller than n',ml:`The value of ${ML} must be between −l and +l`,ms:`The value of ${MS} can only be +½ or −½`};
+   const rule={l:'why_lrange',ml:'why_mlrange',ms:'why_msvals'};
+   const a=good[0];T.B=mkBoard(townsFor(a.n));T.letter='<b>Address check</b><br>Four letters, one bad address';T.story='A clerk wrote four addresses. One of them cannot exist.';
+   s.push({kind:'pick',id:'bad',q:'Which address is <b>not possible</b>?',opts:shuffle([{h:addrH(b),ok:true}].concat(good.map(g=>({h:addrH(g),ok:false})))),
+    tip:`Check each number. l goes from 0 to n − 1. ${ML} goes from −l to +l. ${MS} is +½ or −½.`,work:()=>`In ${addrH(b)}: ${why[t]}`,right:()=>`${addrH(b)} cannot exist. ${why[t]}.`,voice:rule[t]},
+    {kind:'pick',id:'rule',q:`Why is that address not possible?`,opts:textOpts(why[t],[why.l,why.ml,why.ms,'The value of n must be 4 or less'].filter(x=>x!==why[t])),
+     tip:'Look at the number that breaks a rule.',work:()=>why[t],right:()=>why[t]+'.',voice:rule[t]},
+    streetStep(a.n,a.l));
+   s[2].q=`This address is fine: n = ${a.n}, l = ${a.l}. Put the letter in any mailbox on its street.`;
+   T.letter=`<b>n = ${a.n}</b><br><b>l = ${a.l}</b>`;T.lateLetter=true;
+   T.sum=`Allowed: l from 0 to n − 1, ${ML} from −l to +l, ${MS} = +½ or −½.`;
+  }
+ } else if(lv===3){
+  const a=randA(2,4,.8);
+  if(kind==='read'){
+   let b;do{b=randA(a.n,a.n,.8);}while(K(b.n,b.l,b.ml,b.s)===K(a.n,a.l,a.ml,a.s));
+   T.B=mkBoard([a.n],{fixed:[K(a.n,a.l,a.ml,a.s)],glow:HK(a.n,a.l,a.ml)});T.story='One letter is already in its mailbox, in the house with the star. Read its address.';
+   const wl=a.l>0?a.l-1:1,wml=a.l?(a.ml===0?1:-a.ml):1;
+   s.push({kind:'pick',id:'read',q:'Which address belongs to the letter in the <b>star house</b>?',opts:textOpts(addrH(a),shuffle([addrH(Object.assign({},a,{ml:wml})),addrH(Object.assign({},a,{s:a.s==='u'?'d':'u'})),addrH(Object.assign({},a,{l:wl,ml:Math.abs(a.ml)>wl?0:a.ml}))])),
+    tip:'Read from big to small: the town (n), the street sign (l), the roof (m<sub>l</sub>), then the mailbox: up is +½, down is −½.',work:()=>`town ${a.n}, ${LET[a.l]} street, roof ${sgn(a.ml)}, ${a.s==='u'?'up':'down'} mailbox`,right:()=>`It is ${addrH(a)}.`,voice:'why_house'},
+    exactStep(b,'Now deliver the new letter to its exact mailbox.'));
+   T.letter=`<b>New letter:</b><br>${addrH(b).replace(/, /g,'<br>')}`;T.sum=`Star letter: ${addrH(a)}. New letter: ${addrH(b)}.`;
+  } else {
+   T.B=mkBoard(townsFor(a.n));T.letter=addrH(a).replace(/, /g,'<br>');T.story='A letter with a full address. Find the street, the house, and the mailbox.';
+   s.push({kind:'pick',id:'name',q:`Which <b>sublevel</b> (street) does this letter go to?`,opts:choices(nm(a.n,a.l),shuffle([nm(a.n+1,a.l),nm(a.n-1,a.l),nm(a.n,(a.l+1)%4),nm(a.n,a.l?a.l-1:2)])),
+    tip:'Use n and l only: n first, then the letter for l.',work:()=>`n = ${a.n}, l = ${a.l} = ${LET[a.l]}`,right:()=>`n = ${a.n}, l = ${a.l}: the <b>${nm(a.n,a.l)}</b> street.`,voice:'why_name'},
+    {kind:'pick',id:'box',q:`${MS} = ${half(a.s)}. Which mailbox?`,opts:[{h:'Up mailbox (arrow up)',ok:a.s==='u'},{h:'Down mailbox (arrow down)',ok:a.s==='d'}],tip:`${MS} = +½ is the up mailbox. ${MS} = −½ is the down mailbox.`,work:()=>`${half(a.s)} is ${a.s==='u'?'up':'down'}`,right:()=>`${half(a.s)} is the ${a.s==='u'?'up':'down'} mailbox.`,voice:'why_spin'},
+    exactStep(a));T.sum=`Delivered: ${addrH(a)}.`;
+  }
+ } else if(lv===4){
+  const n=ri(2,3),l=ri(1,n-1),ml=ri(-l,l),A={n,l,ml,s:'u'};   /* towns 2 and 3 only: a full town 4 is too tall for a small window */
+  const extra=[];for(let i=0;i<3;i++){const b=randA(n,n,.7);if(HK(b.n,b.l,b.ml)!==HK(n,l,ml))extra.push(K(b.n,b.l,b.ml,'u'));}
+  if(kind==='pair'){
+   T.B=mkBoard([n],{fixed:[K(n,l,ml,'u')].concat(extra),glow:HK(n,l,ml)});T.letter=`<b>Second letter for the star house:</b><br>n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}`;T.story=`The star house (orbital) already has one letter with ${MS} = +½.`;
+   s.push({kind:'pick',id:'ms',q:`A second electron moves into the star orbital. What must its <b>${MS}</b> be?`,opts:[{h:`${MS} = −½`,ok:true},{h:`${MS} = +½`,ok:false},{h:`${MS} = 0`,ok:false},{h:`${MS} = +1`,ok:false}],
+    tip:`The first three numbers are the same, so ${MS} must be different. Two electrons in one orbital have opposite spins.`,work:()=>`n, l and ${ML} are the same, so ${MS} must change: −½`,right:()=>`${MS} = −½: the spins are opposite.`,voice:'why_pauli'},
+    exactStep(Object.assign({},A,{s:'d'}),'Put the second letter in its mailbox.'),
+    {kind:'pick',id:'third',q:'Can a <b>third</b> electron move into this orbital?',opts:textOpts('No: both addresses of this orbital are taken',[`Yes, with ${MS} = 0`,`Yes, with ${MS} = +½ again`,'Yes, if it arrives first']),
+     tip:`An orbital has only two addresses: ${MS} = +½ and ${MS} = −½. No two electrons share all four numbers.`,work:()=>'both mailboxes are full',right:()=>'No. One orbital holds 2 electrons at most.',voice:'why_pauli'});
+   T.sum=`Orbital n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}: one electron +½, one −½. Full.`;
+  } else if(kind==='twin'){
+   T.B=mkBoard([n],{fixed:[K(n,l,ml,'u')].concat(extra),glow:HK(n,l,ml)});T.letter=`<b>Electron A</b> (star house):<br>${addrH(A).replace(/, /g,'<br>')}`;T.story='Electron A lives in the star house. Which new electron can never move into this atom?';
+   const nn=n+1,wml=ml===l?ml-1:ml+1;
+   s.push({kind:'pick',id:'twin',q:'Which electron can <b>not</b> be in the same atom as electron A?',opts:textOpts(addrH(A),[addrH(Object.assign({},A,{s:'d'})),addrH(Object.assign({},A,{ml:wml})),addrH(Object.assign({},A,{n:nn}))]),
+    tip:'Two electrons may share some numbers. They can never share all four.',work:()=>'the one with the same four numbers as A',right:()=>`${addrH(A)} is the same address as A. Not allowed.`,voice:'why_pauli'},
+    exactStep(Object.assign({},A,{s:'d'}),'Electron B shares A’s orbital. Put B in its mailbox.'));
+   T.sum=`A: ${addrH(A)}. B: ${addrH(Object.assign({},A,{s:'d'}))}. Same orbital, opposite spins.`;
+  } else {
+   T.B=mkBoard([n],{fixed:extra.filter(k=>unK(k).l!==l)});T.letter=`<b>Big delivery:</b><br>a full ${nm(n,l)} street`;T.story=`A big bag of letters for the ${nm(n,l)} street.`;
+   const e=2*(2*l+1);
+   s.push({kind:'pick',id:'max',q:`How many electrons fit on the <b>${nm(n,l)}</b> street?`,opts:choices(e,[2*l+1,2,6,10,14],String,true),tip:`Count the houses (${ML} from −${l} to +${l}). Each house holds 2.`,work:()=>`${2*l+1} orbitals × 2`,right:()=>`${2*l+1} orbitals × 2 = ${e} electrons.`,voice:'why_max'},
+    fillStep(n,l),
+    {kind:'pick',id:'lev',q:`How many electrons fit in all of town <b>n = ${n}</b>?`,opts:choices(2*n*n,[n*n,2*n,8,18,32],String,true),tip:'Add the streets: s holds 2, p holds 6, d holds 10, f holds 14. Or use 2n².',work:()=>range(0,n-1).map(x=>2*(2*x+1)).join(' + '),right:()=>`${range(0,n-1).map(x=>2*(2*x+1)).join(' + ')} = ${2*n*n} = 2 × ${n}².`,voice:'why_max'});
+   T.sum=`${nm(n,l)} holds ${e} electrons. Level ${n} holds 2n² = ${2*n*n}.`;
+  }
+ } else if(lv===5){
+  const Z=kind,o=occ(Z),lastS=o[o.length-1],sn=lastS[0],n=+sn[0],l=LET.indexOf(sn[1]),c=lastS[1],r=2*l+1,N=ENAME[Z];
+  const fixed=[],show={};o.forEach((x,i)=>{const nn=+x[0][0],ll=LET.indexOf(x[0][1]);fixed.push(...hundKeys(nn,ll,i===o.length-1?c-1:x[1]));(show[nn]=show[nn]||[]).push(ll);});
+  Object.values(show).forEach(a=>a.sort());
+  const allowed=new Set();
+  if(c-1<r)range(-l+(c-1),l).forEach(m=>{allowed.add(K(n,l,m,'u'));if(c===1)allowed.add(K(n,l,m,'d'));});
+  else range(-l,l).forEach(m=>{const k=K(n,l,m,'d');if(!fixed.includes(k))allowed.add(k);});
+  T.B=mkBoard(Object.keys(show).map(Number),{fixed,show});T.Z=Z;T.atom=true;T.story=`All of ${N}’s electrons are home, except the last one.`;
+  s.push({kind:'board',mode:'one',q:`Deliver the <b>last electron</b> of ${N} to a correct mailbox.`,
+   check:B=>{const a=oneOf(B);if(!a)return NEED;const k=K(a.n,a.l,a.ml,a.s);if(allowed.has(k))return null;
+    if(a.n!==n||a.l!==l)return {m:`${cap(N)} ends with ${cfgH([lastS])}. The last electron goes to the <b>${sn}</b> street, not ${nm(a.n,a.l)}.`,v:'why_fill',bad:[a.n+'_'+a.l]};
+    if(c-1<r&&B.fixed.has(K(a.n,a.l,a.ml,'u')))return {m:`There is still an empty house on ${sn}. <b>Every house gets 1 letter before any house gets 2.</b>`,v:'why_hund',bad:[n+'_'+l]};
+    return {m:`Single letters on one street point the same way. Use an <b>up</b> mailbox, like the others on ${sn}.`,v:'why_hund',bad:[n+'_'+l]};},
+   solve:B=>{B.mine.clear();B.mine.add([...allowed][0]);},
+   work:()=>c-1<r?`an empty house on ${sn}${c===1?'':', up mailbox'}`:`a down mailbox on ${sn}, next to a single up letter`,right:()=>`The last electron of ${N} is home on ${sn}.`,voice:'why_hund'});
+  s.push({kind:'pick',id:'addr',q:'Which four quantum numbers describe the electron you just delivered?',prep:T=>{
+    const a=oneOf(T.B),wl=a.l>0?a.l-1:1;T.lastA=a;
+    return textOpts(addrH(a),shuffle([addrH(Object.assign({},a,{n:a.n+1})),addrH(Object.assign({},a,{l:wl,ml:Math.abs(a.ml)>wl?0:a.ml})),addrH(Object.assign({},a,{s:a.s==='u'?'d':'u'}))]));},
+   tip:'Read the town (n), the street sign (l), the roof (m<sub>l</sub>), and the mailbox: up is +½, down is −½.',work:()=>addrH(T.lastA),right:()=>`${addrH(T.lastA)}.`,voice:'why_house'});
+  const towns=Object.keys(show).map(Number),ask=rnd(['n','n','l1','l0']).replace('l1',Z>=5?'l1':'n');let f,what;
+  if(ask==='n'){const k=rnd(towns.filter(x=>x>=2));f=(a)=>a===k;what=`<b>n = ${k}</b>`;}
+  else if(ask==='l1'){f=(a,b)=>b===1;what='<b>l = 1</b> (p electrons)';}
+  else {f=(a,b)=>b===0;what='<b>l = 0</b> (s electrons)';}
+  const v=countWhere(Z,f);
+  s.push({kind:'pick',id:'cnt',q:`How many electrons in ${N} have ${what}?`,opts:choices(v,[v+1,v-1>0?v-1:null,v+2,v-2>0?v-2:null,Z],String,true),tip:'Count the letters on the map that match. The configuration on the card helps too.',
+   work:()=>occ(Z).filter(x=>f(+x[0][0],LET.indexOf(x[0][1]))).map(x=>`${x[0]}: ${x[1]}`).join(' + '),right:()=>`${occ(Z).filter(x=>f(+x[0][0],LET.indexOf(x[0][1]))).map(x=>x[1]).join(' + ')} = ${v}.`,voice:'why_count'});
+  T.sum=`<b>${cap(N)}</b>: ${fullH(Z)}`;
+ } else {
+  const a=randA(2,4,.8),fx=[];for(let i=0;i<3;i++){const b=randA(a.n,a.n,.7);if(HK(b.n,b.l,b.ml)!==HK(a.n,a.l,a.ml))fx.push(K(b.n,b.l,b.ml,'u'));}
+  T.B=mkBoard(townsFor(a.n),{fixed:fx});T.letter=addrH(a).replace(/, /g,'<br>');T.story='A postmaster letter: deliver it, then answer two questions.';
+  s.push(exactStep(a));kind.forEach(k=>s.push(typedQ(k)));T.sum=`Delivered: ${addrH(a)}.`;
+ }
+ T.steps=s;return T;
+}
+/* Level 6 typed questions; new numbers every play */
+function typedQ(k){
+ const N=x=>({kind:'type',ans:x,unit:'a whole number'});
+ if(k==='orb'){const l=ri(1,3),n=ri(l+1,4);return Object.assign(N(2*l+1),{q:`How many orbitals are in the <b>${nm(n,l)}</b> sublevel?`,tip:`Count the ${ML} values from −${l} to +${l}.`,work:()=>`${ML} = ${mlList(l)}`,right:()=>`${nm(n,l)} has ${2*l+1} orbitals.`,voice:'why_mlrange'});}
+ if(k==='sube'){const l=ri(0,3),n=ri(Math.max(l+1,2),4);return Object.assign(N(2*(2*l+1)),{q:`How many electrons can the <b>${nm(n,l)}</b> sublevel hold?`,tip:'Each orbital holds 2 electrons.',work:()=>`${2*l+1} orbitals × 2`,right:()=>`${2*l+1} × 2 = ${2*(2*l+1)}.`,voice:'why_max'});}
+ if(k==='lev'){const n=ri(2,4);return Object.assign(N(2*n*n),{q:`How many electrons can level <b>n = ${n}</b> hold?`,tip:'Use 2n², or add the sublevels: s 2, p 6, d 10, f 14.',work:()=>`2 × ${n}² = 2 × ${n*n}`,right:()=>`2 × ${n}² = ${2*n*n}.`,voice:'why_max'});}
+ if(k==='l'){const n=ri(2,4),l=ri(0,n-1);return Object.assign(N(l),{q:`What is <b>l</b> for a ${nm(n,l)} electron?`,tip:'s = 0, p = 1, d = 2, f = 3.',work:()=>`${LET[l]} = ${l}`,right:()=>`${LET[l]} means l = ${l}.`,voice:'why_l'});}
+ if(k==='name'){const n=ri(2,4),l=ri(0,n-1);return {kind:'type',name:nm(n,l),unit:'a sublevel, like 2p',q:`Type the sublevel for <b>n = ${n}, l = ${l}</b>.`,tip:'Write n first, then the letter for l (0 = s, 1 = p, 2 = d, 3 = f).',work:()=>`${n} and ${LET[l]}`,right:()=>`It is ${nm(n,l)}.`,voice:'why_name'};}
+ if(k==='same'){const n=ri(2,4),l=ri(1,n-1),ml=ri(-l,l);return Object.assign(N(2),{q:`How many electrons in one atom can have <b>n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}</b>?`,tip:`These three numbers name one orbital. Only ${MS} can still change.`,work:()=>`${MS} = +½ or −½`,right:()=>'2: one with +½ and one with −½.',voice:'why_pauli'});}
+ const Z=rnd(ATOMS_A.concat(ATOMS_B)),t=Math.max(...occ(Z).map(x=>+x[0][0])),kk=ri(2,t),v=countWhere(Z,a=>a===kk);
+ return Object.assign(N(v),{q:`${cap(ENAME[Z])} is ${fullH(Z)}. How many of its electrons have <b>n = ${kk}</b>?`,tip:`Add the raised numbers of every sublevel that starts with ${kk}.`,work:()=>occ(Z).filter(x=>+x[0][0]===kk).map(x=>`${x[0]}: ${x[1]}`).join(' + '),right:()=>`${occ(Z).filter(x=>+x[0][0]===kk).map(x=>x[1]).join(' + ')} = ${v}.`,voice:'why_count'});
+}
+/* which letters come in a round */
+function pickRound(n){
+ if(n===1){const w=shuffle(POOL1).slice(0,2);return shuffle(['nl','nl','nl','name','name','name','why','why']).map(k=>[k,k==='why'?w.pop():null]);}
+ if(n===2){const w=shuffle(POOL2).slice(0,2);return shuffle(['tog','tog','tog','imp','imp','imp','why','why']).map(k=>[k,k==='why'?w.pop():null]);}
+ if(n===3)return shuffle(['exact','exact','exact','exact','read','read','read','read']).map(k=>[k]);
+ if(n===4)return shuffle(['pair','pair','pair','twin','twin','twin','fill','fill']).map(k=>[k]);
+ if(n===5)return shuffle(shuffle(ATOMS_A).slice(0,5).concat(shuffle(ATOMS_B).slice(0,3))).map(z=>[z]);
+ const T6=['orb','sube','lev','l','name','same','cnt'];return range(1,TRIPS).map(()=>[shuffle(T6).slice(0,2)]);
+}
+
+/* ---------- a round ---------- */
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
+function startLevel(n){
+ const L=LEVELS[n-1];G={L,trips:pickRound(n).map(a=>makeOrder(n,a[0],a[1])),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').innerHTML=`Level ${n}: ${L.name}`;$('notebook').innerHTML=NOTES[n];
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
+}
+/* in a narrow window the notes are not beside the map: the Notes button opens them */
+$('notesBtn').addEventListener('click',()=>{$('notesIn').innerHTML=$('notebook').innerHTML.replace(/<h3 id="nbH">[^<]*<\/h3>/,'');$('notesDlg').showModal();});
+$('notesX').addEventListener('click',()=>$('notesDlg').close());
+$('notesDlg').addEventListener('click',e=>{if(e.target===$('notesDlg'))$('notesDlg').close();});
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);menuNews();});
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Letter ${Math.min(G.i+1,n)} of ${n}.</span>`;
+}
+
+/* ---------- the town map ---------- */
+function boxH(B,n,l,ml,s,live){
+ const k=K(n,l,ml,s),f=B.fixed.has(k),m=B.mine.has(k),full=f||m,cls=`mbx ${s}${full?' on':''}${m?' mine':''}`;
+ if(!live)return `<span class="${cls}">${mbSVG(s,full,m)}</span>`;
+ const lab=`${nm(n,l)}, house m l ${sgnW(ml)}, ${s==='u'?'up':'down'} mailbox, m s ${halfW(s)}: ${m?'your letter':f?'taken':'empty'}${B.glow===HK(n,l,ml)?', star house':''}`;
+ return `<button type="button" class="${cls}" data-k="${k}" aria-label="${lab}">${mbSVG(s,full,m)}</button>`;
+}
+function housesH(B,n,l,live){let h='';for(let ml=-l;ml<=l;ml++)h+=`<div class="hz${B.glow===HK(n,l,ml)?' glow':''}"><span class="ml" aria-hidden="true">${ML} = ${sgn(ml)}</span><div class="mb">${boxH(B,n,l,ml,'u',live)}${boxH(B,n,l,ml,'d',live)}</div></div>`;return h;}
+function boardHTML(T){
+ const B=T.B,s=T.steps[T.si],live=!T.done&&s.kind==='board',bad=live&&T.bad||[],tog=live&&s.mode==='tog';
+ let h='',desc=[];
+ B.towns.forEach(n=>{
+  h+=`<div class="town"><div class="tname" aria-hidden="true"><small>TOWN</small><b>n = ${n}</b></div><div class="sts">`;
+  if(B.tog===n){
+   LET.forEach((L,l)=>{const on=B.open.has(l);
+    h+=`<div class="st k${L} slotrow${on?' open':''}">`+(tog?`<button type="button" class="slot" data-l="${l}" aria-pressed="${on}">${L} street<br>l = ${l}</button>`:`<span class="slot">${L} street<br>l = ${l}</span>`)+
+     `<div class="hs">${on?housesH(B,n,l,false):'<span class="nost">closed</span>'}</div><span class="tag"></span></div>`;});
+   desc.push(`Town ${n}. Open streets: ${B.open.size?[...B.open].sort().map(l=>LET[l]).join(', '):'none'}.`);
+  } else streetsOf(B,n).forEach((l,i,all)=>{const L=LET[l],b=bad.includes(n+'_'+l),cnt=range(-l,l).reduce((t,m)=>t+['u','d'].filter(x=>B.fixed.has(K(n,l,m,x))||B.mine.has(K(n,l,m,x))).length,0);
+   const join=l===1&&all[i-1]===0;   /* the s street and the p street of a town share one row */
+   h+=(join?'':'<div class="strow">')+`<div class="st k${L}${b?' bad':''}"><span class="sn" aria-hidden="true"><b>${nm(n,l)}</b><small>l = ${l}</small></span><div class="hs">${housesH(B,n,l,live)}</div><span class="tag">${b?'Look here':''}</span></div>`+(l===0&&all[i+1]===1?'':'</div>');
+   desc.push(`${nm(n,l)} street, ${pl(2*l+1,'house')}: ${pl(cnt,'letter')}.`);});
+  h+='</div></div>';
+ });
+ let star='';if(B.glow&&!live){const g=B.glow.split('_').map(Number),ks=['u','d'].filter(x=>B.fixed.has(K(g[0],g[1],g[2],x)));star=` The star house is on the ${nm(g[0],g[1])} street, house m l ${sgnW(g[2])}${ks.length?`, with a letter in its ${ks.map(x=>x==='u'?'up':'down').join(' and ')} mailbox`:''}.`;}
+ return `<div class="map2" id="town" role="${live?'group':'img'}" aria-label="Town map, highest town first. ${desc.join(' ')}${star}">${h}</div>`;
+}
+function deskHTML(T){
+ const s=T.steps[T.si],live=!T.done&&s.kind==='board';
+ let h=T.atom?`<div class="atomcard"><span class="sy">${sy(T.Z)}</span><span class="nm">${ENAME[T.Z]}: ${T.Z} electrons</span><span class="cf">${fullH(T.Z)}</span></div>`
+  :`<div class="letter">${ENV} <span class="to">${T.lateLetter&&T.si<2&&!T.done?'ADDRESS CHECK':'TO:'}</span>${T.lateLetter&&T.si<2&&!T.done?'Find the address that cannot exist.':T.letter}</div>`;
+ if(live){
+  const c=T.B.mine.size;
+  h+=s.mode==='tog'?`<p>Open streets: <b>${T.B.open.size}</b></p>`:`<p>Letters you placed: <b>${c}</b></p>`;
+  h+=`<button type="button" class="btn go" id="chk">Check the delivery</button><button type="button" class="btn" id="clr">Start again</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}`;
+ }
+ return `<div class="desk"><div class="dkh">POST OFFICE COUNTER</div>${h}</div>`;
+}
+
+/* ---------- show a letter ---------- */
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ if(!T.done&&s.prep&&!s.opts)s.opts=s.prep(T);
+ if(!T.done&&s.kind==='board')T.B.mode=s.mode;
+ let h=`<p class="trip"><b>Letter ${G.i+1} of ${n}.</b> ${T.story}</p><div class="bench" id="bench">${boardHTML(T)}${deskHTML(T)}</div>`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>13)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${o.h}</button>`).join('')}</div>`;
+  else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (${s.unit}):</label><input id="ansIn" ${s.name?'':'inputmode="numeric"'} autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
+ } else h+=`<div class="sumup"><p>${T.sum}</p></div><div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next letter →':'See my stars'}</button></div>`;
+ h+='<div class="fb" id="fb"></div>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ wireBoard(T);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn,button.slot,button.mbx:not(.on)');if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+}
+function wireBoard(T){
+ if(!$('chk'))return;const B=T.B;
+ $('town').querySelectorAll('button.mbx').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k;
+  if(B.fixed.has(k)){fb('That mailbox already has a letter. <b>No two electrons in one atom have the same four quantum numbers.</b>','');clack();return;}
+  if(B.mode==='one'){const had=B.mine.has(k);B.mine.clear();if(!had)B.mine.add(k);}else if(B.mine.has(k))B.mine.delete(k);else B.mine.add(k);
+  clack();redraw(T,`button.mbx[data-k="${k}"]`);}));
+ $('town').querySelectorAll('button.slot').forEach(b=>b.addEventListener('click',()=>{const l=+b.dataset.l;if(B.open.has(l))B.open.delete(l);else B.open.add(l);clack();redraw(T,`button.slot[data-l="${l}"]`);}));
+ $('chk').addEventListener('click',()=>checkBoard(T));
+ $('clr').addEventListener('click',()=>{B.mine.clear();B.open.clear();redraw(T,'#clr');});
+ if($('showB'))$('showB').addEventListener('click',()=>{const s=T.steps[T.si];s.solve(B);T.ticket=false;G.streak=0;stepDone(T,s,false);say('think','together');});
+}
+/* after a press only the map and the counter are drawn again, and the focus stays on the same button */
+function redraw(T,sel){T.bad=[];$('bench').innerHTML=boardHTML(T)+deskHTML(T);wireBoard(T);const f=$('bench').querySelector(sel);if(f){f.focus({preventScroll:true});if(f.classList.contains('mine'))f.classList.add('new');}}
+function announce(t){const L=$('live');L.textContent='';setTimeout(()=>{L.innerHTML=t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<br>/g,' ');},60);}
+function fb(t,cls){const f=$('fb');if(!f)return;announce(t);f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+
+/* ---------- answers ---------- */
+function checkBoard(T){
+ const s=T.steps[T.si];if(T.done)return;const r=s.check(T.B);
+ if(!r){T.bad=[];stepDone(T,s,true);return;}
+ if(r===NEED){fb(r.m,'bad');return;}   /* nothing placed yet: a reminder, not a mistake */
+ T.bmiss=(T.bmiss||0)+1;T.ticket=false;T.bad=r.bad;G.streak=0;buzz();
+ T.fbm=[`<b>Not yet.</b> ${r.m}${T.bmiss>=2?`<br><b>Where it goes:</b> ${s.work()}. Or press “Show me.”`:''}`,'bad'];
+ say('think','wrong',r.v);
+ $('bench').innerHTML=boardHTML(T)+deskHTML(T);wireBoard(T);fb(T.fbm[0],'bad');$('chk').focus({preventScroll:true});
+}
+function stepDone(T,s,okay){
+ T.si++;T.bmiss=0;const msg=(okay?'<b>Right.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.fbm=[msg,okay?'good':''];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ T.scored=true;T.done=true;T.si--;   /* the letter is finished */
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Gold star!</b> ${s.right()}`:msg,okay?'good':''];
+ showOrder('first');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
+ T.fbm=[`<b>${head}</b> ${s.tip}${s.miss>=2?`<br><b>Work it out:</b> ${s.work()}`:''}`,'bad'];say('think','wrong',s.voice);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,`“${o.h}” is not right.`);showOrder('first');
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;let good;
+ if(s.name){const m=/^\s*(\d)\s*([spdf])\s*$/i.exec(v);if(!m){fb('Type a sublevel: a number and a letter, like 3d.','bad');return;}good=(m[1]+m[2].toLowerCase())===s.name;}
+ else {const x=/^\s*\d+\s*$/.test(v)?+v:NaN;if(!isFinite(x)){fb('Type a whole number, like 4.','bad');return;}good=x===s.ans;}
+ if(good){stepDone(T,s,true);return;}
+ const safe=String(v).replace(/[<>&]/g,'');
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Here is the answer.</b> ${s.work()}. ${r()}`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${safe} is not right.`);showOrder('first');
+}
+
+/* ---------- address key (opens from the top bar) ---------- */
+$('keyBox').innerHTML=`<table class="key"><caption>The four quantum numbers: the address of an electron</caption><thead><tr><th scope="col">Quantum number</th><th scope="col">In the game</th><th scope="col">What it tells</th><th scope="col">Allowed values</th></tr></thead><tbody>
+<tr><th scope="row">n (principal)</th><td>Town</td><td>Energy level: size and energy of the orbital</td><td>1, 2, 3, …</td></tr>
+<tr><th scope="row">l (sublevel)</th><td>Street</td><td>Shape of the orbital: s, p, d, f</td><td>0 to n − 1 (0 = s, 1 = p, 2 = d, 3 = f)</td></tr>
+<tr><th scope="row">${ML} (orbital)</th><td>House</td><td>Which orbital: its direction in space</td><td>−l to +l (s: 1, p: 3, d: 5, f: 7 orbitals)</td></tr>
+<tr><th scope="row">${MS} (spin)</th><td>Mailbox</td><td>Spin of the electron</td><td>+½ (up) or −½ (down)</td></tr></tbody></table>
+<p class="dlgtext"><b>Pauli exclusion principle:</b> no two electrons in one atom have the same four quantum numbers. So one orbital holds at most 2 electrons, with opposite spins, and level n holds 2n² electrons.</p>`;
+
+/* ---------- next letter / end of round ---------- */
+function next(){
+ skipPraise();
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function endPic(v,n){
+ const w=n>5?n/2:n,x0=210-w*27+6;let s='<rect x="0" y="140" width="420" height="10" fill="#5b5d6a"/>';
+ for(let i=0;i<n;i++){const x=x0+(i%w)*54,y=n>5?(i<w?92:30):60,on=i<v;
+  s+=`<path d="M${x} ${y+14}L${x+21} ${y}L${x+42} ${y+14}Z" fill="#a3221b"/><rect x="${x+3}" y="${y+14}" width="36" height="34" fill="${on?'#fff3b0':'#d9d5e2'}" stroke="#6b4a2c" stroke-width="2"/>`+
+   (on?`<path transform="translate(${x+9} ${y+17}) scale(.72)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/>`:`<rect x="${x+13}" y="${y+24}" width="16" height="12" rx="2" fill="#fff" stroke="#8a8578"/>`);}
+ return `<svg class="endpic" viewBox="0 0 420 150" role="img" aria-label="A street of houses: ${v} of ${n} have a gold star, one for every gold star">${s}</svg>`;
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Level ${L.n} finished</h2><p style="font-size:20px">You earned <b>${v} of ${L.trips}</b> gold stars.</p>${endPic(v,L.trips)}`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Level ${L.n} passed!</p><p>${left.length?`Still to pass before Level 6 opens: Level${left.length>1?'s':''} ${left.join(', ')}.`:'You passed Levels 1 to 5: <b>Level 6 is open!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Not passed yet: you need ${L.pass} of ${L.trips}. Play again; the letters change every time.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Postmaster Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'A perfect result!':'For gold: all 5 stars.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${L.trips} stars to pass and win a bronze medal. Play again; the letters change every time.</p>`;say('','ecmiss',promo);}
+ }
+ const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Go to Level ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the menu</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();focusCalm($('doneH'));
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
+
+})();
+</script>
+</body>
+</html>
