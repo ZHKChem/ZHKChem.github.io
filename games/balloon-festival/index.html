@@ -230,6 +230,8 @@ body.fit .fitdlg .fitbtn{border-color:#17375e}
 .top{background:#17375e;border-radius:12px;padding:4px 12px;border:2px solid #ffd166}
 .top h2{font-size:24px}
 .tix svg{display:block}
+.tix{max-width:100%;min-width:0}.tix svg{max-width:100%;height:auto} /* 12/21: the star row shrinks on 320 px phones (WCAG 1.4.10) */
+@media (max-width:360px){.trip b{white-space:normal}} /* 12/21: long bold phrases wrap on 320 px phones */
 #stage{position:relative;background:var(--cream);border:2px solid #17375e;border-radius:6px 6px 16px 16px;box-shadow:0 10px 20px #0e244466}
 #stage,body.fitted #stage{padding:27px 16px 10px}
 #stage::before{content:"";position:absolute;left:-8px;right:-8px;top:-4px;height:24px;filter:drop-shadow(0 2px 1px #0e244455);
@@ -915,7 +917,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: jobs in Level 6 */
-const SALT=(function(){const s='UwYCU1RXVlpTUwkCVQgAAlRTCgIGBAEC',k='622d523c0c9501e7';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='XAIAU1MEU10HCQgPVg9dBVtXCAIBVwQF',k='960d2a6dd9883680';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
