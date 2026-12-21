@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Molecules: States of Matter and Intermolecular Forces</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the ranger blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+/* a tall window: the notebook goes under the picture */
+@media (orientation:portrait){body.fitted .lay{grid-template-columns:minmax(0,1fr)}}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 4px;font-size:17px;line-height:1.35}
+body.fitted .ask{margin:6px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+/* ===== STICKY MOLECULES, DESIGN 2 (12/20/2026): a geyser park. After the FIT block on purpose.
+   Page background = a drawn landscape (setScene), one for the menu and one for each level. Wood = signs, cabin, frames. Pools = where molecules are ===== */
+:root{--red:#9a3409;--navy:#4a2c14;--gold:#f3c63f;--wood:#6b421f;--wood2:#4a2c14;--cream:#fff8e6;--ink2:#33200c;
+ --grain:repeating-linear-gradient(91deg,#0000 0 22px,#00000014 22px 24px,#0000 24px 61px,#ffffff0f 61px 63px),repeating-linear-gradient(1deg,#0000 0 9px,#0000001c 9px 10px,#0000 10px 17px)}
+body{background:#17414a}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.land{position:absolute;left:50%;bottom:0;width:max(100vw,160vh);aspect-ratio:1440/900;transform:translateX(-50%);background:0 0/100% 100% no-repeat}
+.sp{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,#ffffff80 55%,#fff0 70%);will-change:transform;animation:puff 6s ease-in-out infinite}
+sub,sup{line-height:0}
+/* steam, snow, and stars in the landscape */
+@keyframes puff{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.07)}}
+.reduce .sp,.reduce .prof.hop,.reduce .tk.on,.reduce .floor.win::after,.reduce .spot{animation:none}
+/* top bar = a long plank */
+body.fit .fitbar{max-width:none;padding:5px 12px;border-radius:10px;background:var(--grain),#5a3617;border:2px solid #2f1a09;box-shadow:inset 0 2px 0 #ffffff2e,0 4px 10px #00000070}
+body.fit .fitbar h1{color:var(--cream);letter-spacing:.03em!important}
+.rank{background:#2b1707;border-color:var(--gold)}
+body.fit .fitbtn,body.fit .fitdlg .fitbtn{color:#4a2c14;border-color:#e2c48d;background:var(--cream)}
+body.fit .fitbtn:hover{background:#ffe9b5}
+body.fit .fitdlg{border:8px solid #5a3617;border-radius:14px;background:#fffdf4}
+body.fit .fitdlg .fithead{background:#fffdf4}
+/* buttons = small enamel and wood signs */
+.btn{border:2px solid var(--wood2);color:var(--ink2);background:linear-gradient(#fffaf0,#f7e3b8);box-shadow:0 3px 0 #4a2c1466}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #4a2c1466}
+.btn.solid{background:linear-gradient(#22696c,#124a4e);border-color:#0a3336;color:#fff}
+.btn.go{background:linear-gradient(#b4450f,#8f320a);border-color:#5c1f05;color:#fff}
+.btn:hover:not(:disabled):not(.solid):not(.go){background:#ffe9b5}
+.btn:disabled{box-shadow:none}
+.bubble{background:#fffdf4;border:2px solid var(--wood2);border-radius:16px;box-shadow:0 4px 10px #00000045}.bubble::before{border-right-color:var(--wood2)}
+.prof{filter:drop-shadow(0 3px 3px #00000066)}
+/* ----- menu: a hanging sign, six landmarks, the ranger ----- */
+.hall{position:relative}
+.neon{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;width:fit-content;margin:8px auto 0;padding:8px 26px 10px;border-radius:12px;background:var(--grain),linear-gradient(#80512a,#5f3a19);border:4px solid #33200c;color:var(--cream);font:800 clamp(20px,3vw,34px)/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em;text-shadow:0 2px 0 #22120400,0 3px 0 #2b1707;box-shadow:inset 0 2px 0 #ffffff40,0 7px 14px #00000066}
+.neon::before,.neon::after{content:"";position:absolute;top:-16px;width:7px;height:16px;background:repeating-linear-gradient(45deg,#d8b777 0 3px,#a88345 3px 6px)}
+.neon::before{left:40px}.neon::after{right:40px}
+.neon svg{width:96px;height:40px;margin:0}
+.map{grid-auto-rows:1fr;gap:20px!important;padding:14px 8px 0!important}
+/* a landmark: a framed picture with a wooden sign below */
+.lv,.lv.passed{position:relative;display:flex;flex-direction:column;border:0;border-radius:14px;padding:0;background:#fffaf0;box-shadow:0 0 0 5px #6b421f,0 0 0 8px #33200c,0 12px 20px #00000073;overflow:hidden;min-height:0}
+.lv::before,.lv::after{display:none}
+.lv:hover,.lv:focus-visible{transform:translateY(-4px) rotate(0)}
+.lv:hover{box-shadow:0 0 0 5px #8a5a2c,0 0 0 8px #33200c,0 0 26px 10px #fff3b0}
+.lv:focus-visible{outline:4px solid #000;outline-offset:8px;box-shadow:0 0 0 5px #6b421f,0 0 0 8px #fff,0 0 0 13px #fff}
+.lv .art{display:block;width:100%;height:auto;aspect-ratio:320/112;align-self:stretch;transition:transform .5s}
+.lv:hover .art{transform:scale(1.04)}
+.reduce .lv:hover .art{transform:none}
+.lv .stub{order:2;position:absolute;left:10px;bottom:auto;top:calc(35cqw - 13px);z-index:2;padding:0;border:0;background:none;width:62px;height:62px}
+.lv{container-type:inline-size}
+.lv .disc{position:absolute;left:0;top:0;margin:0;width:62px;height:62px;filter:drop-shadow(0 2px 2px #0000007a)}
+.lv .art{order:1}
+.lv .body,.lv.passed .body{order:3;position:relative;flex:1;padding:6px 14px 10px 80px;background:var(--grain),linear-gradient(#fdf0cf,#f1d8a2);border-top:4px solid #6b421f}
+.lv .tt{font-size:23px;line-height:1.15;color:#2b1707}
+.lv .dd{font-size:16.5px;line-height:1.35;color:#3b2409}
+.lv .bb{display:inline-block;font-size:15.5px;margin:2px 8px 0 0;color:#3b2409}.lv .ps{font-size:14.5px;margin-top:2px}
+.lv .first{display:inline-block;margin-top:4px;font-weight:800;font-size:16px;padding:2px 12px;border-radius:6px;background:#8f320a;color:#fff;white-space:nowrap}
+.lv.upnext{box-shadow:0 0 0 5px #ffdf5e,0 0 0 8px #33200c,0 0 22px 8px #ffe98a}
+.lv .punch{top:8px;right:8px;width:44px;height:44px}
+.lv.locked .stub{background:none!important;border:0}
+.lv.locked,.lv.locked .body{background:#d8d2c4}.lv.locked .art{filter:grayscale(.85) brightness(.8)}
+.lv .lock{font-size:16px;margin-top:2px;color:#2b2117}
+.front{display:flex;align-items:flex-end;gap:14px;margin-top:8px;padding:0 10px}
+.front .prof{flex:0 0 84px!important;width:84px!important;height:105px!important}
+#menuSay{flex:0 1 auto;min-height:0;font-size:19px;font-weight:600;padding:10px 16px;margin-bottom:34px}
+#hear{min-height:34px;padding:3px 12px;font-size:15px;margin-left:8px;white-space:nowrap}
+.boardmsg:empty{display:none}.boardmsg:not(:empty){background:#2b1707;border-radius:8px;padding:4px 12px;width:fit-content}
+/* ----- inside a level ----- */
+.top{align-items:center}
+.top h2{background:var(--grain),linear-gradient(#80512a,#5f3a19);border:3px solid #33200c;border-radius:10px;padding:2px 22px 4px;color:var(--cream);text-shadow:0 2px 0 #2b1707;box-shadow:inset 0 2px 0 #ffffff40,0 4px 8px #00000066}
+.back{background:#2b1707;border-color:#e2c48d;color:var(--cream)}.back:hover{background:#4a2c14}
+.tix,.timer{background:#2b1707;border:2px solid #e2c48d;border-radius:999px;padding:2px 14px}
+#stage{background:linear-gradient(#fffdf4,#f8edd0);border:9px solid #6b421f;border-radius:16px;box-shadow:0 0 0 3px #33200c,inset 0 0 0 2px #33200c,0 14px 26px #00000080}
+.trip{color:#2b1707}
+.bench{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:stretch}
+/* pictures of the park */
+.floor{position:relative;border-radius:14px;overflow:hidden;border:4px solid #33200c;align-self:center;max-width:640px;width:100%;justify-self:center;background:#bfe6ee;box-shadow:0 4px 10px #00000040}
+.floor>svg,.floor>canvas{display:block;width:100%;height:auto}
+/* a hot spring seen from above: clear water in the middle, colored rings at the edge */
+.floor.pool{border-radius:46px;background:radial-gradient(ellipse at 34% 26%,#ffffffb8 0 3%,transparent 16%),radial-gradient(ellipse at 50% 50%,#eafcfb 0 34%,#c4efee 60%,#8fdcdc 80%,#57bfc6);box-shadow:inset 0 0 0 5px #f6e27a,inset 0 0 0 11px #f2b52e,inset 0 0 0 17px #d9701f,0 4px 10px #00000040}
+.floor.paper{background:#f7fbf8}
+.floor.win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:win 1.3s ease-out 1 both}
+@keyframes win{0%{box-shadow:inset 0 0 0 0 #ffd83d}35%{box-shadow:inset 0 0 50px 22px #ffd83dcc}100%{box-shadow:inset 0 0 0 0 #ffd83d00}}
+/* closed shutters, until the first answer */
+.off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;background:linear-gradient(90deg,transparent 49.4%,#1f1005 49.4% 50.6%,transparent 50.6%),repeating-linear-gradient(#7a4b24 0 17px,#5a3516 17px 20px,#68401d 20px 22px)}
+.off b{background:#2b1707;border:2px solid #e2c48d;border-radius:10px;color:var(--cream);font-size:18px;padding:8px 18px}
+.spot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #33200c;background:#ffffff00;cursor:pointer;padding:0;aspect-ratio:1;font:800 20px/1 "Segoe UI",Arial,sans-serif;color:#1d1a16}
+.spot:hover:not(:disabled){border:4px solid #9a3409;background:#ffffff55;box-shadow:0 0 0 5px #ffdf5e}
+.spot:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 8px #ffd54a}
+.spot:disabled{border:3px solid #8a1426;background:linear-gradient(45deg,transparent 46%,#8a1426 46% 54%,transparent 54%),#ffffff88;cursor:not-allowed}
+/* on the trail (Level 5): round wooden markers */
+.spot.ab{border:4px solid #4a2c14;background:radial-gradient(circle at 35% 28%,#fff8e0,#f4d491);box-shadow:0 2px 4px #00000066}
+.spot.ab:hover:not(:disabled){background:#ffe07a}
+/* the ranger station: a log cabin */
+.booth{position:relative;border-radius:6px 6px 10px 10px;color:#fff;padding:34px 14px 12px;display:flex;flex-direction:column;justify-content:center;gap:8px;border:3px solid #33200c;background:repeating-linear-gradient(#0000 0 25px,#0000004d 25px 28px,#ffffff14 28px 30px),#5a3718;box-shadow:0 4px 10px #00000040}
+.booth::before{content:"";position:absolute;left:-9px;right:-9px;top:-5px;height:30px;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);background:repeating-linear-gradient(90deg,#0000 0 15px,#00000038 15px 17px),linear-gradient(#2f7a5c 0 48%,#1f5d45 48% 52%,#276b50 52%)}
+.booth .bh{position:absolute;top:1px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:15px;letter-spacing:.06em;color:#fff;background:#123f30;border-radius:6px;padding:0 12px;line-height:20px}
+.booth p{background:#2b1707;border-radius:8px;padding:4px 10px;margin:0;font-size:15.5px;line-height:1.4;color:#fff}
+.booth .btn{width:100%}
+.booth .card{background:var(--cream);color:#1d1a16;border-radius:10px;padding:6px 12px;text-align:center;border:3px solid #e2c48d}
+.booth .card b{font-size:27px;line-height:1.2;display:block}
+.booth .card span{display:block;font-size:15px}
+.booth .read{text-align:center;font-size:16px;background:#2b1707;border-radius:10px;padding:3px 8px}.booth .read b{font-size:27px;color:#ffe07a;white-space:nowrap}
+/* the slider is a thermometer lying down */
+.booth input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;cursor:pointer;background:none}
+.booth input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px;border:3px solid #fff8e6;background:linear-gradient(90deg,#4da3e8,#bfe4f5 30%,#ffe89a 60%,#e8491f)}
+.booth input[type=range]::-moz-range-track{height:10px;border-radius:9px;border:3px solid #fff8e6;background:linear-gradient(90deg,#4da3e8,#bfe4f5 30%,#ffe89a 60%,#e8491f)}
+.booth input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ff9a6b,#c22f0c);box-shadow:0 0 0 2px #2b1707,0 2px 5px #000000a0}
+.booth input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:4px solid #fff;background:#c22f0c;box-shadow:0 0 0 2px #2b1707}
+.scale{position:relative;height:40px;font-size:14px;font-weight:700;color:#fff}
+.scale u{display:block;height:16px;border-radius:9px;border:3px solid #fff8e6;background:linear-gradient(90deg,#4da3e8,#bfe4f5 30%,#ffe89a 60%,#e8491f);position:relative;text-decoration:none}
+.scale em{position:absolute;top:-7px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a6b,#c22f0c);border:3px solid #fff;box-shadow:0 0 0 2px #2b1707}
+.scale i{position:absolute;top:0;width:3px;height:10px;margin-left:-1px;background:#ffe07a}
+.scale span{position:absolute;top:11px;transform:translateX(-50%);line-height:1.1;white-space:nowrap}
+.scale u~i{top:18px;height:7px}.scale u~span{top:25px}
+.grip{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;font:700 15.5px/1.2 "Segoe UI",Arial,sans-serif;text-align:left;border:2px solid #e2c48d;border-radius:10px;background:#33200c;color:#fff;padding:5px 10px;cursor:pointer}
+.grip .bx{flex:0 0 24px;height:24px;border-radius:6px;border:2px solid #fff;display:grid;place-items:center;font-size:17px;line-height:1}
+.grip[aria-pressed=true]{background:#ffe07a;color:#1d1a16;border-color:#fff}
+.grip[aria-pressed=true] .bx{border-color:#1d1a16}
+.grip:hover{box-shadow:0 0 0 3px #ffd54a}
+.booth .btn:focus-visible,.grip:focus-visible,.booth input:focus-visible{outline:4px solid #ffd54a;outline-offset:2px;box-shadow:none}
+/* Level 4: three springs with name boards */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-self:stretch}
+.liq{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font:inherit;font-size:15.5px;text-align:center;color:#1d1a16;background:linear-gradient(#cfeaf2,#e8f5ea 34%,#fff8e6 34.5%,#f5e2b4);border:4px solid #6b421f;border-radius:14px;padding:4px 6px 8px;min-height:196px}
+.liq .spring{width:100%;max-width:150px;height:64px}
+button.liq{cursor:pointer}button.liq:hover{box-shadow:0 0 0 4px #ffdf5e}
+.liq b{font-size:21px;line-height:1.2;margin-top:4px;overflow-wrap:anywhere}
+.liq .pos{position:absolute;top:5px;right:5px;min-width:32px;height:30px;border-radius:15px;border:2px dashed #33200c;background:#fff8e6;font-weight:800;line-height:25px;padding:0 8px;font-size:17px;white-space:nowrap}
+div.liq .pos{display:none}
+.liq.on{border-color:#9a3409;box-shadow:0 0 0 3px #f2b52e}.liq.on .pos{background:#8f320a;border:2px solid #8f320a;color:#fff}
+/* questions and answers */
+.ask{font-size:18px;margin:8px 0 2px;color:#2b1707}
+.opts{gap:10px}
+.opts .btn{min-width:104px;padding-left:28px!important;padding-right:28px!important;background:radial-gradient(circle at 12px 50%,#33200c 0 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 12px) 50%,#33200c 0 3px,transparent 3.6px),var(--grain),linear-gradient(#fbe9c0,#eecf93);border-color:#4a2c14}
+.opts .btn:hover:not(:disabled){background:radial-gradient(circle at 12px 50%,#33200c 0 3px,transparent 3.6px),radial-gradient(circle at calc(100% - 12px) 50%,#33200c 0 3px,transparent 3.6px),#ffe07a}
+.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two .btn{white-space:normal;text-align:left}
+.sumup{background:#eef8ef;border:2px solid var(--green);border-left-width:8px;border-radius:8px;padding:6px 12px;margin:8px 0;font-size:16px}.sumup p{margin:2px 0}
+.fb:empty{background:none;border-color:transparent}
+/* the notebook: a field journal with rings */
+.note{position:relative;background:repeating-linear-gradient(#0000 0 25px,#2b8c8f1c 25px 26px),#fffdf2;border:0;border-radius:6px 14px 14px 6px;padding-left:34px!important;box-shadow:0 0 0 4px #1f5d45,0 0 0 6px #0d3325,0 10px 18px #00000073;margin:6px}
+.note::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;width:14px;background:radial-gradient(circle at 7px 9px,#2b1707 0 5px,#c9c2ae 5.5px 6.5px,transparent 7px) 0 0/14px 27px space}
+.note h3{color:#123f30;border-bottom:2px solid #1f5d45;padding-bottom:3px}
+.sidebtns{display:flex;gap:6px;margin:0 6px 8px}
+.sidebtns .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px}
+.sidebtns .btn[aria-pressed=true]{background:#ffd54a;border-color:#2b1707}
+.kc{margin:0 auto;background:var(--grain),#5a3617;border:3px solid #33200c}
+.done{text-align:center}.done h2{background:none;color:#9a3409}.done p{margin:4px 0}.done .row{justify-content:center}
+.endpic{display:block;width:min(640px,100%);height:auto;margin:4px auto;border-radius:14px;border:4px solid #33200c}
+body.fitted #stage{padding:6px 14px 8px}
+body.fitted .booth{gap:6px;padding:32px 12px 8px}
+body.fitted .booth .btn{min-height:36px}
+body.fitted .lay{gap:14px}
+@media (min-width:601px) and (max-width:1000px){.lv .tt{font-size:22px}}
+@media (max-width:699px){body.fit .fitbar{padding:8px 10px}}
+@media (max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}.opts.two{grid-template-columns:minmax(0,1fr)}.map{grid-auto-rows:auto;padding:14px 8px 4px!important}.neon{font-size:19px;gap:8px;padding:8px 12px;letter-spacing:.05em}.neon svg{width:52px}.front .bubble{flex:1}#menuSay{font-size:17px}.liq{font-size:14px;min-height:170px}.liq b{font-size:16px}.floor.pool{border-radius:30px}.top h2{order:3;width:100%;text-align:center;font-size:20px}.tix{padding:2px 8px}.opts .btn{min-width:0}}
+#hear{min-height:40px!important}
+/* PLAY TEST 12/20/2026: atoms are easier to press when the game is made smaller */
+body.fitted .spot{min-width:35px}
+.spot{min-width:26px}body.fitted .spot{min-width:35px}
+#stage .done .medal{justify-content:center!important;margin:8px auto!important}</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<main class="wrap" id="app">
+<header>
+ <h1>Sticky Molecules<small>Strong attractions hold on. Weak attractions let go.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Game settings">
+ <label><input type="checkbox" id="snd" checked> Sound</label>
+ <label><input type="checkbox" id="rm"> Reduce motion</label>
+</div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Menu: choose a level</h2>
+ <details class="how panel">
+  <summary>How to play</summary>
+  <p>Welcome to the geyser park! Molecules stick to each other. These attractions between molecules are called <b>intermolecular forces</b>. The park ranger controls the <b>temperature</b>.</p>
+  <ul>
+   <li><b>Solid:</b> the molecules stick together and stay in place. <b>Liquid:</b> they touch, but they move past each other. <b>Gas:</b> they let go and fly apart.</li>
+   <li>Strong attractions need more heat to overcome. So strong attractions mean a <b>high boiling point</b>.</li>
+   <li>Each level has 8 stops. A stop is a short set of questions and tasks.</li>
+   <li>A stop with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars.</li>
+   <li>The <b>notebook</b> next to the picture has the rules. Levels 5 and 6 also have a <b>calculator</b>.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It has 5 stops. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+  </ul>
+  <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them. The arrow keys move the temperature slider.</p>
+  <p>The pictures are a model. Real molecules have no faces, and each picture shows only a few of them.</p>
+ </details>
+ <div class="hall"><div class="neon" aria-hidden="true"></div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Listen</button></div></div></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Start over (erase my stars and passes on this computer)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Menu</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="The professor as a park ranger smiles"></svg>
+    <div class="bubble" id="bubble"><span class="sr">The ranger says: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <div class="sidebtns" id="sideBtns" role="group" aria-label="Show next to the picture" hidden><button type="button" class="btn" id="sbN">Notebook</button><button type="button" class="btn" id="sbC">Calculator</button></div>
+   <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+   <div id="calcHost"></div>
+  </div>
+ </div>
+</section>
+<div class="sr" role="status" id="live"></div>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Close'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Game menu');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Fit the game to the screen'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Turn this off if you want bigger text. Then the page scrolls.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Levels') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Levels') + '. Choose a level'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'skm_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'How to play',nodes:['details.how']},{id:'ec',label:'Start over',title:'Start over',nodes:['#mapEc','#resetP']},{id:'settings',label:'Settings',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+k+' medal</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+k+' medal!</span><br>'+note+'</p></div>':'<p><strong>No medal yet.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'A perfect result!':k==='Silver'?'For gold: '+g+' '+u+'.':k==='Bronze'?'For silver: '+s+' '+u+'. For gold: '+g+'.':'For bronze: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). \u00a9 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === 'L') { i++; var g = atom(); return Math.log(g) / Math.LN10; } if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(' || x[i] === 'L') { if (x[i] === '(' || x[i] === 'L') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212'); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'minus ') + (p[1] == null ? '' : ' times 10 to the ' + String(p[1]).replace('-', 'minus ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' times ', '/': ' divided by ', '+': ' plus ', '-': ' minus ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-L]/g, function (m, e, p, at) {
+      if (m === 'L') return say ? ' log ' : 'log';
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(L]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' times 10 to the ' : ' to the power ') + k.replace('-', 'minus ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Clear'], ['\u232B', 'B', 'op', 'Delete the last one'], ['(', '(', 'op', 'open parenthesis'], [')', ')', 'op', 'close parenthesis'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'divided by'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'times'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'minus'], ['0', '0'], ['.', '.', '', 'point'], ['x<sup>y</sup>', '^', 'op', 'xy key: x to the power y'], ['+', '+', 'op', 'plus'],
+    ['EE', 'E', 'op', 'EE, times 10 to the power'], ['=', '=', 'eq', 'equals']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Calculator');
+    box.innerHTML = '<h3>Calculator</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      (o.log ? KEYS.slice(0, -1).concat([['log', 'L', 'op', 'log, base 10'], ['=', '=', 'eq s2', 'equals']]) : KEYS).map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Put the result in the answer box</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x) : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true) : 'empty') : 'equals ' + resSay(done));
+    }
+    function equals() {
+      if (o.log && x) { var miss = x.split('(').length - x.split(')').length; while (miss-- > 0) x += ')'; }
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Not finished yet'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'Cannot divide by zero' : 'No answer'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(round3(v), v); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(L]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, x.slice(-2) === 'L(' ? -2 : -1);
+      else if (x.length >= 60) { draw('The line is full'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === 'L') x += (/[\d.)]$/.test(x) ? '*' : '') + 'L(';
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '' }[e.key]; if (k == null) k = e.key;
+      if (o.log && (k === 'l' || k === 'L')) { e.preventDefault(); press('L'); return; }
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+
+/* ---------- substances. Melting and boiling points: PubChem, rounded to whole degrees Celsius (at 1 atm) ---------- */
+function F(s){return s.replace(/(\d+)/g,'<sub>$1</sub>');}                       /* CH4 -> CH<sub>4</sub> */
+function deg(t){return (t<0?'−':'')+Math.abs(t)+'\u00a0°C';}
+/* Level 1: [name, formula, melting point, boiling point, color of the particles] */
+const SUBST=[['water','H2O',0,100,'#7cc4ff'],['ethanol','C2H5OH',-114,78,'#ffb36b'],['methanol','CH3OH',-98,65,'#9be29b'],['acetone','C3H6O',-95,56,'#ff9ec7'],['bromine','Br2',-7,59,'#e08a5a'],['mercury','Hg',-39,357,'#c9ced6'],
+ ['ammonia','NH3',-78,-33,'#9fb4ff'],['benzene','C6H6',6,80,'#d7b3ff'],['acetic acid','CH3COOH',17,118,'#ffd76b'],['naphthalene','C10H8',80,218,'#a5e0d4'],['propane','C3H8',-188,-42,'#ffc59b'],['chlorine','Cl2',-101,-34,'#c8e66b'],['hexane','C6H14',-95,69,'#b9d0e8'],['oxygen','O2',-218,-183,'#8fd3f2']];
+const DRYICE=['carbon dioxide','CO2',-78,-78,'#cfe8f5'];   /* goes straight from solid to gas at 1 atm */
+const SNAME={s:'solid',l:'liquid',g:'gas'};
+const CHANGE={sl:'melting',ls:'freezing',lg:'boiling',gl:'condensation',sg:'sublimation',gs:'deposition'};
+const CHMEAN={sl:'Melting is solid to liquid.',ls:'Freezing is liquid to solid.',lg:'Boiling is liquid to gas.',gl:'Condensation is gas to liquid.',sg:'Sublimation is solid straight to gas, with no liquid.',gs:'Deposition is gas straight to solid, with no liquid.'};
+function stateAt(S,t){return t<S[2]?'s':t>S[3]?'g':'l';}
+
+/* Levels 2 and 3: a = atoms [symbol, x, y] in bond lengths, b = bonds [from, to, order], p = polar, w = why */
+const MOL={
+ CH4:{n:'methane',a:[['C',0,0],['H',0,-1],['H',1,0],['H',0,1],['H',-1,0]],b:[[0,1],[0,2],[0,3],[0,4]],p:0,w:'CH<sub>4</sub> is tetrahedral with four equal bonds. Nothing is left over, so it is nonpolar.'},
+ CO2:{n:'carbon dioxide',a:[['C',0,0],['O',-1.1,0],['O',1.1,0]],b:[[0,1,2],[0,2,2]],p:0,w:'CO<sub>2</sub> is linear. Its two polar bonds pull in opposite directions and cancel.'},
+ CCl4:{n:'carbon tetrachloride',a:[['C',0,0],['Cl',0,-1.1],['Cl',1.1,0],['Cl',0,1.1],['Cl',-1.1,0]],b:[[0,1],[0,2],[0,3],[0,4]],p:0,w:'CCl<sub>4</sub> is tetrahedral with four equal bonds. The bond pulls cancel.'},
+ CF4:{n:'carbon tetrafluoride',a:[['C',0,0],['F',0,-1],['F',1,0],['F',0,1],['F',-1,0]],b:[[0,1],[0,2],[0,3],[0,4]],p:0,w:'CF<sub>4</sub> is tetrahedral with four equal bonds. The bond pulls cancel.'},
+ Cl2:{n:'chlorine',a:[['Cl',-.6,0],['Cl',.6,0]],b:[[0,1]],p:0,w:'Both atoms are the same, so they share the electrons equally.'},
+ Br2:{n:'bromine',a:[['Br',-.6,0],['Br',.6,0]],b:[[0,1]],p:0,w:'Both atoms are the same, so they share the electrons equally.'},
+ N2:{n:'nitrogen',a:[['N',-.55,0],['N',.55,0]],b:[[0,1,3]],p:0,w:'Both atoms are the same, so they share the electrons equally.'},
+ C2H6:{n:'ethane',a:[['C',-.5,0],['C',.5,0],['H',-1.5,0],['H',-.5,-1],['H',-.5,1],['H',1.5,0],['H',.5,-1],['H',.5,1]],b:[[0,1],[0,2],[0,3],[0,4],[1,5],[1,6],[1,7]],p:0,w:'C–C and C–H bonds are nonpolar (or almost nonpolar), so the molecule is nonpolar.'},
+ HCl:{n:'hydrogen chloride',a:[['Cl',-.5,0],['H',.6,0]],b:[[0,1]],p:1,w:'Cl pulls the shared electrons more strongly than H, so one end is negative.'},
+ HBr:{n:'hydrogen bromide',a:[['Br',-.55,0],['H',.6,0]],b:[[0,1]],p:1,w:'Br pulls the shared electrons more strongly than H, so one end is negative.'},
+ CH2O:{n:'formaldehyde',a:[['C',0,.1],['O',0,-.95],['H',-.85,.68],['H',.85,.68]],b:[[0,1,2],[0,2],[0,3]],p:1,w:'The C=O bond is polar, and nothing on the other side cancels it.'},
+ CH3F:{n:'fluoromethane',a:[['C',0,0],['F',0,-1],['H',1,0],['H',0,1],['H',-1,0]],b:[[0,1],[0,2],[0,3],[0,4]],p:1,w:'The C–F bond is polar, and nothing cancels it.'},
+ CHCl3:{n:'chloroform',a:[['C',0,0],['H',0,-1],['Cl',1.1,0],['Cl',0,1.1],['Cl',-1.1,0]],b:[[0,1],[0,2],[0,3],[0,4]],p:1,w:'One H and three Cl: the four bonds are not equal, so the pulls do not cancel.'},
+ SO2:{n:'sulfur dioxide',a:[['S',0,-.3],['O',-.95,.4],['O',.95,.4]],b:[[0,1,2],[0,2]],p:1,w:'SO<sub>2</sub> is bent, so the bond pulls do not cancel.'},
+ H2S:{n:'hydrogen sulfide',a:[['S',0,-.3],['H',-.8,.5],['H',.8,.5]],b:[[0,1],[0,2]],p:1,w:'H<sub>2</sub>S is bent, with lone pairs on S. The molecule has a negative end.'},
+ CH3OCH3:{n:'dimethyl ether',a:[['O',0,-.4],['C',-1,.1],['C',1,.1],['H',-1.95,-.1],['H',-1.25,1.08],['H',-1.15,-.88],['H',1.95,-.1],['H',1.25,1.08],['H',1.15,-.88]],b:[[0,1],[0,2],[1,3],[1,4],[1,5],[2,6],[2,7],[2,8]],p:1,w:'The C–O–C part is bent, so the two C–O bond pulls do not cancel.'},
+ H2O:{n:'water',a:[['O',0,-.3],['H',-.8,.4],['H',.8,.4]],b:[[0,1],[0,2]],p:1,w:'Water is bent, so its two polar O–H bonds do not cancel.'},
+ NH3:{n:'ammonia',a:[['N',0,-.35],['H',-.95,.2],['H',0,.7],['H',.95,.2]],b:[[0,1],[0,2],[0,3]],p:1,w:'NH<sub>3</sub> is trigonal pyramidal, so its polar N–H bonds do not cancel.'},
+ HF:{n:'hydrogen fluoride',a:[['F',-.5,0],['H',.5,0]],b:[[0,1]],p:1,w:'F pulls the shared electrons very strongly, so one end is negative.'},
+ CH3OH:{n:'methanol',a:[['C',-.65,.1],['O',.4,-.2],['H',1.15,.5],['H',-1.65,.1],['H',-.65,-.9],['H',-.65,1.1]],b:[[0,1],[1,2],[0,3],[0,4],[0,5]],p:1,w:'The C–O and O–H bonds are polar, and the O part is bent. The pulls do not cancel.'},
+ CH3NH2:{n:'methylamine',a:[['C',-.6,0],['N',.5,0],['H',1.35,-.55],['H',1.35,.55],['H',-1.6,0],['H',-.6,-1],['H',-.6,1]],b:[[0,1],[1,2],[1,3],[0,4],[0,5],[0,6]],p:1,w:'The N–H and C–N bonds are polar, and nothing cancels them.'},
+ C2H5OH:{n:'ethanol',a:[['C',-1.05,0],['C',-.05,0],['O',1,0],['H',1.7,.7],['H',-2.05,0],['H',-1.05,-1],['H',-1.05,1],['H',-.05,-1],['H',-.05,1]],b:[[0,1],[1,2],[2,3],[0,4],[0,5],[0,6],[1,7],[1,8]],p:1,w:'The C–O and O–H bonds are polar, and the O part is bent. The pulls do not cancel.'}
+};
+const NONP=['CH4','CO2','CCl4','CF4','Cl2','Br2','N2','C2H6'],POLR=['HCl','HBr','CH2O','CH3F','CHCl3','SO2','H2S','CH3OCH3'],HBND=['H2O','NH3','HF','CH3OH','CH3NH2','C2H5OH'];
+const ACOL={H:'#ffffff',C:'#4a4f57',O:'#e2483d',N:'#3f6fd8',F:'#8fd14f',Cl:'#3fae4a',Br:'#a8552a',S:'#f2cf3c',Na:'#a97bff',K:'#a97bff',Li:'#a97bff'},AINK={C:'#fff',N:'#fff',O:'#1d1a16',Br:'#fff'};
+const EL={H:'hydrogen',C:'carbon',O:'oxygen',N:'nitrogen',F:'fluorine',Cl:'chlorine',Br:'bromine',S:'sulfur'};
+function bondedTo(m,i){return m.b.filter(x=>x[0]===i||x[1]===i).map(x=>m.a[x[0]===i?x[1]:x[0]][0]);}
+/* an H that can form a hydrogen bond: it is bonded directly to F, O, or N */
+function hbH(m,i){return m.a[i][0]==='H'&&/^(F|O|N)$/.test(bondedTo(m,i)[0]);}
+function hasHB(m){return m.a.some((x,i)=>hbH(m,i));}
+
+/* Level 3, hydrogen bonds. L = left molecule (an H points right), R = right molecule (F, O, or N on its left side); d, c = the two atoms that join */
+const PAIR={
+ H2O:{L:{a:[['O',0,0],['H',1,0],['H',-.45,.9]],b:[[0,1],[0,2]]},d:1,R:{a:[['O',0,0],['H',.6,-.8],['H',.6,.8]],b:[[0,1],[0,2]]},c:0},
+ HF:{L:{a:[['F',-.5,0],['H',.5,0]],b:[[0,1]]},d:1,R:{a:[['F',-.5,0],['H',.5,0]],b:[[0,1]]},c:0},
+ NH3:{L:{a:[['N',0,0],['H',1,0],['H',-.6,-.85],['H',-.6,.85]],b:[[0,1],[0,2],[0,3]]},d:1,R:{a:[['N',0,0],['H',.5,-.9],['H',1,0],['H',.5,.9]],b:[[0,1],[0,2],[0,3]]},c:0},
+ CH3OH:{L:{a:[['C',-1,0],['O',0,0],['H',1,0],['H',-2,0],['H',-1,-1],['H',-1,1]],b:[[0,1],[1,2],[0,3],[0,4],[0,5]]},d:2,R:{a:[['O',0,0],['C',1,0],['H',-.1,-1],['H',2,0],['H',1,-1],['H',1,1]],b:[[0,1],[0,2],[1,3],[1,4],[1,5]]},c:0},
+ CH3NH2:{L:{a:[['C',-1,0],['N',0,0],['H',1,0],['H',.1,1],['H',-2,0],['H',-1,-1],['H',-1,1]],b:[[0,1],[1,2],[1,3],[0,4],[0,5],[0,6]]},d:2,R:{a:[['N',0,0],['C',1,0],['H',-.1,-1],['H',-.1,1],['H',2,0],['H',1,-1],['H',1,1]],b:[[0,1],[0,2],[0,3],[1,4],[1,5],[1,6]]},c:0}
+};
+/* Level 3, turning: drawn with the negative end on the left. neg, pos = words for the two ends */
+const TURN={HCl:{a:[['Cl',-.5,0],['H',.6,0]],b:[[0,1]],neg:'Cl',pos:'H',n:0,pl:[1]},HBr:{a:[['Br',-.55,0],['H',.6,0]],b:[[0,1]],neg:'Br',pos:'H',n:0,pl:[1]},
+ CH2O:{a:[['O',-.95,0],['C',.1,0],['H',.7,-.85],['H',.7,.85]],b:[[0,1,2],[1,2],[1,3]],neg:'O',pos:'the CH<sub>2</sub> side',n:0,pl:[2]},
+ CH3F:{a:[['F',-.8,0],['C',.2,0],['H',.2,-1],['H',1.2,0],['H',.2,1]],b:[[0,1],[1,2],[1,3],[1,4]],neg:'F',pos:'the CH<sub>3</sub> side',n:0,pl:[3]},
+ H2O:{a:[['O',-.35,0],['H',.35,-.8],['H',.35,.8]],b:[[0,1],[0,2]],neg:'O',pos:'the H side',n:0,pl:[1,2]}};
+const IONS=[['Na','+','sodium ion'],['K','+','potassium ion'],['Li','+','lithium ion'],['Cl','−','chloride ion'],['Br','−','bromide ion'],['F','−','fluoride ion']];
+
+/* Level 4 and 6: three liquids, lowest boiling point first. [formula, name, molar mass, polarity note, boiling point]; k: m = size decides, g = grip type decides; v = all three are liquids at room temperature, so viscosity can be asked */
+const X=(f,n,m,p,b)=>({f,n,m,p,b});
+const L_={CH4:X('CH4','methane','16','nonpolar',-161),C2H6:X('CH3CH3','ethane','30','nonpolar',-89),C3H8:X('CH3CH2CH3','propane','44','nonpolar',-42),C4H10:X('CH3CH2CH2CH3','butane','58','nonpolar',-0.5),C5:X('C5H12','pentane','72','nonpolar',36),C6:X('C6H14','hexane','86','nonpolar',69),C7:X('C7H16','heptane','100','nonpolar',98),C8:X('C8H18','octane','114','nonpolar',126),
+ F2:X('F2','fluorine','38','nonpolar',-188),Cl2:X('Cl2','chlorine','71','nonpolar',-34),Br2:X('Br2','bromine','160','nonpolar',59),Ne:X('Ne','neon','20','single atoms',-246),Ar:X('Ar','argon','40','single atoms',-186),Kr:X('Kr','krypton','84','single atoms',-153),Xe:X('Xe','xenon','131','single atoms',-108),
+ MeOH:X('CH3OH','methanol','32','polar',65),EtOH:X('CH3CH2OH','ethanol','46','polar',78),PrOH:X('CH3CH2CH2OH','1-propanol','60','polar',97),
+ DME:X('CH3OCH3','dimethyl ether','46','polar',-25),ALD:X('CH3CHO','acetaldehyde','44','polar',21),ACE:X('CH3COCH3','acetone','58','polar',56),HCHO:X('CH2O','formaldehyde','30','polar',-19),MeF:X('CH3F','fluoromethane','34','polar',-78),MeNH2:X('CH3NH2','methylamine','31','polar',-6),
+ N2:X('N2','nitrogen','28','nonpolar',-196),O2:X('O2','oxygen','32','nonpolar',-183)};
+const DISP='All three have only dispersion forces. More electrons (a larger molar mass) make them stronger.',LAD='The sizes are about the same. Dispersion only is weakest, dipole–dipole adds more, and hydrogen bonds add the most.';
+const SETS=[
+ {k:'m',l:['CH4','C2H6','C3H8'],w:DISP},{k:'m',l:['C2H6','C3H8','C4H10'],w:DISP},{k:'m',l:['C5','C6','C7'],w:DISP,v:1},{k:'m',l:['C6','C7','C8'],w:DISP,v:1},{k:'m',l:['F2','Cl2','Br2'],w:DISP},{k:'m',l:['Ne','Ar','Kr'],w:DISP},{k:'m',l:['Ar','Kr','Xe'],w:DISP},
+ {k:'m',l:['MeOH','EtOH','PrOH'],w:'Each molecule has one O–H group, so all three have hydrogen bonds. The larger molecule also has stronger dispersion forces.',v:1},
+ {k:'g',l:['C3H8','DME','EtOH'],w:LAD},{k:'g',l:['C3H8','ALD','EtOH'],w:LAD},{k:'g',l:['C4H10','ACE','PrOH'],w:LAD},{k:'g',l:['C2H6','MeF','MeOH'],w:LAD},{k:'g',l:['C2H6','HCHO','MeOH'],w:LAD},{k:'g',l:['N2','HCHO','MeOH'],w:LAD},{k:'g',l:['O2','MeF','MeNH2'],w:LAD}];
+const LCOL=['#ff9ec7','#7fdcec','#ffd76b'];
+
+/* Level 5: heat for water. kJ per mole */
+const HF=6.02,HV=40.7,MW=18.02;
+const HEAT={melt:{seg:1,H:HF,v:'melt',t:m=>`The ranger melts <b>${m} g</b> of ice at 0 °C.`},boil:{seg:3,H:HV,v:'boil away',t:m=>`The ranger boils away <b>${m} g</b> of water at 100 °C.`},
+ freeze:{seg:1,H:HF,v:'freeze',out:1,t:m=>`The ranger freezes <b>${m} g</b> of water at 0 °C.`},cond:{seg:3,H:HV,v:'condense',out:1,t:m=>`The ranger condenses <b>${m} g</b> of steam at 100 °C.`}};
+const SEGS=['ice gets warmer','ice melts','liquid water gets warmer','water boils','steam gets warmer'];
+const MASSES=['12.0','15.0','25.0','27.0','36.0','45.0','50.0','54.0','63.0','72.0','75.0','90.0','125','150'];
+function heatOf(m,H){return +m/MW*H;}
+
+const NOTES={
+1:`<h3 id="nbH">Notebook</h3>
+ <ul><li><b>Solid:</b> particles touch and stay in place.</li><li><b>Liquid:</b> particles touch, but they move past each other.</li><li><b>Gas:</b> particles are far apart.</li></ul>
+ <p><b>Melting point:</b> solid ⇄ liquid.<br><b>Boiling point:</b> liquid ⇄ gas.</p>
+ <p>Below the melting point: solid. Between the two points: liquid. Above the boiling point: gas.</p>
+ <p><b>Names of the changes</b></p>
+ <ul><li>melting: solid → liquid</li><li>freezing: liquid → solid</li><li>boiling: liquid → gas</li><li>condensation: gas → liquid</li><li>sublimation: solid → gas</li></ul>
+ <p><b>Watch the minus sign:</b> −100 °C is colder than −50 °C.</p>`,
+2:`<h3 id="nbH">Notebook</h3>
+ <p><b>Which attractions does a molecule have?</b></p>
+ <ol><li><b>Dispersion forces:</b> every molecule has them.</li><li><b>Dipole–dipole forces:</b> only if the molecule is polar.</li><li><b>Hydrogen bonds:</b> only if an H is bonded directly to F, O, or N.</li></ol>
+ <p><b>Polar molecule:</b> it has polar bonds, and their pulls do not cancel.</p>
+ <p><b>Example:</b> water is polar, and its H atoms are on O. It has all three.</p>
+ <p>An H on C does not count, even if the molecule also has an O or an F.</p>`,
+3:`<h3 id="nbH">Notebook</h3>
+ <p><b>Opposite charges attract.</b></p>
+ <p>δ+ means a small positive charge. δ− means a small negative charge. The atom that pulls electrons more is δ−.</p>
+ <ul><li><b>Dipole–dipole:</b> the δ+ end of one polar molecule faces the δ− end of the next.</li><li><b>Hydrogen bond:</b> an H on F, O, or N is attracted to an F, O, or N in <b>another</b> molecule.</li><li><b>Ion–dipole:</b> an ion attracts the opposite end of a polar molecule. This is how salt dissolves in water.</li></ul>
+ <p>These are attractions <b>between</b> particles. They are much weaker than the bonds inside a molecule.</p>`,
+4:`<h3 id="nbH">Notebook</h3>
+ <p><b>Stronger attractions → higher boiling point.</b></p>
+ <ol><li>Find the attractions of each molecule.</li><li><b>Same types of attractions?</b> The larger molar mass has stronger dispersion forces.</li><li><b>About the same size?</b> Compare the types: dispersion only &lt; dipole–dipole &lt; hydrogen bonds.</li></ol>
+ <p><b>Strong attractions</b> also mean: higher viscosity (slower flow) and more heat to vaporize.</p>
+ <p><b>Weak attractions</b> mean: easy to evaporate, so a higher vapor pressure.</p>
+ <p>Boiling does not break the bonds inside a molecule.</p>`,
+5:`<h3 id="nbH">Notebook</h3>
+ <p>While ice melts or water boils, the temperature <b>stays the same</b>. The heat goes into pulling molecules apart.</p>
+ <ul><li>Heat of fusion (melt or freeze): <b>6.02 kJ/mol</b></li><li>Heat of vaporization (boil or condense): <b>40.7 kJ/mol</b></li><li>Water: <b>18.02 g/mol</b></li></ul>
+ <p><b>Example:</b> melt 10.0 g of ice.</p>
+ <p>10.0 g ÷ 18.02 g/mol × 6.02 kJ/mol = 3.34 kJ</p>
+ <p>Melting and boiling <b>take in</b> heat. Freezing and condensation <b>give off</b> the same amount.</p>`,
+6:`<h3 id="nbH">Notebook</h3>
+ <ul><li>Dispersion: every molecule.</li><li>Dipole–dipole: polar molecules.</li><li>Hydrogen bonds: H on F, O, or N.</li></ul>
+ <p>Stronger attractions → higher boiling point, lower vapor pressure.</p>
+ <p><b>Water:</b> 18.02 g/mol</p>
+ <ul><li>Heat of fusion: 6.02 kJ/mol</li><li>Heat of vaporization: 40.7 kJ/mol</li></ul>
+ <p>Give heat answers with 3 significant figures.</p>`
+};
+const LEVELS=[
+ {n:1,name:'Ice, Pool, Steam',desc:'Solid, liquid, or gas? Set the temperature.',trips:8,pass:6},
+ {n:2,name:'Why Do They Stick?',desc:'Find the forces between molecules.',trips:8,pass:6},
+ {n:3,name:'Make Them Stick',desc:'Turn and join molecules.',trips:8,pass:6},
+ {n:4,name:'Which Boils First?',desc:'Compare boiling points.',trips:8,pass:6},
+ {n:5,name:'Turn Up the Heat',desc:'Heating curve. Heat to melt or boil.',trips:8,pass:6},
+ {n:6,name:'Geyser Challenge',desc:'All skills mixed. Type the heat.',trips:5,pass:4}
+];
+const TEXT={open1:"Welcome to the geyser park!",open2:"The springs are warm today. Let's go!",open3:"Good to see you! The trail is open.",
+ lv1:"Level one. Ice, hot spring, or steam? Watch the temperature.",lv2:"Level two. Find the forces that make molecules stick.",lv3:"Level three. Make the molecules stick. Opposite charges attract.",
+ lv4:"Level four. Which liquid boils first?",lv5:"Level five. Turn up the heat, and measure it.",lv6:"Level six. The geyser challenge. Show me everything you know.",
+ trip1:"Next stop! Read the question first.",trip2:"Here is a new stop on the trail.",trip3:"New stop, new molecules.",
+ step1:"Right! Next question.",step2:"Yes! Go on.",step3:"Good. Keep going.",
+ right1:"Perfect! A gold star for you!",right2:"No mistakes. Beautiful work!",right3:"That was as good as a geyser!",right4:"That is how a ranger thinks!",
+ second1:"This stop is done. Mistakes help us learn.",second2:"We got there! Try for a gold star next time.",
+ streak3:"Three gold stars in a row!",streak5:"Five in a row! You know this park!",
+ wrong1:"Not quite. Look again.",wrong2:"Hmm. Let's take it slowly.",wrong3:"Not yet. Try once more.",
+ why_state:"Compare the temperature with the melting point and the boiling point.",why_change:"Where did we start, and where did we end?",why_polar:"Do the bond pulls cancel, or is something left over?",
+ why_disp:"Every molecule has dispersion forces.",why_hb:"Look for an H on fluorine, oxygen, or nitrogen.",why_ends:"Plus attracts minus. Turn the molecule.",why_acc:"The H looks for a fluorine, oxygen, or nitrogen in the other molecule.",
+ why_kind:"What is attracted here: two molecules, or an ion and a molecule?",why_inter:"This attraction is between two molecules, not inside one.",why_size:"More electrons, stronger dispersion forces.",why_grip:"Find the forces first. Then compare them.",
+ why_bp:"Strong attractions need more heat.",why_vp:"Weak attractions let go easily.",why_curve:"On the flat parts, the temperature does not change.",why_dh:"Melting uses the heat of fusion. Boiling uses the heat of vaporization.",
+ why_moles:"First change grams to moles. Then multiply by kilojoules per mole.",why_dir:"Does the change pull molecules apart, or bring them together?",together:"Let's look at the answer together.",
+ passed:"Level passed! Well done.",allopen:"You passed levels one to five! The geyser challenge is open!",notyet:"Good practice! Play again. The stops change every time.",
+ perfect:"Every stop perfect!",ecdone:"Challenge complete!",ecmiss:"So close! Try the challenge again.",promo1:"Promoted! You have a new rank.",
+ menu1:"Hello! Start with level one.",menu2:"Welcome back! Your next level is marked.",menu3:"Levels one to five are done. Level six is open!",menu4:"You passed every level. This is your park!"};
+/* voice clips audio/skm_<key>.mp3; until a clip is recorded and its key is added here, the line is a caption only */
+const RECORDED=new Set(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','why_state','why_change','why_polar','why_disp','why_hb','why_ends','why_acc','why_kind','why_inter','why_size','why_grip','why_bp','why_vp','why_curve','why_dh','why_moles','why_dir','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1','menu1','menu2','menu3','menu4']);
+const RANKS=[[0,'Visitor'],[10,'Hiker'],[25,'Ranger'],[40,'Head Ranger']];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a park ranger ---------- */
+const PROF='The professor, dressed as a park ranger with a wide hat,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood,id){
+ const P=$(id||'prof');
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ P.innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#8c8f5a" stroke="#4d5028" stroke-width="1.5"/>
+  <path d="M38 96 L52 108 L44 116 L33 99Z M66 96 L52 108 L60 116 L71 99Z" fill="#a5a871" stroke="#4d5028" stroke-width="1.2"/>
+  <path d="M48 108 H56 L59 128 L52 130 L45 128Z" fill="#2f5d3a"/><path d="M27 112 H40 V123 H27Z" fill="none" stroke="#4d5028" stroke-width="1.5"/>
+  <path d="M72 108 L75 114 L81 114.500 L76.500 118.500 L78 124.500 L72 121 L66 124.500 L67.500 118.500 L63 114.500 L69 114Z" fill="#e2b93b" stroke="#7a5a10" stroke-width="1"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M33 33 Q34 8 45 8 Q52 13 59 8 Q70 8 71 33Z" fill="#c9a56a" stroke="#6b4a1c" stroke-width="1.5"/>
+  <path d="M6 36 Q14 27 34 29 Q52 24 70 29 Q90 27 98 36 Q78 33 52 36 Q26 33 6 36Z" fill="#b8925a" stroke="#6b4a1c" stroke-width="1.5"/>
+  <path d="M33.500 29 Q52 23 70.500 29 L70 23 Q52 18 34 23Z" fill="#5a3516"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ if(id)return;
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' smiles broadly':mood==='think'?' looks thoughtful':' smiles'));
+ P.classList.remove('hop');if(mood==='delight'){void P.getBoundingClientRect();P.classList.add('hop');}
+}
+
+/* ---------- molecules: atoms are placed on a 480 x 230 picture ---------- */
+const VW=480,VH=230;
+/* fits a molecule into a box around cx, cy; s = largest bond length in picture units; rot = quarter turns */
+function place(m,cx,cy,w,h,smax,rot){
+ let A=m.a.map(x=>{let X=x[1],Y=x[2];for(let k=0;k<(rot||0);k++)[X,Y]=[-Y,X];return {e:x[0],x:X,y:Y};});
+ const xs=A.map(a=>a.x),ys=A.map(a=>a.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const s=Math.min(smax,(w)/(x1-x0+1),(h)/(y1-y0+1)),mx=(x0+x1)/2,my=(y0+y1)/2;
+ return A.map(a=>({e:a.e,x:cx+(a.x-mx)*s,y:cy+(a.y-my)*s,r:s*(a.e==='H'?.31:.39)}));
+}
+function ballSVG(a,face){return `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${a.r.toFixed(1)}" fill="url(#at${a.e})" stroke="#1d1a16" stroke-width="2"/><ellipse cx="${(a.x-a.r*.35).toFixed(1)}" cy="${(a.y-a.r*.5).toFixed(1)}" rx="${(a.r*.28).toFixed(1)}" ry="${(a.r*.17).toFixed(1)}" fill="#fff" opacity=".55"/><text x="${a.x.toFixed(1)}" y="${(a.y+a.r*.37).toFixed(1)}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="${(a.r*1.02).toFixed(1)}" fill="${AINK[a.e]||'#1d1a16'}">${a.e}${face||''}</text>`;}
+function molSVG(m,A){
+ return m.b.map(b=>{const p=A[b[0]],q=A[b[1]],n=b[2]||1,dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,ox=-dy/L*8,oy=dx/L*8;let h='';
+  for(let i=0;i<n;i++){const k=i-(n-1)/2;h+=`<path d="M${(p.x+ox*k).toFixed(1)} ${(p.y+oy*k).toFixed(1)}L${(q.x+ox*k).toFixed(1)} ${(q.y+oy*k).toFixed(1)}" stroke="#3b3b44" stroke-width="5"/>`;}return h;}).join('')+A.map(a=>ballSVG(a)).join('');
+}
+function pic(inner,label){return `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${label}">${inner}</svg>`;}
+function delta(x,y,t){return `<g><rect x="${x-19}" y="${y-13}" width="38" height="26" rx="13" fill="${t==='+'?'#1b4fa0':'#a3341a'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="18" fill="#fff">δ${t==='+'?'+':'−'}</text></g>`;}
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+/* δ labels of a turned molecule: above or below the atom when the molecule lies flat, left or right of it when it stands */
+function endTags(m,A,rot){const n=A.length,cx=A.reduce((s,a)=>s+a.x,0)/n,cy=A.reduce((s,a)=>s+a.y,0)/n;
+ return [[m.n,'−']].concat(m.pl.map(i=>[i,'+'])).map(([i,t])=>{const a=A[i],d=a.r+18;
+  return rot%2===0?delta(a.x,a.y+(m.pl.length>1&&t==='+'&&a.y>cy+2?d:-d),t):delta(a.x+(m.pl.length>1&&t==='+'&&a.x<cx-2?-d-5:d+5),a.y,t);}).join('');}
+
+/* ---------- moving particles: a small simulation on a canvas ---------- */
+const CW=460,CH=230,RR=14;
+/* lanes: [{x0,x1,n,col,bp,mp}]; the state of each lane follows sim.T. A real liquid has far more particles */
+function makeSim(lanes,T){
+ const sim={T,lanes,p:[],k:0};
+ lanes.forEach((L,i)=>{const w=L.x1-L.x0,c=Math.floor(w/(RR*2+1)),off=(w-c*(RR*2+1))/2;
+  for(let j=0;j<L.n;j++){const row=Math.floor(j/c),hx=L.x0+off+RR+(j%c)*(RR*2+1)+.5,hy=CH-15-RR-row*(RR*2+1);sim.p.push({L:i,hx,hy,x:hx,y:hy,vx:0,vy:0,ph:Math.random()*7,st:'s'});}});
+ for(let i=0;i<260;i++)stepSim(sim);return sim;
+}
+function laneState(L,T){return T<L.mp?'s':T>L.bp?'g':'l';}
+function stepSim(S){
+ S.k++;S.p.forEach(q=>{const L=S.lanes[q.L],st=laneState(L,S.T);
+  if(st!==q.st){q.st=st;if(st==='g'){const a=-Math.PI*(.15+.7*Math.random());q.vx=Math.cos(a)*2;q.vy=Math.sin(a)*2;}}
+  if(st==='s'){q.vx=(q.hx+Math.sin(S.k*.22+q.ph)*.9-q.x)*.14;q.vy=(q.hy+Math.cos(S.k*.2+q.ph)*.7-q.y)*.14;}
+  else if(st==='l'){q.vy+=.16;q.vx+=(Math.random()-.5)*.5+Math.sin(S.k*.008+q.L)*.05;q.vy-=Math.random()<.02?1.6:0;q.vx*=.93;q.vy*=.95;}
+  else {const v=Math.hypot(q.vx,q.vy)||1,w=1.9;q.vx+=(q.vx/v*w-q.vx)*.05;q.vy+=(q.vy/v*w-q.vy)*.05;if(S.label&&q.y>CH-105)q.vy-=.16;}
+  q.x+=q.vx;q.y+=q.vy;});
+ for(let r=0;r<3;r++)for(let i=0;i<S.p.length;i++)for(let j=i+1;j<S.p.length;j++){const a=S.p[i],b=S.p[j];if(a.st==='s'&&b.st==='s'||(a.st==='g')!==(b.st==='g'))continue;
+  const dx=b.x-a.x,dy=b.y-a.y,m=2*RR+1,dd=dx*dx+dy*dy;if(dd<m*m){const d=Math.sqrt(dd)||1;const k=(m-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;if(a.st==='g'){const t=a.vx,u=a.vy;a.vx=b.vx;a.vy=b.vy;b.vx=t;b.vy=u;}}}
+ S.p.forEach(q=>{const L=S.lanes[q.L],g=q.st==='g',x0=(g?0:L.x0)+RR,x1=(g?CW:L.x1)-RR,y1=CH-15-RR;
+  if(g&&q.y>RIM-RR&&(q.x<L.x0+RR||q.x>L.x1-RR)){if(q.y<RIM+6){q.y=RIM-RR;q.vy=-Math.abs(q.vy);}else q.x=clampN(q.x,L.x0+RR,L.x1-RR);}
+  if(q.x<x0){q.x=x0;q.vx=Math.abs(q.vx);}if(q.x>x1){q.x=x1;q.vx=-Math.abs(q.vx);}if(q.y<RR){q.y=RR;q.vy=Math.abs(q.vy);}if(q.y>y1){q.y=y1;q.vy=g?-Math.abs(q.vy):Math.min(0,q.vy);}});
+}
+/* what the canvas shows: a hot-spring basin in the rock. Frozen = ice and snow, liquid = warm water, gas = an empty basin and steam */
+const RIM=116,LOOK={s:['#a9c6e0','#eef5fa','#93adc6','#f6fbfe','#335e58'],l:['#7cc8ea','#e2f6f2','#6f9fb4','#86c06a','#2a6240'],g:['#f2b987','#fdf0d8','#b98a7a','#b7b05a','#4d6a3a']};
+function basin(x,L){const a=L.x0-3,b=L.x1+3,y=CH-13;x.beginPath();x.moveTo(a-5,RIM);x.quadraticCurveTo(a,RIM+8,a,RIM+24);x.lineTo(a,y-12);x.quadraticCurveTo(a,y,a+12,y);x.lineTo(b-12,y);x.quadraticCurveTo(b,y,b,y-12);x.lineTo(b,RIM+24);x.quadraticCurveTo(b,RIM+8,b+5,RIM);}
+const backs={};
+function backOf(S,m){
+ const key=m+S.lanes.length;if(backs[key])return backs[key];
+ const c=document.createElement('canvas'),x=c.getContext('2d'),K=LOOK[m];c.width=CW*2;c.height=CH*2;x.scale(2,2);
+ const poly=(p,f)=>{x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle=f;x.fill();};
+ let g=x.createLinearGradient(0,0,0,RIM);g.addColorStop(0,K[0]);g.addColorStop(1,K[1]);x.fillStyle=g;x.fillRect(0,0,CW,CH);
+ poly([[0,92],[46,48],[92,86],[150,26],[214,84],[270,44],[330,88],[392,34],[460,80],[460,130],[0,130]],K[2]);
+ poly([[150,26],[128,49],[141,46],[151,57],[163,44],[175,50]],'#fff');poly([[392,34],[372,54],[384,52],[393,61],[404,50],[414,55]],'#fff');poly([[46,48],[32,62],[43,60],[51,66],[62,64]],'#fff');
+ const tree=(X,Y,h)=>{[[1,.62,.62],[.8,.36,.82],[.58,.1,1]].forEach(t=>poly([[X,Y-h*t[0]],[X+h*.24*t[2],Y-h*t[1]],[X-h*.24*t[2],Y-h*t[1]]],K[4]));if(m==='s')[[1,.82,.28],[.8,.66,.26]].forEach(t=>poly([[X,Y-h*t[0]],[X+h*.24*t[2],Y-h*t[1]],[X-h*.24*t[2],Y-h*t[1]]],'#fff'));};
+ for(let i=0;i<24;i++)tree(i*20+(i*37%11),RIM-6+(i*13%6),26+(i*29%20));
+ x.beginPath();x.moveTo(0,RIM-10);x.quadraticCurveTo(CW/2,RIM-18,CW,RIM-10);x.lineTo(CW,RIM+10);x.lineTo(0,RIM+10);x.fillStyle=K[3];x.fill();
+ g=x.createLinearGradient(0,RIM,0,CH);g.addColorStop(0,'#c78a4c');g.addColorStop(1,'#7c451c');x.fillStyle=g;x.fillRect(0,RIM,CW,CH-RIM);
+ x.lineWidth=2;x.strokeStyle='#6f3d1855';[142,166,192,216].forEach((y,i)=>{x.beginPath();x.moveTo(0,y);x.bezierCurveTo(CW*.3,y-8+i*3,CW*.6,y+9,CW,y-2);x.stroke();});
+ S.lanes.forEach(L=>{[[24,'#a34a14'],[17,'#ee9a2e'],[9,'#f6e27a']].forEach(r=>{basin(x,L);x.lineCap='round';x.lineWidth=r[0];x.strokeStyle=r[1];x.stroke();});basin(x,L);x.closePath();x.fillStyle='#ecd2a2';x.fill();});
+ g=x.createLinearGradient(0,0,0,RIM);x.fillStyle=K[3];
+ if(m==='s'){x.beginPath();x.moveTo(0,RIM-12);x.quadraticCurveTo(CW/2,RIM-20,CW,RIM-12);x.lineTo(CW,RIM+3);for(let i=CW;i>=0;i-=23)x.quadraticCurveTo(i-6,RIM+(i%2?13:8),i-23,RIM+2);x.closePath();x.save();x.beginPath();let px=0;S.lanes.forEach(L=>{x.rect(px,0,L.x0-8-px,CH);px=L.x1+8;});x.rect(px,0,CW-px,CH);x.clip();x.beginPath();x.moveTo(0,RIM-12);x.lineTo(CW,RIM-12);x.lineTo(CW,RIM+3);for(let i=CW;i>0;i-=23)x.quadraticCurveTo(i-11,RIM+(i%3*4)+8,i-23,RIM+2);x.closePath();x.fill();x.restore();}
+ return backs[key]=c;
+}
+function hexA(h,a){return h+Math.round(a*255).toString(16).padStart(2,'0');}
+const sprites={};
+function spriteOf(col,st){
+ const key=col+st;if(sprites[key])return sprites[key];const c=document.createElement('canvas'),x=c.getContext('2d'),r=RR-1;c.width=c.height=96;x.scale(3,3);x.translate(16,16);
+ const g=x.createRadialGradient(-4,-5,1,0,0,r+3);g.addColorStop(0,mix(col,.62,255));g.addColorStop(.5,col);g.addColorStop(1,mix(col,.34,0));x.beginPath();x.arc(0,0,r,0,7);x.fillStyle=g;x.fill();x.lineWidth=1.8;x.strokeStyle='#1d1a16';x.stroke();
+ x.fillStyle='#ffffffd0';x.beginPath();x.ellipse(-4.5,-7.5,3.6,1.9,-.5,0,7);x.fill();
+ x.fillStyle='#1d1a16';[-4.2,4.2].forEach(X=>{x.beginPath();x.arc(X,-1.6,1.9,0,7);x.fill();});x.fillStyle='#fff';[-3.6,4.8].forEach(X=>{x.beginPath();x.arc(X,-2.2,.7,0,7);x.fill();});
+ x.lineWidth=1.7;x.lineCap='round';x.beginPath();
+ if(st==='g'){x.fillStyle='#5a1d12';x.ellipse(0,5,2.7,3.1,0,0,7);x.fill();x.stroke();}else if(st==='s'){x.moveTo(-3.4,5);x.quadraticCurveTo(-1.7,3.6,0,5);x.quadraticCurveTo(1.700,6.400,3.400,5);x.stroke();}else{x.arc(0,1.8,4.4,.35,2.8);x.stroke();}
+ return sprites[key]=c;
+}
+function drawSim(S,c){
+ const x=c.getContext('2d'),sts=S.lanes.map(L=>laneState(L,S.T)),one=S.lanes.length===1,m=one?sts[0]:'l',k=S.k;x.setTransform(c.width/CW,0,0,c.width/CW,0,0);
+ x.drawImage(backOf(S,m),0,0,CW,CH);
+ S.lanes.forEach((L,i)=>{const st=sts[i],top=RIM+(one?2:8);x.save();basin(x,L);x.closePath();x.clip();
+  if(st==='s'){x.fillStyle='#cfeaf8';x.fillRect(L.x0-10,top,L.x1-L.x0+20,CH);x.fillStyle='#ffffffb0';x.fillRect(L.x0-10,top,L.x1-L.x0+20,6);x.strokeStyle='#ffffffc0';x.lineWidth=2;for(let j=L.x0+20;j<L.x1;j+=64){x.beginPath();x.moveTo(j,top+8);x.lineTo(j+16,top+34);x.lineTo(j+6,top+56);x.stroke();}}
+  else if(st==='l'){const g=x.createLinearGradient(0,top,0,CH);g.addColorStop(0,'#63d3d6');g.addColorStop(1,'#1c7f96');x.fillStyle=g;x.beginPath();x.moveTo(L.x0-10,CH);for(let j=L.x0-10;j<=L.x1+10;j+=6)x.lineTo(j,top+Math.sin(j*.07+k*.05)*2);x.lineTo(L.x1+10,CH);x.fill();x.fillStyle='#ffffff66';for(let j=0;j<(one?9:4);j++){const X=L.x0+12+(j*71+i*13)%(L.x1-L.x0-24),Y=CH-18-((k*.5+j*29)%(CH-24-top));x.beginPath();x.arc(X,Y,1.6+j%3*.7,0,7);x.fill();}}
+  x.restore();
+  if(st!=='s'){const n=st==='g'?5:2;for(let j=0;j<n;j++){const a=(k*.5+j*(110/n)+i*17)%110,X=(L.x0+L.x1)/2+Math.sin(a*.05+j*2)*(L.x1-L.x0)*.24,r=8+a*.15;x.fillStyle=`rgba(255,255,255,${(st==='g'?.34:.2)*(1-a/110)})`;x.beginPath();x.arc(X,RIM+(st==='g'?28:0)-a,r,0,7);x.fill();}}});
+ if(one&&m==='s'){x.fillStyle='#fff';for(let i=0;i<34;i++){x.beginPath();x.arc((i*67+Math.sin(k*.01+i)*12+480)%CW,(i*41+k*.45)%(RIM-2),1.2+i%3*.6,0,7);x.fill();}}
+ /* sticky goo: wide at the molecules, thin in the middle; it gets thinner as they move apart */
+ for(let i=0;i<S.p.length;i++)for(let j=i+1;j<S.p.length;j++){const a=S.p[i],b=S.p[j];if(a.L!==b.L||a.st==='g'||b.st==='g')continue;const dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;if(dd>RR*RR*6.8)continue;
+  const d=Math.sqrt(dd)||1,nx=-dy/d,ny=dx/d,w=RR*.66,t=Math.max(1.2,RR*.5*(1-(d-2*RR)/(RR*.75))),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  x.beginPath();x.moveTo(a.x+nx*w,a.y+ny*w);x.quadraticCurveTo(mx+nx*t*.5,my+ny*t*.5,b.x+nx*w,b.y+ny*w);x.lineTo(b.x-nx*w,b.y-ny*w);x.quadraticCurveTo(mx-nx*t*.5,my-ny*t*.5,a.x-nx*w,a.y-ny*w);x.closePath();x.fillStyle=mix(S.lanes[a.L].col,.16,0);x.fill();x.lineWidth=1.4;x.strokeStyle='#1d1a16';x.stroke();}
+ S.p.forEach(q=>x.drawImage(spriteOf(S.lanes[q.L].col,q.st),q.x-16,q.y-16,32,32));
+ if(S.label){x.font='800 21px "Segoe UI",Arial,sans-serif';const t=S.label(),w=x.measureText(t).width+34;x.fillStyle='#33200c';x.fillRect(CW/2-w/2-3,4,w+6,37);x.fillStyle='#6b421f';x.fillRect(CW/2-w/2,7,w,31);x.fillStyle='#fff';x.textAlign='center';x.fillText(t,CW/2,30);}
+}
+let anim=null;
+function runSim(S){   /* one loop for the canvas on the screen; with reduced motion only a still picture */
+ cancelAnimationFrame(anim);const c=$('simC');if(!c||!S)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1);c.width=CW*dpr*1.4;c.height=CH*dpr*1.4;
+ if($('rm').checked){if(S.sweep){S.T=S.sweep.still;S.sweep=null;}const k=S.lanes.map(L=>laneState(L,S.T)).join('');if(S.still!==k){S.still=k;for(let i=0;i<220;i++)stepSim(S);}drawSim(S,c);return;}
+ let last=0;const f=t=>{if(!c.isConnected)return;if(t-last>15){last=t;if(S.sweep){S.T=Math.min(S.sweep.to,S.T+S.sweep.by);if(S.T>=S.sweep.to)S.sweep=null;}stepSim(S);drawSim(S,c);}anim=requestAnimationFrame(f);};
+ drawSim(S,c);anim=requestAnimationFrame(f);
+}
+
+/* ---------- pictures of the park (all drawn here; decoration only) ---------- */
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+/* shared colors for shaded atoms: lighter at the top left, darker at the edge */
+function mix(h,k,to){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(to-v)*k));return `rgb(${c})`;}
+(function(){const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+ d.innerHTML='<svg width="0" height="0"><defs>'+Object.keys(ACOL).map(e=>`<radialGradient id="at${e}" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="${mix(ACOL[e],e==='C'?.22:.4,255)}"/><stop offset=".5" stop-color="${ACOL[e]}"/><stop offset="1" stop-color="${mix(ACOL[e],e==='H'?.2:.32,0)}"/></radialGradient>`).join('')+'</defs></svg>';document.body.prepend(d);})();
+function face(x,y,r,c,open){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#1d1a16" stroke-width="2"/><ellipse cx="${x-r*.35}" cy="${y-r*.55}" rx="${r*.28}" ry="${r*.16}" fill="#fff" opacity=".8"/><circle cx="${x-r*.32}" cy="${y-r*.12}" r="${r*.14}" fill="#1d1a16"/><circle cx="${x+r*.32}" cy="${y-r*.12}" r="${r*.14}" fill="#1d1a16"/>${open?`<ellipse cx="${x}" cy="${y+r*.4}" rx="${r*.2}" ry="${r*.24}" fill="#1d1a16"/>`:`<path d="M${x-r*.36} ${y+r*.24}Q${x} ${y+r*.66} ${x+r*.36} ${y+r*.24}" fill="none" stroke="#1d1a16" stroke-width="1.8" stroke-linecap="round"/>`}`;}
+/* sticky goo between two round faces on one line */
+function goo(x1,x2,y,r,c){const m=(x1+x2)/2;return `<path d="M${x1} ${y-r*.8}Q${m} ${y-r*.12} ${x2} ${y-r*.8}V${y+r*.8}Q${m} ${y+r*.12} ${x1} ${y+r*.8}Z" fill="${c}" stroke="#1d1a16" stroke-width="2"/>`;}
+function pine(x,y,h,c,snow){const w=h*.24,t=(a,b,k)=>`M${x} ${y-h*a}L${x+w*k} ${y-h*b}H${x-w*k}Z`;return `<path d="M${x-h*.03} ${y-h*.12}H${x+h*.03}V${y}H${x-h*.03}Z" fill="#4a2c14"/><path d="${t(1,.62,.62)}${t(.8,.36,.82)}${t(.58,.1,1)}" fill="${c}"/>${snow?`<path d="${t(1,.82,.28)}${t(.8,.66,.26)}${t(.58,.42,.3)}" fill="#fff"/>`:''}`;}
+/* rings of color around a deep blue middle */
+function prism(cx,cy,rx,ry,deep){const L=[['#8f3f14',1.22],['#d9701f',1.14],['#f2b52e',1.05],['#f6e27a',.95],['#8fd6a0',.86],['#35b3bd',.77],[deep||'#12789a',.5]];return L.map((l,i)=>`<ellipse cx="${cx+(i%2?rx*.012:0)}" cy="${cy}" rx="${(rx*l[1]).toFixed(1)}" ry="${(ry*l[1]).toFixed(1)}" fill="${l[0]}"/>`).join('')+`<ellipse cx="${cx-rx*.25}" cy="${cy-ry*.35}" rx="${rx*.22}" ry="${ry*.1}" fill="#fff" opacity=".5"/>`;}
+function steam(x,y,s,o){return `<g fill="#fff" opacity="${o||.75}"><g class="pf"><circle cx="${x}" cy="${y}" r="${11*s}"/><circle cx="${x+13*s}" cy="${y-9*s}" r="${13*s}"/></g><g class="pf b"><circle cx="${x-8*s}" cy="${y-18*s}" r="${14*s}"/><circle cx="${x+8*s}" cy="${y-31*s}" r="${17*s}"/></g><g class="pf c"><circle cx="${x-6*s}" cy="${y-47*s}" r="${16*s}"/><circle cx="${x+16*s}" cy="${y-57*s}" r="${14*s}"/></g></g>`;}
+/* a geyser: cone, column of water, cloud of steam. h = height of the column */
+function geyser(x,y,h,w){const t=y-h,k=w/20;return `<g fill="#fff"><g class="pf" opacity=".95"><circle cx="${x-17*k}" cy="${t+13*k}" r="${16*k}"/><circle cx="${x+18*k}" cy="${t+12*k}" r="${17*k}"/></g><g class="pf b" opacity=".95"><circle cx="${x}" cy="${t-2*k}" r="${21*k}"/><circle cx="${x+27*k}" cy="${t-12*k}" r="${14*k}"/></g><g class="pf c" opacity=".9"><circle cx="${x-24*k}" cy="${t-10*k}" r="${15*k}"/><circle cx="${x+6*k}" cy="${t-24*k}" r="${17*k}"/></g></g><path d="M${x-5*k} ${y}Q${x-6*k} ${y-h*.6} ${x-15*k} ${t+12*k}Q${x} ${t-5*k} ${x+15*k} ${t+12*k}Q${x+6*k} ${y-h*.6} ${x+5*k} ${y}Z" fill="#eefbff"/><path d="M${x-1.5*k} ${y}Q${x-2*k} ${y-h*.6} ${x-5*k} ${t+14*k}M${x+2*k} ${y}Q${x+2*k} ${y-h*.6} ${x+6*k} ${t+16*k}" fill="none" stroke="#8fd0e6" stroke-width="${2*k}" stroke-linecap="round"/><path d="M${x-34*k} ${y+13*k}Q${x-13*k} ${y+8*k} ${x-9*k} ${y-5*k}Q${x} ${y-1*k} ${x+9*k} ${y-5*k}Q${x+13*k} ${y+8*k} ${x+34*k} ${y+13*k}Z" fill="#c98a4a" stroke="#7a451a" stroke-width="${1.5*k}"/><path d="M${x-20*k} ${y+8*k}Q${x} ${y+13*k} ${x+20*k} ${y+8*k}" fill="none" stroke="#f2b52e" stroke-width="${2*k}"/>`;}
+/* the landscape behind the page: one look for the menu and one for each level */
+const LOOKS={0:{s:['#5fb7de','#d8f1ee'],f:'#6f9fb4',m:'#4d8a7a',g:['#7dbb62','#4c8a45'],t:'#2a6240',sun:['#fff6cf',1190,120]},
+ 1:{s:['#7fa8cc','#e6f0f7'],f:'#8fabc4',m:'#7f9fb0',g:['#f4fafd','#c9dde8'],t:'#335e58',snow:1,sun:['#ffffff',1180,130]},
+ 2:{s:['#73c0cf','#e2f3df'],f:'#6a9c9a',m:'#3f7b5d',g:['#6dae58','#3f7c3c'],t:'#1f5136',sun:['#fff3bd',260,130]},
+ 3:{s:['#59b4d6','#cdf0ee'],f:'#5d94b0',m:'#3f8a86',g:['#83c08a','#4b9277'],t:'#226050',sun:['#fff6cf',1160,150]},
+ 4:{s:['#5b4b86','#ffb37a'],f:'#7d5d86',m:'#5f4a64',g:['#8a7a4a','#594a30'],t:'#2f3a35',sun:['#ffe08a',720,330]},
+ 5:{s:['#f0a54a','#fff0c4'],f:'#c88a5c',m:'#9a7046',g:['#c9a54e','#87682c'],t:'#4d5a2c',sun:['#fff8d8',1150,170]},
+ 6:{s:['#0d1738','#3f5f8f'],f:'#33476f',m:'#22365a',g:['#2f5a5c','#173a40'],t:'#0e2a30',night:1,sun:['#f8f1cf',1190,120]}};
+function setScene(n){
+ const L=LOOKS[n],cap=(x,y,a,b)=>`<path d="M${x} ${y}L${x-a} ${y+a*1.05}L${x-a*.45} ${y+a*.8}L${x-a*.1} ${y+a*1.15}L${x+b*.35} ${y+b*.75}L${x+b*.65} ${y+b*1.1}L${x+b} ${y+b}Z" fill="#fff" opacity="${L.night?.55:.92}"/>`;
+ let h=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${L.s[0]}"/><stop offset="1" stop-color="${L.s[1]}"/></linearGradient><linearGradient id="gr" x2="0" y2="1"><stop stop-color="${L.g[0]}"/><stop offset="1" stop-color="${L.g[1]}"/></linearGradient></defs><rect width="1440" height="900" fill="url(#sk)"/>`;
+ if(L.night)for(let i=0;i<70;i++)h+=`<circle cx="${i*211%1440}" cy="${i*97%430}" r="${1+i%3*.7}" fill="#fff" opacity=".8"/>`;
+ h+=`<circle cx="${L.sun[1]}" cy="${L.sun[2]}" r="86" fill="${L.sun[0]}" opacity=".28"/><circle cx="${L.sun[1]}" cy="${L.sun[2]}" r="52" fill="${L.sun[0]}"/>`;
+ if(!L.night)h+=`<g fill="#fff" opacity=".8"><path d="M150 170h190a34 34 0 0 0-8-66 60 60 0 0 0-110-18 44 44 0 0 0-62 34 26 26 0 0 0-10 50z"/><path d="M830 130h150a26 26 0 0 0-6-50 46 46 0 0 0-84-14 34 34 0 0 0-50 26 20 20 0 0 0-10 38z"/></g>`;
+ h+=`<path d="M0 560L150 330L270 470L450 220L640 480L790 300L960 500L1130 250L1300 450L1440 340V900H0Z" fill="${L.f}"/>`+cap(450,220,82,78)+cap(1130,250,74,72)+cap(150,330,50,46)+cap(790,300,50,52);
+ h+=`<path d="M0 610Q200 500 430 590T880 570T1440 560V900H0Z" fill="${L.m}"/>`;
+ for(let i=0;i<30;i++){const x=i*49+(i*37%23),b=604+(i*53%40),z=54+(i*31%40);h+=pine(x,b,z,L.t,L.snow);}
+ h+=`<path d="M0 660Q360 600 760 650T1440 630V900H0Z" fill="url(#gr)"/>`+geyser(1270,752,190,34)+`<g>${prism(690,800,250,46,L.night?'#0d4a70':'')}</g>`;
+ h+=`<path d="M0 900L0 872Q300 838 560 872T1100 862T1440 872V900Z" fill="#8a5a2c"/><path d="M0 872Q300 838 560 872T1100 862T1440 872" fill="none" stroke="#33200c" stroke-width="5"/>`+Array.from({length:30},(_,i)=>`<path d="M${i*50+8} 858V900" stroke="#33200c55" stroke-width="3"/>`).join('');
+ [[60,842,190],[150,858,130],[1400,846,200],[1090,842,120],[330,812,96]].forEach(p=>{h+=pine(p[0],p[1],p[2],L.t,L.snow);});
+ /* the landscape is one still picture; only these small puffs of steam move, so it runs well on a slow computer */
+ const pf=(x,y,w,o,d)=>`<i class="sp" style="left:${x/14.4}%;top:${y/9}%;width:${w/14.4}%;opacity:${o};animation-delay:-${d}s"></i>`;
+ $('scene').innerHTML=`<div class="land">${pf(1205,505,80,.95,0)}${pf(1262,470,95,.95,1.4)}${pf(1225,440,70,.9,2.8)}${pf(560,725,90,.5,0)}${pf(590,680,70,.4,1.700)}${pf(770,735,80,.45,3)}${pf(800,690,60,.35,.9)}</div>`;
+ $('scene').firstChild.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900">${h}</svg>`)+'")';
+}
+/* the number of a level: a small wooden disc */
+function springSVG(n,locked){return `<svg class="disc" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="${locked?'#6d655a':'#5f3a19'}" stroke="#2b1707" stroke-width="3"/><circle cx="31" cy="31" r="23.500" fill="${locked?'#ddd6c6':'#fff3cf'}" stroke="${locked?'#8d867a':'#d9a441'}" stroke-width="3"/><text x="31" y="23" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="10.500" fill="#2b1707">LEVEL</text><text x="31" y="46" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="25" fill="#2b1707">${n}</text></svg>`;}
+/* the six landmarks, 320 x 112 */
+function levelArt(n,locked){
+ const sky=(a,b)=>`<defs><linearGradient id="la${n}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="112" fill="url(#la${n})"/>`;
+ const mt=(c,o)=>`<path d="M0 66L42 28L78 60L128 14L176 58L222 24L270 62L320 34V112H0Z" fill="${c}"/><path d="M128 14L112 29L121 27L128 34L137 25L146 31ZM222 24L209 36L217 35L223 41L231 33L238 38ZM42 28L31 39L39 37L45 43L54 39Z" fill="#fff" opacity="${o||.9}"/>`;
+ const at=(e,x,y,r)=>ballSVG({e,x,y,r});let a='';
+ if(n===1)a=sky('#8db9dc','#eaf4fa')+mt('#8fabc4')+pine(18,74,44,'#335e58',1)+pine(44,78,34,'#335e58',1)+pine(300,74,46,'#2a6240')+pine(276,77,32,'#2a6240')+'<path d="M0 72Q60 64 118 72T320 70V112H0Z" fill="#7dbb62"/><path d="M0 72Q50 64 104 73Q110 94 100 112H0Z" fill="#f4fafd"/><path d="M10 84L60 78L98 84L92 104L20 106Z" fill="#bfe4f5" stroke="#6fa9c9" stroke-width="2"/>'+[30,52,74].map(x=>face(x,98,8.500,'#7cc4ff')+face(x,83,8.500,'#7cc4ff')).join('')+prism(168,96,40,13)+face(152,92,8.500,'#7cc4ff')+face(170,96,8.500,'#7cc4ff')+face(187,91,8.500,'#7cc4ff')+steam(252,84,.9,.85)+face(240,56,8.500,'#7cc4ff',1)+face(272,40,8.500,'#7cc4ff',1)+face(252,18,8.500,'#7cc4ff',1);
+ else if(n===2)a=sky('#73c0cf','#e2f3df')+mt('#6a9c9a')+[10,34,58,262,286,310].map((x,i)=>pine(x,82,44+i*7%20,'#1f5136')).join('')+'<path d="M0 78Q160 66 320 78V112H0Z" fill="#6dae58"/><ellipse cx="162" cy="98" rx="104" ry="17" fill="#8f3f14"/><ellipse cx="162" cy="96" rx="94" ry="13" fill="#e0b07a"/>'+goo(118,206,60,27,'#ffd76b')+face(118,60,29,'#ffd76b')+face(206,60,29,'#ffd76b')+'<path d="M112 88Q116 101 120 88M200 88Q205 103 210 88" fill="#ffd76b" stroke="#1d1a16" stroke-width="2"/>';
+ else if(n===3)a=sky('#59b4d6','#cdf0ee')+mt('#5d94b0')+pine(16,66,38,'#226050')+pine(304,66,40,'#226050')+'<path d="M0 62Q160 54 320 62V112H0Z" fill="#83c08a"/>'+prism(162,84,118,25,'#57bfc6')+'<path d="M86 71L108 82L86 97" fill="none" stroke="#3b3b44" stroke-width="5"/><path d="M128 82H196" stroke="#9a3409" stroke-width="6" stroke-dasharray="1 11" stroke-linecap="round"/>'+at('H',84,69,10)+at('H',84,97,10)+at('O',108,82,16)+'<path d="M214 82H236L256 66" stroke="#3b3b44" stroke-width="5"/>'+at('H',212,82,10)+at('O',236,82,16)+at('H',258,66,10);
+ else if(n===4)a=sky('#6a5590','#ffb980')+'<circle cx="160" cy="44" r="20" fill="#ffe9a8"/>'+mt('#7d5d86',.75)+'<path d="M0 72Q160 60 320 72V112H0Z" fill="#8a7a4a"/>'+prism(58,92,36,11)+prism(162,94,36,11)+prism(266,92,36,11)+steam(62,78,.7,.8)+face(40,60,9,'#ff9ec7',1)+face(66,40,9,'#ff9ec7',1)+face(44,20,9,'#ff9ec7',1)+face(58,89,9,'#ff9ec7')+face(150,90,9,'#7fdcec')+face(170,92,9,'#7fdcec')+face(160,74,9,'#7fdcec')+face(254,90,9,'#ffd76b')+face(274,91,9,'#ffd76b')+face(264,75,9,'#ffd76b');
+ else if(n===5)a=sky('#f0a54a','#fff0c4')+'<circle cx="46" cy="28" r="15" fill="#fff8d8"/>'+'<path d="M0 112V100L46 96L78 76H136L190 42H262L300 14H320V112Z" fill="#b9733a"/><path d="M0 112V108L50 104L84 84H142L196 50H268L306 22H320V112Z" fill="#8a4f22"/><path d="M20 112L88 94H148L200 62H274L320 34V112Z" fill="#6f3d18"/><path d="M0 98L46 94L78 74H136L190 40H262L304 10" fill="none" stroke="#fff3cf" stroke-width="6" stroke-linejoin="round"/><path d="M0 98L46 94L78 74H136L190 40H262L304 10" fill="none" stroke="#9a3409" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>'+'<path d="M92 70V58h22v12z" fill="#bfe4f5" stroke="#4f8fb3" stroke-width="2"/>'+face(163,42,10,'#7cc4ff')+'<g transform="translate(0 2)">'+steam(228,30,.5,.95)+'</g>'+pine(20,96,30,'#4d5a2c')+pine(44,95,22,'#4d5a2c');
+ else a=sky('#0d1738','#4a6a9a')+Array.from({length:26},(_,i)=>`<circle cx="${i*83%320}" cy="${i*29%56}" r="${.8+i%3*.5}" fill="#fff"/>`).join('')+mt('#2b3f68',.5)+[8,30,52,276,298].map((x,i)=>pine(x,82,40+i*9%18,'#0e2a30')).join('')+'<path d="M0 78Q160 68 320 78V112H0Z" fill="#23494c"/>'+geyser(160,92,62,22)+`<path transform="translate(70 16)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/><path transform="translate(220 16)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/>`;
+ if(locked)a+='<g transform="translate(132 18)"><path d="M14 34V22a14 14 0 0 1 28 0V34" fill="none" stroke="#f4f1e6" stroke-width="7"/><rect x="4" y="32" width="48" height="38" rx="7" fill="#f4f1e6" stroke="#2b1707" stroke-width="3"/><circle cx="28" cy="47" r="5" fill="#2b1707"/><path d="M28 47V59" stroke="#2b1707" stroke-width="5" stroke-linecap="round"/></g>';
+ return `<svg class="art" viewBox="0 0 320 112" aria-hidden="true">${a}</svg>`;
+}
+/* a small spring for the three liquids of Level 4 */
+const SPRING=`<svg class="spring" viewBox="0 0 150 64" aria-hidden="true">${pine(16,40,32,'#2a6240')}${pine(134,40,28,'#2a6240')}${prism(75,44,48,14)}<path d="M62 34q-6-7 0-13t0-12M84 33q-6-7 0-13t0-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+document.querySelectorAll('.neon').forEach(e=>{const s='<svg viewBox="0 0 96 40">'+goo(22,74,20,15,'#7cc4ff')+face(22,20,16,'#7cc4ff')+face(74,20,16,'#7cc4ff')+'</svg>';e.innerHTML=s+'<span>STICKY MOLECULES</span>'+s;});
+
+/* ---------- voice: every line is also shown in the speech bubble ---------- */
+const AUDIO_DIR='audio/';
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('prof0').classList.toggle('talk',!!on&&$('lvView').hidden);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'skm_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the ranger's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+
+const isOver=c=>isPraise(c)||/^(step|together)/.test(c||'');
+function movedOn(e){
+ if(!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('skm_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('skm_'+k,JSON.stringify(v));}catch(e){}}
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Rank: <b>${r[1]}</b> · ${n} star${n===1?'':'s'}`+(nx?` · ${nx[0]-n} more to ${nx[1]}`:' · top rank!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: stops in Level 6 */
+const SALT=(function(){const s='U1IAXFJTUQYCBwZVVAYEAl0OUVQECAJW',k='d62e1157d51110aa';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc,.grip,#trn,#tIn,button.liq'))return;   /* quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+/* the ranger speaks on the menu when there is news (and any time the student presses Listen); a browser may block sound until the first click */
+let menuKey='menu1',menuSaid='menu1';
+function menuNews(){if(menuKey!==menuSaid){menuSaid=menuKey;say('',menuKey);}}
+function hearShow(){$('hear').hidden=!$('snd').checked;}
+$('hear').addEventListener('click',()=>say('',menuKey));
+function drawMap(){
+ $('boardMsg').textContent='';   /* an old message (Level 6 is locked) must not stay after a level is passed */
+ const m=$('map');m.innerHTML='';const left=toPass(),all6=load('best6',0)>=LEVELS[5].pass,nx=left[0]||(all6?0:6),fresh=LEVELS.every(L=>load('best'+L.n,null)==null);
+ drawProf('','prof0');setScene(0);menuKey=fresh?'menu1':left.length?'menu2':all6?'menu4':'menu3';$('menuT').textContent=TEXT[menuKey];
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">PASSED</span>':best!=null?'<span class="ps nyet">Not passed yet</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="stub">${springSVG(L.n,locked)}</span><span class="body"><span class="sr">Level ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Best: ${best} of ${L.trips} stars</span>`:'')+st+
+   (locked?`<span class="lock">Pass Level${left.length>1?'s':''} ${left.length===5?'1 to 5':left.join(', ')} first.</span>`:L.n===6&&!st?'<span class="bb">Medals: bronze 4, gold 5 stars</span>':'')+(L.n===nx?`<span class="first">${fresh?'Start here':'Next'}</span>`:'')+'</span>'+levelArt(L.n,locked)+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');if(L.n===nx)b.classList.add('upnext');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Level 6 is locked. Pass Level${left.length>1?'s':''} ${left.join(', ')} first.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Stars and passes erased. Level 6 is locked again.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- stops ---------- */
+let G=null,timerId=null;
+function cap(s){return s[0]==='<'||s[0]==='&'?s:s[0].toUpperCase()+s.slice(1);}
+function plain(s){return String(s).replace(/<[^>]*>/g,'');}
+function choices(right,wrong,show,sorted){
+ const o=[right];wrong.forEach(x=>{if(o.length<4&&x!=null&&!o.includes(x))o.push(x);});
+ return (sorted?o.sort((a,b)=>a-b):shuffle(o)).map(x=>({h:show?show(x):String(x),ok:x===right}));
+}
+const YN=(yes,a,b)=>[{h:a,ok:!!yes},{h:b,ok:!yes}];
+const KCODE=['Dispersion forces','Dipole–dipole forces','Hydrogen bonds'];
+
+/* ----- Level 1: states ----- */
+function tempIn(S,st,range){   /* a whole temperature inside a state, away from its borders when there is room */
+ const a=st==='s'?S[2]-range:st==='l'?S[2]:S[3],b=st==='s'?S[2]:st==='l'?S[3]:S[3]+range,m=Math.min(12,(b-a)/4);return Math.round(a+m+Math.random()*(b-a-2*m));
+}
+function stateStop(S,from,to){
+ const t=tempIn(S,from,60),k=from+to,nm=S[0],f=F(S[1]),dry=S[2]===S[3],T={t:'state',S,from,to,temp:t,want:to,
+  sim:makeSim([{x0:62,x1:398,n:26,col:S[4],mp:S[2],bp:S[3]}],t)};
+ const marks=dry?`${deg(S[2])}: solid below it, gas above it`:`melting point ${deg(S[2])}, boiling point ${deg(S[3])}`;
+ const opp=Object.keys(CHANGE).filter(x=>x!==k);
+ T.steps=[
+  {kind:'pick',id:'state',q:`${cap(nm)} is at <b>${deg(t)}</b>. Is it a solid, a liquid, or a gas?`,opts:['s','l','g'].map(x=>({h:SNAME[x],ok:x===from})),
+   tip:'Compare the temperature with the two points on the scale. Below melting: solid. Between: liquid. Above boiling: gas.'+(t<0&&S[2]<0?' With minus signs, the bigger number is colder.':''),
+   work:()=>from==='s'?`${deg(t)} is below ${deg(S[2])}, so it is a solid.`:from==='g'?`${deg(t)} is above ${deg(S[3])}, so it is a gas.`:`${deg(t)} is between ${deg(S[2])} and ${deg(S[3])}, so it is a liquid.`,right:()=>`At ${deg(t)}, ${nm} is a ${SNAME[from]}.`,voice:'why_state'},
+  {kind:'board',id:'heat',q:`Change the temperature so that ${nm} is a <b>${SNAME[to]}</b>. Then press “Check the temperature.”`,voice:'why_state',btn:'Check the temperature',
+   chk:()=>{const x=T.temp,s=stateAt(S,x);if(x===S[2]||x===S[3])return {m:`${deg(x)} is exactly ${dry?'the point where it changes':x===S[2]?'the melting point':'the boiling point'}. Move a little ${'slg'.indexOf(to)>'slg'.indexOf(from)?'higher':'lower'}.`};
+    return s===to?null:{m:`At ${deg(x)}, ${nm} is a ${SNAME[s]}. Make it ${'slg'.indexOf(s)<'slg'.indexOf(to)?'<b>hotter</b>':'<b>colder</b>'}.`};},
+   solve:()=>{T.temp=tempIn(S,to,60);T.sim.T=T.temp;},work:()=>marks,right:()=>`At ${deg(T.temp)}, ${nm} is a ${SNAME[to]}.`},
+  {kind:'pick',id:'change',q:`The ${SNAME[from]} became a ${SNAME[to]}. What is this change called?`,opts:shuffle([k,k[1]+k[0]].concat(shuffle(opp.filter(x=>x!==k[1]+k[0]&&x!=='gs')).slice(0,2))).map(x=>({h:CHANGE[x],ok:x===k})),
+   tip:'Look at the first state and the last state. The notebook has the names.',work:()=>CHMEAN[k],right:()=>CHMEAN[k],voice:'why_change'}];
+ T.story=`The substance is <b>${nm}</b>, ${f}.`;T.sum=()=>`<b>${cap(nm)}:</b> ${marks} (at normal air pressure, 1 atm).`;return T;
+}
+/* ----- Level 2: forces ----- */
+function truth(k){const m=MOL[k];return [true,!!m.p,hasHB(m)];}
+function gripStop(k,short){
+ const m=MOL[k],W=truth(k),f=F(k),T={t:'grip',k,on:[false,false,false]},hs=hasHB(m);
+ const hOpts=m.a.map((a,i)=>{const b=bondedTo(m,i)[0];return {atom:i,h:`${a[0]}, bonded to ${bondedTo(m,i).join(', ')}`,ok:hbH(m,i),say:a[0]!=='H'?`That is a ${EL[a[0]]} atom. Look for an H atom.`:`That H is bonded to ${b}, not to F, O, or N.`};}).concat({h:'No H like this here',ok:!hs,say:'There is one. Look for an H next to F, O, or N.'});
+ const polar={kind:'pick',id:'polar',q:`Is the ${f} molecule <b>polar</b> or <b>nonpolar</b>?`,opts:YN(m.p,'polar','nonpolar'),tip:'Look for polar bonds. Then look at the shape: do the pulls cancel?',work:()=>m.w,right:()=>m.w,voice:'why_polar'};
+ const find={kind:'spot',id:'findH',q:'Press an <b>H atom that can form a hydrogen bond</b>, or say that there is none.',opts:hOpts,tip:'The H must be bonded directly to F, O, or N.',work:()=>hs?'Follow the bond line from each H. One of them goes to F, O, or N.':'Follow the bond line from each H. None of them goes to F, O, or N.',
+  right:()=>hs?`This H is bonded to ${bondedTo(m,m.a.findIndex((x,i)=>hbH(m,i)))[0]}, so it can form a hydrogen bond.`:m.a.some(a=>a[0]==='H')?`Every H here is bonded to ${bondedTo(m,m.a.findIndex(a=>a[0]==='H'))[0]}, so there are no hydrogen bonds.`:'There is no H atom, so there are no hydrogen bonds.',voice:'why_hb'};
+ const grips={kind:'board',id:'grips',q:`Turn on <b>every</b> force that attracts ${f} molecules to each other. Then press “Check.”`,btn:'Check',voice:'why_disp',
+  chk:()=>{const o=T.on;if(!o[0])return {v:'why_disp',m:'One is missing. <b>Every</b> molecule has dispersion forces, because electrons always move.'};
+   if(o[1]!==W[1])return {v:'why_polar',m:W[1]?`${f} is polar. Polar molecules have one more force.`:`${f} is nonpolar, so it has no dipole–dipole forces.`};
+   if(o[2]!==W[2])return {v:'why_hb',m:W[2]?`Look at the H atoms again. One is bonded to ${bondedTo(m,m.a.findIndex((x,i)=>hbH(m,i)))[0]}.`:'A hydrogen bond needs an H bonded directly to F, O, or N. There is no such H here.'};return null;},
+  solve:()=>{T.on=W.slice();},work:()=>KCODE.map((x,i)=>`${x}: ${W[i]?'yes':'no'}`).join('. '),right:()=>`${f} has ${KCODE.filter((x,i)=>W[i]).map(x=>x.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')}.`};
+ T.steps=short?[grips]:[polar,find,grips];T.story=`Look at <b>${m.n}</b>, ${f}. This is one molecule.`;T.sum=()=>`<b>${cap(m.n)}</b> (${m.p?'polar':'nonpolar'}): ${KCODE.filter((x,i)=>W[i]).map(x=>x.toLowerCase()).join(', ')}.`;return T;
+}
+/* ----- Level 3: turn and join ----- */
+function turnStop(k,ion){
+ const m=TURN[k],nm=MOL[k].n,f=F(k),side=ion?ion[1]:rnd(['+','−']),T={t:'turn',k,ion,side,rot:rnd([1,2,3,0].filter(r=>r!==(side==='+'?0:2))),flip:side==='+'?0:2};
+ const good=side==='+'?0:2,other=m.pos;
+ T.steps=[
+  {kind:'pick',id:'neg',q:`Which end of ${f} has the small <b>negative</b> charge, δ−?`,opts:shuffle([{h:m.neg==='O'?'the O end':`the ${m.neg} end`,ok:true},{h:/side/.test(other)?other:`the ${other} end`,ok:false},{h:'both ends are the same',ok:false}]),tip:`The atom that pulls electrons more is δ−. ${EL[m.neg][0].toUpperCase()+EL[m.neg].slice(1)} pulls electrons strongly.`,
+   work:()=>`${m.neg} pulls the shared electrons toward itself, so it becomes δ−.`,right:()=>`${m.neg} pulls the electrons more, so it is δ−. The other side is δ+.`,voice:'why_ends'},
+  {kind:'board',id:'turn',q:ion?`Turn the ${nm} molecule so that the ion attracts it <b>most strongly</b>.`:'Turn the molecule on the right so that the two molecules <b>attract</b> each other end to end.',btn:'Check',voice:'why_ends',
+   chk:()=>T.rot===good?null:{m:T.rot===(good+2)%4?`Now two ${side==='+'?'positive':'negative'} sides face each other. The same charges push apart.`:`The molecule is sideways. Turn it until a <b>${side==='+'?'negative':'positive'}</b> end faces the ${ion?'ion':'other molecule'}.`},
+   solve:()=>{T.rot=good;},work:()=>`The left side shows ${side==='+'?'+':'−'}, so the right molecule must show ${side==='+'?'δ−':'δ+'}.`,right:()=>`Now ${ion?`${ion[0]}<sup>${ion[1]}</sup>`:side==='+'?'δ+':'δ−'} faces ${side==='+'?'δ−':'δ+'}. Opposite charges attract.`},
+  {kind:'pick',id:'kind',q:'What is this attraction called?',opts:shuffle([{h:'ion–dipole force',ok:!!ion},{h:'dipole–dipole force',ok:!ion},{h:'hydrogen bond',ok:false},{h:'covalent bond',ok:false}]),tip:'Look at the two partners. Is one of them an ion? Is there an H on F, O, or N?',
+   work:()=>ion?`${cap(ion[2])} is an ion, and water is a polar molecule (a dipole).`:`Both are polar molecules (dipoles). No H is bonded to F, O, or N.`,right:()=>ion?'An ion attracts a polar molecule: an ion–dipole force.':'Two polar molecules attract: a dipole–dipole force.',voice:'why_kind'}];
+ T.story=ion?`The ${ion[2]} comes from a salt. The salt is in water.`:`Two polar <b>${nm}</b> molecules meet.`;T.sum=()=>ion?'Ion–dipole forces pull ions out of the salt. This is how many salts dissolve in water.':'Polar molecules line up, positive end to negative end. These forces add to the dispersion forces.';return T;
+}
+function hbStop(k,alt){
+ const P=PAIR[k],f=F(k),nm=MOL[k].n,T={t:'hb',k};
+ const mk=(m,fn)=>m.a.map((a,i)=>Object.assign({atom:i,h:`${a[0]}, bonded to ${bondedTo(m,i).join(', ')}`},fn(a,i)));
+ const X=P.R.a[P.c][0];
+ T.steps=[
+  {kind:'spot',id:'don',q:'Press an H atom in the <b>left</b> molecule that can form a hydrogen bond.',opts:mk(P.L,(a,i)=>({ok:hbH(P.L,i),say:a[0]!=='H'?`That is a ${EL[a[0]]} atom. Press an H atom.`:`That H is bonded to ${bondedTo(P.L,i)[0]}, not to F, O, or N.`})),tip:'Follow the bond line from the H. It must go to F, O, or N.',
+   work:()=>`The H must be bonded to ${X}.`,right:()=>`This H is bonded to ${X}. ${X} pulls the electrons away, so the H is δ+.`,voice:'why_hb'},
+  {kind:'spot',id:'acc',q:'Now press the atom in the <b>right</b> molecule that attracts this H.',opts:mk(P.R,(a,i)=>({ok:i===P.c,say:a[0]==='H'?'That is an H atom. It is δ+ or almost neutral, so it does not attract another δ+ H.':`Carbon does not attract the H strongly.`})),tip:'The H is δ+. It looks for a strongly negative atom: F, O, or N.',
+   work:()=>`The δ− atom in this molecule is ${X}.`,right:()=>`The δ+ H is attracted to the δ− ${X} of the other molecule.`,voice:'why_acc'},
+  alt?{kind:'pick',id:'comp',q:`The dashed line is a hydrogen bond. How strong is it, compared with the ${X}–H bond <b>inside</b> a molecule?`,opts:shuffle([{h:'much weaker',ok:true},{h:'the same',ok:false},{h:'much stronger',ok:false}]),tip:'Think of boiling water. The molecules come apart from each other, but each one stays whole.',work:()=>'Boiling water breaks hydrogen bonds. It does not break O–H bonds. So the hydrogen bonds are weaker.',right:()=>'A hydrogen bond is strong for an intermolecular force, but much weaker than a covalent bond.',voice:'why_inter'}
+  :{kind:'pick',id:'what',q:'What does the dashed line show?',opts:shuffle([{h:'an attraction between two molecules',ok:true},{h:'a covalent bond inside one molecule',ok:false},{h:'two shared electrons',ok:false}]),tip:'The line goes from one molecule to another molecule.',work:()=>'The two molecules stay separate. They only attract each other.',right:()=>'A hydrogen bond is an attraction between molecules. It is not a covalent bond.',voice:'why_inter'}];
+ T.story=`Two <b>${nm}</b> molecules, ${f}, are close together.`;T.sum=()=>`<b>Hydrogen bond:</b> an H on ${X} in one molecule is attracted to ${X} in another molecule.`;return T;
+}
+/* ----- Level 4: boiling points ----- */
+const VQ=[['fast','Which liquid has the <b>highest vapor pressure</b>? (Compare them at the same temperature.)',0,'A high vapor pressure means that molecules leave the liquid easily. Weak attractions let go first.','why_vp',n=>`${n} has the weakest attractions, so its molecules leave most easily.`],
+ ['heat','Which liquid needs the <b>most heat</b> to vaporize 1 mole?',2,'The heat pulls the molecules apart. Which ones hold on most strongly?','why_bp',n=>`${n} has the strongest attractions, so it needs the most heat.`],
+ ['visc','At room temperature, which liquid has the <b>highest viscosity</b> (slowest flow)?',2,'Molecules that hold on strongly flow slowly.','why_bp',n=>`${n} has the strongest attractions, so it flows most slowly.`]];
+function rankStop(S,qi,short){
+ const M=S.l.map(k=>L_[k]),show=shuffle([0,1,2]),T={t:'rank',M,show,ord:[],k:S.k},big=S.k==='m',v=VQ[qi===2&&!S.v?1:qi],d=M.map(m=>m.b).map(deg);
+ const lo=M[0].b,hi=M[2].b;
+ const why={kind:'pick',id:'why',q:'What decides which one boils first here?',opts:shuffle([{h:'Size. All three have the same types of forces between molecules.',ok:big},{h:'The type of force. The sizes are about the same.',ok:!big},{h:'The strength of the bonds inside each molecule.',ok:false,say:'Boiling does not break the bonds inside a molecule.'}]),
+  tip:'Compare the molar masses. Then find the forces: nonpolar, polar, or H on F, O, or N.',work:()=>S.w,right:()=>S.w,voice:big?'why_size':'why_grip'};
+ const board={kind:'board',id:'order',q:'Press the liquids in order: the <b>lowest boiling point first</b>.',btn:'Check the order',voice:'why_bp',
+  chk:()=>{if(T.ord.length<3)return {m:'Press all three liquids first.',soft:1};const w=T.ord.findIndex((x,i)=>x!==i);if(w<0)return null;
+   return {v:big?'why_size':'why_grip',m:T.ord[0]===2?`${cap(M[2].n)} has the strongest attractions, so it cannot boil first.`:`Compare ${M[T.ord[w]].n} and ${M[w].n} again. ${big?'The smaller one has weaker dispersion forces.':'Which one has the weaker type of force?'}`};},
+  solve:()=>{T.ord=[0,1,2];},done:()=>{T.sim=makeSim(M.map((m,i)=>({x0:22+i*150,x1:138+i*150,n:9,col:LCOL[i],mp:-999,bp:m.b})),lo-25);T.sim.sweep={to:hi+30,by:(hi-lo+55)/420,still:(lo+M[1].b)/2};T.sim.label=()=>deg(Math.round(T.sim.T));},
+  work:()=>S.w,right:()=>`The boiling points are ${d[0]}, ${d[1]}, and ${d[2]}.`};
+ const last={kind:'pick',id:'prop',q:v[1],opts:show.map(i=>({h:M[i].n,ok:i===v[2]})),tip:v[3],work:()=>`Weakest to strongest attractions: ${M.map(m=>m.n).join(', ')}.`,right:()=>v[5](cap(M[v[2]].n)),voice:v[4]};
+ T.steps=short?[board,last]:[why,board,last];T.story='Three liquids are heated. Which one boils first?';T.sum=()=>M.map((m,i)=>`<b>${cap(m.n)}</b> ${d[i]}`).join(', ')+'. '+S.w;return T;
+}
+/* ----- Level 5: heating curve and heat ----- */
+const CURVE=[[70,200],[125,158],[190,158],[270,88],[400,88],[450,46]];
+function heatStop(ty,m,typed){
+ const H=HEAT[ty],x=heatOf(m,H.H),ans=x.toPrecision(3),T={t:'heat',ty,m,ans,x},fus=H.H===HF,n=(+m/MW);
+ const curve={kind:'spot',id:'curve',q:`Press the part of the heating curve where this happens.${H.out?' (Cooling goes from right to left on the same curve.)':''}`,opts:SEGS.map((s,i)=>({seg:i,h:'ABCDE'[i],ok:i===H.seg,say:`In part ${'ABCDE'[i]}, ${s}.`})),
+  tip:'Melting, freezing, boiling, and condensation happen on the flat parts.',work:()=>`${fus?'Melting and freezing happen at 0 °C: the flat part B.':'Boiling and condensation happen at 100 °C: the flat part D.'}`,right:()=>`Part ${'ABCDE'[H.seg]} is flat at ${fus?'0':'100'} °C. The temperature stays the same while water ${fus?'and ice are':'and steam are'} both there.`,voice:'why_curve'};
+ const dh={kind:'pick',id:'dh',q:'Which number do you need?',opts:shuffle([{h:'6.02 kJ/mol (heat of fusion)',ok:fus},{h:'40.7 kJ/mol (heat of vaporization)',ok:!fus}]),tip:'Fusion is another word for melting. Vaporization means liquid to gas.',work:()=>`${fus?'Solid and liquid: heat of fusion.':'Liquid and gas: heat of vaporization.'}`,right:()=>`${fus?'Solid and liquid: use 6.02 kJ/mol.':'Liquid and gas: use 40.7 kJ/mol.'}`,voice:'why_dh'};
+ const dir={kind:'pick',id:'dir',q:'Does the water take in heat or give off heat?',opts:[{h:'takes in heat',ok:!H.out},{h:'gives off heat',ok:!!H.out}],tip:'Pulling molecules apart takes heat. When molecules come together, heat is given off.',work:()=>H.out?'Molecules come together, so heat is given off.':'Molecules are pulled apart, so heat is taken in.',right:()=>H.out?'The molecules come together, so heat is given off.':'The molecules are pulled apart, so heat is taken in.',voice:'why_dir'};
+ const work=()=>`${m} g ÷ 18.02 g/mol = ${n.toPrecision(4)} mol. ${n.toPrecision(4)} mol × ${H.H} kJ/mol = ${ans} kJ`,qq=H.out?`How much heat is given off when ${m} g ${fus?'of water freezes':'of steam condenses'}?`:`How much heat is needed to ${H.v} ${m} g?`;
+ const wr=[x*(fus?HV/HF:HF/HV),+m*H.H,+m*MW/H.H,n,x*10,x/10].map(v=>v>=1000?String(Math.round(v)):v.toPrecision(3));
+ const calc=typed?{kind:'type',id:'num',ans:x,unit:'kJ, 3 significant figures',q:qq}:{kind:'pick',id:'calc',q:qq,opts:choices(ans,wr,v=>v+' kJ')};
+ Object.assign(calc,{tip:'First grams to moles: divide by 18.02 g/mol. Then multiply by the kJ per mole.',work,right:()=>`${m} g ÷ 18.02 × ${H.H} = ${ans} kJ.`,voice:'why_moles'});
+ T.steps=typed?[curve,calc]:H.out?[curve,dir,dh,calc]:[curve,dh,calc];T.story=H.t(m);T.sum=()=>work()+'.';return T;
+}
+function pickRound(n){
+ const some=(a,k)=>shuffle(a).slice(0,k);
+ if(n===1){const K=shuffle(['sl','ls','lg','gl','sl','lg',rnd(['ls','gl'])]),S=some(SUBST.filter(s=>s[0]!=='water'),6).concat([SUBST[0]]);return shuffle(S.map((s,i)=>()=>stateStop(s,K[i][0],K[i][1])).concat(()=>stateStop(DRYICE,'s','g')));}
+ if(n===2)return shuffle(some(NONP,3).concat(some(POLR,2),some(HBND,3))).map(k=>()=>gripStop(k));
+ if(n===3){const ca=rnd(IONS.slice(0,3)),an=rnd(IONS.slice(3));return shuffle(some(['HCl','HBr','CH2O','CH3F'],3).map(k=>()=>turnStop(k)).concat([ca,an].map(i=>()=>turnStop('H2O',i)),some(Object.keys(PAIR),3).map((k,i)=>()=>hbStop(k,i===1))));}
+ if(n===4){const a=some(SETS.filter(s=>s.k==='m'),4).concat(some(SETS.filter(s=>s.k==='g'),4));return shuffle(a).map((s,i)=>()=>rankStop(s,i%3));}
+ if(n===5){const m=some(MASSES,8);return shuffle(['melt','melt','melt','boil','boil','boil','freeze','cond']).map((t,i)=>()=>heatStop(t,m[i]));}
+ const m=some(MASSES,2);
+ return shuffle([()=>heatStop(rnd(['melt','freeze']),m[0],true),()=>heatStop(rnd(['boil','cond']),m[1],true),()=>rankStop(rnd(SETS.filter(s=>s.k==='m')),0,true),()=>rankStop(rnd(SETS.filter(s=>s.k==='g')),ri(0,1),true),()=>gripStop(rnd(rnd([['CH3F','CH2O','CH3OCH3','CHCl3'],HBND,NONP])),true)]);
+}
+
+/* ---------- a round ---------- */
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
+function startLevel(n){
+ const L=LEVELS[n-1];G={L,trips:pickRound(n).map(f=>Object.assign(f(),{lv:n,si:0,ticket:true,done:false})),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
+ $('mapView').hidden=true;$('lvView').hidden=false;setScene(n);
+ $('lvH').textContent=`Level ${n}: ${L.name}`;$('notebook').innerHTML=NOTES[n];$('calcHost').innerHTML='';G.calc=null;
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Time '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawSide();drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);cancelAnimationFrame(anim);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);menuNews();});
+/* notebook or calculator next to the picture (Levels 5 and 6) */
+function drawSide(){
+ const has=G.L.n>=5,c=has&&G.side==='c';$('sideBtns').hidden=!has;$('notebook').hidden=c;$('calcHost').hidden=!c;
+ $('sbN').setAttribute('aria-pressed',String(!c));$('sbC').setAttribute('aria-pressed',String(c));
+ if(c&&!G.calc){G.calc=CALC.make({help:'Round your result to 3 significant figures.',use:G.L.n===6?s=>{const i=$('ansIn');if(i){i.value=s;i.focus({preventScroll:true});}}:null});$('calcHost').append(G.calc);}
+}
+$('sbN').addEventListener('click',()=>{G.side='n';drawSide();});$('sbC').addEventListener('click',()=>{G.side='c';drawSide();});
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Stop ${Math.min(G.i+1,n)} of ${n}.</span>`;
+}
+
+/* ---------- the picture (left) and the ranger station (right) ---------- */
+function spotBtns(list,at,ab){return list.map((o,i)=>{const p=at(o);return p?`<button type="button" class="spot${ab?' ab':''}" data-i="${i}" style="left:${(p.x/VW*100).toFixed(2)}%;top:${(p.y/VH*100).toFixed(2)}%;width:${(2*p.r/VW*100).toFixed(2)}%" aria-label="${ab?'Part '+o.h:`${o.h}`}"${o.bad?' disabled':''}>${ab?o.h:''}</button>`:'';}).join('');}
+function floorHTML(T){
+ const s=T.steps[T.si],live=!T.done,id=live?s.id:'',win=T.done&&T.ticket?' win':'';
+ if(T.t==='state'){const hide=id==='state',st=SNAME[stateAt(T.S,T.temp)];
+  return `<div class="floor${win}"><canvas id="simC" width="${CW}" height="${CH}" role="img" aria-label="${hide?'The picture is closed.':`Particles of ${T.S[0]} at ${deg(T.temp)}: ${st}.`}"></canvas>${hide?'<div class="off" aria-hidden="true"><b>The shutters open after your answer.</b></div>':''}</div>`;}
+ if(T.t==='grip'){const m=MOL[T.k],A=place(m,VW/2,VH/2,420,190,60);
+  return `<div class="floor pool${win}">${pic(molSVG(m,A),`One ${m.n} molecule, drawn flat. ${m.a.map((a,i)=>a[0]==='H'?'':a[0]+' is bonded to '+bondedTo(m,i).join(', ')+'. ').join('')}`)}${id==='findH'?spotBtns(s.opts,o=>o.atom==null?null:A[o.atom]):''}</div>`;}
+ if(T.t==='turn'){const m=TURN[T.k],seen=T.si>0||T.done,R=place(m,345,116,150,150,52,T.rot);let h='',lab;
+  if(T.ion){const a=T.ion;h=`<circle cx="125" cy="120" r="42" fill="url(#at${a[0]})" stroke="#1d1a16" stroke-width="2"/><text x="125" y="131" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="32" fill="#1d1a16">${a[0]}<tspan dy="-12" font-size="24">${a[1]}</tspan></text>`;lab=`On the left: a ${a[2]}.`;}
+  else {const A=place(m,125,116,150,150,52,T.flip);h=molSVG(m,A)+(seen?endTags(m,A,T.flip):'');lab=`On the left: ${MOL[T.k].n} with its ${T.side==='+'?'positive':'negative'} end to the right.`;}
+  h+=molSVG(m,R)+(seen?endTags(m,R,T.rot):'');
+  const j=T.steps[2]===s||T.done;if(j)h+='<path d="M204 116H268" stroke="#a33a0c" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>';
+  return `<div class="floor pool${win}">${pic(h,`${lab} On the right: ${MOL[T.k].n}, with its negative end ${['to the left','up','to the right','down'][T.rot]}.`)}</div>`;}
+ if(T.t==='hb'){const P=PAIR[T.k],w=T.k==='HF'?170:212,A=place(P.L,118,118,w,200,56),B=place(P.R,358,118,w,200,56),k=T.si;let h='';
+  if(T.done||k>1){const a=A[P.d],b=B[P.c];h+=`<path d="M${a.x+a.r+5} ${a.y}L${b.x-b.r-5} ${b.y}" stroke="#a33a0c" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/>`;}
+  h+=molSVG(P.L,A)+molSVG(P.R,B);if(T.done||k>0)h+=delta(A[P.d].x+2,A[P.d].y-A[P.d].r-17,'+');if(T.done||k>1)h+=delta(B[P.c].x-8,B[P.c].y+B[P.c].r+17,'−');
+  return `<div class="floor pool${win}">${pic(h,`Two ${MOL[T.k].n} molecules.${T.done||k>1?' A dashed line joins an H of the left molecule and the '+P.R.a[P.c][0]+' of the right molecule.':''}`)}${id==='don'?spotBtns(s.opts,o=>A[o.atom]):id==='acc'?spotBtns(s.opts,o=>B[o.atom]):''}</div>`;}
+ if(T.t==='rank'){
+  if(T.sim)return `<div class="floor${win}"><canvas id="simC" width="${CW}" height="${CH}" role="img" aria-label="The temperature goes up. ${T.M.map(m=>cap(m.n)).join(' leaves first, then ').replace(/ leaves first, then (?=[^,]*$)/,', then ').replace(/^([^,]*),/,'$1 boils first,')}."></canvas></div>`;
+  return `<div class="trio">${T.show.map(i=>{const m=T.M[i],p=T.ord.indexOf(i),inn=`${SPRING}<span class="pos">${p<0?(id==='order'?'<span aria-hidden="true">?</span><span class="sr">No place yet: </span>':'&nbsp;'):`<span class="sr">Place </span>${p+1}<span class="sr">: </span>`}</span><b>${F(m.f)}</b><span>${m.n}</span><span>${m.m} g/mol</span><span>${m.p}</span>`;
+   return id==='order'?`<button type="button" class="liq${p>=0?' on':''}" data-m="${i}">${inn}</button>`:`<div class="liq">${inn}</div>`;}).join('')}</div>`;}
+ const d='M'+CURVE.map(p=>p.join(' ')).join('L'),sg=HEAT[T.ty].seg,hi=T.si>0||T.done,tx=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#1d1a16">${t}</text>`;
+ return `<div class="floor paper${win}">${pic(`<defs><linearGradient id="hc" x2="1"><stop stop-color="#cfe3f5"/><stop offset=".14" stop-color="#dcedf8"/><stop offset=".36" stop-color="#bfeae8"/><stop offset=".55" stop-color="#c9efe9"/><stop offset=".86" stop-color="#fbe9cf"/><stop offset="1" stop-color="#fbdcb4"/></linearGradient></defs><rect x="60" y="20" width="406" height="186" fill="url(#hc)"/><path d="${d}H466V206H70Z" fill="#c98a4a"/><path d="M70 206V206L125 176H200L276 108H408L450 72H466V206Z" fill="#a9682f"/><path d="M60 18V206H466" fill="none" stroke="#33200c" stroke-width="4"/><path d="M60 158H190M60 88H400" stroke="#4a5f60" stroke-width="1.5" stroke-dasharray="4 5"/>${tx(54,163,'0 °C','end')}${tx(56,93,'100 °C','end')}${tx(264,225,'Heat added →')}${tx(66,16,'Temperature of water','start')}<path d="${d}" fill="none" stroke="#33200c" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f6dca6" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>${hi?`<path d="M${CURVE[sg].join(' ')}L${CURVE[sg+1].join(' ')}" stroke="#b4350a" stroke-width="10" stroke-linecap="round"/>${tx((CURVE[sg][0]+CURVE[sg+1][0])/2,CURVE[sg][1]-14,({freeze:'water freezes',cond:'steam condenses'}[T.ty]||SEGS[sg]))}`:''}`,`Heating curve of water. A: ice warms up to 0 °C. B: flat at 0 °C. C: water warms up to 100 °C. D: flat at 100 °C. E: steam warms up.${hi?' Part '+'ABCDE'[sg]+' is marked.':''}`)}${id==='curve'?spotBtns(s.opts,o=>({x:(CURVE[o.seg][0]+CURVE[o.seg+1][0])/2,y:(CURVE[o.seg][1]+CURVE[o.seg+1][1])/2,r:19}),true):''}</div>`;
+}
+const HAT='Ranger station';
+function boothHTML(T){
+ const s=T.steps[T.si],live=!T.done&&s.kind==='board';let h='';
+ if(T.t==='state'){const S=T.S,dry=S[2]===S[3],a=S[2]-60,b=S[3]+60,pc=x=>((x-a)/(b-a)*100).toFixed(1);
+  h=`<p class="read">Temperature: <b id="tOut">${deg(T.temp)}</b></p>`+(live?`<label class="sr" for="tIn">Temperature in degrees Celsius</label><input type="range" id="tIn" min="${a}" max="${b}" step="1" value="${T.temp}" aria-valuetext="${deg(T.temp)}">`:'')+
+   (dry?`<p><b>${deg(S[2])}:</b> solid below, gas above (at 1 atm)</p>`:`<div class="scale" aria-hidden="true" style="margin:0 8px">${live?'':`<u><em style="left:${pc(T.temp)}%"></em></u>`}<i style="left:${pc(S[2])}%"></i><i style="left:${pc(S[3])}%"></i><span style="left:${pc(S[2])}%">melts</span><span style="left:${pc(S[3])}%">boils</span></div><p>Melting point: <b>${deg(S[2])}</b><br>Boiling point: <b>${deg(S[3])}</b></p>`);}
+ else if(T.t==='grip'){h=`<div class="card"><b>${F(T.k)}</b><span>${MOL[T.k].n}</span></div>`;const si=T.steps.findIndex(x=>x.id==='grips');
+  if(live)h+=KCODE.map((k,i)=>`<button type="button" class="grip" data-g="${i}" aria-pressed="${T.on[i]}"><span class="bx" aria-hidden="true">${T.on[i]?'✓':''}</span>${k}</button>`).join('');
+  else {if(T.si>0||T.done)if(T.steps.length>1)h+=`<p>The molecule is <b>${MOL[T.k].p?'polar':'nonpolar'}</b>.</p>`;if(T.done)h+=KCODE.map((k,i)=>`<p>${T.on[i]?'✓':'✗'} ${k}${T.on[i]?'':': no'}</p>`).join('');if(T.steps.length===1||T.si<si||T.done){}}}
+ else if(T.t==='turn')h=live?'<button type="button" class="btn" id="trn">↻ Turn the molecule</button><p>Opposite charges attract. Same charges push apart.</p>':`<div class="card"><b>${F(T.k)}</b><span>${MOL[T.k].n}</span></div>${T.ion?`<p>and the ${T.ion[2]}, ${T.ion[0]}<sup>${T.ion[1]}</sup></p>`:''}`;
+ else if(T.t==='hb')h=`<div class="card"><b>${F(T.k)}</b><span>${MOL[T.k].n}</span></div><p>Solid lines: bonds inside a molecule.</p>${T.done||T.si>1?'<p>Dashed line: the hydrogen bond.</p>':''}`;
+ else if(T.t==='rank'){h=T.sim?T.M.map((m,i)=>`<p><span class="liq" style="all:unset"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${LCOL[i]};border:2px solid #fff;vertical-align:-3px"></span></span> <b>${cap(m.n)}</b> boils at ${deg(m.b)}</p>`).join('')+($('rm').checked?'':'<button type="button" class="btn" id="again4">Heat them again</button>')
+   :live?`<p>First: <b>${T.ord[0]!=null?T.M[T.ord[0]].n:'?'}</b><br>Second: <b>${T.ord[1]!=null?T.M[T.ord[1]].n:'?'}</b><br>Third: <b>${T.ord[2]!=null?T.M[T.ord[2]].n:'?'}</b></p>`:'<p>Boiling pulls molecules away <b>from each other</b>. The molecules stay whole.</p>';}
+ else h=`<div class="card"><b>${T.m} g</b><span>water, 18.02 g/mol</span></div>${T.done||T.lv===6||T.si>0?'<p>Heat of fusion: 6.02 kJ/mol<br>Heat of vaporization: 40.7 kJ/mol</p>':'<p>The curve shows ice that is heated until it is steam.</p>'}`;
+ if(live)h+=`<button type="button" class="btn go" id="chk">${s.btn}</button>${T.t==='rank'?'<button type="button" class="btn" id="clr">Start again</button>':''}${T.bmiss>=2?'<button type="button" class="btn" id="showB">Show me</button>':''}`;
+ return `<div class="booth"><div class="bh">${HAT}</div>${h}</div>`;
+}
+
+/* ---------- show a stop ---------- */
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ let h=`<p class="trip"><b>Stop ${G.i+1} of ${n}.</b> ${T.story}</p><div class="bench" id="bench">${floorHTML(T)}${boothHTML(T)}</div>`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>plain(o.h).length>24)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else if(s.kind==='spot'){const i=s.opts.findIndex(o=>o.atom==null&&o.seg==null);if(i>=0)h+=`<div class="opts"><button type="button" class="btn" data-i="${i}"${s.opts[i].bad?' disabled':''}>${s.opts[i].h}</button></div>`;}
+  else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
+ } else h+=`<div class="sumup"><p>${T.sum()}</p></div><div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next stop →':'See my stars'}</button></div>`;
+ h+='<div class="fb" id="fb"></div>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ wireBench(T);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=$('stage').querySelector('.opts .btn:not([disabled]),.spot:not([disabled]),#ansIn,#nextBtn,#tIn,.grip,#trn,button.liq');if(f)focusCalm(f);}
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+}
+function wireBench(T){
+ const B=$('bench');if(T.sim)runSim(T.sim);else cancelAnimationFrame(anim);
+ B.querySelectorAll('.spot').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('again4'))$('again4').addEventListener('click',()=>{T.steps.find(x=>x.id==='order').done();runSim(T.sim);});
+ if($('tIn'))$('tIn').addEventListener('input',e=>{T.temp=+e.target.value;T.sim.T=T.temp;$('tOut').textContent=deg(T.temp);e.target.setAttribute('aria-valuetext',deg(T.temp));$('simC').setAttribute('aria-label',`Particles of ${T.S[0]} at ${deg(T.temp)}: ${SNAME[stateAt(T.S,T.temp)]}.`);if($('rm').checked)runSim(T.sim);});
+ B.querySelectorAll('.grip').forEach(b=>b.addEventListener('click',()=>{T.on[+b.dataset.g]=!T.on[+b.dataset.g];clack();redraw(T,`.grip[data-g="${b.dataset.g}"]`);}));
+ if($('trn'))$('trn').addEventListener('click',()=>{T.rot=(T.rot+1)%4;clack();redraw(T,'#trn');announceTurn(T);});
+ B.querySelectorAll('button.liq').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.m,p=T.ord.indexOf(i);if(p>=0)T.ord.splice(p,1);else T.ord.push(i);clack();redraw(T,`button.liq[data-m="${i}"]`);}));
+ if($('clr'))$('clr').addEventListener('click',()=>{T.ord=[];redraw(T,'#clr');});
+ if($('chk'))$('chk').addEventListener('click',()=>checkRooms(T));
+ if($('showB'))$('showB').addEventListener('click',()=>{const s=T.steps[T.si];s.solve();T.ticket=false;G.streak=0;if(s.done)s.done();stepDone(T,s,false);say('think','together');});
+}
+function announceTurn(T){announce(`The negative end now points ${['left','up','right','down'][T.rot]}.`);}
+function redraw(T,sel){$('bench').innerHTML=floorHTML(T)+boothHTML(T);wireBench(T);const f=$('bench').querySelector(sel);if(f)f.focus({preventScroll:true});}
+function announce(t){const L=$('live');L.textContent='';setTimeout(()=>{L.innerHTML=t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<br>/g,' ');},60);}
+function fb(t,cls){const f=$('fb');if(!f)return;announce(t);f.className='fb'+(cls?' '+cls:'');f.innerHTML=t;if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+
+/* ---------- answers ---------- */
+function checkRooms(T){
+ const s=T.steps[T.si],r=s.chk();if(T.done)return;
+ if(!r){if(s.done)s.done();stepDone(T,s,true);return;}
+ if(r.soft){fb(r.m,'');return;}   /* not finished: no star is lost */
+ T.bmiss=(T.bmiss||0)+1;T.ticket=false;G.streak=0;buzz();
+ say('think','wrong',r.v||s.voice);
+ $('bench').innerHTML=floorHTML(T)+boothHTML(T);wireBench(T);fb(`<b>Not yet.</b> ${r.m}${T.bmiss>=2?`<br><b>Work it out:</b> ${s.work()} Or press “Show me.”`:''}`,'bad');$('chk').focus({preventScroll:true});
+}
+function stepDone(T,s,okay){
+ T.si++;const msg=(okay?'<b>Right.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.fbm=[msg,okay?'good':''];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ T.scored=true;T.done=true;T.si--;
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Gold star!</b> ${s.right()}`:msg,okay?'good':''];
+ showOrder('first');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
+ T.fbm=[`<b>${head}</b> ${s.tip}${s.miss>=2?`<br><b>Work it out:</b> ${s.work()}`:''}`,'bad'];say('think','wrong',s.voice);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,o.say||`“${cap(o.h)}” is not right.`);showOrder('first');
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;
+ const t=String(v).replace(/,/g,'').replace(/\s*kj\s*$/i,'').trim(),x=/^(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN;
+ if(!isFinite(x)){fb('Type a number, like 16.7.','');return;}
+ if(+x.toPrecision(3)===+s.ans.toPrecision(3)||Math.abs(x-s.ans)/s.ans<0.006){stepDone(T,s,true);return;}
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();s.right=()=>`<b>Here is the answer.</b> ${s.work()}.`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${x} kJ is not right.`);showOrder('first');
+}
+
+/* ---------- next stop / end of round ---------- */
+function next(){
+ skipPraise();
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+/* the geyser is as high as the number of stars */
+function endPic(v,n){
+ const h=14+v/n*104;let s='<defs><linearGradient id="ep" x2="0" y2="1"><stop stop-color="#1b2a5c"/><stop offset="1" stop-color="#f3a878"/></linearGradient></defs><rect width="640" height="210" fill="url(#ep)"/><path d="M0 150L80 84L150 140L250 60L350 142L450 78L540 140L600 100L640 128V210H0Z" fill="#584a78"/><path d="M250 60L222 84L238 82L251 95L266 80L282 87ZM450 78L428 98L441 96L451 106L464 94L476 99Z" fill="#fff" opacity=".85"/>';
+ [12,44,78,566,600,628].forEach((x,i)=>{s+=pine(x,168,52+i*13%22,'#1d3a3a');});
+ s+='<path d="M0 166Q320 148 640 166V210H0Z" fill="#4d6a4a"/>'+prism(150,190,62,10)+prism(500,190,56,9)+geyser(320,176,h,24);
+ for(let i=0;i<n;i++){const L=Math.ceil(n/2),left=i<L,k=left?i:i-L;s+=`<path transform="translate(${left?24+k*52:640-(n-L)*52-10+k*52} ${18+(k%2)*14}) scale(1.2)" d="${STAR}" fill="${i<v?'#ffd83d':'#ffffff30'}" stroke="${i<v?'#5c4206':'#ffffffb0'}" stroke-width="2" ${i<v?'':'stroke-dasharray="3 3"'}/>`;}
+ return `<svg class="endpic" viewBox="0 0 640 210" role="img" aria-label="A geyser in the evening and ${v} of ${n} gold stars">${s}</svg>`;
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Level ${L.n} finished</h2><p style="font-size:20px">You earned <b>${v} of ${L.trips}</b> gold stars.</p>${endPic(v,L.trips)}`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Level ${L.n} passed!</p><p>${left.length?`Still to pass before Level 6 opens: Level${left.length>1?'s':''} ${left.join(', ')}.`:'You passed Levels 1 to 5: <b>Level 6 is open!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Not passed yet: you need ${L.pass} of ${L.trips}. Play again; the stops change every time.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Time: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Geyser Challenge passed!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'A perfect result!':'For gold: all 5 stars.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">You need ${EC_MIN} of ${L.trips} stars to pass and win a bronze medal. Play again; the stops change every time.</p>`;say('','ecmiss',promo);}
+ }
+ const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Go to Level ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Play Level ${L.n} again</button><button type="button" class="btn" id="mapBtn">Back to the menu</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();focusCalm($('doneH'));
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);if(G&&G.trips[G.i].sim)runSim(G.trips[G.i].sim);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
+
+})();
+</script>
+</body>
+</html>
