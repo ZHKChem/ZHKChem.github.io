@@ -351,6 +351,12 @@ body{background:linear-gradient(#ffffff14,transparent 45%),
 .done .row{justify-content:center;margin-top:14px!important}
 .done .passmark,.done .nyetmark{font-size:19px}
 @media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod .items{min-height:64px}.brow{grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}.bline{grid-template-columns:minmax(30px,1fr) 60px 94px;gap:5px}.brow .lt{font-size:13px;padding:0 5px}.ticket .eqn{font-size:18px}}
+/* ONE LINE 12/21/2026 (same as Partner Swap): the recipe equation stays on one line, so students can compare the left and right sides.
+   fitLines() makes the text smaller when it is too wide (never below 12 px); the line scrolls inside its own box if it still cannot fit.
+   On very narrow screens (360 px or less, the WCAG reflow width) it may wrap, so the page never scrolls sideways. */
+.eqn{flex-wrap:nowrap;white-space:nowrap;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.ticket .eqn .fd{width:1.5em;height:1.5em;vertical-align:-.4em}.ticket .eqn .k{font-size:.8em}
+@media (max-width:360px){.eqn{flex-wrap:wrap;white-space:normal;overflow-x:visible}}
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
 </head>
 <body>
@@ -908,7 +914,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='AFJVAgJWUw4JBFZXAAIMAVYEUFdUUFAK',k='4e4613e8905fe153';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VQUFUlZTAA8GUlsHVgIOUANTAAcAVQML',k='a2dfe6696f86317b';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1175,7 +1181,20 @@ function showOrder(focus){
  if($('nextBtn'))$('nextBtn').addEventListener('click',next);
  if(focus){const f=focus==='first'?$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn'):$(focus);if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
  if(!T.greeted){T.greeted=true;if(G.i===0){if(G.L.n===3||G.L.n===4)say('','lv'+G.L.n,'jar_look');else say('','open','lv'+G.L.n);}else say('','trip');}
+ fitLines();
 }
+/* ONE LINE 12/21/2026: shrink the recipe line until it fits its box (never below 12 px; 360 px screens or less wrap instead) */
+function fitLines(){
+ const narrow=innerWidth<=360;
+ document.querySelectorAll('#stage .eqn').forEach(el=>{
+  el.style.fontSize='';const w=el.clientWidth;if(!w||narrow)return;
+  const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,12);let f=base;
+  for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}
+ });
+}
+let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
+window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('stage'));
 /* the feedback box is drawn again after every answer, so a screen reader may miss it; this area always stays on the page and is read aloud */
 let liveT=null;
 function announce(x){clearTimeout(liveT);$('live').textContent='';liveT=setTimeout(()=>{$('live').textContent=x;},80);}
