@@ -107,6 +107,7 @@ details.how ul{margin:4px 0 10px;padding-left:22px}
 .tag.keep{background:#d9f0dc;border-color:var(--green);color:var(--green)}
 .tag.drop{background:#f1e4e4;border-color:var(--wrong);color:var(--wrong)}
 .tag.anim{animation:tagdrop .35s ease-out}
+.tag::after{content:attr(data-tag)} /* the word is drawn by CSS, so it does not become part of the button's visible text (WCAG 2.5.3); the aria-label says it */
 @keyframes tagdrop{0%{transform:translate(-50%,-18px) rotate(-14deg);opacity:0}100%{transform:translateX(-50%) rotate(-4deg);opacity:1}}
 .hint{outline:3px dashed #000!important;outline-offset:4px}
 .ask{position:absolute;z-index:5;max-width:260px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font:600 15px/1.35 "Segoe UI",Arial,sans-serif;
@@ -876,7 +877,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='BlAJUgZcCAIEDQVQUgBRVQFTCQUBVQkA',k='be90cd1028734bbc';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AAVRBl0ADwQGBVZWUlUDUgcGUVFaCQ4G',k='d0ad886600d5470d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1109,7 +1110,7 @@ function lens(b){
  const z=window.FIT?FIT.px($('file')):1;L.style.left=((r.left-f.left+r.width/2)/z-48)+'px';L.style.top=((r.top-f.top+r.height/2)/z-48)+'px';L.classList.add('show');
 }
 function setTag(b,txt,cls){let t=b.querySelector('.tag');if(!t){t=el('span');t.setAttribute('aria-hidden','true');b.append(t);}
- t.className='tag anim'+(cls?' '+cls:'');t.textContent=txt;}
+ t.className='tag anim'+(cls?' '+cls:'');t.textContent='';t.dataset.tag=txt;}
 /* "tap the last digit you keep" */
 function tapKeep(row,btns,keepK,why,onOk){
  btns.forEach((b,k)=>b.addEventListener('click',()=>{
