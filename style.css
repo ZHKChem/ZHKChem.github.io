@@ -215,4 +215,22 @@ footer p{margin:0}
  .list .twelve .facts{font-size:clamp(13px,1.5vh,15.5px);line-height:1.25}
  .list .twelve p:not(.facts){grid-column:1/-1;font-size:clamp(13.5px,1.65vh,17px);line-height:1.3;margin-top:clamp(2px,.7vh,9px)}
 }
+/* thirteen to eighteen games: the name is the link and the whole card can be pressed; six columns on a computer */
+.many li{position:relative}
+.many h2 a{font-weight:400}
+.many h2 a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.many li:hover{border-color:var(--teal)}
+.many h2 a:focus-visible{outline:0}.many h2 a:focus-visible::after{outline:3px solid #b45f06;outline-offset:2px}
+@media (min-width:1100px) and (min-height:600px){
+ .list:has(.many) .in{max-width:1720px}
+ .list .many{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.2vh,16px) clamp(8px,.8vw,16px);margin-top:clamp(3px,1vh,14px)}
+ .list .many li,.list .many li:nth-child(n){grid-column:span 1;grid-template:auto auto 1fr/auto minmax(0,1fr);padding:clamp(5px,1.1vh,18px) clamp(9px,.8vw,18px);gap:0 clamp(7px,.6vw,12px)}
+ .list .many img{grid-row:1;align-self:center;width:clamp(36px,6.4vh,76px);height:clamp(36px,6.4vh,76px)}
+ .list .many h2{align-self:center;font-size:clamp(16px,2.2vh,24px)}
+ .list .many .play{white-space:normal}
+ .list .many .facts{grid-column:1/-1;grid-row:2;margin-top:clamp(3px,.6vh,10px)}
+ .list .many p:not(.facts){grid-row:3}
+ .list .many li p:last-child{align-self:start}
+}
+@media (min-width:1100px) and (min-height:600px) and (max-height:760px){.list:has(.many) .part>h1{font-size:24px}.list:has(.many) footer .in{font-size:12px}}
 @media (max-width:999px),(max-height:599px){.list .games li{box-shadow:none}}   /* plain list on phones */
