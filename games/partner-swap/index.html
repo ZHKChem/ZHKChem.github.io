@@ -417,6 +417,8 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 .coefq{display:flex;flex-wrap:nowrap;gap:0 .3em;align-items:center;max-width:100%}
 .coefq input{font-size:1em;width:max(32px,2.5em);height:max(32px,2.3em);margin-right:.2em;flex:none}
 .opts.eqo .btn{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+/* 360 px screens or less (the WCAG reflow width): equations may wrap, so the page never scrolls sideways */
+@media (max-width:360px){.eq,.oneline,.opts.eqo .btn{white-space:normal;overflow-x:visible}.ions.oneline,.coefq{flex-wrap:wrap}}
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
 </head>
 <body>
@@ -909,7 +911,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='X18CVQNVUgdaUQRXAltXBgELVANRAAUF',k='99c1affdbc5f3b25';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='B19SUlsAUgUOVAFVUApRA1kLBAQJVQUH',k='a93693ff6f0da340';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1183,8 +1185,9 @@ function showOrder(focus){
 }
 /* ONE LINE 12/21/2026: shrink a reaction line until it fits its box (never below 12 px; on a phone the line scrolls sideways instead) */
 function fitLines(){
+ const narrow=innerWidth<=360;
  document.querySelectorAll('#stage .eq, #stage .oneline, #stage .opts.eqo .btn').forEach(el=>{
-  el.style.fontSize='';const w=el.clientWidth;if(!w)return;
+  el.style.fontSize='';const w=el.clientWidth;if(!w||narrow){if(narrow&&el.classList.contains('eq')){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');}return;}
   const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,el.classList.contains('ions')?11:12);let f=base;
   for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}
   /* a banner that still scrolls (phones) can be scrolled with the keyboard too */
