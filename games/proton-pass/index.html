@@ -996,7 +996,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
-const SALT=(function(){const s='AFsGUVJUAV1ZAQVQAAIGWwZUBFBQVAAF',k='bc45f1bd8cd13018';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='B10HXARXU11TBgRSVVFUBQFSBV0GV1IF',k='ee58020d2de3fccf';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1031,15 +1031,15 @@ function ballG(x,y,r){return `<g transform="translate(${x} ${y}) scale(${r/28})"
 const BALL='<svg viewBox="-29 -29 58 58" aria-hidden="true">'+ballG(0,0,28)+'</svg>';
 const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
 /* a player; the formula is written on the shirt. c = shirt color, i = which face */
-/* the team: ten different players. s skin, d darker skin, h hair (or cloth) color, k hair style, w body width */
+/* the team: four simple players, two men and two women (order man, woman, woman, man so pairs mix).
+   s skin, d darker skin, h hair color, k hair style (short = man, pony = woman), w body width */
 const TEAM=[
- {s:'#f2c59b',d:'#d69b6d',h:'#5a3418',k:'short',band:1,w:1},{s:'#5b3722',d:'#42260f',h:'#17100d',k:'afro',band:1,w:.94,lt:1},
- {s:'#dda26f',d:'#b97c4b',h:'#2a1a12',k:'pony',w:.92},{s:'#c68a5a',d:'#a16a3e',h:'#26354f',k:'hijab',w:.96},
- {s:'#8a5632',d:'#6a3f22',h:'#1b1210',k:'locs',band:1,glass:1,w:1.04,lt:1},{s:'#fbd9bd',d:'#e0ac88',h:'#a8461a',k:'bald',beard:1,w:1.13},
- {s:'#a96a3f',d:'#84502c',h:'#1d1310',k:'bun',chair:1,w:.95},{s:'#f0c8a4',d:'#d0996f',h:'#a9adb5',k:'short',glass:1,leg:1,w:1.02},
- {s:'#ecbf92',d:'#cc9562',h:'#14110f',k:'long',w:.92},{s:'#b47a4c',d:'#8f5b32',h:'#15100e',k:'turban',beard:1,w:1.08}];
+ {s:'#f2c59b',d:'#d69b6d',h:'#5a3418',k:'short',w:1.04},
+ {s:'#b47a4c',d:'#8f5b32',h:'#1b1210',k:'pony',w:.92},
+ {s:'#f2c59b',d:'#d69b6d',h:'#3a2414',k:'pony',w:.92},
+ {s:'#b47a4c',d:'#8f5b32',h:'#1b1210',k:'short',w:1.04}];
 function playerSVG(c,n,pose){
- const P=TEAM[n%10],{s,d,h,k}=P,hj=k==='hijab',arm=hj?h:s,A={idle:['M62 88Q40 112 50 140','M138 88Q160 112 150 140',50,140,150,140],throw:['M62 88Q38 104 46 130','M138 88Q160 86 184 70',46,130,184,70],catch:['M62 88Q36 78 36 46','M138 88Q160 92 178 76',36,46,178,76]}[pose];
+ const P=TEAM[n%TEAM.length],{s,d,h,k}=P,hj=k==='hijab',arm=hj?h:s,A={idle:['M62 88Q40 112 50 140','M138 88Q160 112 150 140',50,140,150,140],throw:['M62 88Q38 104 46 130','M138 88Q160 86 184 70',46,130,184,70],catch:['M62 88Q36 78 36 46','M138 88Q160 92 178 76',36,46,178,76]}[pose];
  const back={afro:`<path d="M100 1Q122 -1 131 12Q142 22 138 38Q139 54 126 62H76Q61 54 63 38Q58 22 70 12Q79 -1 100 1Z" fill="${h}"/>`,pony:`<path d="M86 12Q50 10 50 46Q50 70 60 80Q72 58 84 36Z" fill="${h}"/><path d="M69 20L78 32" stroke="${c}" stroke-width="5"/>`,locs:`<path d="M78 22Q68 46 70 78M86 18Q78 50 80 80M122 22Q133 46 130 78M116 20Q122 50 121 80" stroke="${h}" stroke-width="8" stroke-linecap="round" fill="none"/>`,bun:`<circle cx="82" cy="13" r="12" fill="${h}"/>`,long:`<path d="M71 30Q70 4 100 4Q133 4 131 34L134 84Q118 90 112 70H88Q82 92 66 84Z" fill="${h}"/>`}[k]||'';
  const cap=`<path d="M74 36Q68 4 100 4Q133 4 128 31Q116 14 101 15Q84 18 79 38Z" fill="${h}"/>`;
  const front={short:`<path d="M74 34Q68 4 100 5Q132 4 127 30Q112 24 108 16Q98 26 80 26Z" fill="${h}"/>`,afro:`<path d="M75 32Q78 12 101 12Q124 12 127 31Q101 16 75 32Z" fill="${h}"/>`,pony:cap,locs:cap,bun:cap,long:cap,turban:`<path d="M72 33Q64 2 100 1Q136 2 130 31Q102 16 72 33Z" fill="#fff" stroke="${c}" stroke-width="2.500"/><path d="M76 21Q96 6 122 7M84 9Q108 10 129 24" stroke="${c}" stroke-width="2.500" fill="none"/>`}[k]||'';
@@ -1088,7 +1088,7 @@ function levelArt(n,locked){
  const MP=(x,y,s,c,i,p)=>`<g transform="translate(${x} ${y}) scale(${s})">${playerSVG(c,i,p).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
  let a='';
  if(locked)a='<path d="M28 42V29a16 16 0 0 1 32 0V42" fill="none" stroke="#4b5666" stroke-width="7"/><rect x="18" y="40" width="52" height="38" rx="7" fill="#f0a35e" stroke="#5c2203" stroke-width="3"/><circle cx="44" cy="56" r="5" fill="#3b1a08"/><path d="M44 57V68" stroke="#3b1a08" stroke-width="5" stroke-linecap="round"/>';
- else if(n===1)a=MP(-9,30,.23,'#9c3a08',8,'throw')+'<g transform="translate(97 30) scale(-1 1)">'+MP(0,0,.23,'#1b4fa0',4,'catch')+'</g><path d="M34 40Q44 14 56 38" fill="none" stroke="#5c2203" stroke-width="2.500" stroke-dasharray="4 4"/>'+ballG(44,18,13);
+ else if(n===1)a=MP(-9,30,.23,'#9c3a08',8,'throw')+'<g transform="translate(97 30) scale(-1 1)">'+MP(0,0,.23,'#1b4fa0',1,'catch')+'</g><path d="M34 40Q44 14 56 38" fill="none" stroke="#5c2203" stroke-width="2.500" stroke-dasharray="4 4"/>'+ballG(44,18,13);
  else if(n===2)a=T(24,98,'strong',12)+T(67,98,'weak',12)+[0,1,2,3].map(i=>MP(i%2*19-2,16+(i>>1)*34,.135,'#1d6b32',[9,2,1,5][i],'catch')+MP(i%2*19+41,16+(i>>1)*34,.135,i?'#9c3a08':'#1d6b32',[3,0,4,8][i],i?'idle':'catch')+(i?ballG(i%2*19+54.5,30+(i>>1)*34,5):'')).join('')+'<path d="M44 18V84" stroke="#12355b" stroke-width="2" stroke-dasharray="4 4"/>';
  else if(n===3)a='<rect x="12" y="4" width="64" height="42" rx="5" fill="#fff" stroke="#17468e" stroke-width="3.500"/>'+T(44,31,'OH⁻',20,'#17468e')+ballG(44,66,16)+'<path d="M22 52L31 85H57L66 52M33 54L52 84M55 54L36 84" stroke="#5c6b7e" stroke-width="2" fill="none"/><path d="M18 51H70" stroke="#e0560c" stroke-width="5.500" stroke-linecap="round"/>';
  else if(n===4)a='<rect x="3" y="8" width="82" height="40" rx="6" fill="#0a1526" stroke="#a63d08" stroke-width="3"/>'+T(44,36,'pH 4.2',21,'#ffd39a')+PHC.map((c,i)=>`<rect x="${2+i*6}" y="62" width="6" height="18" fill="${c}"/>`).join('')+'<rect x="2" y="62" width="84" height="18" fill="none" stroke="#0a1526" stroke-width="2"/><path d="M20 51H34L27 61Z" fill="#a63d08"/>';
