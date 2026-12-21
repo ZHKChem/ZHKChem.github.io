@@ -227,6 +227,8 @@ body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr))}
  .hero .bubble{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;gap:8px}
  .cnt{grid-template-columns:minmax(0,1fr) 110px;padding:22px 8px 0}.card{grid-column:1/-1;margin-bottom:0;align-self:stretch}.cnt.two{grid-template-columns:minmax(0,1fr) 92px}.cnt.two .pits{gap:4px}.cust svg{width:86px;height:96px}.pits{gap:4px}.pitb p{font-size:14px;padding:1px 6px}
  .endrow{flex-direction:column}.endrow .btn{order:2}#stage{padding:10px}}
+/* PLAY TEST 12/20/2026: bigger Start again link when the game is made smaller */
+#again1{min-height:40px;padding:6px 4px}
 </style>
 </head>
 <body>
@@ -390,6 +392,29 @@ window.MEDAL=(function(){
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). \u00a9 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
 <script id="calcScript">/*CALC-JS*/
 
 var CALC = (function () {
@@ -680,7 +705,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='UFNQB1QGBAkBWgoABV8DDVdRAFJVBgIO',k='fc2b6c49288bdfb4';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AlIGVAAGBQMBAQNRVQlYAQVQVgEBBgME',k='4bd1bc532c134098';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -841,7 +866,8 @@ function makeL1(kind){
   react:()=>s()>c?'Too strong!':s()<c?'Too weak!':T.vals.v<V?'It tastes right, but I need more!':'It tastes right, but that is too much!',
   diag:()=>`${cap(cp(T.vals.n,T.vals.v))} is ${per(s())}. The customer wants ${s()===c?`<b>${V} L</b> in all`:pl(c,'scoop')+' in each liter'}. ${s()>c?'Add water, or press “Start again.”':s()<c?'Add powder, or press “Start again.”':T.vals.v<V?'Add powder <b>and</b> water.':'Press “Start again.”'}`,
   taste:()=>T.vals.v?`Now: <b>${per(s())}</b>. Wanted: <b>${c}</b>.`:'No water yet.',
-  work:()=>kind==='make'?`${c} × ${V} L = ${n} scoops`:kind==='water'?`${n0} scoops ÷ ${c} scoops in each liter = ${V} L. Fill to the ${V} L line`:`${c} × ${v0} L = ${n} scoops. Add ${n-n0} more`,
+  /* when the student changed the other part too (or went too far), the numbers only work from the start */
+  work:()=>kind==='make'?`${c} × ${V} L = ${n} scoops`:((kind==='water'?T.vals.n!==n0||T.vals.v>V:T.vals.v!==v0||T.vals.n>n)?'Press “Start again” first. Then: ':'')+(kind==='water'?`${n0} scoops ÷ ${c} scoops in each liter = ${V} L. Fill to the ${V} L line`:`${c} × ${v0} L = ${n} scoops. Add ${T.vals.v===v0&&T.vals.n<n?n-T.vals.n:n-n0} more`),
   right:()=>`${cap(cp(T.vals.n,T.vals.v))} is ${per(c)}.`,voice:'why_conc'}];
  T.sum=kind==='water'?`You can fix a strong drink with water. The number of scoops does not change. The drink only gets weaker.`:kind==='make'?`scoops = scoops in each liter × liters: ${c} × ${V} = ${n}.`:`More powder in the same ${v0} L makes a stronger drink.`;
  return T;
