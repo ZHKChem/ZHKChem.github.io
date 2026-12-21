@@ -1002,7 +1002,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
-const SALT=(function(){const s='U1xXVQVUVwEAAVNTB1EBUVVTVVQHVFZZ',k='1de11148ac224c62';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VV0KAVUGUFwCU1gACwcCAFNSCABXBlEE',k='7e8eac3ec19a855c';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1397,10 +1397,17 @@ function showRound(focus){
 function fitLines(){
  const narrow=innerWidth<=360;
  document.querySelectorAll('#stage .led, #stage .oneline').forEach(el=>{
-  el.style.fontSize='';const w=el.clientWidth;if(!w||narrow)return;
-  const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,12);let f=base;
-  for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}
+  el.style.fontSize='';const w=el.clientWidth;if(!w)return;
+  if(!narrow){const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,12);let f=base;
+   for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}}
+  kbScroll(el,w);
  });
+}
+/* a line that still scrolls (phones) can be scrolled with the keyboard too (WCAG 2.1.1), unless a button or box inside it already takes the focus */
+function kbScroll(el,w){
+ const kb=el.scrollWidth>w+1&&!el.matches('button,input')&&!el.querySelector('button,input,a[href]');
+ if(kb){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label',(el.classList.contains('led')?'Scoreboard':'Balanced equation')+' (scrolls sideways)');el.dataset.kb='1';}
+ else if(el.dataset.kb){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');delete el.dataset.kb;}
 }
 let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
 window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
