@@ -402,6 +402,8 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 @media (max-width:860px){body.fitted .dan{width:45px}body.fitted .dan .ion{font-size:13px;padding:0 3px}body.fitted .dan.w{width:70px}body.fitted .dan svg{width:44px;height:65px}body.fitted .cpl{min-height:91px}body.fitted .prow{gap:12px}}
 @media (max-width:600px){.sign,.front .ball{display:none}.lv{grid-template-columns:128px minmax(0,1fr)}.rec{width:118px;height:92px;margin-left:8px}.slv{width:86px;height:92px;background:radial-gradient(circle at 50% 50%,#fffdf5 0 36px,transparent 37px),var(--c)}.slv .art,.lv .slv .art{width:64px;height:64px;margin:0}.disc{width:84px;height:84px;top:4px}.mb{display:none}.eq{margin:0 0 -8px}.dan{width:40px}.dan.w{width:68px}.dan svg{width:42px;height:62px}.prow{gap:8px}}
 .boardmsg:not(:empty){background:#12082b;border-radius:8px;padding:4px 12px;width:fit-content}
+/* PLAY TEST 12/20/2026: the rules fit a phone */
+@media (max-width:600px){.ruletab{font-size:14.5px}.ruletab th,.ruletab td{padding:5px 4px;overflow-wrap:break-word;hyphens:auto}}
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
 </head>
 <body>
@@ -564,6 +566,29 @@ window.MEDAL=(function(){
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). \u00a9 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -869,7 +894,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='UAJWVQABAFEMAFUGUA0ACw5WAANSVFdT',k='6d71b24242d7a4e8';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BFZXAlECVVFZVlJQUg1XBloCAVQDVwJT',k='b06f31a2adcac425';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -918,6 +943,7 @@ function menuNews(){if(menuKey!==menuSaid){menuSaid=menuKey;say('',menuKey);}}
 function hearShow(){$('hear').hidden=!RECORDED.size||!$('snd').checked;}
 $('hear').addEventListener('click',()=>say('',menuKey));
 function drawMap(){
+ $('boardMsg').textContent='';   /* an old message (Level 6 is locked) must not stay after a level is passed */
  const m=$('map');m.innerHTML='';const left=toPass(),all6=load('best6',0)>=LEVELS[5].pass,nx=left[0]||(all6?0:6),fresh=LEVELS.every(L=>load('best'+L.n,null)==null);
  drawProf('','prof0');$('ball0').innerHTML=BALL;menuKey=fresh?'menu1':left.length?'menu2':all6?'menu4':'menu3';$('menuT').textContent=TEXT[menuKey];
  LEVELS.forEach(L=>{
