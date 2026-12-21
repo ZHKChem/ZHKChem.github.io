@@ -284,6 +284,8 @@ body.fitted .note th,body.fitted .note td{padding:1px 5px}
 body.fitted .note .shp{font-size:13px}
 body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
 /*END-FIT-CSS*/
+/* PLAY TEST 12/20/2026: a bond button does not cover its atoms */
+.hit.b{width:10%}
 </style>
 </head>
 <body>
@@ -447,6 +449,29 @@ window.MEDAL=(function(){
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). \u00a9 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
 <script id="calcScript">/*CALC-JS*/
 
 var CALC = (function () {
@@ -851,7 +876,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='C1AFCFIJDgBbA1VeXAACCw5QUgUCCQRR',k='8c60f177bebfe759';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UQADAAdbAQ8MUVMKD1MFBVQAVA1XWwte',k='b3083c8857d26d27';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -883,6 +908,7 @@ function playFlag(){
 /* ---------- menu ---------- */
 const PUNCH=`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
 function drawMap(){
+ $('boardMsg').textContent='';   /* an old message (Level 6 is locked) must not stay after a level is passed */
  const m=$('map');const left=toPass(),Y=[218,312];
  /* the sticks between the six atoms; a stick is solid when the level before it is passed */
  m.innerHTML='<svg class="sticks" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true">'+[1,2,3,4,5].map(i=>{const a=`x1="${i*100-50}" y1="${Y[(i-1)%2]}" x2="${i*100+50}" y2="${Y[i%2]}"`;
@@ -963,7 +989,7 @@ function pickRound(n){
 }
 
 /* ---------- a round ---------- */
-/* move the focus; when the game fits its frame, the page around it (Canvas) must not jump */
+
 function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
 function startLevel(n){
  const L=LEVELS[n-1];G={L,trips:pickRound(n).map(m=>makeOrder(n,m)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
