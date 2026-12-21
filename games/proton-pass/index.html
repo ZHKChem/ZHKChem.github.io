@@ -504,6 +504,12 @@ button.unit.on:hover{background:#ffffff59;border-color:#12355b}
 @media (min-width:901px) and (max-width:1010px){.lv{grid-template-columns:62px minmax(0,1fr) 84px}.lv .tt{font-size:19px}.lv:nth-child(6) .tt{font-size:17px}.lv .stub b{width:52px;height:52px;font-size:27px}}
 /* PLAY TEST 12/20/2026: calculator keys stay 24 px or more when the game is made smaller */
 body.fitted .kc .keys button{min-height:37px}
+/* ONE LINE 12/21/2026 (same as Partner Swap): every equation stays on one line, so students can compare the left and right sides.
+   fitLines() makes the text smaller when a line is too wide (never below 12 px); the line scrolls inside its own box if it still cannot fit.
+   On very narrow screens (360 px or less, the WCAG reflow width) the equation may wrap, so the page never scrolls sideways. */
+.led,.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.oneline{display:block}
+@media (max-width:360px){.led,.oneline{white-space:normal;overflow-x:visible}}
 #stage .done .medal{justify-content:center!important;margin:8px auto!important}</style>
 </head>
 <body>
@@ -996,7 +1002,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
-const SALT=(function(){const s='B10HXARXU11TBgRSVVFUBQFSBV0GV1IF',k='ee58020d2de3fccf';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='U1xXVQVUVwEAAVNTB1EBUVVTVVQHVFZZ',k='1de11148ac224c62';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1354,7 +1360,7 @@ function sumHTML(T){
  let s;
  if(T.kind==='conj')s=`<b>Conjugate pairs:</b> ${T.A} and ${T.cb}; ${T.ca} and ${T.B}. The partners differ by one ${HP}.`;
  else if(T.kind==='str')s=`<b>${cap(T.n)}</b> is a ${T.ty}.${T.st?' It breaks up completely.':' Most of it does not break up.'}${T.f===sp('SO4',2)?` (The first ${HP} leaves every molecule.)`:''}`;
- else if(T.kind==='neut')s=`<b>Balanced equation:</b> ${neutEq(T.f,T.c)}`;
+ else if(T.kind==='neut')s=`<b>Balanced equation:</b><span class="oneline">${neutEq(T.f,T.c)}</span>`;
  else if(T.kind==='ph')s=`${BH} = ${mH(T.hh)}, pH = ${phH(T.p)}: <b>${T.p<7?'acidic':'basic'}</b>`;
  else s=`${(T.ve/10).toFixed(1)} mL of ${f3(T.cb)} M ${T.B} matched ${T.va.toFixed(1)} mL of <b>${f3(T.M)} M ${T.A}</b>.`;
  return `<div class="sumup"><p>${s}</p></div>`;
@@ -1385,7 +1391,20 @@ function showRound(focus){
  if($('nextBtn'))$('nextBtn').addEventListener('click',next);
  if(focus){const f=$('stage').querySelector('[data-i]:not([disabled]):not([aria-disabled=true]),#ansIn,#nextBtn,#bench button:not([disabled])');if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
  if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+ fitLines();
 }
+/* ONE LINE 12/21/2026: shrink an equation line until it fits its box (never below 12 px; 360 px screens or less wrap instead) */
+function fitLines(){
+ const narrow=innerWidth<=360;
+ document.querySelectorAll('#stage .led, #stage .oneline').forEach(el=>{
+  el.style.fontSize='';const w=el.clientWidth;if(!w||narrow)return;
+  const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,12);let f=base;
+  for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}
+ });
+}
+let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
+window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('stage'));
 function wireBench(T){
  if(!liveBoard(T))return;const B=BOARD[T.kind];B.wire(T);
  if($('chk'))$('chk').addEventListener('click',()=>checkBoard(T));
@@ -1394,7 +1413,7 @@ function wireBench(T){
 /* after a press only the scene is drawn again, and the focus stays on the same button (or on the second one, if the first is off now) */
 function redraw(T,sel,sel2,keep){
  if(!keep&&T.fbm){T.fbm=null;const f=$('fb');if(f){f.className='fb';f.innerHTML='';}}
- $('bench').innerHTML=SCENE[T.kind](T);wireBench(T);let f=$('bench').querySelector(sel);if(sel2&&(!f||f.disabled))f=$('bench').querySelector(sel2);
+ $('bench').innerHTML=SCENE[T.kind](T);wireBench(T);fitLines();let f=$('bench').querySelector(sel);if(sel2&&(!f||f.disabled))f=$('bench').querySelector(sel2);
  if(f){f.focus({preventScroll:true});if(f.classList.contains('on'))f.classList.add('new');}
 }
 function announce(t){const L=$('live');L.textContent='';setTimeout(()=>{L.innerHTML=t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<br>/g,' ');},60);}
