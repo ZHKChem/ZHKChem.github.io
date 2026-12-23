@@ -642,12 +642,12 @@ function atoms(f){const st=[{}];const re=/([A-Z][a-z]?)(\d*)|(\()|\)(\d*)/g;let 
 /* ---------- solubility rules ---------- */
 const G1=['Li','Na','K','NH4'];
 const RULES=[
- {id:'g1',on:(c,a)=>G1.includes(c),ok:()=>true,ions:['Li','Na','K','NH4'],sol:true,ex:'No exceptions',t:'Compounds with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, or NH<sub>4</sub><sup>+</sup> are always soluble.'},
- {id:'no3',on:(c,a)=>a==='NO3'||a==='Ac',ok:()=>true,ions:['NO3','Ac'],sol:true,ex:'No exceptions',t:'Nitrates and acetates are always soluble.'},
- {id:'hal',on:(c,a)=>['Cl','Br','I'].includes(a),ok:c=>!['Ag','Pb'].includes(c),ions:['Cl','Br','I'],sol:true,ex:'Insoluble with Ag<sup>+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup>',t:'Chlorides, bromides, and iodides are soluble, except with Ag<sup>+</sup>, Pb<sup>2+</sup>, and Hg<sub>2</sub><sup>2+</sup>.'},
- {id:'so4',on:(c,a)=>a==='SO4',ok:c=>!['Ca','Sr','Ba','Pb'].includes(c),ions:['SO4'],sol:true,ex:'Insoluble with Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup>',t:'Sulfates are soluble, except with Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, and Pb<sup>2+</sup>.'},
- {id:'oh',on:(c,a)=>a==='OH'||a==='S',ok:(c,a)=>a==='S'&&['Ca','Sr','Ba'].includes(c)||G1.includes(c),ions:['OH','S'],sol:false,ex:'Soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup> (and S<sup>2−</sup> with Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>)',t:'Hydroxides and sulfides are insoluble, with a few exceptions.'},
- {id:'co3',on:(c,a)=>a==='CO3'||a==='PO4',ok:c=>G1.includes(c),ions:['CO3','PO4'],sol:false,ex:'Soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',t:'Carbonates and phosphates are insoluble, with a few exceptions.'}];
+ {id:'g1',on:(c,a)=>G1.includes(c),ok:(c,a)=>!(c==='Li'&&a==='PO4'),ions:['Li','Na','K','NH4'],sol:true,ex:'Li<sub>3</sub>PO<sub>4</sub> is insoluble',t:'Compounds with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, or NH<sub>4</sub><sup>+</sup> are soluble.'},
+ {id:'no3',on:(c,a)=>a==='NO3'||a==='Ac',ok:(c,a)=>!(a==='Ac'&&c==='Fe'),ions:['NO3','Ac'],sol:true,ex:'C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup> with Fe<sup>3+</sup>: insoluble; with Ag<sup>+</sup>: slightly soluble',t:'Nitrates and acetates are soluble.'},
+ {id:'hal',on:(c,a)=>['Cl','Br','I'].includes(a),ok:c=>!['Ag','Pb'].includes(c),ions:['Cl','Br','I'],sol:true,ex:'Insoluble with Ag<sup>+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup> (Br<sup>−</sup>, I<sup>−</sup> also with Hg<sup>2+</sup>)',t:'Chlorides, bromides, and iodides are soluble, except with Ag<sup>+</sup>, Pb<sup>2+</sup>, and Hg<sub>2</sub><sup>2+</sup>.'},
+ {id:'so4',on:(c,a)=>a==='SO4',ok:c=>!['Ca','Sr','Ba','Pb','Ag'].includes(c),ions:['SO4'],sol:true,ex:'Insoluble with Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup>, Ag<sup>+</sup>',t:'Sulfates are soluble, except with Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup>, and Ag<sup>+</sup>.'},
+ {id:'oh',on:(c,a)=>a==='OH'||a==='S',ok:c=>G1.includes(c),ions:['OH','S'],sol:false,tx:'soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>. OH<sup>−</sup> with Sr<sup>2+</sup>, Ba<sup>2+</sup>: slightly soluble. S<sup>2−</sup> with Mg<sup>2+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Al<sup>3+</sup>: breaks down in water',t:'Hydroxides and sulfides are insoluble, with a few exceptions.'},
+ {id:'co3',on:(c,a)=>a==='CO3'||a==='PO4',ok:c=>G1.includes(c),ions:['CO3','PO4'],sol:false,tx:'soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Soluble with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup> (but Li<sub>3</sub>PO<sub>4</sub> is insoluble)',t:'Carbonates and phosphates are insoluble, with a few exceptions.'}];
 function ruleFor(c,a){return RULES.find(r=>r.on(c,a));}
 function soluble(c,a){if(c==='H')return true;const r=ruleFor(c,a);return r?r.ok(c,a):true;}
 /* compounds that real water treats in a more complicated way than the rules say (or that do not exist): never in a dance */
@@ -748,7 +748,7 @@ function rxBeaker(R){
  return beaker(b);
 }
 
-const RT=s=>`<table><caption>Dissolves in water?</caption><thead><tr><th scope="col">Ion</th><th scope="col">Usually</th></tr></thead><tbody><tr><td>${['Li','Na','K','NH4'].map(ionH).join(', ')}</td><td><b>Yes</b>, always</td></tr><tr><td>${ionH('NO3')}, ${ionH('Ac')}</td><td><b>Yes</b>, always</td></tr><tr><td>${ionH('Cl')}, ${ionH('Br')}, ${ionH('I')}</td><td><b>Yes</b>, not with ${ionH('Ag')}, ${ionH('Pb')}</td></tr><tr><td>${ionH('SO4')}</td><td><b>Yes</b>, not with ${ionH('Ca')}, ${ionH('Sr')}, ${ionH('Ba')}, ${ionH('Pb')}</td></tr><tr><td>${ionH('OH')}, ${ionH('S')}, ${ionH('CO3')}, ${ionH('PO4')}</td><td><b>No</b>, but yes with ${['Li','Na','K','NH4'].map(ionH).join(', ')}</td></tr></tbody></table>`;
+const RT=s=>`<table><caption>Dissolves in water?</caption><thead><tr><th scope="col">Ion</th><th scope="col">Usually</th></tr></thead><tbody><tr><td>${['Li','Na','K','NH4'].map(ionH).join(', ')}</td><td><b>Yes</b></td></tr><tr><td>${ionH('NO3')}, ${ionH('Ac')}</td><td><b>Yes</b></td></tr><tr><td>${ionH('Cl')}, ${ionH('Br')}, ${ionH('I')}</td><td><b>Yes</b>, not with ${ionH('Ag')}, ${ionH('Pb')}</td></tr><tr><td>${ionH('SO4')}</td><td><b>Yes</b>, not with ${ionH('Ca')}, ${ionH('Sr')}, ${ionH('Ba')}, ${ionH('Pb')}, ${ionH('Ag')}</td></tr><tr><td>${ionH('OH')}, ${ionH('S')}, ${ionH('CO3')}, ${ionH('PO4')}</td><td><b>No</b>, but yes with ${['Li','Na','K','NH4'].map(ionH).join(', ')}</td></tr></tbody></table>`;
 const NOTES={
 1:`<h3 id="nbH">Dance card</h3>
  <p><b>Soluble</b> = dissolves in water. The ions separate. We write (aq).</p>
@@ -912,7 +912,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='VVMCUlUGVgcKBAZQVA5RAQsHVAQHUwEF',k='35c675bd267ae742';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UFRYVFMHAwAAAwYIBwFXBg4ADgIBUlQC',k='6290147c81796825';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -998,7 +998,7 @@ function wrongF(c,a){const r=ratio(c,a),R=formula(c,a),n=r[0],m=r[1],W=[];
  W.push(build(c,m,a,n),build(c,1,a,1),build(c,n,a,m+1),build(c,n+1,a,m),build(c,2,a,2));return W.filter(x=>x!==R);}
 const ST={aq:'Soluble (aq): the ions stay in the water',s:'Insoluble (s): a solid'};
 function stateStep(c,a,id,what){const ok=soluble(c,a),r=ruleFor(c,a);
- return {kind:'pick',id,q:what,opts:choices(ok?'aq':'s',[ok?'s':'aq'],x=>ST[x]),tip:`Use this rule: ${r.t}${r.sol?'':` Exceptions: ${r.ex}.`}`,
+ return {kind:'pick',id,q:what,opts:choices(ok?'aq':'s',[ok?'s':'aq'],x=>ST[x]),tip:`Use this rule: ${r.t}${r.sol?'':` Exceptions: ${r.tx}.`}`,
   work:()=>`${fH(formula(c,a))} has ${ionH(c)} and ${ionH(a)}, so it is ${ok?'soluble':'insoluble'}.`,right:()=>`${fH(formula(c,a))} is ${ok?'soluble: (aq)':'insoluble: (s)'}.`,voice:'why_sol'};}
 function pairStep(R){return {kind:'pair',id:'pair',q:'Swap the partners. Make both new pairs.',right:()=>`The new pairs are ${ionH(R.c1)} with ${ionH(R.a2)}, and ${ionH(R.c2)} with ${ionH(R.a1)}.`,
  work:()=>[[R.c1,R.a2],[R.c2,R.a1]].map(p=>{const r=ratio(p[0],p[1]);return `${r[0]} ${ionH(p[0])} with ${r[1]} ${ionH(p[1])}`;}).join('; ')+'.'};}
@@ -1294,7 +1294,7 @@ function coefs(T){
 
 /* ---------- solubility rules (opens from the top bar) ---------- */
 $('rulesBox').innerHTML='<table class="ruletab"><caption>Find one of the ions of your compound. Read the rule. Then check the exceptions.</caption><thead><tr><th scope="col">Compounds with</th><th scope="col">Usually</th><th scope="col">Exceptions</th></tr></thead><tbody>'+
- RULES.map(r=>`<tr><th scope="row">${r.ions.map(ionH).join(', ')}</th><td class="${r.sol?'sol':'ins'}">${r.sol?'Soluble (aq)':'Insoluble (s)'}</td><td>${r.ex}</td></tr>`).join('')+'</tbody></table><p>If two rows fit your compound, look at the first one. Compounds with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, and NH<sub>4</sub><sup>+</sup> always dissolve.</p>';
+ RULES.map(r=>`<tr><th scope="row">${r.ions.map(ionH).join(', ')}</th><td class="${r.sol?'sol':'ins'}">${r.sol?'Soluble (aq)':'Insoluble (s)'}</td><td>${r.ex}</td></tr>`).join('')+'</tbody></table><p>If two rows fit your compound, look at the first one. Compounds with Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, and NH<sub>4</sub><sup>+</sup> dissolve (only Li<sub>3</sub>PO<sub>4</sub> does not).</p>';
 
 /* ---------- next dance / end of round ---------- */
 function next(){
