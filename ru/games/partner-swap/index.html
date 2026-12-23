@@ -667,7 +667,7 @@ function swapCoef(c1,a1,c2,a2){
  for(let s=2;s<=24;s++)for(let i=1;i<s;i++){const j=s-i,x=i*r1[0]/p1[0],y=j*r2[0]/p2[0];if(x%1||y%1)continue;if(x*p1[1]===j*r2[1]&&y*p2[1]===i*r1[1])return [i,j,x,y];}
  return null;
 }
-const GAS={CO3:{f:'CO2',n:'углекислый газ',mid:'H2CO3',w:1},HCO3:{f:'CO2',n:'углекислый газ',mid:'H2CO3',w:1},SO3:{f:'SO2',n:'сернистый газ',mid:'H2SO3',w:1},S:{f:'H2S',n:'сероводород',mid:'H2S',w:0},NH4:{f:'NH3',n:'аммиак',mid:'NH4OH',w:1}};
+const GAS={CO3:{f:'CO2',n:'оксид углерода(IV)',mid:'H2CO3',w:1},HCO3:{f:'CO2',n:'оксид углерода(IV)',mid:'H2CO3',w:1},SO3:{f:'SO2',n:'оксид серы(IV)',mid:'H2SO3',w:1},S:{f:'H2S',n:'сероводород',mid:'H2S',w:0},NH4:{f:'NH3',n:'аммиак',mid:'NH4OH',w:1}};
 /* kind: ppt, none, acid, gas. The special pair (solid, water, or gas source) is always c1a2 */
 function reaction(c1,a1,c2,a2){
  const k=swapCoef(c1,a1,c2,a2);if(!k)return null;
