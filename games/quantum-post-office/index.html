@@ -141,6 +141,9 @@ table.key thead th{background:#e1ebf7}
 /* the map never gets narrower than its widest street (the fit layer then makes the whole game smaller instead) */
 .bench{display:grid;grid-template-columns:minmax(min-content,1fr) 220px;gap:12px;align-items:stretch}
 @media (max-width:600px){.bench{grid-template-columns:minmax(0,1fr)}}
+
+@media (max-width:940px){body:not(.fitted) .bench{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:960px) and (max-height:500px){.bench{grid-template-columns:minmax(0,1fr)}}
 .map2{display:flex;flex-direction:column;gap:8px;background:#7fae6a;border:3px solid #2f5a2a;border-radius:12px;padding:8px;
  background:radial-gradient(circle at 20% 30%,#ffffff1f 0 2px,transparent 3px) 0 0/34px 30px,#86b571}
 /* a town: the n sign on the left, the streets on the right */
@@ -674,7 +677,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: letters in Level 6 */
-const SALT=(function(){const s='VABQAFVXV1ADUQEHVwUBCFIFVFUNVwQD',k='64c145af1715e350';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VgRXUlUAVVNWBQgABw8BC1ABUwcNAAYA',k='40dc4bcedc825953';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
