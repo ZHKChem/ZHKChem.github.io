@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Танец ионов: реакции ионного обмена, осадки и ионные уравнения</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the bellhop blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/* ===== PARTNER SWAP: a dance hall for ions ===== */
+:root{--red:#8a2a6b;--navy:#2d2560;--gold:#e0a92e;--cat:#b3401a;--an:#1c56a6}
+body{background:radial-gradient(circle at 15% 12%,#ffd97033 0 60px,transparent 160px),radial-gradient(circle at 85% 8%,#7fe3e033 0 70px,transparent 180px),radial-gradient(circle,#ffffff55 0 1.3px,transparent 2px) 0 0/130px 110px,linear-gradient(#2a1650,#43206b 55%,#1d1140)}
+.rank{background:#1d1140}
+sub,sup{line-height:0}
+.reduce .prof.hop,.reduce .tk.on{animation:none}
+.ball{display:block;width:70px;height:70px;flex:0 0 70px}
+.lv{background:linear-gradient(#fffdf8,#f4ecfb);border-radius:14px;overflow:hidden}
+.lv::before,.lv::after{display:none}
+.lv .stub{border-radius:0;background:linear-gradient(#8a2a6b,#5d1a52);border-right:4px solid #e0a92e}
+.lv.locked{background:#ddd8e4}.lv.locked .stub{background:#57506b}
+.lv:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #000,0 0 0 9px #000}
+#stage{background:linear-gradient(#fffdf8,#f6effa);border:2px solid #e0a92e}
+.btn{border-color:#2d2560;color:#2d2560}
+.btn.solid{background:#2d2560;color:#fff}
+.btn.go{background:#8a2a6b;border-color:#5d1a52;color:#fff}
+.opts .btn:hover:not(:disabled){background:#fff0c4}
+.note{border-color:#8a2a6b;background:#fffdf6}
+.note h3{color:#6d1c55;border-bottom:2px solid #e0a92e;padding-bottom:3px}
+.bubble{border-color:#8a2a6b}.bubble::before{border-right-color:#8a2a6b}
+/* the hall */
+.eq{text-align:center;font-size:20px;font-weight:700;background:#2d2560;color:#fff;border-radius:10px 10px 0 0;padding:7px 10px;line-height:1.45}
+.eq .q{color:#ffe07a}
+.came{display:flex;flex-direction:column}.came .prow{margin:auto 0}
+.hall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;padding:10px 12px 12px;border-radius:0 0 12px 12px;
+ background:linear-gradient(#0000 0 55%,#00000030),repeating-conic-gradient(#6b3c86 0 25%,#5a2f76 0 50%) 0 0/56px 56px}
+.hall.live{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
+.hall.solo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hall.one{grid-template-columns:minmax(0,1fr)}
+.box{background:#fffaf0;border:2px solid #e0a92e;border-radius:12px;padding:6px 10px 8px;min-width:0}
+.bh{font-weight:700;margin:0 0 4px;font-size:15px;color:#4a1440}
+.spots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cpl{display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;gap:0 0;min-height:84px}
+.cname{text-align:center;font-size:15.5px;margin:2px 0 6px;font-weight:700}
+.dan{display:inline-block;width:46px;text-align:center;padding:0;border:0;background:none;font:800 14.5px/1.3 "Segoe UI",Arial,sans-serif;color:#241030}
+.dan.w{width:62px}
+.dan svg{display:block;width:42px;height:54px;margin:0 auto}
+.dan .ion{display:inline-block;padding:1px 3px 0;white-space:nowrap;border-radius:5px}
+.cat .ion{color:#8c2f10}.ani .ion{color:#174a91}
+button.dan{cursor:pointer;border-radius:8px;min-height:44px}
+button.dan:hover{background:#ffe3e3}
+.spot{border:3px solid #e0a92e;border-radius:14px;padding:5px 4px 6px;min-width:0;background:radial-gradient(ellipse at 50% 60%,#fff3bf,#fffaf0 75%)}
+.spot.bad{border-color:#8a1426;background:repeating-linear-gradient(45deg,#f9dfe2 0 7px,#fdf0f1 7px 14px)}
+.spot .bh{text-align:center}
+.adds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+.add{font:800 14.5px "Segoe UI",Arial,sans-serif;min-height:38px;border-radius:9px;border:2px solid;background:#fff;cursor:pointer;padding:2px 0;white-space:nowrap;letter-spacing:-.01em}
+.add.cat{border-color:#b3401a;color:#8c2f10}.add.ani{border-color:#1c56a6;color:#174a91}
+.add:hover{background:#fff0c4}
+.chg{text-align:center;font-size:15px;margin:3px 0 0;min-height:1.4em}
+.empty{align-self:center;font-size:15px;color:#4b4338;padding:0 6px;text-align:center}
+.tagst{display:inline-block;border:2px solid #2d2560;border-radius:6px;padding:0 7px;background:#fff;font-size:15px}
+.card{text-align:center}.card .f{font-size:40px;font-weight:800;line-height:1.35}.card .nm{font-size:18px}
+.bk{display:block;width:100%;max-width:370px;margin:0 auto;height:auto}
+.prow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+/* complete ionic equation */
+.ions{display:flex;flex-wrap:wrap;gap:6px 7px;align-items:center;justify-content:center;font-size:20px;font-weight:800;padding:14px 4px}
+.tm{min-height:46px;padding:4px 10px;border-radius:10px;border:2px solid #2d2560;background:#fff;color:#241030;font:800 19px "Segoe UI",Arial,sans-serif;position:relative}
+button.tm{cursor:pointer}button.tm:hover{background:#fff0c4}
+span.tm{display:inline-block;line-height:34px;border-style:dashed}
+.tm.x{background:#dcdae4;color:#3b3550}
+.tm.x::after{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:3px solid #8a1426;transform:rotate(-12deg)}
+.coef{display:flex;flex-wrap:wrap;gap:8px 6px;align-items:center;font-size:20px;font-weight:700;margin:6px 0}
+.coef input{font:700 20px "Segoe UI",Arial,sans-serif;width:50px;height:46px;text-align:center;border:2px solid #5b4a2c;border-radius:8px;margin-right:4px}
+.ask{font-size:18px;margin:8px 0 2px}
+.opts.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.wide{display:grid;grid-template-columns:minmax(0,1fr)}
+.opts.two .btn,.opts.wide .btn{white-space:normal;text-align:left}
+.opts .btn{font-size:17px}
+.prev{font-size:17px;min-height:1.6em;margin:2px 0}
+.sumup{background:#eef8ef;border:2px solid var(--green);border-radius:8px;padding:6px 12px;margin:8px 0 6px;font-size:16.5px}
+.sumup p{margin:2px 0}
+.bubs circle,.bubs text{animation:rise 2.4s ease-in-out infinite alternate}
+@keyframes rise{to{transform:translateY(-7px)}}
+.dan.new svg{animation:step .45s ease-out}
+@keyframes step{0%{transform:translateY(-16px) rotate(-12deg);opacity:0}60%{transform:rotate(8deg);opacity:1}100%{transform:none}}
+.party .dan svg{animation:groove .5s ease-in-out 4 alternate}
+@keyframes groove{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-4px)}}
+.reduce .bubs circle,.reduce .bubs text,.reduce .dan svg{animation:none!important}
+.endpic{display:block;width:min(440px,100%);height:130px;margin:4px auto}
+.ruletab{border-collapse:collapse;width:100%;background:#fff;font-size:17px}
+.ruletab caption{text-align:left;padding:4px 0 8px}
+.ruletab th,.ruletab td{border:1px solid #8d86a0;padding:7px 9px;text-align:left}
+.ruletab thead th{background:#2d2560;color:#fff}
+.sol{font-weight:800;color:#1d5f2e}.ins{font-weight:800;color:#8a1426}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+/* a tall window: the dance card goes under the floor */
+@media (orientation:portrait){body.fitted .lay{grid-template-columns:minmax(0,1fr)}}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 4px;font-size:17px;line-height:1.35}
+body.fitted .ask{margin:6px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+/* ===== after the FIT block on purpose: menu and sizes ===== */
+.map{grid-auto-rows:1fr}
+.lv{grid-template-columns:62px minmax(0,1fr) 104px}
+.lv .body,.lv.passed .body{padding:10px 4px 10px 12px;align-self:center}
+.lv .art{width:96px;height:96px;align-self:center;justify-self:center}
+.lv .punch{width:34px;height:34px;right:4px;top:4px}
+.lv .tt{font-size:22px}.lv .dd{font-size:16.5px;line-height:1.35}.lv .lock{font-size:16px;margin-top:6px}
+.lv .bb{font-size:15.5px;margin-top:5px}.lv .ps{font-size:14.5px}
+.lv .first{display:inline-block;margin-top:6px;font-weight:800;font-size:16px;padding:2px 10px;border-radius:6px;background:#6d1c55;color:#fff;white-space:nowrap}
+.lv.upnext{box-shadow:0 0 0 5px #ffd970,0 6px 14px #00000080}
+.front{display:flex;align-items:center;gap:16px;margin:0 6px 4px}
+.front .prof{flex:0 0 76px;width:76px;height:95px}
+#menuSay{flex:0 1 auto;min-height:0;font-size:19px;padding:10px 16px}
+#hear{min-height:34px;padding:3px 12px;font-size:15px;margin-left:8px}
+.fb:empty{background:none;border-color:transparent}
+.done{text-align:center}.done .row{justify-content:center}
+@media (max-width:900px) and (min-width:601px){.lv{grid-template-columns:52px minmax(0,1fr) 74px}.lv .art{width:70px;height:70px}.lv .tt{font-size:20px}}
+@media (max-width:600px){.map{grid-auto-rows:auto}.hall,.hall.solo,.hall.live{grid-template-columns:minmax(0,1fr)}.spots{gap:8px}.opts.two{grid-template-columns:minmax(0,1fr)}.ball{display:none}.hall{padding:8px}.box{padding:6px}.card .f{font-size:32px}.add{font-size:14px}.dan{width:40px}.dan.w{width:56px}.eq{font-size:17px}}
+/*MID*/@media (max-width:860px){body.fitted .add{font-size:14.5px}body.fitted .card .f{font-size:30px}body.fitted .hall{gap:8px;padding:8px}body.fitted .hall.live{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}body.fitted .spot{padding:4px 3px 5px}}
+:root{--floor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='none'%3E%3Cg stroke='%2312082b' stroke-width='3'%3E%3Cpath fill='%236b35b0' d='M-60 0L10 0L-66 26L-147 26z'/%3E%3Cpath fill='%235b2a9a' d='M10 0L80 0L14 26L-66 26z'/%3E%3Cpath fill='%234527a0' d='M80 0L150 0L95 26L14 26z'/%3E%3Cpath fill='%232d1568' d='M150 0L220 0L176 26L95 26z'/%3E%3Cpath fill='%233a1a78' d='M220 0L290 0L257 26L176 26z'/%3E%3Cpath fill='%231c7f95' d='M290 0L360 0L338 26L257 26z'/%3E%3Cpath fill='%23c2388f' d='M360 0L430 0L419 26L338 26z'/%3E%3Cpath fill='%23a3207a' d='M430 0L500 0L500 26L419 26z'/%3E%3Cpath fill='%236b35b0' d='M500 0L570 0L580 26L500 26z'/%3E%3Cpath fill='%235b2a9a' d='M570 0L640 0L661 26L580 26z'/%3E%3Cpath fill='%234527a0' d='M640 0L710 0L742 26L661 26z'/%3E%3Cpath fill='%232d1568' d='M710 0L780 0L823 26L742 26z'/%3E%3Cpath fill='%233a1a78' d='M780 0L850 0L904 26L823 26z'/%3E%3Cpath fill='%231c7f95' d='M850 0L920 0L985 26L904 26z'/%3E%3Cpath fill='%23c2388f' d='M920 0L990 0L1066 26L985 26z'/%3E%3Cpath fill='%23a3207a' d='M990 0L1060 0L1147 26L1066 26z'/%3E%3Cpath fill='%236b35b0' d='M-66 26L14 26L-71 60L-166 60z'/%3E%3Cpath fill='%235b2a9a' d='M14 26L95 26L24 60L-71 60z'/%3E%3Cpath fill='%234527a0' d='M95 26L176 26L119 60L24 60z'/%3E%3Cpath fill='%232d1568' d='M176 26L257 26L214 60L119 60z'/%3E%3Cpath fill='%233a1a78' d='M257 26L338 26L309 60L214 60z'/%3E%3Cpath fill='%231c7f95' d='M338 26L419 26L404 60L309 60z'/%3E%3Cpath fill='%23c2388f' d='M419 26L500 26L500 60L404 60z'/%3E%3Cpath fill='%23a3207a' d='M500 26L580 26L595 60L500 60z'/%3E%3Cpath fill='%236b35b0' d='M580 26L661 26L690 60L595 60z'/%3E%3Cpath fill='%235b2a9a' d='M661 26L742 26L785 60L690 60z'/%3E%3Cpath fill='%234527a0' d='M742 26L823 26L880 60L785 60z'/%3E%3Cpath fill='%232d1568' d='M823 26L904 26L976 60L880 60z'/%3E%3Cpath fill='%233a1a78' d='M904 26L985 26L1071 60L976 60z'/%3E%3Cpath fill='%231c7f95' d='M985 26L1066 26L1166 60L1071 60z'/%3E%3Cpath fill='%236b35b0' d='M-71 60L24 60L-72 106L-187 106z'/%3E%3Cpath fill='%235b2a9a' d='M24 60L119 60L41 106L-72 106z'/%3E%3Cpath fill='%234527a0' d='M119 60L214 60L156 106L41 106z'/%3E%3Cpath fill='%232d1568' d='M214 60L309 60L270 106L156 106z'/%3E%3Cpath fill='%233a1a78' d='M309 60L404 60L385 106L270 106z'/%3E%3Cpath fill='%231c7f95' d='M404 60L500 60L500 106L385 106z'/%3E%3Cpath fill='%23c2388f' d='M500 60L595 60L614 106L500 106z'/%3E%3Cpath fill='%23a3207a' d='M595 60L690 60L729 106L614 106z'/%3E%3Cpath fill='%236b35b0' d='M690 60L785 60L843 106L729 106z'/%3E%3Cpath fill='%235b2a9a' d='M785 60L880 60L958 106L843 106z'/%3E%3Cpath fill='%234527a0' d='M880 60L976 60L1072 106L958 106z'/%3E%3Cpath fill='%232d1568' d='M976 60L1071 60L1187 106L1072 106z'/%3E%3Cpath fill='%236b35b0' d='M-72 106L41 106L-62 168L-202 168z'/%3E%3Cpath fill='%235b2a9a' d='M41 106L156 106L78 168L-62 168z'/%3E%3Cpath fill='%234527a0' d='M156 106L270 106L218 168L78 168z'/%3E%3Cpath fill='%232d1568' d='M270 106L385 106L359 168L218 168z'/%3E%3Cpath fill='%233a1a78' d='M385 106L500 106L500 168L359 168z'/%3E%3Cpath fill='%231c7f95' d='M500 106L614 106L640 168L500 168z'/%3E%3Cpath fill='%23c2388f' d='M614 106L729 106L781 168L640 168z'/%3E%3Cpath fill='%23a3207a' d='M729 106L843 106L921 168L781 168z'/%3E%3Cpath fill='%236b35b0' d='M843 106L958 106L1062 168L921 168z'/%3E%3Cpath fill='%235b2a9a' d='M958 106L1072 106L1202 168L1062 168z'/%3E%3Cpath fill='%236b35b0' d='M-62 168L78 168L-27 252L-203 252z'/%3E%3Cpath fill='%235b2a9a' d='M78 168L218 168L148 252L-27 252z'/%3E%3Cpath fill='%234527a0' d='M218 168L359 168L324 252L148 252z'/%3E%3Cpath fill='%232d1568' d='M359 168L500 168L500 252L324 252z'/%3E%3Cpath fill='%233a1a78' d='M500 168L640 168L675 252L500 252z'/%3E%3Cpath fill='%231c7f95' d='M640 168L781 168L851 252L675 252z'/%3E%3Cpath fill='%23c2388f' d='M781 168L921 168L1027 252L851 252z'/%3E%3Cpath fill='%23a3207a' d='M921 168L1062 168L1203 252L1027 252z'/%3E%3Cpath fill='%236b35b0' d='M-27 252L148 252L24 400L-214 400z'/%3E%3Cpath fill='%235b2a9a' d='M148 252L324 252L262 400L24 400z'/%3E%3Cpath fill='%234527a0' d='M324 252L500 252L500 400L262 400z'/%3E%3Cpath fill='%232d1568' d='M500 252L675 252L738 400L500 400z'/%3E%3Cpath fill='%233a1a78' d='M675 252L851 252L976 400L738 400z'/%3E%3Cpath fill='%231c7f95' d='M851 252L1027 252L1214 400L976 400z'/%3E%3C/g%3E%3C/svg%3E");--beam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='none'%3E%3Cpath d='M112 0H128L350 400H170Z' fill='%23ff5fc4' opacity='.17'/%3E%3Cpath d='M322 0H338L210 400H30Z' fill='%2363e6ee' opacity='.17'/%3E%3Cpath d='M662 0H678L970 400H790Z' fill='%23f3c63f' opacity='.17'/%3E%3Cpath d='M872 0H888L830 400H650Z' fill='%239b7bff' opacity='.17'/%3E%3C/svg%3E");--beam2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400' preserveAspectRatio='none'%3E%3Cpath d='M112 0H128L350 400H170Z' fill='%23ff5fc4' opacity='.17'/%3E%3Cpath d='M322 0H338L210 400H30Z' fill='%2363e6ee' opacity='.17'/%3E%3Cpath d='M662 0H678L970 400H790Z' fill='%23f3c63f' opacity='.17'/%3E%3Cpath d='M872 0H888L830 400H650Z' fill='%239b7bff' opacity='.17'/%3E%3Ccircle cx='0' cy='0' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='137' cy='59' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='274' cy='118' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='411' cy='177' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='548' cy='46' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='685' cy='105' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='822' cy='164' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='959' cy='33' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='96' cy='92' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='233' cy='151' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='370' cy='20' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='507' cy='79' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='644' cy='138' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='781' cy='7' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='918' cy='66' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='55' cy='125' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='192' cy='184' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='329' cy='53' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='466' cy='112' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='603' cy='171' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='740' cy='40' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='877' cy='99' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='14' cy='158' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='151' cy='27' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='288' cy='86' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='425' cy='145' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='562' cy='14' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='699' cy='73' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='836' cy='132' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='973' cy='1' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='110' cy='60' r='1.2' fill='%23fff' opacity='.55'/%3E%3Ccircle cx='247' cy='119' r='1.9' fill='%23ffd1ee' opacity='.55'/%3E%3Ccircle cx='384' cy='178' r='2.6' fill='%23c9f8fb' opacity='.55'/%3E%3Ccircle cx='521' cy='47' r='1.2' fill='%23fff' opacity='.55'/%3E%3C/svg%3E")}
+/* ===== DESIGN 2 (12/20/2026): the dance hall. After the FIT block on purpose ===== */
+:root{--neon:#ff5fc4;--cy:#63e6ee;--dk:#1a0f3d;--lt:#fff3cf}
+body{background:var(--floor) center bottom/100% 34vh no-repeat fixed,var(--beam) center top/100% 100% no-repeat fixed,linear-gradient(#140a33,#35145e 70%,#1a0f3d) fixed}
+.rank{background:var(--dk);border-color:#f3c63f}
+body.fit .fitbar h1{color:#fff;letter-spacing:.05em!important;text-shadow:0 0 8px var(--neon),0 0 18px var(--neon)}
+body.fit .fitbtn{background:#2b1760;color:#fff;border-color:#f3c63f;border-radius:999px}
+body.fit .fitbtn:hover{background:#4b2a8f}
+body.fit .fitdlg{border:4px double #f3c63f;background:#fffaf0}
+body.fit .fitdlg .fithead{background:#fffaf0}
+body.fit .fitdlg .fitbtn{border-color:#8a2a6b;color:#fff}
+.back{border-radius:999px;background:#2b1760;border-color:#f3c63f}
+.top h2{text-shadow:0 0 10px #ff5fc4aa}
+/* ---- menu ---- */
+.front{justify-content:space-between;align-items:center;margin:0 6px 2px;gap:18px}
+.front .prof{flex:0 0 100px;width:100px;height:125px}
+.front .bubble{max-width:270px}
+.sign{flex:0 1 560px;min-width:0;position:relative;text-align:center;background:#12082b;border:3px solid #f3c63f;border-radius:18px;padding:17px 20px 18px;box-shadow:0 0 26px #ff5fc477,inset 0 0 24px #ff5fc433}
+.sign::before,.eq::before,.sign::after,.eq::after{content:"";position:absolute;left:8px;right:8px;height:8px;background:radial-gradient(circle at 50% 50%,#fff6c9 0 2.4px,#f3c63f 2.6px 3.4px,transparent 3.8px) 0 0/19px 8px repeat-x}
+.sign::before,.eq::before{top:3px}.sign::after,.eq::after{bottom:3px}
+.sign b{display:block;font:900 clamp(26px,4.2vw,50px)/1.05 "Segoe UI",Arial,sans-serif;letter-spacing:.1em;color:#ffe3f5;text-shadow:0 0 6px var(--neon),0 0 18px var(--neon),0 0 34px #ff2fa8}
+.sign i{display:block;font:700 17px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;color:#a9f6fa;text-shadow:0 0 8px #18b9c4}
+.ball{flex:0 0 110px;width:110px;height:125px}
+.ball .gl,.mb .gl{animation:glint 2.2s ease-in-out infinite alternate}.ball .gl+.gl,.mb .gl+.gl{animation-delay:1.1s}
+@keyframes glint{from{opacity:.15}to{opacity:1}}
+/* each level is a record: the sleeve has the picture, and the record looks out of it */
+.lv{--c:#8a2a6b;grid-template-columns:170px minmax(0,1fr);background:linear-gradient(115deg,#2d1663,#1b0d40);color:#fff;border:2px solid #f3c63f;border-radius:16px;box-shadow:0 8px 20px #000000a0;overflow:hidden}
+.lv:nth-child(1){--c:#127c8c}.lv:nth-child(2){--c:#b3305f}.lv:nth-child(3){--c:#a86a08}.lv:nth-child(4){--c:#1f6fb8}.lv:nth-child(5){--c:#6b3fb0}.lv:nth-child(6){--c:#a8321f}
+.rec{position:relative;display:block;width:156px;height:124px;align-self:center;margin-left:12px}
+.slv{position:absolute;left:0;top:0;width:118px;height:124px;border-radius:6px;display:grid;place-items:center;background:linear-gradient(90deg,#00000055 0 5px,transparent 8px),radial-gradient(circle at 50% 45%,#fffdf5 0 42px,#ffffff55 43px 46px,transparent 47px),repeating-conic-gradient(from 0deg at 50% 45%,#ffffff2e 0 10deg,transparent 10deg 20deg),var(--c);box-shadow:3px 3px 9px #000000a0}
+.disc{position:absolute;right:0;top:5px;width:114px;height:114px;border-radius:50%;background:radial-gradient(circle,#12082b 0 4px,var(--c) 5px 19px,#f3c63f 20px 21px,transparent 22px),conic-gradient(#ffffff00 0 8%,#ffffff44 12%,#ffffff00 17% 58%,#ffffff44 62%,#ffffff00 67%),repeating-radial-gradient(circle,#17131f 0 2px,#2c2738 2px 4px);transition:transform .45s}
+.lv:hover .disc,.lv:focus-visible .disc{transform:translateX(9px) rotate(140deg)}
+.slv .art,.lv .slv .art{width:82px;height:82px;margin-top:-12px}
+.lv .body,.lv.passed .body{padding:10px 14px 10px 10px}
+.lv .chip{display:inline-block;font:800 13px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.14em;background:#f3c63f;color:#1b0d40;border-radius:999px;padding:4px 10px;margin-bottom:5px}
+.lv .tt{color:#fff}.lv .dd{color:#efe6ff}.lv .bb,.lv .lock{color:#ffe9a8}
+.lv .first{background:#ffe9a8;color:#3d0d31}
+.lv .ps{border:0}
+.lv.upnext{border-color:#fff;box-shadow:0 0 0 4px var(--neon),0 0 30px #ff5fc4cc}
+.lv.locked{background:linear-gradient(115deg,#37324a,#25213a);--c:#57506b;border-color:#8f879f}
+.lv .punch{right:6px;top:6px}
+/* ---- the hall ---- */
+#stage{padding-top:8px;border:3px solid #f3c63f;background:linear-gradient(#fffdf6,#f5e9fb)}
+#bench{position:relative}
+.eq{position:relative;background:#12082b;color:#ffeeb0;border:3px solid #f3c63f;border-bottom-width:3px;border-radius:14px;padding:13px 12px 14px;margin:0 clamp(0px,5%,60px) -10px;z-index:2;box-shadow:0 5px 14px #00000088;text-shadow:0 0 10px #ffb54a88}
+.eq .q{color:#ff9ddb;font-size:1.2em}
+.hall{position:relative;overflow:hidden;border-radius:14px;padding:18px 12px 12px;background:var(--floor) center bottom/100% 64% no-repeat,var(--beam2) center top/100% 100% no-repeat,linear-gradient(#1a0f3d,#431a70 45%,#2a1156)}
+.hall>.box{position:relative;z-index:1;background:none;border:0;padding:4px 4px 2px}
+.bh{display:table;margin:0 auto 6px;background:#12082b;color:#ffeeb0;border:1.5px solid #f3c63f;border-radius:999px;padding:2px 14px;font-size:15px}
+.mb{position:absolute;z-index:0;top:0;left:33%;width:54px;height:66px;margin-left:-22px;pointer-events:none}
+.hall:not(.live) .mb{left:41%}
+.hall.solo .mb,.hall.one .mb{left:50%;margin-left:-27px}
+.hall.one .mb{display:none}
+/* dancers hold hands; the name of the ion is on a name tag */
+.dan{width:48px;margin:0 -1px;position:relative}
+.dan.w{width:74px;margin:0}
+.dan svg{width:50px;height:74px;margin:0 -1px;max-width:none}
+.dan.w svg{margin:0 auto}
+.dan .ion{font-size:13.5px;background:#fffaf0;border-radius:6px;padding:0 4px;box-shadow:0 1px 3px #0000008c;position:relative;z-index:1}
+.cpl{min-height:100px;position:relative}
+button.dan:hover{background:#ffffff40}
+button.dan:hover .ion{background:#ffe3e3}
+.cname{display:table;margin:6px auto 4px;background:#12082b;color:#fff;border-radius:8px;padding:2px 10px;font-size:16px}
+.cname .tagst{background:#ffeeb0;color:#1b0d40;border:0}
+.prow{gap:18px}
+.came .prow{margin:auto 0}
+/* a new pair stands in a spotlight */
+.spot{background:none;border:2px solid #ffffff59;border-radius:14px;position:relative;overflow:hidden;padding:5px 5px 6px}
+.spot::before{content:"";position:absolute;left:0;right:0;top:0;height:152px;background:linear-gradient(#fff3b0b8,#fff3b040);clip-path:polygon(43% 0,57% 0,96% 100%,4% 100%)}
+.spot::after{content:"";position:absolute;left:4%;right:4%;top:134px;height:34px;border-radius:50%;background:radial-gradient(ellipse,#fff6c9d0,#fff3b060 60%,transparent 72%)}
+.spot>*{position:relative;z-index:1}
+.spot.ok{border-color:#7df0a4;box-shadow:inset 0 0 18px #7df0a488}
+.spot.ok::before{background:linear-gradient(#c9ffd9c8,#9df7bb50)}
+.spot.bad{border:3px dashed #ff9aa8;background:none}
+.spot.bad::before{background:linear-gradient(#ffb3bdd0,#ff8d9c55)}
+.spot.bad .bh{background:#8a1426;color:#fff;border-color:#fff}
+.empty{background:#12082b;color:#fff;border-radius:8px;padding:3px 10px;margin-bottom:22px}
+.chg{display:table;margin:5px auto 0;background:#fffaf0;color:#1d1a16;border-radius:8px;padding:1px 9px;min-height:0;font-size:14.5px}
+.chg:empty{visibility:hidden;height:24px}
+.adds{margin-top:6px}
+.add{border-radius:999px;border-width:2.5px;box-shadow:0 3px 0 #00000059}
+.add.cat{background:linear-gradient(#fff,#ffe4d8)}.add.ani{background:linear-gradient(#fff,#dbe9ff)}
+.add:hover{background:#fff0c4}.add:active{transform:translateY(2px);box-shadow:none}
+.hall .row .btn{border-radius:999px}
+/* the bar, with the beaker on the counter */
+.box.bar,.hall>.box.bar{background:linear-gradient(#24124f,#160a34);border:2px solid var(--cy);border-radius:14px;box-shadow:0 0 16px #63e6ee77;padding:6px 8px 12px}
+.bar2{height:9px;margin:-3px 2px 0;border-radius:3px;background:linear-gradient(#d69a5b,#7d4a24)}
+.hall>.box.card{background:radial-gradient(circle at 50% 35%,#fffdf5,#ffeec2);border:5px double #a8741a;border-radius:8px;padding:8px 8px 10px;color:#1d1a16}
+.card .f{color:#4a1440}
+/* complete ionic equation */
+.ions{padding:10px 2px 8px}
+.ions>span:not(.tm){color:#fff;background:#12082b;border-radius:8px;padding:0 6px;line-height:1.3}
+.tm{border-radius:12px;border-width:2.5px;box-shadow:0 3px 0 #00000059}
+.tm.c1{border-color:#e0672f;background:#fff1ea}.tm.a1{border-color:#4a8be0;background:#edf4ff}
+span.tm{background:#ffeeb0;border-style:solid;border-color:#a8741a}
+.tm.x{background:#cfcbdb;border-color:#6a637d}
+/* confetti after a gold star */
+.conf{position:absolute;inset:0;overflow:hidden;z-index:3;pointer-events:none}
+.conf i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 2.6s linear both}
+@keyframes fall{to{transform:translateY(460px) rotate(600deg);opacity:.2}}
+.party{animation:lights 1s ease-out 2}
+@keyframes lights{0%,100%{filter:none}40%{filter:brightness(1.22) saturate(1.25)}}
+.party .dan:nth-child(even) svg{animation-delay:.12s}
+.reduce .conf{display:none}.reduce .party,.reduce .ball .gl,.reduce .mb .gl,.reduce .disc{animation:none;transition:none}
+/* ---- questions and answers: song requests ---- */
+.ask{color:#2d1250}.ask .k{color:#8a2a6b}
+.opts .btn{position:relative;padding-left:46px!important;border-radius:12px;border:2px solid #5b2a86;background:linear-gradient(#fff,#f7eefc);color:#24103f;box-shadow:0 3px 0 #c9b3dc}
+.opts .btn::before{content:"";position:absolute;left:11px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#d6338f 2.5px 6px,transparent 6.5px),repeating-radial-gradient(circle,#17131f 0 1.5px,#3a3350 1.5px 3px)}
+.opts .btn:hover:not(:disabled){background:#fff0c4;border-color:#a3207a}
+.opts .btn:hover:not(:disabled)::before{transform:rotate(90deg)}
+.opts .btn:disabled{box-shadow:none}
+.btn.go{background:linear-gradient(#b8278a,#86186a);border-color:#f3c63f;color:#fff;box-shadow:0 0 12px #ff5fc466}
+.btn.solid{background:linear-gradient(#43299a,#2a1768);border-color:#f3c63f;border-radius:999px;padding-left:22px!important;padding-right:22px!important}
+.sumup{border:0;border-left:8px solid var(--green)}
+/* ---- DJ and dance card ---- */
+body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
+.front .prof{flex:0 0 100px!important;width:100px!important;height:125px!important}
+.bubble{border:3px solid var(--neon);box-shadow:0 0 14px #ff5fc477}.bubble::before{border-right-color:var(--neon);left:-13px}
+.note{border:6px double #a8741a;border-radius:6px;background:radial-gradient(circle at 50% 0,#fffef9,#fff2d3);box-shadow:0 8px 20px #000000a0;position:relative}
+.note::after{content:"";position:absolute;right:14px;top:-9px;width:14px;height:46px;background:linear-gradient(#f3c63f 0 12px,#a3207a 12px);clip-path:polygon(20% 0,80% 0,80% 26%,100% 100%,76% 90%,50% 100%,24% 90%,0 100%,20% 26%)}
+.note h3{text-align:center;letter-spacing:.06em;margin:0 30px 6px;border-bottom:2px solid #a8741a}
+.note table{background:#fffef9}.note thead th{background:#f3dfb0}
+.done{padding:4px 0 8px}.done h2{color:#86186a;font-size:30px}
+.endpic{width:min(720px,100%);height:auto;max-height:260px}
+@media (max-width:900px) and (min-width:601px){.lv{grid-template-columns:112px minmax(0,1fr)}.rec{width:100px;height:84px;margin-left:8px}.slv{width:76px;height:84px;background:linear-gradient(90deg,#00000055 0 4px,transparent 6px),radial-gradient(circle at 50% 50%,#fffdf5 0 31px,transparent 32px),var(--c)}.slv .art,.lv .slv .art{width:56px;height:56px;margin:0}.disc{width:76px;height:76px;top:4px}.lv .chip{font-size:12px}.lv .tt{font-size:19px}.sign b{font-size:30px}.sign i{font-size:14px;letter-spacing:.05em}.ball{flex:0 0 80px;width:80px}}
+@media (max-width:860px){body.fitted .dan{width:45px}body.fitted .dan .ion{font-size:13px;padding:0 3px}body.fitted .dan.w{width:70px}body.fitted .dan svg{width:44px;height:65px}body.fitted .cpl{min-height:91px}body.fitted .prow{gap:12px}}
+@media (max-width:600px){.sign,.front .ball{display:none}.lv{grid-template-columns:128px minmax(0,1fr)}.rec{width:118px;height:92px;margin-left:8px}.slv{width:86px;height:92px;background:radial-gradient(circle at 50% 50%,#fffdf5 0 36px,transparent 37px),var(--c)}.slv .art,.lv .slv .art{width:64px;height:64px;margin:0}.disc{width:84px;height:84px;top:4px}.mb{display:none}.eq{margin:0 0 -8px}.dan{width:40px}.dan.w{width:68px}.dan svg{width:42px;height:62px}.prow{gap:8px}}
+.boardmsg:not(:empty){background:#12082b;border-radius:8px;padding:4px 12px;width:fit-content}
+/* PLAY TEST 12/20/2026: the rules fit a phone */
+@media (max-width:600px){.ruletab{font-size:14.5px}.ruletab th,.ruletab td{padding:5px 4px;overflow-wrap:break-word;hyphens:auto}}
+/* ONE LINE 12/21/2026: every reaction stays on one line, so students can compare the left and right sides.
+   fitLines() makes the text smaller when a line is too wide; a scroll bar appears only if it still cannot fit. */
+.eq,.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.ions.oneline{flex-wrap:nowrap;justify-content:safe center}
+.ions.oneline{gap:0 .2em;padding:10px 0 8px}
+.hall.one{padding-left:4px;padding-right:4px}.hall.one>.box{padding-left:0;padding-right:0}
+.ions .tm{font-size:.95em;padding:.1em .32em;min-height:2.1em;border-width:2px}
+.ions span.tm{line-height:1.75em}
+.ions>span:not(.tm){padding:0 .18em}
+.coef{flex-wrap:wrap}
+.coefq{display:flex;flex-wrap:nowrap;gap:0 .3em;align-items:center;max-width:100%}
+.coefq input{font-size:1em;width:max(32px,2.5em);height:max(32px,2.3em);margin-right:.2em;flex:none}
+.opts.eqo .btn{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+/* 360 px screens or less (the WCAG reflow width): equations may wrap, so the page never scrolls sideways */
+@media (max-width:360px){.eq,.oneline,.opts.eqo .btn{white-space:normal;overflow-x:visible}.ions.oneline,.coefq{flex-wrap:wrap}
+ .add{white-space:normal;line-height:1.15;padding:2px 3px}}   /* "+ C2H3O2−" was wider than its button: axe label-content-name-mismatch */
+#stage .done .medal{justify-content:center;margin:8px auto}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gCat" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffb184"/><stop offset=".55" stop-color="#e0622c"/><stop offset="1" stop-color="#a83d10"/></radialGradient><radialGradient id="gAn" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#9cc9ff"/><stop offset=".55" stop-color="#3f7fd6"/><stop offset="1" stop-color="#1d4e9c"/></radialGradient><radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4bfe8"/><stop offset="1" stop-color="#5c62a6"/></radialGradient></defs></svg>
+<main class="wrap" id="app">
+<header>
+ <h1>Танец ионов<small>Реакции ионного обмена в воде.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Настройки игры">
+ <label><input type="checkbox" id="snd" checked> Звук</label>
+ <label><input type="checkbox" id="rm"> Меньше движения</label>
+</div>
+<div id="rulesBox"></div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
+ <details class="how panel">
+  <summary>Как играть</summary>
+  <p>Ионы танцуют парами: положительный ион (катион) с отрицательным ионом (анионом). Когда два раствора смешивают, ионы могут <b>поменяться парами</b>. Вы решаете, что будет дальше.</p>
+  <ul>
+   <li><b>Составьте пару:</b> нажмите кнопку иона, и он выйдет на танцпол. Нажмите на танцора, и он уйдёт.</li>
+   <li>Некоторым ионам нужно несколько партнёров. В правильной паре положительные и отрицательные заряды <b>в сумме дают ноль</b>.</li>
+   <li>Потом решите, что образуется: осадок, вода, газ или ничего нового.</li>
+   <li>Кнопка <b>«Растворимость»</b> вверху показывает, какие вещества растворяются в воде. Её можно открыть в любой момент.</li>
+   <li>В <b>бальной книжке</b> рядом с танцполом есть план действий и пример.</li>
+   <li>За танец без ошибок вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
+   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
+  </ul>
+  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку. Формулы вводите латинскими буквами. Русские С, О, Н, К тоже подойдут: они выглядят так же.</p>
+  <p><b>Стрелки после формулы:</b> ↓ — осадок, ↑ — газ. Если стрелки нет, вещество растворено в воде или это сама вода.</p>
+ </details>
+ <div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div>
+  <div class="sign" aria-hidden="true"><b>ТАНЕЦ ИОНОВ</b><i>МЕНЯЕМСЯ ПАРАМИ</i></div>
+  <svg class="ball" id="ball0" viewBox="0 0 70 76" aria-hidden="true"></svg></div>
+ <div class="map" id="map"></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Меню</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="Профессор в костюме диджея улыбается"></svg>
+    <div class="bubble" id="bubble"><span class="sr">Диджей говорит: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+  </div>
+ </div>
+</section>
+<div class="sr" role="status" id="live"></div>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Закрыть'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Уровни') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Уровни') + '. Выберите уровень'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'psw_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'rules',label:'Растворимость',nodes:['#rulesBox']},{id:'how',label:'Как играть',nodes:['details.how']},{id:'ec',label:'Начать заново',title:'Начать заново',nodes:['#mapEc','#resetP']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* ---------- ions ---------- */
+/* key: [formula, charge, name, polyatomic] */
+const ION={Li:['Li',1,'лития'],Na:['Na',1,'натрия'],K:['K',1,'калия'],NH4:['NH4',1,'аммония',1],Ag:['Ag',1,'серебра'],H:['H',1,'водорода'],
+ Mg:['Mg',2,'магния'],Ca:['Ca',2,'кальция'],Sr:['Sr',2,'стронция'],Ba:['Ba',2,'бария'],Pb:['Pb',2,'свинца(II)'],Cu:['Cu',2,'меди(II)'],Ni:['Ni',2,'никеля(II)'],Zn:['Zn',2,'цинка'],
+ Fe:['Fe',3,'железа(III)'],Al:['Al',3,'алюминия'],
+ NO3:['NO3',-1,'нитрат',1],Ac:['CH3COO',-1,'ацетат',1],Cl:['Cl',-1,'хлорид'],Br:['Br',-1,'бромид'],I:['I',-1,'иодид'],OH:['OH',-1,'гидроксид',1],HCO3:['HCO3',-1,'гидрокарбонат',1],
+ SO4:['SO4',-2,'сульфат',1],S:['S',-2,'сульфид'],CO3:['CO3',-2,'карбонат',1],SO3:['SO3',-2,'сульфит',1],PO4:['PO4',-3,'фосфат',1]};
+const ACID={Cl:'соляная кислота',Br:'бромоводородная кислота',NO3:'азотная кислота',SO4:'серная кислота',Ac:'уксусная кислота',PO4:'фосфорная кислота'};
+const CATS=['Li','Na','K','NH4','Ag','Mg','Ca','Sr','Ba','Pb','Cu','Ni','Zn','Fe','Al'],ANS=['NO3','Ac','Cl','Br','I','SO4','OH','S','CO3','PO4'];
+const q=k=>ION[k][1],gcd=(a,b)=>b?gcd(b,a%b):a;
+/* plain formula -> HTML with small lowered numbers */
+function fH(s){return String(s).replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');}
+function ionF(sym,c){const a=Math.abs(c);return fH(sym)+`<sup>${a>1?a:''}${c>0?'+':'−'}</sup>`;}
+function ionH(k){return ionF(ION[k][0],q(k));}
+function ionN(k,m){const n=ION[k][2].replace(/\(.*\)/,'');return q(k)>0?(m?'ионы ':'ион ')+n:n+(m?'-ионы':'-ион');}function sg(s){return s==='s'?'↓':s==='g'?'↑':'';}function ionT(k){return ionH(k).replace(/<[^>]*>/g,'');}   /* same letters as on the button */
+function ionW(k){const a=Math.abs(q(k));return `${ionN(k)}, заряд ${a} ${q(k)>0?'плюс':'минус'}`;}
+/* how many of each ion make the charge zero */
+function ratio(c,a){const x=q(c),y=-q(a),g=gcd(x,y);return [y/g,x/g];}
+function unit(k,n){const s=ION[k][0];return n===1?s:(ION[k][3]?`(${s})`:s)+n;}
+function build(c,n,a,m){return a==='Ac'?unit(a,m)+unit(c,n):unit(c,n)+unit(a,m);}
+function formula(c,a){if(c==='H'&&a==='OH')return 'H2O';if(c==='H'&&a==='HCO3')return 'H2CO3';const r=ratio(c,a);return build(c,r[0],a,r[1]);}
+function nameOf(c,a){return c==='H'?(a==='OH'?'вода':ACID[a]):ION[a][2]+' '+ION[c][2];}
+/* atoms in a plain formula */
+function atoms(f){const st=[{}];const re=/([A-Z][a-z]?)(\d*)|(\()|\)(\d*)/g;let m;while((m=re.exec(f))){if(m[3])st.push({});else if(m[1])st[st.length-1][m[1]]=(st[st.length-1][m[1]]||0)+(+m[2]||1);else{const t=st.pop(),k=+m[4]||1;for(const e in t)st[st.length-1][e]=(st[st.length-1][e]||0)+t[e]*k;}}return st[0];}
+
+/* ---------- solubility rules ---------- */
+const G1=['Li','Na','K','NH4'];
+const RULES=[
+ {id:'g1',on:(c,a)=>G1.includes(c),ok:(c,a)=>!(c==='Li'&&a==='PO4'),ions:['Li','Na','K','NH4'],sol:true,ex:'Li<sub>3</sub>PO<sub>4</sub> нерастворим',t:'Соединения с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup> и NH<sub>4</sub><sup>+</sup> растворимы.'},
+ {id:'no3',on:(c,a)=>a==='NO3'||a==='Ac',ok:(c,a)=>!(a==='Ac'&&c==='Fe'),ions:['NO3','Ac'],sol:true,ex:'CH<sub>3</sub>COOAg малорастворим',t:'Нитраты и ацетаты растворимы.'},
+ {id:'hal',on:(c,a)=>['Cl','Br','I'].includes(a),ok:c=>!['Ag','Pb'].includes(c),ions:['Cl','Br','I'],sol:true,ex:'Нерастворимы с Ag<sup>+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup> (Br<sup>−</sup> и I<sup>−</sup> ещё и с Hg<sup>2+</sup>)',t:'Хлориды, бромиды и иодиды растворимы, кроме солей Ag<sup>+</sup>, Pb<sup>2+</sup> и Hg<sub>2</sub><sup>2+</sup>.'},
+ {id:'so4',on:(c,a)=>a==='SO4',ok:c=>!['Ca','Sr','Ba','Pb','Ag'].includes(c),ions:['SO4'],sol:true,ex:'Нерастворимы с Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup>, Ag<sup>+</sup>',t:'Сульфаты растворимы, кроме солей Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup> и Ag<sup>+</sup>.'},
+ {id:'oh',on:(c,a)=>a==='OH'||a==='S',ok:c=>G1.includes(c),ions:['OH','S'],sol:false,tx:'с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Растворимы с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>. OH<sup>−</sup> с Sr<sup>2+</sup> и Ba<sup>2+</sup> частично растворим. S<sup>2−</sup> с Mg<sup>2+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Al<sup>3+</sup> разлагается водой',t:'Гидроксиды и сульфиды нерастворимы, но есть исключения.'},
+ {id:'co3',on:(c,a)=>a==='CO3'||a==='PO4',ok:c=>G1.includes(c),ions:['CO3','PO4'],sol:false,tx:'с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Растворимы с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup> (но Li<sub>3</sub>PO<sub>4</sub> нерастворим)',t:'Карбонаты и фосфаты нерастворимы, но есть исключения.'}];
+function ruleFor(c,a){return RULES.find(r=>r.on(c,a));}
+function soluble(c,a){if(c==='H')return true;const r=ruleFor(c,a);return r?r.ok(c,a):true;}
+/* compounds that real water treats in a more complicated way than the rules say (or that do not exist): never in a dance */
+const SKIP=new Set(['Ag-Ac','Ag-SO4','Ag-OH','Ca-OH','Sr-OH','Ba-OH','Ca-S','Sr-S','Ba-S','Mg-S','Al-S','Fe-S','Al-CO3','Fe-CO3','Cu-CO3','Fe-I','Cu-I','Al-Ac','Fe-Ac','Li-PO4','Li-CO3','NH4-OH']);
+const okC=(c,a)=>!SKIP.has(c+'-'+a);
+/* colors of solids and of ions in water; everything else is white or colorless */
+const COLOR={'Ag-Br':['#f3ecc6','кремовый'],'Ag-I':['#f1e58a','бледно-жёлтый'],'Pb-I':['#f5c518','жёлтый'],'Cu-OH':['#5fa8dd','голубой'],'Fe-OH':['#a4511f','бурый'],'Ni-OH':['#8fcf8f','зелёный'],
+ 'Ag-S':['#26262b','чёрный'],'Pb-S':['#26262b','чёрный'],'Cu-S':['#26262b','чёрный'],'Ni-S':['#26262b','чёрный'],'Cu-PO4':['#7cc4d8','сине-зелёный'],'Ni-PO4':['#9bd49b','зелёный'],'Ni-CO3':['#9bd49b','зелёный'],
+ 'Ag-CO3':['#efe7a4','бледно-жёлтый'],'Ag-PO4':['#f0d94a','жёлтый'],'Fe-PO4':['#efe9d2','светлый'],'Zn-S':['#ffffff','белый']};
+const TINT={Cu:'#a9d6f5',Ni:'#c3ebc6',Fe:'#f6dfa0'};
+function solidColor(c,a){return COLOR[c+'-'+a]||['#ffffff','белый'];}
+
+/* ---------- reactions: two compounds that swap partners ---------- */
+/* smallest whole numbers for c1a1 + c2a2 -> c1a2 + c2a1 */
+function swapCoef(c1,a1,c2,a2){
+ const r1=ratio(c1,a1),r2=ratio(c2,a2),p1=ratio(c1,a2),p2=ratio(c2,a1);
+ for(let s=2;s<=24;s++)for(let i=1;i<s;i++){const j=s-i,x=i*r1[0]/p1[0],y=j*r2[0]/p2[0];if(x%1||y%1)continue;if(x*p1[1]===j*r2[1]&&y*p2[1]===i*r1[1])return [i,j,x,y];}
+ return null;
+}
+const GAS={CO3:{f:'CO2',n:'углекислый газ',mid:'H2CO3',w:1},HCO3:{f:'CO2',n:'углекислый газ',mid:'H2CO3',w:1},SO3:{f:'SO2',n:'сернистый газ',mid:'H2SO3',w:1},S:{f:'H2S',n:'сероводород',mid:'H2S',w:0},NH4:{f:'NH3',n:'аммиак',mid:'NH4OH',w:1}};
+/* kind: ppt, none, acid, gas. The special pair (solid, water, or gas source) is always c1a2 */
+function reaction(c1,a1,c2,a2){
+ const k=swapCoef(c1,a1,c2,a2);if(!k)return null;
+ const R={c1,a1,c2,a2,k,L:[{f:formula(c1,a1),s:'aq',k:k[0],c:c1,a:a1},{f:formula(c2,a2),s:'aq',k:k[1],c:c2,a:a2}]};
+ const salt={f:formula(c2,a1),s:soluble(c2,a1)?'aq':'s',k:k[3],c:c2,a:a1};
+ R.salt=salt;
+ if(c1==='H'&&a2==='OH'){R.kind='acid';R.R=[{f:'H2O',s:'l',k:k[2]},salt];}
+ else if(c1==='H'||c1==='NH4'&&a2==='OH'){const g=GAS[c1==='NH4'?'NH4':a2];R.kind='gas';R.gas=g;R.R=(g.w?[{f:'H2O',s:'l',k:k[2]}]:[]).concat({f:g.f,s:'g',k:k[2]},salt);}
+ else {const n={f:formula(c1,a2),s:soluble(c1,a2)?'aq':'s',k:k[2],c:c1,a:a2};R.kind=n.s==='s'?'ppt':'none';R.R=[n,salt];R.main=n;}
+ return R;
+}
+const POOL={ppt:[],none:[],acid:[],gas:[]};
+CATS.forEach(c1=>ANS.forEach(a2=>{if(!okC(c1,a2))return;CATS.forEach(c2=>{if(c2===c1)return;ANS.forEach(a1=>{
+ if(a1===a2||!okC(c1,a1)||!okC(c2,a2)||!okC(c2,a1)||!soluble(c1,a1)||!soluble(c2,a2)||!soluble(c2,a1))return;
+ const R=reaction(c1,a1,c2,a2);if(R&&Math.max(...R.k)<=3&&(R.kind==='ppt'||c1<c2))POOL[R.kind].push(R);
+});});}));
+[['Cl','Na'],['Cl','K'],['Cl','Li'],['Br','Na'],['Br','K'],['NO3','Na'],['NO3','K'],['NO3','Li'],['SO4','Na'],['SO4','K'],['Ac','Na'],['Ac','K']].forEach(x=>POOL.acid.push(reaction('H',x[0],x[1],'OH')));
+/* Level 6 only (12/21/2026): more acid-base dances with a coefficient above 1, so this dance changes from play to play */
+const ACID6=[['SO4','Li'],['PO4','Na'],['PO4','K']].map(x=>reaction('H',x[0],x[1],'OH'));
+[['Cl','Na','CO3'],['Cl','K','CO3'],['NO3','Na','CO3'],['NO3','K','CO3'],['SO4','Na','CO3'],['Br','Na','CO3'],['Cl','Na','HCO3'],['Cl','K','HCO3'],['NO3','Na','HCO3'],['SO4','Na','HCO3'],['Ac','Na','HCO3'],
+ ['Cl','Na','SO3'],['Cl','K','SO3'],['Br','Na','SO3'],['Cl','Na','S'],['Cl','K','S'],['Br','K','S']].forEach(x=>POOL.gas.push(reaction('H',x[0],x[1],x[2])));
+[['Cl','Na'],['Cl','K'],['NO3','Na'],['NO3','K'],['SO4','Na'],['SO4','K'],['Br','Na']].forEach(x=>POOL.gas.push(reaction('NH4',x[0],x[1],'OH')));
+const SALTS=[];CATS.forEach(c=>ANS.forEach(a=>{if(okC(c,a))SALTS.push([c,a]);}));
+
+function term(t,noState){return (t.k>1?t.k+'&nbsp;':'')+fH(t.f)+(noState?'':sg(t.s));}
+function side(l,ns){return l.map(t=>term(t,ns)).join(' + ');}
+function eqH(L,R,ns){return side(L,ns)+' → '+side(R,ns);}
+
+/* ---------- pictures ---------- */
+/* a dancing ion: a cation is round and wears a top hat; an anion is square and wears a headband with a star. The badge shows the charge */
+function figure(pos,i,ch){
+ const d=pos?'#8c2f0c':'#17478f',up=i%2,t=ch||(pos?'+':'−');
+ return `<svg viewBox="0 -14 44 74" aria-hidden="true"><ellipse cx="22" cy="57.500" rx="15" ry="2.500" fill="#000" opacity=".4"/>`+
+  `<path d="M17 38Q${up?10:17} 45 ${up?13:16} 53M27 38Q${up?27:34} 45 ${up?28:31} 53" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/><path d="M${up?5:8} 57Q${up?7:10} 51 ${up?16:19} 53V57ZM${up?25:28} 57V53Q${up?34:37} 51 ${up?36:39} 57Z" fill="#1b0d2e"/>`+
+  `<path d="M9 25Q4 27 2 33M35 25Q40 27 42 33" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/><circle cx="2" cy="34" r="3.300" fill="#fff" stroke="${d}" stroke-width="1.500"/><circle cx="42" cy="34" r="3.300" fill="#fff" stroke="${d}" stroke-width="1.500"/>`+
+  (pos?`<circle cx="22" cy="23" r="17" fill="url(#gCat)" stroke="${d}" stroke-width="2"/>`:`<rect x="5.500" y="6" width="33" height="34" rx="9" fill="url(#gAn)" stroke="${d}" stroke-width="2"/>`)+
+  `<ellipse cx="13.500" cy="13" rx="4" ry="2.400" fill="#fff" opacity=".55" transform="rotate(-32 13.500 13)"/>`+
+  `<circle cx="16.500" cy="18.500" r="3.300" fill="#fff"/><circle cx="27.500" cy="18.500" r="3.300" fill="#fff"/><circle cx="${up?17.4:15.8}" cy="18.800" r="1.700" fill="#1b0d2e"/><circle cx="${up?28.4:26.8}" cy="18.800" r="1.700" fill="#1b0d2e"/><path d="M17.500 23.600Q22 27.600 26.500 23.600" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`+
+  `<rect x="13" y="27.500" width="18" height="11" rx="5.500" fill="#fff" stroke="${d}" stroke-width="1.200"/><text x="22" y="36.300" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="10" fill="${d}">${t}</text>`+
+  (pos?'<path d="M14 5L15 -9Q22 -12 29 -9L30 5Z" fill="#2b1760" stroke="#12082b" stroke-width="1.200"/><path d="M14.200 1.500L14 5H30L29.800 1.500Q22 -1 14.200 1.500Z" fill="#f3c63f"/><ellipse cx="22" cy="5.500" rx="13" ry="2.700" fill="#2b1760" stroke="#12082b" stroke-width="1.200"/>'
+   :'<path d="M5.800 12Q22 6 38.200 12V8Q22 2 5.800 8Z" fill="#f04fae" stroke="#7a1554" stroke-width="1"/><path d="M22 -6L24.300 -.8 30 -.2 25.700 3.500 27 9 22 6.100 17 9 18.300 3.500 14 -.2 19.700 -.8Z" fill="#f3c63f" stroke="#7a5a10" stroke-width="1"/>')+'</svg>';
+}
+const chT=k=>{const a=Math.abs(q(k));return (a>1?a:'')+(q(k)>0?'+':'−');};
+function dancer(k,i,attr,say){const p=q(k)>0,w=ION[k][0].length>3?' w':'',h=`${figure(p,i,chT(k))}<span class="ion">${ionH(k)}</span>`;
+ return attr?`<button type="button" class="dan ${p?'cat':'ani'}${w}" ${attr}>${h}<span class="sr">${say}</span></button>`:`<span class="dan ${p?'cat':'ani'}${w}">${h}</span>`;}
+/* text with sub/superscripts inside an SVG */
+function svgT(f,c){let o='',re=/([A-Za-z()]+)(\d*)/g,m;while((m=re.exec(f)))o+=m[1]+(m[2]?`<tspan dy="3" font-size="9.5">${m[2]}</tspan><tspan dy="-3" font-size="1">&#8203;</tspan>`:'');
+ if(c){const a=Math.abs(c);o+=`<tspan dy="-5" font-size="10.5">${a>1?a:''}${c>0?'+':'−'}</tspan>`;}return o;}
+/* what is in the beaker: ions [[key, n]], solid [formula, color, color name], water n, gas [formula, n] */
+function beaker(b){
+ const list=[];(b.ions||[]).forEach(x=>{for(let i=0;i<x[1];i++)list.push(x[0]);});for(let i=0;i<(b.water||0);i++)list.push('water');
+ /* mix the order so that the ions look spread out */
+ const mix=[];for(let s=0;s<5;s++)for(let i=s;i<list.length;i+=5)mix.push(list[i]);
+ const cols=5,top=b.gas?62:46,rows=Math.max(1,Math.ceil(mix.length/cols)),bot=b.solid?122:158,gap=Math.min(84,(bot-top-4)/rows);
+ let s='',tint=b.tint||'#dcefff';
+ s+=`<path d="M14 8V164Q14 174 24 174H316Q326 174 326 164V8" fill="#f4fbff" stroke="none"/><path d="M16.500 ${b.gas?40:26}H323.500V163Q323.500 171.500 315 171.500H25Q16.500 171.500 16.500 163Z" fill="${tint}"/>`;
+ s+=`<ellipse cx="170" cy="${b.gas?40:26}" rx="153" ry="4" fill="#ffffffb0"/><path d="M296 60H322M306 84H322M296 108H322M306 132H322" stroke="#4d6f88" stroke-width="2"/><path d="M8 8H14V164Q14 174 24 174H316Q326 174 326 164V8H332" fill="none" stroke="#a9c8da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 34V150" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+ mix.forEach((k,i)=>{const r=Math.floor(i/cols),nrow=r===rows-1?mix.length-r*cols:cols,x=170+(i%cols-(nrow-1)/2)*(nrow>4?61:72)+(r%2?5:-5),y=top+gap/2+r*gap+(i%2?1:-1)*(rows<2?11:4);
+  if(k==='water')s+=`<rect x="${x-21}" y="${y-13}" width="42" height="26" rx="13" fill="#fff" stroke="#2a6f86" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="#123c4a">${svgT('H2O')}</text>`;
+  else {const p=q(k)>0,w=ION[k][0].length>5?64:ION[k][0].length>3?56:ION[k][0].length>2?48:40;s+=`<rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="${p?'#ffe1d3':'#d8e7ff'}" stroke="${p?'#b3401a':'#1c56a6'}" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="${p?'#6e220a':'#103a74'}"${ION[k][0].length>5?' font-size="12"':''}>${svgT(ION[k][0],q(k))}</text>`;}});
+ if(b.solid){for(let r=0;r<3;r++)for(let i=0;i<15-r*3;i++)s+=`<circle cx="${50+r*25+i*17.2}" cy="${164-r*13}" r="8.500" fill="${b.solid[1]}" stroke="#4a4458" stroke-width="1.6"/>`;
+  s+=`<rect x="126" y="${140}" width="88" height="25" rx="6" fill="#fffdf2" stroke="#2d2560" stroke-width="1.6"/><text x="170" y="157" text-anchor="middle" fill="#1d1140">${svgT(b.solid[0])}↓</text>`;}
+ if(b.gas){s+='<g class="bubs">';[60,115,170,225,280].slice(0,Math.max(3,b.gas[1]+2)).forEach((x,i)=>{s+=`<circle cx="${x}" cy="${i%2?20:34}" r="16" fill="#fffffff0" stroke="#4d6f88" stroke-width="2"/><text x="${x}" y="${(i%2?20:34)+4}" text-anchor="middle" fill="#1b2c3a" font-size="12">${svgT(b.gas[0])}</text>`;});s+='</g>';}
+ if(b.ask)s+='<text x="170" y="112" text-anchor="middle" font-size="44" fill="#2d2560">?</text>';
+ return `<svg class="bk" viewBox="0 0 340 180" role="img" aria-label="${b.alt}" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="14">${s}</svg>`;
+}
+const plainW=k=>ionN(k,1);
+function rxBeaker(R){
+ const ion={},put=(k,n)=>{ion[k]=(ion[k]||0)+n;},add=t=>{const r=ratio(t.c,t.a);put(t.c,r[0]*t.k);put(t.a,r[1]*t.k);};
+ R.R.forEach(t=>{if(t.s==='aq')add(t);});
+ const b={ions:Object.entries(ion)},w=Object.keys(ion).map(plainW).join(', ');
+ const tk=Object.keys(ion).find(k=>TINT[k]);if(tk)b.tint=TINT[tk];
+ const wt=R.R.find(t=>t.f==='H2O');if(wt)b.water=wt.k;
+ if(R.kind==='ppt'){const c=solidColor(R.c1,R.a2);b.solid=[R.main.f,c[0],c[1]];b.alt=`Стакан: на дне ${c[1]} осадок, ${nameOf(R.c1,R.a2)}. В растворе остались: ${w}.`;}
+ else if(R.kind==='gas'){b.gas=[R.gas.f,R.R.find(t=>t.s==='g').k];b.alt=`Стакан: из воды выделяется ${R.gas.n}. В растворе остались: ${w}.`;}
+ else if(R.kind==='acid')b.alt=`Стакан: появились новые молекулы воды. В растворе остались: ${w}.`;
+ else b.alt=`Стакан: нет ни осадка, ни газа. Все ионы остались в растворе: ${w}.`;
+ return beaker(b);
+}
+
+const RT=s=>`<table><caption>Растворяется в воде?</caption><thead><tr><th scope="col">Ион</th><th scope="col">Обычно</th></tr></thead><tbody><tr><td>${['Li','Na','K','NH4'].map(ionH).join(', ')}</td><td><b>Да</b></td></tr><tr><td>${ionH('NO3')}, ${ionH('Ac')}</td><td><b>Да</b></td></tr><tr><td>${ionH('Cl')}, ${ionH('Br')}, ${ionH('I')}</td><td><b>Да</b>, но не с ${ionH('Ag')}, ${ionH('Pb')}</td></tr><tr><td>${ionH('SO4')}</td><td><b>Да</b>, но не с ${ionH('Ca')}, ${ionH('Sr')}, ${ionH('Ba')}, ${ionH('Pb')}, ${ionH('Ag')}</td></tr><tr><td>${ionH('OH')}, ${ionH('S')}, ${ionH('CO3')}, ${ionH('PO4')}</td><td><b>Нет</b>, но да с ${['Li','Na','K','NH4'].map(ionH).join(', ')}</td></tr></tbody></table>`;
+const NOTES={
+1:`<h3 id="nbH">Бальная книжка</h3>
+ <p><b>Растворимое</b> вещество растворяется в воде. Его ионы расходятся.</p>
+ <p><b>Нерастворимое</b> вещество остаётся твёрдым. Это осадок, мы пишем ↓.</p>${RT()}
+ <p><b>Пример:</b> AgCl. Хлориды растворимы, но не с ${ionH('Ag')}. Значит, AgCl — осадок: AgCl↓.</p>`,
+2:`<h3 id="nbH">Бальная книжка</h3>
+ <ol><li>Найдите ионы в каждом веществе.</li><li><b>Поменяйте пары:</b> каждый положительный ион берёт <b>другой</b> отрицательный ион.</li><li>Добавляйте ионы, пока сумма зарядов не станет равна нулю.</li><li>Напишите формулу. Положительный ион пишут первым. Только в ацетатах он второй: CH<sub>3</sub>COONa.</li></ol>
+ <p><b>Пример:</b> ${ionH('Pb')} и ${ionH('I')}. Одному иону 2+ нужны два иона 1−, поэтому формула — PbI<sub>2</sub>.</p>
+ <p>Если групп атомов, таких как ${ionH('NO3')}, две или больше, нужны <b>скобки</b>: Pb(NO<sub>3</sub>)<sub>2</sub>.</p>`,
+3:`<h3 id="nbH">Бальная книжка</h3>
+ <p>После обмена проверьте обе новые пары.</p>
+ <ul><li>Одна пара нерастворима: выпадает <b>осадок</b> (↓).</li><li>Обе пары растворимы: <b>реакция не идёт</b>.</li></ul>${RT()}`,
+4:`<h3 id="nbH">Бальная книжка</h3>
+ <p><b>Кислота + основание:</b> ${ionH('H')} и ${ionH('OH')} дают воду.</p>
+ <p><b>Газ:</b> некоторые новые пары распадаются, и выделяется газ (↑).</p>
+ <table><caption>Новые пары, которые дают газ</caption><thead><tr><th scope="col">Новая пара</th><th scope="col">Что получается</th></tr></thead><tbody>
+ <tr><td>H<sub>2</sub>CO<sub>3</sub></td><td>H<sub>2</sub>O + CO<sub>2</sub>↑</td></tr><tr><td>H<sub>2</sub>SO<sub>3</sub></td><td>H<sub>2</sub>O + SO<sub>2</sub>↑</td></tr><tr><td>NH<sub>4</sub>OH</td><td>H<sub>2</sub>O + NH<sub>3</sub>↑</td></tr><tr><td>H<sub>2</sub>S</td><td>H<sub>2</sub>S↑</td></tr></tbody></table>
+ <p><b>Пример:</b> уксус и пищевая сода дают пузырьки CO<sub>2</sub>.</p>`,
+5:`<h3 id="nbH">Бальная книжка</h3>
+ <p><b>Полное ионное уравнение</b> показывает все растворённые ионы.</p>
+ <p>Некоторые ионы одинаковы слева и справа. Они <b>не участвуют в реакции</b>, а только смотрят. Зачеркните их с <b>обеих</b> сторон.</p>
+ <p>То, что осталось, — это <b>сокращённое ионное уравнение</b>.</p>
+ <p><b>Пример:</b><br>${ionH('Ag')} + ${ionH('NO3')} + ${ionH('Na')} + ${ionH('Cl')} → AgCl↓ + ${ionH('Na')} + ${ionH('NO3')}</p>
+ <p>${ionH('Na')} и ${ionH('NO3')} не участвуют в реакции. Сокращённое ионное уравнение:<br><b>${ionH('Ag')} + ${ionH('Cl')} → AgCl↓</b></p>`,
+6:`<h3 id="nbH">Бальная книжка</h3>
+ <ol><li>Поменяйте пары. Сумма зарядов в каждой паре — ноль.</li><li>Формулы вводите обычными цифрами: Pb(NO3)2. Заглавные буквы — как в таблице Менделеева.</li><li>Решите: осадок, вода, газ или реакция не идёт.</li><li>Расставьте коэффициенты: атомов каждого вида слева и справа поровну. Числа — самые маленькие целые. Если коэффициента нет, введите 1.</li></ol>
+ <p><b>Дают газ:</b> H<sub>2</sub>CO<sub>3</sub>, H<sub>2</sub>SO<sub>3</sub>, H<sub>2</sub>S, NH<sub>4</sub>OH</p>
+ <p>Правила — вверху, кнопка <b>«Растворимость»</b>.</p>`
+};
+const LEVELS=[
+ {n:1,name:'Растворится или нет?',desc:'Пользуемся правилами растворимости.',trips:8,pass:6},
+ {n:2,name:'Меняемся парами',desc:'Составьте новые пары и найдите их формулы.',trips:8,pass:6},
+ {n:3,name:'Осадок или ничего',desc:'Выпадет осадок или реакция не пойдёт?',trips:8,pass:6},
+ {n:4,name:'Вода и пузырьки',desc:'Кислоты, основания и газы.',trips:8,pass:6},
+ {n:5,name:'Кто только смотрит?',desc:'От полного ионного уравнения к сокращённому.',trips:8,pass:6},
+ {n:6,name:'Испытание мастера',desc:'Новые пары, формулы и коэффициенты. Ответы вводите сами.',trips:5,pass:4}
+];
+
+/* ---------- decorations ---------- */
+const BALL=`<path d="M35 0V13" stroke="#f3e2b0" stroke-width="2"/><circle cx="35" cy="40" r="27" fill="url(#gBall)" stroke="#fff" stroke-width="1.500"/><path d="M10 30Q35 36 60 30M8 40Q35 47 62 40M11 51Q35 58 59 51M16 21Q35 26 54 21M35 13V67M25 15Q14 40 25 65M45 15Q56 40 45 65" stroke="#4a4e86" stroke-width="1.300" fill="none"/><path d="M26 24L34 25V32L24 31ZM46 34L55 33V40L47 41ZM17 43L25 44 26 51 18 50Z" fill="#fff6c9"/><path d="M37 44L46 43 45 51 37 52ZM15 31L22 32 21 39 14 38Z" fill="#ffb3df"/><path d="M37 26L45 25 46 31 37 32Z" fill="#a9f6fa"/>`+
+ [[20,18],[52,52]].map(p=>`<path class="gl" d="M${p[0]} ${p[1]-9}L${p[0]+2} ${p[1]-2} ${p[0]+9} ${p[1]} ${p[0]+2} ${p[1]+2} ${p[0]} ${p[1]+9} ${p[0]-2} ${p[1]+2} ${p[0]-9} ${p[1]} ${p[0]-2} ${p[1]-2}Z" fill="#fff"/>`).join('');
+const MB=`<svg class="mb" viewBox="0 0 70 76" aria-hidden="true">${BALL}</svg>`;
+function confetti(){let s='';const c=['#f3c63f','#ff5fc4','#63e6ee','#7df0a4','#ff8a4c','#fff'];for(let i=0;i<34;i++)s+=`<i style="left:${(i*37)%100}%;background:${c[i%6]};animation-delay:${(i*13%17)/12}s"></i>`;return '<div class="conf" aria-hidden="true">'+s+'</div>';}
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a DJ ---------- */
+const PROF='Профессор в костюме диджея, в наушниках,';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function drawProf(mood,id){
+ const P=$(id||'prof');
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ P.innerHTML=`
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#4b2a86" stroke="#2a1650" stroke-width="1.5"/><path d="M40 95 L52 112 L64 95 L60 130 H44Z" fill="#fff"/><path d="M38 95 L52 114 L46 130 M66 95 L52 114 L58 130" fill="none" stroke="#2a1650" stroke-width="2"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M28 40 Q28 22 52 21 Q76 22 76 40 Q66 30 52 31 Q38 30 28 40Z" fill="#5b3a22"/><path d="M22 52 Q20 13 52 13 Q84 13 82 52" fill="none" stroke="#123c4a" stroke-width="6"/><rect x="15" y="46" width="13" height="24" rx="6" fill="#1c8f93" stroke="#123c4a" stroke-width="2"/><rect x="76" y="46" width="13" height="24" rx="6" fill="#1c8f93" stroke="#123c4a" stroke-width="2"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M2 110H102L98 130H6Z" fill="#12082b" stroke="#f3c63f" stroke-width="2"/><ellipse cx="28" cy="111" rx="20" ry="5.500" fill="#2c2738" stroke="#63e6ee" stroke-width="1.500"/><ellipse cx="28" cy="111" rx="6" ry="1.800" fill="#ff5fc4"/><ellipse cx="76" cy="111" rx="20" ry="5.500" fill="#2c2738" stroke="#63e6ee" stroke-width="1.500"/><ellipse cx="76" cy="111" rx="6" ry="1.800" fill="#f3c63f"/><path d="M20 127V121M27 127V118M34 127V123M41 127V119M48 127V122M55 127V117M62 127V121M69 127V119M76 127V123M83 127V120" stroke="#ff5fc4" stroke-width="3"/>${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+ if(id)return;
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/psw_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set();
+const TEXT={open1:"Добро пожаловать на танец ионов!",open2:"Музыка играет. Танцуем!",open3:"С возвращением! Ионы уже ждут.",
+ lv1:"Уровень первый. Растворится вещество в воде или останется твёрдым?",lv2:"Уровень второй. Каждый ион находит нового партнёра.",lv3:"Уровень третий. Ищите осадок.",
+ lv4:"Уровень четвёртый. Следите за водой и пузырьками.",lv5:"Уровень пятый. Некоторые ионы только смотрят. Найдите их.",lv6:"Уровень шестой. Испытание мастера. Вводите ответы сами.",
+ trip1:"Пришли новые танцоры!",trip2:"Следующий танец. Сначала посмотрите на ионы.",trip3:"А вот и ещё одна группа.",
+ step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжаем.",
+ right1:"Отлично! Вам золотая звезда!",right2:"Красивый танец. Без ошибок!",right3:"Вот это обмен! Золотая звезда!",right4:"Вот так думает химик!",
+ second1:"Танец закончен. На ошибках учатся.",second2:"Справились! В следующий раз будет золотая звезда.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Танцпол ваш!",
+ wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте заглянем в бальную книжку.",wrong3:"Пока нет. Попробуйте ещё раз.",
+ why_ions:"Сначала найдите положительный ион. Потом отрицательный.",why_rule:"Посмотрите на отрицательный ион. Обычно он подсказывает правило.",why_sol:"Проверьте и исключения.",
+ why_like:"Два положительных иона отталкиваются. Два отрицательных тоже.",why_old:"Каждому иону нужен новый партнёр.",why_charge:"Добавляйте ионы, пока сумма зарядов не станет равна нулю.",why_small:"Возьмите самое маленькое число ионов.",
+ why_formula:"Маленькая цифра показывает, сколько таких ионов.",why_ppt:"Для реакции достаточно одного осадка.",why_gas:"Посмотрите на новую пару. Она распадается с выделением газа?",why_eq:"Сосчитайте атомы слева и справа.",
+ why_spec:"Если ион одинаков слева и справа, он только смотрит.",why_net:"Оставьте только то, что меняется.",together:"Давайте посмотрим на ответ вместе.",
+ passed:"Уровень пройден! Отличная работа.",allopen:"Вы прошли уровни с первого по пятый! Испытание мастера открыто!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Танцы каждый раз новые.",
+ perfect:"Все танцы без ошибок!",ecdone:"Испытание пройдено!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Повышение! У вас новое звание.",
+ menu1:"Добро пожаловать! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Уровни с первого по пятый пройдены. Шестой открыт!",menu4:"Все уровни пройдены. Вы мастер танца!"};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('prof0').classList.toggle('talk',!!on&&$('lvView').hidden);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'psw_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the DJ's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+
+const isOver=c=>isPraise(c)||/^(step|together)/.test(c||'');
+function movedOn(e){
+ if(!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('psw_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('psw_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Новичок'],[10,'Танцор'],[25,'Солист'],[40,'Мастер танца']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
+const SALT=(function(){const s='UFRYVFMHAwAAAwYIBwFXBg4ADgIBUlQC',k='6290147c81796825';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.hall'))return;   /* ions are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+/* one small picture for each level; decoration only */
+function levelArt(n,locked){
+ const F=(x,y,p,i,s)=>`<g transform="translate(${x} ${y}) scale(${s||.8})">${figure(p,i).replace(/<\/?svg[^>]*>/g,'')}</g>`,B='<path d="M12 18V74Q12 80 18 80H70Q76 80 76 74V18" fill="#fff" stroke="#4d5a70" stroke-width="3.500"/><path d="M14 34H74V73Q74 78 69 78H19Q14 78 14 73Z" fill="#bfe0fa"/>',dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#2d2560" stroke-width="1.5"/>`;
+ let a='';
+ if(locked)a='<path d="M28 42V29a16 16 0 0 1 32 0V42" fill="none" stroke="#57506b" stroke-width="7"/><rect x="18" y="40" width="52" height="38" rx="7" fill="#e0a92e" stroke="#5d4208" stroke-width="3"/><circle cx="44" cy="56" r="5" fill="#3b2a18"/><path d="M44 57V68" stroke="#3b2a18" stroke-width="5" stroke-linecap="round"/>';
+ else if(n===1)a=B+dot(26,44,'#d9602f')+dot(62,46,'#3f7fd0')+dot(44,52,'#d9602f')+[24,36,48,60].map(x=>dot(x,70,'#fff')).join('');
+ else if(n===2)a=F(4,28,true,0,.9)+F(44,28,false,1,.9)+'<path d="M22 18Q44 -4 66 18M66 18l-2-10M66 18l-10-2" fill="none" stroke="#8a2a6b" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>';
+ else if(n===3)a=B+[22,33,44,55,66].map(x=>dot(x,71,'#f5c518')).join('')+[28,39,50,61].map(x=>dot(x,61,'#f5c518')).join('')+'<path d="M44 4V22M37 15L44 23L51 15" fill="none" stroke="#8a2a6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+ else if(n===4)a=B+[[28,60,7],[46,48,9],[62,62,6],[34,38,6],[56,28,8],[38,16,7],[60,9,5]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#fff" stroke="#2a6f86" stroke-width="2.500"/>`).join('');
+ else if(n===5)a=F(22,2,true,1,.95)+'<path d="M4 62H84V70H4ZM10 70V84M78 70V84" fill="#a86a3a" stroke="#5d3a1c" stroke-width="3"/>'+F(6,38,false,0,.5)+F(58,38,false,1,.5);
+ else a='<path d="M22 12H66V30Q66 54 44 56Q22 54 22 30Z" fill="#e0a92e" stroke="#5d4208" stroke-width="3"/><path d="M22 18H8Q8 38 25 40M66 18H80Q80 38 63 40" fill="none" stroke="#5d4208" stroke-width="4"/><path d="M39 56H49V68H62V78H26V68H39Z" fill="#8a2a6b" stroke="#4a1440" stroke-width="3"/><g transform="translate(31 18) scale(.76)"><path d="'+STAR+'" fill="#fffaf0" stroke="#5d4208" stroke-width="2"/></g>';
+ return `<svg class="art" viewBox="0 0 88 88" aria-hidden="true">${a}</svg>`;
+}
+/* the DJ speaks on the menu when there is news (and any time the student presses Listen); a browser may block sound until the first click */
+let menuKey='menu1',menuSaid='menu1';
+function menuNews(){if(menuKey!==menuSaid){menuSaid=menuKey;say('',menuKey);}}
+function hearShow(){$('hear').hidden=!RECORDED.size||!$('snd').checked;}
+$('hear').addEventListener('click',()=>say('',menuKey));
+function drawMap(){
+ $('boardMsg').textContent='';   /* an old message (Level 6 is locked) must not stay after a level is passed */
+ const m=$('map');m.innerHTML='';const left=toPass(),all6=load('best6',0)>=LEVELS[5].pass,nx=left[0]||(all6?0:6),fresh=LEVELS.every(L=>load('best'+L.n,null)==null);
+ drawProf('','prof0');$('ball0').innerHTML=BALL;menuKey=fresh?'menu1':left.length?'menu2':all6?'menu4':'menu3';$('menuT').textContent=TEXT[menuKey];
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">ПРОЙДЕН</span>':best!=null?'<span class="ps nyet">Ещё не пройден</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.innerHTML=`<span class="rec" aria-hidden="true"><span class="disc"></span><span class="slv">${levelArt(L.n,locked)}</span></span><span class="body"><span class="chip" aria-hidden="true">УРОВЕНЬ ${L.n}</span><span class="sr">Уровень ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Лучший результат: ${best} из ${L.trips} звёзд</span>`:'')+st+
+   (locked?`<span class="lock">Сначала пройдите ${left.length>1?'уровни':'уровень'} ${left.length===5?'1–5':left.join(', ')}.</span>`:L.n===6&&!st?'<span class="bb">Медали: бронзовая — 4 звезды, золотая — 5</span>':'')+(L.n===nx?`<span class="first">${fresh?'Начните здесь':'Дальше'}</span>`:'')+'</span>'+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');if(L.n===nx)b.classList.add('upnext');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Уровень 6 закрыт. Сначала пройдите ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- dances ---------- */
+let G=null,timerId=null;
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
+function pl(n,w){return n+' '+w+(n===1?'':'s');}
+/* the right answer + up to 3 different wrong ones */
+function choices(right,wrong,show,max){
+ const o=[right];wrong.forEach(x=>{if(o.length<(max||4)&&x!=null&&!o.includes(x))o.push(x);});
+ return shuffle(o).map(x=>({h:show?show(x):String(x),ok:x===right}));
+}
+/* wrong formulas, made from typical mistakes */
+function wrongF(c,a){const r=ratio(c,a),R=formula(c,a),n=r[0],m=r[1],W=[];
+ if(ION[a][3]&&m>1)W.push(a==='Ac'?ION[a][0]+m+unit(c,n):build(c,n,a,1)+m);if(ION[c][3]&&n>1)W.push(ION[c][0]+n+unit(a,m));
+ W.push(build(c,m,a,n),build(c,1,a,1),build(c,n,a,m+1),build(c,n+1,a,m),build(c,2,a,2));return W.filter(x=>x!==R);}
+const ST={aq:'Растворится: ионы останутся в воде',s:'Не растворится: это осадок ↓'};
+function stateStep(c,a,id,what){const ok=soluble(c,a),r=ruleFor(c,a);
+ return {kind:'pick',id,q:what,opts:choices(ok?'aq':'s',[ok?'s':'aq'],x=>ST[x]),tip:`Вот нужное правило: ${r.t}${r.sol?'':` Растворимы соединения ${r.tx}.`}`,
+  work:()=>`В ${fH(formula(c,a))} есть ${ionH(c)} и ${ionH(a)}, значит, вещество ${ok?'растворимо':'нерастворимо'}.`,right:()=>`${fH(formula(c,a))} — ${ok?'растворимое вещество':'нерастворимое вещество, осадок ↓'}.`,voice:'why_sol'};}
+function pairStep(R){return {kind:'pair',id:'pair',q:'Поменяйте партнёров. Составьте обе новые пары.',right:()=>`Новые пары: ${ionH(R.c1)} и ${ionH(R.a2)}, ${ionH(R.c2)} и ${ionH(R.a1)}.`,
+ work:()=>[[R.c1,R.a2],[R.c2,R.a1]].map(p=>{const r=ratio(p[0],p[1]);return `${r[0]} ${ionH(p[0])} и ${r[1]} ${ionH(p[1])}`;}).join('; ')+'.'};}
+function ratioSay(c,a){const r=ratio(c,a);return `${r[0]} · (${q(c)}+) и ${r[1]} · (${-q(a)}−) в сумме дают ноль`;}
+function fStep(c,a,typed){const s={id:'f'+c,q:`${typed?'Введите формулу новой пары':'Какая формула у новой пары'} ${ionH(c)} и ${ionH(a)}${typed?'.':'?'}`,tip:(a==='Ac'?'В ацетатах первым пишут CH<sub>3</sub>COO, а потом металл.':'Положительный ион пишут первым.')+' Маленькая цифра показывает, сколько таких ионов. Если групп атомов две или больше, нужны скобки.',
+  work:()=>ratioSay(c,a)+'.',right:()=>`${fH(formula(c,a))}: ${ratioSay(c,a)}.`,voice:'why_formula'};
+ return Object.assign(s,typed?{kind:'type',ans:formula(c,a)}:{kind:'pick',opts:choices(formula(c,a),wrongF(c,a),fH)});}
+const SEE={ppt:'Выпадает осадок',acid:'Образуется вода, газа нет',gas:'Выделяется газ',none:'Реакция не идёт'};
+function whyR(R){const g=R.gas;return R.kind==='ppt'?`${fH(R.main.f)} — нерастворимое вещество, оно выпадает в осадок.`:R.kind==='acid'?`${ionH('H')} и ${ionH('OH')} дают воду.`:R.kind==='gas'?(g.w?`${fH(g.mid)} распадается на H<sub>2</sub>O и газ ${fH(g.f)}.`:`${fH(g.f)} — это газ.`):'Обе новые пары растворимы. Все ионы остаются в воде.';}
+/* complete ionic equation */
+function ionic(R){
+ const open=t=>{if(t.s!=='aq')return [{h:term(t),t}];const r=ratio(t.c,t.a);return [[t.c,r[0]*t.k],[t.a,r[1]*t.k]].map(x=>({k:x[0],n:x[1],h:(x[1]>1?x[1]+'&nbsp;':'')+ionH(x[0])+''}));};
+ const L=[].concat(...R.L.map(open)),P=[].concat(...R.R.map(open));
+ L.concat(P).forEach(x=>{x.sp=!!x.k&&L.some(y=>y.k===x.k)&&P.some(y=>y.k===x.k);x.off=false;});
+ return {L,P};
+}
+function netH(list,g){return list.map(x=>x.k?(x.n/g>1?x.n/g+'&nbsp;':'')+ionH(x.k)+'':term(Object.assign({},x.t,{k:x.t.k/g}))).join(' + ');}
+function netStep(R,I){
+ const l=I.L.filter(x=>!x.sp),p=I.P.filter(x=>!x.sp),g=l.concat(p).map(x=>x.k?x.n:x.t.k).reduce(gcd),right=netH(l,g)+' → '+netH(p,g);
+ const sp=I.L.filter(x=>x.sp),one=x=>Object.assign({},x,x.k?{n:g}:{t:Object.assign({},x.t,{k:g})});
+ const W=[];
+ if(l.some(x=>x.n/g>1))W.push(netH(l.map(one),g)+' → '+netH(p.map(one),g));
+ W.push(sp.map(x=>ionH(x.k)+'').join(' + ')+` → ${fH(R.salt.f)}↓`);
+ W.push(side(R.L)+' → '+netH(p,1));
+ W.push(netH(p,g)+' → '+netH(l,g));
+ return {kind:'pick',id:'net',wide:true,q:'Какое <b>сокращённое ионное уравнение</b> верное?',opts:choices(right,W),tip:'Оставьте только то, что вы <b>не</b> зачеркнули. Проверьте коэффициенты, заряды и стрелки.',work:()=>`Слева: ${netH(l,g)}. Справа: ${netH(p,g)}.`,right:()=>`Сокращённое ионное уравнение: ${right}.`,voice:'why_net'};
+}
+/* wrong equations for Level 4 */
+function eqStep(R){
+ const right=eqH(R.L,R.R),cp=l=>l.map(x=>Object.assign({},x)),one=l=>cp(l).map(x=>(x.k=1,x)),W=[],bad=wrongF(R.salt.c,R.salt.a)[0];
+ if(R.kind==='gas'&&R.gas.w)W.push(eqH(R.L,[{f:R.gas.mid,s:'aq',k:R.k[2]},R.salt]));
+ if(R.k.some(x=>x>1))W.push(eqH(one(R.L),one(R.R)));
+ if(R.kind==='acid')W.push(eqH(R.L,[{f:'H2',s:'g',k:R.k[2]},R.salt]));
+ if(bad)W.push(eqH(R.L,R.R.map(t=>t===R.salt?Object.assign({},t,{f:bad}):t)));
+ if(R.kind==='gas')W.push(eqH(R.L,R.gas.w?R.R.filter(t=>t.s!=='g'):[{f:'H2O',s:'l',k:R.k[2]},R.salt]));
+ W.push(eqH(R.L,R.R.map(t=>t===R.salt?Object.assign({},t,{s:'s'}):t)));
+ return {kind:'pick',id:'eq',wide:true,q:'Какое уравнение верное, с правильными <b>коэффициентами</b>?',opts:choices(right,W),tip:'Сначала проверьте формулы и стрелки. Потом сосчитайте атомы каждого вида слева и справа.',work:()=>`${whyR(R)} Соль — ${fH(R.salt.f)}${sg(R.salt.s)}, она остаётся в растворе.`,right:()=>'Атомов каждого вида слева и справа поровну.',voice:'why_eq'};
+}
+function coefStep(R){return {kind:'coef',id:'coef',q:'Расставьте коэффициенты. Введите число в каждую клетку.',work:()=>`Коэффициенты: ${R.L.concat(R.R).map(t=>t.k).join(', ')}.`,right:()=>'Коэффициенты расставлены.',voice:'why_eq'};}
+function makeOrder(lv,x){
+ const T={lv,si:0,ticket:true,done:false};let s;
+ if(lv===1){
+  const c=T.c=x[0],a=T.a=x[1],Q=q(c),A=q(a),r=ruleFor(c,a);
+  const show=p=>`${ionF(ION[c][0],p[0])} и ${ionF(ION[a][0],p[1])}`;
+  const R=[Q,A],alt=[[Q===1?2:Q-1,A],[Q,A===-1?-2:A+1],[-Q,-A]];
+  s=[{kind:'pick',id:'ions',q:`Какие ионы входят в ${fH(formula(c,a))}?`,opts:choices(R,alt,show),tip:`${a==='Ac'?'В ацетатах положительный ион стоит вторым':'Положительный ион стоит первым'}. Заряды в формуле в сумме дают ноль.`,work:()=>`${fH(formula(c,a))}: ${ratioSay(c,a)}.`,right:()=>`Это ионы ${ionH(c)} и ${ionH(a)}.`,voice:'why_ions'},
+   {kind:'pick',id:'rule',wide:true,q:'Какое правило вам нужно?',opts:choices(r,shuffle(RULES.filter(y=>!y.on(c,a))),y=>y.t),tip:`Найдите в правилах ${ionH(c)} или ${ionH(a)}.`,work:()=>`Нужное правило — про соединения с ${ionH(G1.includes(c)?c:a)}.`,right:()=>r.t,voice:'why_rule'},
+   stateStep(c,a,'state',`Что будет с ${fH(formula(c,a))} в воде?`)];
+ } else {
+  const R=T.R=x;
+  if(lv===3){
+   const A=formula(R.c1,R.a2),B=formula(R.c2,R.a1),right=R.kind==='ppt'?A:'none',two=shuffle([[R.c1,R.a2],[R.c2,R.a1]]);T.two=two;
+   s=two.map((p,i)=>stateStep(p[0],p[1],'st'+i,`Растворится ли ${fH(formula(p[0],p[1]))} в воде?`));
+   s.push({kind:'pick',id:'see',q:'Что вы увидите, когда смешаете два раствора?',opts:choices(right,[A,B,'none','both'],y=>y==='none'?'Реакция не идёт: ничего нового нет':y==='both'?'Выпадут два осадка':`Выпадет осадок ${fH(y)}`),
+    tip:'Осадок даёт только нерастворимая пара. Если обе пары растворимы, ничего нового не образуется.',work:()=>`${fH(A)} — ${R.R[0].s==='s'?'нерастворимое':'растворимое'} вещество, ${fH(B)} — ${R.R[1].s==='s'?'нерастворимое':'растворимое'}.`,right:()=>whyR(R),voice:'why_ppt'});
+  } else if(lv===2)s=[pairStep(R)].concat(shuffle([[R.c1,R.a2],[R.c2,R.a1]]).map(p=>fStep(p[0],p[1])));
+  else if(lv===4){
+   const g=R.kind==='gas'?R.gas.f:'H2O',say=y=>y==='H2O'?'Образуется вода. Газа нет.':`Выделяется газ ${fH(y)}.`;
+   s=[pairStep(R),{kind:'pick',id:'see',q:`Посмотрите на пару ${ionH(R.c1)} и ${ionH(R.a2)}. Что произойдёт?`,opts:choices(g,['H2O'].concat(shuffle(['CO2','SO2','NH3','H2S'])),say),tip:'Найдите эту пару в бальной книжке. H<sup>+</sup> и OH<sup>−</sup> — это вода. Другие пары могут дать газ.',
+    work:()=>whyR(R),right:()=>whyR(R),voice:'why_gas'},eqStep(R)];
+  } else if(lv===5){
+   const I=T.I=ionic(R);
+   s=[{kind:'spec',id:'spec',q:'Зачеркните все ионы, которые <b>не участвуют в реакции</b>, слева и справа. Потом нажмите «Проверить».',work:()=>`Не участвуют в реакции ${I.L.filter(y=>y.sp).map(y=>ionH(y.k)).join(' и ')}.`,right:()=>`${I.L.filter(y=>y.sp).map(y=>ionH(y.k)).join(' и ')} не участвуют в реакции.`,voice:'why_spec'},netStep(R,I)];
+  } else {
+   const sum=p=>{const r=ratio(p[0],p[1]);return r[0]+r[1];},a=[R.c1,R.a2],b=[R.c2,R.a1],p=R.kind==='acid'||R.kind==='gas'?b:sum(a)>=sum(b)?a:b;
+   s=[pairStep(R),fStep(p[0],p[1],true),{kind:'pick',id:'see',q:'Что произойдёт, когда растворы смешают?',opts:Object.keys(SEE).map(y=>({h:SEE[y],ok:y===R.kind})),tip:'Проверьте каждую новую пару. Это вода? Она даёт газ? Она нерастворима? Если ничего из этого нет, реакция не идёт.',work:()=>whyR(R),right:()=>whyR(R),voice:R.kind==='gas'?'why_gas':'why_ppt'}];
+   s.push(R.kind==='none'?{kind:'pick',id:'why',wide:true,q:'Почему реакция не идёт?',opts:shuffle(['Обе новые пары растворимы, поэтому все ионы остаются в воде.','Обе новые пары — осадки.','Сумма зарядов не равна нулю.','Ионы не встретились в воде.'].map((h,i)=>({h,ok:i===0}))),tip:'Для реакции нужно что-то новое: осадок, вода или газ.',work:()=>whyR(R),right:()=>'Ничего нового не образуется, поэтому реакция не идёт.',voice:'why_ppt'}:coefStep(R));
+  }
+  if(s[0].kind==='pair')T.P=[{},{}];
+ }
+ T.steps=s;return T;
+}
+/* which dances come in a round; every solid only once */
+function pickRound(n){
+ const some=(a,k)=>shuffle(a).slice(0,k);
+ const diff=(a,k,key)=>{const u=new Set(),o=[];shuffle(a).forEach(x=>{const y=key(x);if(o.length<k&&!u.has(y)){u.add(y);o.push(x);}});return o;};
+ /* choose the solid first, so that every solid is equally likely */
+ const solids=(k,f)=>{const m={};POOL.ppt.filter(f||(()=>true)).forEach(R=>(m[R.main.f]=m[R.main.f]||[]).push(R));const an=new Map();
+  return some(Object.keys(m),999).filter(x=>{const a=m[x][0].a2,z=an.get(a)||0;if(z>=(k>4?2:1))return false;an.set(a,z+1);return true;}).slice(0,k).map(x=>rnd(m[x]));};
+ const hard=R=>[[R.c1,R.a2],[R.c2,R.a1]].some(p=>ratio(p[0],p[1]).some(x=>x>1)),none=k=>diff(POOL.none.filter(hard),k,R=>R.c1+R.c2);
+ const acids=k=>diff(POOL.acid,k,R=>R.L[0].f+(k>4?R.L[1].f:'')),gases=k=>{const t=shuffle(['CO3','HCO3','SO3','S','NH4']);return t.slice(0,k).map(y=>rnd(POOL.gas.filter(R=>y==='NH4'?R.c1==='NH4':R.a2===y)));};
+ if(n===1)return shuffle(diff(SALTS.filter(x=>soluble(x[0],x[1])),4,x=>x[1]).concat(diff(SALTS.filter(x=>!soluble(x[0],x[1])),4,x=>x[1])));
+ if(n===2)return shuffle(solids(5,hard).concat(none(3)));
+ if(n===3)return shuffle(solids(5).concat(none(3)));
+ if(n===4)return shuffle(acids(3).concat(gases(5)));
+ if(n===5)return shuffle(solids(5).concat(some(POOL.acid.filter(R=>['Cl','Br','NO3'].includes(R.a1)),2),some(POOL.gas.filter(R=>R.a2==='CO3'&&R.a1!=='SO4'),1)));
+ return shuffle(solids(2,R=>Math.max(...R.k)>1).concat(none(1),some(POOL.acid.filter(R=>Math.max(...R.k)>1).concat(ACID6),1),some(POOL.gas.filter(R=>Math.max(...R.k)>1),1)));
+}
+
+/* ---------- a round ---------- */
+
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
+function startLevel(n){
+ const L=LEVELS[n-1];G={L,trips:pickRound(n).map(x=>makeOrder(n,x)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').textContent=`Уровень ${n}: ${L.name}`;$('notebook').innerHTML=tidy(NOTES[n]);
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Время '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();focusCalm($('map').querySelectorAll('button')[n-1]);menuNews();});
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Звёзды:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Танец ${Math.min(G.i+1,n)} из ${n}.</span>`;
+}
+
+/* ---------- the dance hall ---------- */
+function couple(c,a){const r=ratio(c,a);let h='',i=0;for(let j=0;j<r[0];j++)h+=dancer(c,i++);for(let j=0;j<r[1];j++)h+=dancer(a,i++);return h;}
+const keysOf=R=>[R.c1,R.a1,R.c2,R.a2];
+function chargeH(g){const p=Object.keys(g).filter(k=>g[k]&&q(k)>0).reduce((s,k)=>s+g[k]*q(k),0),m=Object.keys(g).filter(k=>g[k]&&q(k)<0).reduce((s,k)=>s-g[k]*q(k),0);return [p,m];}
+function spotHTML(T,i){
+ const g=T.P[i],R=T.R,b=(T.bad||[]).includes(i);let n=0,h='';
+ keysOf(R).forEach(k=>{for(let j=0;j<(g[k]||0);j++)h+=dancer(k,n++,`data-rem="${k}" data-s="${i}"`,`, ${ionW(k)}. Убрать из новой пары ${i+1}`);});
+ const c=chargeH(g),d=c[0]-c[1],ok=h&&d===0&&T.lv<6&&!b;
+ return `<div class="spot${b?' bad':ok?' ok':''}" role="group" aria-label="Новая пара ${i+1}"><p class="bh">Новая пара ${i+1}${b?' (смотрите сюда)':''}</p><div class="cpl">${h||'<span class="empty">Нажмите ионы ниже</span>'}</div>`+
+  (T.lv<6?`<p class="chg">${h?`Заряды: ${c[0]}${c[0]?'+':''} и ${c[1]}${c[1]?'−':''}. Сумма: <b>${d===0?'0':Math.abs(d)+(d>0?'+':'−')}</b>`:''}</p>`:'')+
+  `<div class="adds">${keysOf(R).map(k=>`<button type="button" class="add ${q(k)>0?'cat':'ani'}" data-add="${k}" data-s="${i}" aria-label="+ ${ionT(k)}: добавить ${ionW(k)}, в новую пару ${i+1}">+ ${ionH(k)}</button>`).join('')}</div></div>`;
+}
+function benchHTML(T){
+ const s=T.steps[T.si],d=T.done;
+ if(T.lv===1){const c=T.c,a=T.a,ok=soluble(c,a),r=ratio(c,a),w=solidColor(c,a);
+  return `<div class="hall solo${d&&T.ticket?' party':''}">${MB}${d&&T.ticket?confetti():''}<div class="box card"><p class="bh">Вещество</p><div class="f">${fH(formula(c,a))}</div><div class="nm">${nameOf(c,a)}</div>${T.si>0||d?`<div class="cpl">${couple(c,a)}</div>`:''}</div><div class="box bar"><p class="bh">В воде</p>`+
+   (d?beaker(ok?{ions:[[c,r[0]*2],[a,r[1]*2]],tint:TINT[c],alt:`Стакан: ${nameOf(c,a)} растворился. Его ионы распределились по всей воде.`}:{solid:[formula(c,a),w[0],w[1]],alt:`Стакан: ${nameOf(c,a)} — ${w[1]} осадок на дне.`}):beaker({ask:1,alt:'Стакан с водой и вопросительным знаком'}))+'<div class="bar2"></div></div></div>';}
+ const R=T.R,came=`<div class="box came"><p class="bh">Пришли парами</p><div class="prow">${R.L.map(t=>`<div><div class="cpl">${couple(t.c,t.a)}</div><div class="cname">${fH(t.f)}</div></div>`).join('')}</div></div>`,bk=`<div class="box bar"><p class="bh">В стакане</p>${d?rxBeaker(R):''}<div class="bar2"></div></div>`;
+ const live=!d&&s.kind==='pair';
+ let left='?',right='?';
+ const known=d||T.lv===5||s.kind==='coef';
+ left=known&&R.kind!=='none'&&(d||T.lv===5)?side(R.L):side(R.L.map(t=>Object.assign({},t,{k:1})));
+ if(R.kind==='none'&&d)right='реакция не идёт';
+ else if(known)right=d||T.lv===5?side(R.R):side(R.R.map(t=>Object.assign({},t,{k:1})));
+ const top=`<div class="eq">${left} → ${right==='?'?'<span class="q">?</span>':right}</div>`;
+ if(T.lv===5&&!d){
+  const on=s.kind==='spec',tm=(x,sd,i)=>on&&x.k?`<button type="button" class="tm ${q(x.k)>0?'c1':'a1'}${x.off?' x':''}" data-sd="${sd}" data-i="${i}" aria-pressed="${x.off}">${x.h}</button>`:`<span class="tm${x.off?' x':''}">${x.h}${x.off?'<span class="sr"> зачёркнуто</span>':''}</span>`;
+  return top+`<div class="hall one"><div class="box"><p class="bh">Полное ионное уравнение</p><div class="ions oneline">${T.I.L.map((x,i)=>tm(x,'L',i)).join('<span>+</span>')}<span>→</span>${T.I.P.map((x,i)=>tm(x,'P',i)).join('<span>+</span>')}</div>${on?`<div class="row" style="justify-content:center"><button type="button" class="btn go" id="chk">Проверить</button><button type="button" class="btn" id="clr">Очистить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}</div>`:''}</div></div>`;
+ }
+ if(live)return top+`<div class="hall live">${MB}${came}<div class="box"><p class="bh">Новые пары</p><div class="spots">${spotHTML(T,0)}${spotHTML(T,1)}</div><div class="row" style="justify-content:center"><button type="button" class="btn go" id="chk">Проверить пары</button><button type="button" class="btn" id="clr">Очистить танцпол</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}</div></div></div>`;
+ /* formulas of the new pairs appear only after the student found them */
+ const done=id=>d||T.steps.findIndex(x=>x.id===id)<T.si&&T.steps.some(x=>x.id===id);
+ const np=[[R.c1,R.a2],[R.c2,R.a1]],pairs=`<div class="box"><p class="bh">Новые пары</p><div class="prow">${np.map((p,i)=>{const f=formula(p[0],p[1]);
+   let lab='';if(T.lv===3){const si=T.two.findIndex(y=>y[0]===p[0]);lab=fH(f)+(done('st'+si)?(soluble(p[0],p[1])?'&nbsp;<small>раств.</small>':'↓'):' <span class="tagst">?</span>');}
+   else if(d||T.lv===2&&done('f'+p[0]))lab=p[0]==='H'&&p[1]==='OH'?'H<sub>2</sub>O':fH(f);else lab=`${ionH(p[0])} + ${ionH(p[1])}`;
+   return `<div><div class="cpl">${couple(p[0],p[1])}</div><div class="cname">${lab}</div></div>`;}).join('')}</div></div>`;
+ return top+`<div class="hall${d&&T.ticket?' party':''}">${d?'':MB}${d&&T.ticket?confetti():''}${d&&T.lv!==2?bk:came}${pairs}</div>`;
+}
+function storyHTML(T){
+ if(T.lv===1)return `Растворится ли <b>${nameOf(T.c,T.a)}</b> в воде?`;
+ const R=T.R,n=R.L.map(t=>`<b>${nameOf(t.c,t.a)}</b>`);
+ return `<b>${cap(nameOf(R.L[0].c,R.L[0].a))}</b> и ${n[1]} встречаются в воде.`;
+}
+function sumHTML(T){
+ if(T.lv===1){const r=ruleFor(T.c,T.a);return `<div class="sumup"><p>${r.t} ${fH(formula(T.c,T.a))} — <b>${soluble(T.c,T.a)?'растворимое':'нерастворимое'}</b> вещество.</p></div>`;}
+ const R=T.R;
+ if(T.lv===2)return `<div class="sumup"><p>Новые пары: <b>${fH(formula(R.c1,R.a2))}</b> (${nameOf(R.c1,R.a2)}) и <b>${fH(formula(R.c2,R.a1))}</b> (${nameOf(R.c2,R.a1)}). ${whyR(R)}</p></div>`;
+ const ty={ppt:'реакция ионного обмена с выпадением осадка',acid:'реакция нейтрализации',gas:'реакция ионного обмена с выделением газа'}[R.kind];
+ return `<div class="sumup"><p>${ty?`<b>Это ${ty}.</b> `:'<b>Реакция не идёт.</b> '}${whyR(R)}</p></div>`;
+}
+
+/* ---------- show a dance ---------- */
+function calm(){return {preventScroll:!!(window.FIT&&FIT.active())};}
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ let h=`<p class="trip"><b>Танец ${G.i+1} из ${n}.</b> ${storyHTML(T)}</p><div id="bench">${benchHTML(T)}</div>`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
+  if(s.kind==='pick')h+=`<div class="opts${s.id==='eq'||s.id==='net'?' eqo':''}${s.wide?' wide':s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>16)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else if(s.kind==='type')h+='<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (формула):</label><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div><p class="prev" id="prev"></p>';
+  else if(s.kind==='coef'){const t=T.R.L.concat(T.R.R),l=T.R.L.length;h+=`<div class="coef"><div class="coefq oneline">${t.map((x,i)=>`${i===l?'<span>→</span>':i?'<span>+</span>':''}<span><input inputmode="numeric" maxlength="2" autocomplete="off" id="co${i}" aria-label="Коэффициент перед ${x.f}" value="${(T.co||[])[i]||''}">${fH(x.f)}${sg(x.s)}</span>`).join('')}</div> <button type="button" class="btn go" id="coBtn">Проверить</button></div>`;}
+ } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий танец →':'Посмотреть мои звёзды'}</button></div>`;
+ h+='<div class="fb" id="fb"></div>';
+ $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
+ wireBench(T);
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ const enter=(e,go)=>{if(e.key==='Enter'){e.preventDefault();go();}};
+ if($('ansIn')){const go=()=>typed($('ansIn').value),pv=()=>{const r=readF($('ansIn').value);$('prev').innerHTML=r?'Вы ввели: <b>'+fH(r.replace(/[<>&]/g,''))+'</b>':'Пример: введите Pb(NO3)2';};
+  $('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>enter(e,go));$('ansIn').addEventListener('input',pv);pv();}
+ if($('coBtn')){$('coBtn').addEventListener('click',()=>coefs(T));$('stage').querySelectorAll('.coef input').forEach(x=>x.addEventListener('keydown',e=>enter(e,()=>coefs(T))));}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,.coef input,#nextBtn,button.add,button.tm');if(f)f.focus(calm());}
+ if(!T.greeted){T.greeted=true;if(G.i===0)say('','open','lv'+G.L.n);else say('','trip');}
+ fitLines();
+}
+/* ONE LINE 12/21/2026: shrink a reaction line until it fits its box (never below 12 px; on a phone the line scrolls sideways instead) */
+function fitLines(){
+ const narrow=innerWidth<=360;
+ document.querySelectorAll('#stage .eq, #stage .oneline, #stage .opts.eqo .btn').forEach(el=>{
+  el.style.fontSize='';const w=el.clientWidth;if(!w)return;
+  if(!narrow){const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,el.classList.contains('ions')?11:12);let f=base;
+   for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}}
+  kbScroll(el,w);
+ });
+}
+/* a line that still scrolls (phones) can be scrolled with the keyboard too (WCAG 2.1.1), unless a button or box inside it already takes the focus */
+function kbScroll(el,w){
+ const kb=el.scrollWidth>w+1&&!el.matches('button,input')&&!el.querySelector('button,input,a[href]');
+ if(kb){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label',(el.classList.contains('ions')?'Полное ионное уравнение':el.classList.contains('eq')?'Реакция':'Уравнение')+' (прокручивается вбок)');el.dataset.kb='1';}
+ else if(el.dataset.kb){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');delete el.dataset.kb;}
+}
+let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
+window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('stage'));
+function wireBench(T){
+ if(!$('chk'))return;const B=$('bench'),s=T.steps[T.si];
+ $('clr').addEventListener('click',()=>{if(T.P&&s.kind==='pair')T.P=[{},{}];if(s.kind==='spec')T.I.L.concat(T.I.P).forEach(x=>{x.off=false;});redraw(T,'#clr');});
+ if($('showB'))$('showB').addEventListener('click',()=>{T.ticket=false;G.streak=0;solve(T);stepDone(T,s,false);say('think','together');});
+ if(s.kind==='pair'){
+  B.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{const g=T.P[+b.dataset.s],k=b.dataset.add;if(Object.values(g).reduce((a,x)=>a+x,0)>=6){fb('Для одной пары ионов уже достаточно. Нажмите на танцора, и он уйдёт.');return;}g[k]=(g[k]||0)+1;clack();redraw(T,`.add[data-add="${k}"][data-s="${b.dataset.s}"]`,`.dan[data-rem="${k}"][data-s="${b.dataset.s}"]`);}));
+  B.querySelectorAll('[data-rem]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.rem,i=b.dataset.s;T.P[+i][k]--;clack();redraw(T,`.add[data-add="${k}"][data-s="${i}"]`);}));
+  $('chk').addEventListener('click',()=>boardCheck(T,s,inspect(T)));
+ } else {
+  B.querySelectorAll('button.tm').forEach(b=>b.addEventListener('click',()=>{const x=T.I[b.dataset.sd][+b.dataset.i];x.off=!x.off;clack();redraw(T,`button.tm[data-sd="${b.dataset.sd}"][data-i="${b.dataset.i}"]`);}));
+  $('chk').addEventListener('click',()=>boardCheck(T,s,inspectSpec(T)));
+ }
+}
+function solve(T){const R=T.R;if(T.steps[T.si].kind==='pair')T.P=[[R.c1,R.a2],[R.c2,R.a1]].map(p=>{const r=ratio(p[0],p[1]);return {[p[0]]:r[0],[p[1]]:r[1]};});else T.I.L.concat(T.I.P).forEach(x=>{x.off=x.sp;});}
+/* only the dance floor is drawn again, and the focus stays on the same button */
+function redraw(T,sel,fresh){T.bad=[];$('bench').innerHTML=benchHTML(T);wireBench(T);fitLines();const f=$('bench').querySelector(sel);if(f)f.focus({preventScroll:true});if(fresh){const a=$('bench').querySelectorAll(fresh);if(a.length)a[a.length-1].classList.add('new');}}
+function announce(t){const L=$('live');L.textContent='';setTimeout(()=>{L.innerHTML=t.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<br>/g,' ');},60);}
+function fb(t,cls){const f=$('fb');if(!f)return;announce(t);f.className='fb'+(cls?' '+cls:'');f.innerHTML=tidy(t);if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+
+/* ---------- answers ---------- */
+/* the first broken rule on the dance floor; null = both new pairs are right. The two pairs may stand in any order */
+function inspect(T){
+ const R=T.R,P=T.P,old=[[R.c1,R.a1],[R.c2,R.a2]],ks=P.map(g=>keysOf(R).filter(k=>g[k]>0));
+ for(let i=0;i<2;i++){const k=ks[i],g=P[i];
+  if(!k.length)return {v:'why_charge',bad:[i],m:`Новая пара ${i+1} пока пустая.`};
+  const c=k.filter(x=>q(x)>0),a=k.filter(x=>q(x)<0);
+  if(!c.length||!a.length)return {v:'why_like',bad:[i],m:`В новой паре ${i+1} только ${c.length?'положительные':'отрицательные'} ионы. ${k.length>1?'Ионы с зарядами одного знака отталкиваются. ':''}Нужны и положительный, <b>и</b> отрицательный ион.`};
+  if(k.length>2)return {v:'why_old',bad:[i],m:`В новой паре ${i+1} слишком много разных ионов. Возьмите положительные ионы одного вида и отрицательные ионы одного вида.`};
+  if(old.some(o=>o[0]===c[0]&&o[1]===a[0]))return {v:'why_old',bad:[i],m:`${ionH(c[0])} и ${ionH(a[0])} пришли вместе. <b>Поменяйте пары:</b> найдите им новых партнёров.`};
+  const z=chargeH(g);if(z[0]!==z[1])return {v:'why_charge',bad:[i],m:`В новой паре ${i+1} заряды ${z[0]}+ и ${z[1]}−. В сумме должен быть ноль. Добавьте ${z[0]>z[1]?'отрицательные':'положительные'} ионы или уберите лишние ${z[0]>z[1]?'положительные':'отрицательные'}.`};
+  if(gcd(g[c[0]],g[a[0]])>1)return {v:'why_small',bad:[i],m:`В новой паре ${i+1} сумма зарядов равна нулю, но хватит и меньшего числа ионов. Возьмите самые маленькие числа.`};}
+ if(ks[0].join()===ks[1].join())return {v:'why_old',bad:[0,1],m:'Обе новые пары одинаковые. Другие два иона тоже хотят танцевать.'};
+ return null;
+}
+function inspectSpec(T){const all=T.I.L.concat(T.I.P),w=all.find(x=>x.off&&!x.sp),m=all.filter(x=>x.sp&&!x.off);
+ if(w)return {v:'why_spec',m:`${ionH(w.k)} участвует в реакции: с одной стороны этот ион свободен, а с другой — уже нет. Оставьте его.`};
+ if(m.length===4)return {v:'why_spec',m:'Найдите ионы, которые одинаковы слева и справа, и нажмите на них.'};
+ if(m.length){const k=m[0].k,o=all.find(x=>x.k===k&&x.off);return {v:'why_spec',m:o?`Вы зачеркнули ${ionH(k)} с одной стороны. Зачеркните и с другой.`:'Есть ещё один ион, который одинаков слева и справа.'};}
+ return null;}
+function boardCheck(T,s,r){
+ if(T.done)return;
+ if(!r){T.bad=[];stepDone(T,s,true);return;}
+ T.bmiss=(T.bmiss||0)+1;T.ticket=false;T.bad=r.bad||[];G.streak=0;buzz();
+ T.fbm=[`<b>Пока нет.</b> ${r.m}${T.bmiss>=2?`<br><b>Решение:</b> ${s.work()} Или нажмите «Показать ответ».`:''}`,'bad'];
+ say('think','wrong',r.v);
+ $('bench').innerHTML=benchHTML(T);wireBench(T);fb(T.fbm[0],'bad');$('chk').focus({preventScroll:true});
+}
+function stepDone(T,s,okay){
+ T.si++;T.bmiss=0;const msg=(okay?'<b>Верно.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.fbm=[msg,okay?'good':''];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ T.scored=true;T.done=true;T.si--;   /* the dance is finished */
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Золотая звезда!</b> ${s.right()}`:msg,okay?'good':''];
+ showOrder('first');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+}
+function missed(T,s,head,tip){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
+ T.fbm=[`<b>${head}</b> ${tip||s.tip}${s.miss>=2?`<br><b>Решение:</b> ${s.work()}`:''}`,'bad'];say('think','wrong',s.voice);
+}
+function reveal(T,s){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Вот ответ.</b> ${s.work()} ${r()}`;stepDone(T,s,false);say('think','together');}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,s.wide?'Это неверный ответ.':`«${cap(o.h)}» — неверно.`);showOrder('first');
+}
+/* a typed formula: spaces, small lowered numbers, _ and ^ are fine; CH3COO is read as C2H3O2 */
+function readF(v){return String(v).replace(/[₀₁₂₃₄₅₆₇₈₉]/g,c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).replace(/[\s_^]+/g,'').replace(/[АВСЕНКМОРТХаеосрух]/g,c=>'ABCEHKMOPTXaeocpyx'['АВСЕНКМОРТХаеосрух'.indexOf(c)]).replace(/C2H3O2|CH3CO2/g,'CH3COO').replace(/^([A-Z][a-z]?\d?|NH4)(\(CH3COO\)\d|CH3COO)$/,'$2$1');}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;const r=readF(v);
+ if(!/^[A-Za-z0-9()]+$/.test(r)){fb('Введите формулу из латинских букв и цифр, например Pb(NO3)2. Заряды вводить не нужно.','bad');return;}
+ if(r===s.ans){stepDone(T,s,true);return;}
+ if(r.toLowerCase()===s.ans.toLowerCase()){fb('Почти. Проверьте <b>заглавные буквы</b>: первая буква символа элемента заглавная, а вторая — маленькая.');return;}
+ if((s.miss||0)>=2){reveal(T,s);return;}
+ const one=s.ans.replace(/[()]/g,'')===r.replace(/[()]/g,'');
+ missed(T,s,`${fH(r)} — неверно.`,one?'Проверьте скобки. Они нужны, только если групп атомов две или больше.':'');showOrder('first');
+}
+function coefs(T){
+ const s=T.steps[T.si],t=T.R.L.concat(T.R.R),l=T.R.L.length,v=t.map((x,i)=>$('co'+i).value.trim());if(T.done)return;T.co=v.map(x=>x.replace(/[^0-9]/g,''));
+ if(v.some(x=>!/^[1-9]\d?$/.test(x))){fb('Введите целое число в каждую клетку. Если коэффициента нет, введите 1.','bad');return;}
+ const n=v.map(Number),k=n[0]/t[0].k;
+ if(n.every((x,i)=>x===t[i].k)){stepDone(T,s,true);return;}
+ if(n.every((x,i)=>x===t[i].k*k)){fb('Атомов поровну. Теперь разделите, чтобы получить <b>самые маленькие</b> целые числа.');return;}
+ if((s.miss||0)>=2){reveal(T,s);return;}
+ const c=[{},{}];t.forEach((x,i)=>{const a=atoms(x.f);for(const e in a)c[i<l?0:1][e]=(c[i<l?0:1][e]||0)+a[e]*n[i];});
+ const e=Object.keys(c[0]).find(y=>c[0][y]!==c[1][y]);
+ missed(T,s,'Коэффициенты пока неверные.',`Сосчитайте атомы ${e}: слева ${c[0][e]}, справа ${c[1][e]||0}.`);showOrder('first');
+}
+
+/* ---------- solubility rules (opens from the top bar) ---------- */
+$('rulesBox').innerHTML='<table class="ruletab"><caption>Найдите один из ионов вашего вещества. Прочитайте правило. Потом проверьте исключения.</caption><thead><tr><th scope="col">Соединения с</th><th scope="col">Обычно</th><th scope="col">Исключения</th></tr></thead><tbody>'+
+ RULES.map(r=>`<tr><th scope="row">${r.ions.map(ionH).join(', ')}</th><td class="${r.sol?'sol':'ins'}">${r.sol?'Растворимы':'Нерастворимы'}</td><td>${r.ex}</td></tr>`).join('')+'</tbody></table><p>Если подходят две строки, смотрите на верхнюю. Соединения с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup> и NH<sub>4</sub><sup>+</sup> растворяются (кроме Li<sub>3</sub>PO<sub>4</sub>).</p><p>В таблице растворимости некоторые вещества отмечены буквой М (малорастворимые), например CaSO<sub>4</sub> и PbCl<sub>2</sub>. В этой игре они считаются осадком.</p>';
+
+/* ---------- next dance / end of round ---------- */
+function next(){
+ skipPraise();
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function endPic(v,n){
+ let s='<rect width="720" height="250" rx="12" fill="#1a0f3d"/><path d="M0 178H720V238Q720 250 708 250H12Q0 250 0 238Z" fill="#6b2f8f"/><path d="M0 178H720" stroke="#f3c63f" stroke-width="4"/>';const w=600/n;
+ for(let x=20;x<720;x+=34)s+=`<circle cx="${x}" cy="238" r="4" fill="#ffe9a8"/>`;
+ for(let i=0;i<n;i++){const x=60+w*i+w/2,on=i<v;s+=(on?`<path d="M${x-6} 24H${x+6}L${x+w*.46} 206H${x-w*.46}Z" fill="#fff3b0" opacity=".3"/><ellipse cx="${x}" cy="206" rx="${w*.46}" ry="9" fill="#fff3b0" opacity=".55"/>`:'')+`<g transform="translate(${x-29} ${on&&i%2?112:120}) scale(1.32)" ${on?'':'opacity=".38"'}>${figure(i%2===0,i).replace(/<\/?svg[^>]*>/g,'')}</g>`+(on?`<path transform="translate(${x-17} 52)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/>`:'');}
+ s+='<path d="M0 0H66Q60 130 30 226H0ZM720 0H654Q660 130 690 226H720Z" fill="#a3207a"/><path d="M18 0Q22 120 10 226M42 0Q42 110 22 226M702 0Q698 120 710 226M678 0Q678 110 698 226" stroke="#6d1454" stroke-width="5" fill="none"/><path d="M0 0H720V16'+[0,1,2,3,4,5].map(k=>`Q${660-k*120} 46 ${600-k*120} 16`).join('')+'Z" fill="#b8278a" stroke="#f3c63f" stroke-width="3"/>';
+ return `<svg class="endpic" viewBox="0 0 720 250" role="img" aria-label="Сцена, на ней ${n} танцоров. С золотой звездой: ${v}">${s}</svg>`;
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден!</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Пока не пройден. Нужно звёзд: ${L.pass} из ${L.trips}. Сыграйте ещё раз: танцы каждый раз новые.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Испытание мастера пройдено!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: танцы каждый раз новые.</p>`;say('','ecmiss',promo);}
+ }
+ const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Перейти на уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();focusCalm($('doneH'));
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
+
+})();
+</script>
+</body>
+</html>
