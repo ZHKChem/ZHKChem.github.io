@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Соберите таблицу Менделеева</title>
+<style>
+:root{--ink:#1b1b1b;--soft:#454545;--line:#c9c4ba;--bg:#f6f4ef;--card:#fff;--teal:#0c6469;--tealbg:#e1f0f0;--liq:#86aeae}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Calibri,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:14px clamp(10px,3vw,28px) 30px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 4px}
+h1 small{display:block;font-size:.55em;font-weight:600;color:var(--teal)}
+h2{font-size:19px;margin:18px 0 6px}
+.lead{margin:0 0 10px;max-width:78ch}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+details ul{margin:4px 0 8px;padding-left:22px}
+kbd{font:600 13px "Segoe UI",Arial,sans-serif;border:1px solid #9a948a;border-radius:4px;padding:0 4px;background:#f3f1ec}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:10px}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:20px;height:20px;accent-color:var(--teal);margin:0}
+button{font-family:inherit}
+.btn{font-weight:600;font-size:15px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--teal)}
+.btn:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+#scroller{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+#board{container-type:inline-size;min-width:320px;display:grid;grid-template-columns:1.6fr repeat(18,minmax(0,4fr));
+  grid-template-rows:auto repeat(7,auto) 10px auto auto;gap:2px;position:relative}
+.gl{text-align:center;font-size:clamp(9px,1.05cqi,13px);line-height:1.1;color:#333;align-self:end;padding-bottom:2px}
+.gl b{display:block;font-size:1.1em}
+.pl{display:flex;align-items:center;justify-content:center;font-size:clamp(9px,1.1cqi,13px);color:#333;font-weight:600}
+.fl{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:clamp(9px,1.05cqi,13px);color:#333}
+.cell{position:relative;aspect-ratio:1/1.08;min-width:0;padding:0;margin:0;border:1px solid #000;border-radius:0;background:var(--c);color:#000;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.cell .num{position:absolute;top:3%;left:0;right:0;text-align:center;font-size:clamp(8px,1cqi,13px);line-height:1}
+.cell .sym{font-weight:700;font-size:clamp(11px,2.05cqi,26px);line-height:1;margin-top:.45em}
+#board.nonums .cell .num{display:none}
+[hidden]{display:none!important}
+.cell.placed{box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.35);z-index:1}
+.cell.over{outline:3px solid #000;outline-offset:-4px;z-index:2}
+.cell.hcol{outline:2px dashed #000;outline-offset:-5px}
+.cell.hcell{outline:4px solid #000;outline-offset:-5px;z-index:2}
+.cell.hcell::after{content:"";position:absolute;inset:-5px;border:2px solid #fff;pointer-events:none}
+.cell:focus-visible{z-index:4}
+.cell.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.18)}}
+.cell.glow{animation:glow 1.3s ease-in-out 2;z-index:3}
+@keyframes glow{50%{box-shadow:0 0 0 3px #fff,0 0 16px 7px var(--liq)}}
+/* dock: flask + brick + messages */
+#dock{display:flex;gap:10px;background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0}
+#dock.inboard{grid-row:2/5;grid-column:4/14;contain:size;margin:0 4px 6px}
+#dockTop #dock{margin-bottom:10px}
+.scene{position:relative;height:100%;aspect-ratio:4/3;flex:none;container-type:inline-size}
+#dockTop .scene{height:auto;width:min(250px,48%)}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#flaskG,#liqG{transform-box:view-box;transform-origin:50px 90px;transition:transform .35s ease}
+.pour #flaskG{transform:rotate(50deg)}
+.pour #liqG{transform:rotate(-50deg) translateY(-30px)}
+#liq,#stream{transition:fill .3s,stroke .3s}
+#stream{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+.flow #stream{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s linear}
+.drain #stream{stroke-dashoffset:0;opacity:0;transition:opacity .3s}
+.brick{position:absolute;left:54%;top:46.7%;width:42%;height:46%;border:2px solid #000;border-radius:6px;background:var(--c,#fff);color:#000;padding:0;cursor:grab;
+  touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -5px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.28);transform-origin:50% 100%;transition:transform .45s ease}
+.brick .bz{position:absolute;top:3%;left:7%;font-size:6.5cqi;line-height:1}
+.brick .bs{font-weight:700;font-size:15cqi;line-height:1;margin-top:4%}
+.brick .bn{font-size:5.6cqi;line-height:1.1;margin-top:3%;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brick .spk{position:absolute;top:4%;right:5%;width:8cqi;height:8cqi}
+.brick .dots{display:none}
+.brick.val .dots{display:block;width:80%;height:66%;margin-top:3%}
+.brick.val .bs,.brick.val .spk,.brick.val .bz{display:none}
+.brick.val .bn{font-weight:700;font-size:8cqi;margin-top:0}
+.brick.forming{transform:scaleY(0)}
+.brick.hide{visibility:hidden}
+.brick.lifted{opacity:.25}
+.brick.wobble{animation:wob .45s}
+@keyframes wob{20%{transform:translateX(-6px) rotate(-3deg)}50%{transform:translateX(6px) rotate(3deg)}80%{transform:translateX(-3px)}}
+.noanim,.noanim *{transition:none!important}
+.ghostwrap{position:fixed;z-index:100;pointer-events:none;container-type:inline-size}
+.ghostwrap .brick{transform:rotate(-4deg) scale(1.05);opacity:.95;box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -5px 0 rgba(0,0,0,.2),0 10px 18px rgba(0,0,0,.35)}
+.info{flex:1;min-width:0;overflow:auto;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:4px}
+.stats{display:flex;flex-wrap:wrap;gap:2px 14px;font-weight:600}
+.stats span{white-space:nowrap}
+.pbar{height:8px;border-radius:4px;background:#e6e2d9;border:1px solid #b9b3a7;overflow:hidden;flex:none}
+.pbar i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+#msg{margin:0;min-height:2.8em}
+#msg .ok{color:#1d6b32;font-weight:700}
+#msg .no{color:#8a1426;font-weight:700}
+#again,#showName{align-self:flex-start}
+.endbtns{display:flex;flex-wrap:wrap;gap:6px 8px}
+.endbtns:not(:has(button:not([hidden]))){display:none}
+.btn.small{min-height:34px;padding:5px 12px;font-size:14px}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.lvbtn{font-weight:600;font-size:15px;min-height:40px;padding:8px 16px;border-radius:8px;border:2px solid var(--teal);background:var(--card);color:var(--teal);cursor:pointer}
+.lvbtn[aria-pressed="true"]{background:var(--teal);color:#fff}
+.lvbtn[aria-pressed="true"]::before{content:"\2713\00a0"}
+.lvbtn[aria-disabled="true"]{border:2px dashed #6d675d;color:#454545;background:#eceae4;cursor:not-allowed}
+#lockNote{margin:0 0 8px;max-width:78ch;background:var(--tealbg);border-radius:8px;padding:6px 12px}
+.cell.shown::before{content:"";position:absolute;inset:3px;border:2px dashed #000;pointer-events:none}
+.legend{list-style:none;padding:0;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:20px;height:20px;border:1px solid #000;flex:none}
+.note{color:var(--soft);font-size:15px;margin:4px 0}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin:14px 0}
+.namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 4px}
+.namerow input{font:inherit;min-height:40px;padding:6px 10px;border:1px solid #6d675d;border-radius:6px;width:min(320px,100%)}
+.tablewrap{overflow-x:auto}
+table.rec{border-collapse:collapse;width:100%;margin:6px 0;font-size:15px}
+table.rec caption{text-align:left;font-weight:600;padding:4px 0}
+table.rec th,table.rec td{border:1px solid #b9b3a7;padding:6px 8px;text-align:left;vertical-align:top}
+table.rec thead th{background:var(--tealbg)}
+table.rec code{font:600 15px Consolas,"Courier New",monospace;word-break:break-all}
+#codesText{width:100%;font:15px Consolas,"Courier New",monospace;padding:6px;border:1px solid #6d675d;border-radius:6px;resize:vertical}
+.phonetip{display:none}.spk{display:none!important}#exCard{cursor:default}table.rec td::first-letter{text-transform:uppercase}.brick.byn .bn{font-size:7cqi;font-weight:700;max-width:98%}@media (max-width:600px){.gl b{writing-mode:vertical-rl;margin:0 auto;font-size:8px;letter-spacing:0;line-height:1;padding-bottom:3px}#streak{white-space:normal}}@media (min-width:901px){.fitbar h1{font-size:18px!important}.fitbar .fitbtn,.fitbar #restart{padding-left:8px;padding-right:8px}.fitbar{column-gap:7px}}
+/* fit any screen: the table shrinks with the window (no sideways scrolling down to a 330 px wide phone) */
+@media (max-width:600px){.phonetip{display:block}.wrap{padding-left:6px;padding-right:6px}#scroller{padding:4px}.lvbtn{padding:6px 10px;font-size:14px}}
+/* ===== DESIGN 12/19 (kept outside the shared fit blocks) ===== */
+body{background:#f1ece3}
+h1 .logo{width:1.15em;height:1.15em;vertical-align:-.18em;margin-right:6px}
+#scroller{background:#fffdf8;border-color:#cfc6b6;box-shadow:0 3px 0 #ddd3c2,0 8px 18px rgba(60,40,10,.08)}
+.gl b{color:#0c6469}
+/* empty boxes look like slots; placed elements look like raised tiles */
+.cell{box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 4px 7px rgba(0,0,0,.1);transition:filter .15s}
+.cell:not(.placed):hover{filter:brightness(.95)}
+.cell.placed{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 50%),var(--c)}
+.cell.placed .sym{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+/* the lab bench: flask on a cork ring, bubbles in the liquid */
+#dock{background:linear-gradient(180deg,#fdfaf3,#f3ecdf);border-color:#cfc6b6;box-shadow:inset 0 1px 0 #fff}
+.bub{opacity:0;transform-box:fill-box;animation:bub 2.6s ease-in infinite}
+.bub:nth-of-type(2){animation-delay:.7s}.bub:nth-of-type(3){animation-delay:1.4s}.bub:nth-of-type(4){animation-delay:2s}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.75}90%{opacity:.5}100%{transform:translateY(-30px);opacity:0}}
+.brick .bs{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.pbar{height:10px;border-radius:5px;background:#ebe5d8;border-color:#c9bfae}
+.pbar i{background:linear-gradient(90deg,#0c6469,#2a8f86);border-radius:5px}
+#streak::before{content:"\2605\00a0" / "";color:#8a5f00}
+#streak.hot{background:#fff1cc;border-radius:999px;padding:0 8px;color:#5c3f00}
+/* messages: green edge + check mark for right, red edge + cross for a miss (the words say it too) */
+#msg{border-left:6px solid var(--line);padding:2px 6px 2px 8px;border-radius:0 6px 6px 0}
+#msg:has(.ok),#msg.won{border-left-color:#1d6b32;background:#eef7f0}
+#msg:has(.no){border-left-color:#8a1426;background:#fbeff0}
+#msg .ok::before{content:"\2714\00a0" / ""}
+#msg .no::before{content:"\2716\00a0" / ""}
+.stars{font-size:1.1em;letter-spacing:2px;color:#8a5f00;white-space:nowrap}
+.stars .off{color:#cfc6b5}
+.legend .sw{border-radius:4px}
+/* ===== LEVEL 1: EXPLORE (12/22/2026) ===== */
+.excard{position:relative;height:100%;aspect-ratio:1/1.08;flex:none;container-type:inline-size}
+#dockTop .excard{height:auto;width:min(170px,40%)}
+#exCard{position:absolute;inset:0;width:100%;height:100%;padding:4%;border:2px solid #000;border-radius:8px;color:#000;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 50%),var(--c,#fff);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 4px 8px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+#exZ{position:absolute;top:5%;left:7%;font-size:13cqi;font-weight:600}
+#exS{font-size:36cqi;font-weight:700;margin-top:6%}
+#exN{font-size:10.5cqi;font-weight:600;margin-top:3%}
+#exCard .spk{position:absolute;top:5%;right:6%;width:16cqi;height:16cqi}
+#board.explore .cell:hover{filter:brightness(.93)}
+#board.explore .cell.sel{border-width:4px;z-index:2} /* chosen = thick border; keyboard focus = a ring outside the box, so the two never look alike */
+#board.explore .cell.heard::before{content:"\2713" / "";position:absolute;right:4%;bottom:3%;font-size:clamp(8px,1.05cqi,14px);line-height:1;font-weight:700;color:#000}
+@media (max-width:600px){#board.explore .cell.heard::before{content:none}#board.explore .cell.heard{border-bottom-width:4px}#board.explore .cell.sel{border-width:2px}}
+@media (max-width:860px) and (orientation:landscape) and (max-aspect-ratio:5/4){body.fitted #board.explore .cell{aspect-ratio:1/1.3}}
+#board .cell:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 8px #fff;z-index:5}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit #scroller{margin:0}
+body.fit .fitdlg #boardHelp{margin-top:8px}
+body.fitted .info{font-size:14px;line-height:1.3;gap:3px}
+body.fitted #dock.inboard .scene{height:92%;align-self:center}
+/* round finished: the empty brick place is cut off, so the message has room */
+body.fitted #dock.inboard:has(#again:not([hidden])) .scene{aspect-ratio:2/3;overflow:hidden}
+body.fitted #dock.inboard:has(#again:not([hidden])) .scene>svg{width:200%;max-width:none}
+
+@media (max-width:960px) and (orientation:landscape){body.fitted #board .cell{aspect-ratio:1/1.3}body.fitted #dock.inboard .scene{height:54%}body.fitted #dock.inboard .info{line-height:1.25;gap:2px}}
+@media (max-width:860px) and (orientation:landscape) and (max-aspect-ratio:5/4){body.fitted #board .cell{aspect-ratio:1/1.52}}
+.fitbar #restart{font-size:14px;min-height:34px;padding:5px 12px;margin:0}
+body.fitted .gl,body.fitted .pl,body.fitted .fl,body.fitted .cell .num{font-size:clamp(11px,1.15cqi,14px)}
+/*END-FIT-CSS*/
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1><svg class="logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g stroke="#1b1b1b" stroke-width=".9"><rect x="1" y="2" width="4" height="4" fill="#fbe9e4"/><rect x="19" y="2" width="4" height="4" fill="#dfe9e8"/><rect x="1" y="6" width="4" height="13" fill="#f6b9c6"/><rect x="5" y="6" width="3.5" height="13" fill="#f9d6a8"/><rect x="8.5" y="10" width="7" height="9" fill="#e8dcc6"/><rect x="15.5" y="6" width="3.5" height="13" fill="#e1d2ea"/><rect x="19" y="6" width="4" height="13" fill="#c6dbf0"/><rect x="6" y="20.5" width="13" height="2.5" fill="#d9cfc8"/></g></svg>Соберите таблицу Менделеева <small id="lvl"></small></h1>
+<div class="levels" role="group" aria-label="Выберите уровень" id="levels"></div>
+<p id="lockNote" role="status"></p>
+<p class="lead" id="lead"></p>
+
+<details>
+<summary>Как играть (мышь, сенсорный экран или клавиатура)</summary>
+<ul>
+<li><strong>Уровень 1 (знакомство):</strong> все элементы уже на своих местах. Нажмите на любой элемент, чтобы узнать его название и семейство. С клавиатуры: перемещайтесь стрелками и нажимайте <kbd>Enter</kbd>. На остальных уровнях нужен кирпич:</li>
+<li><strong>Мышь или сенсорный экран:</strong> перетащите кирпич в клетку и отпустите. Или просто нажмите на клетку, и кирпич попадёт туда.</li>
+<li><strong>Клавиатура:</strong> клавишей <kbd>Tab</kbd> перейдите к таблице, выберите клетку стрелками и нажмите <kbd>Enter</kbd>, чтобы положить туда кирпич.</li>
+<li><strong>Вспомнить название:</strong> нажмите на уже заполненную клетку, и игра напомнит, какой это элемент.</li>
+<li id="rule"></li>
+<li>Это тренировка: время не ограничено, оценок нет. <strong>Медали на уровне 6 (все 118 элементов):</strong> бронзовая — если вы дошли до конца, серебряная — если уложились в 7 минут, золотая — если уложились в 5 минут.</li>
+<li><strong>Уровень 6 сначала закрыт.</strong> Чтобы открыть его, пройдите уровни 2–5. Уровень 2: закончите раунд. Уровни 3, 4 и 5: наберите за один раунд не меньше <span class="psp"></span> баллов из 50. На уровне 1 баллов нет, он всегда открыт. Уровни 2–5 можно проходить в любом порядке и сколько угодно раз.</li>
+<li>На уровне 6 время идёт, только пока кирпич ждёт вас. Анимация с колбой, звук и настройка «Меньше движения» на время не влияют.</li>
+</ul>
+<p class="note" id="boardHelp">Цифры слева — периоды (строки). Обозначения сверху — группы (столбцы). По клеткам таблицы можно перемещаться стрелками; нажмите Enter, чтобы <span id="helpEnter">положить кирпич</span>. Если вы пользуетесь NVDA, сначала нажмите NVDA+пробел, а потом стрелки.</p>
+</details>
+
+<div class="bar" role="group" aria-label="Настройки игры">
+<label><input type="checkbox" id="optSound" checked> Звук</label>
+<label id="numsLabel"><input type="checkbox" id="optNums" checked> Показывать порядковые номера</label>
+<label><input type="checkbox" id="optCalm"> Меньше движения</label>
+<button type="button" class="btn alt" id="restart">Новый раунд</button>
+</div>
+
+<div id="dockTop"></div>
+<div id="scroller">
+<h2 class="sr" id="boardHead">Игровое поле: периодическая таблица</h2>
+<div id="board" role="group" aria-labelledby="boardHead" aria-describedby="boardHelp">
+<div id="dock" class="inboard">
+  <div class="scene" id="scene">
+    <svg viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+      <defs><clipPath id="fclip"><path d="M41,22 L41,58 L13,123 Q10,132 19,132 L81,132 Q90,132 87,123 L59,58 L59,22 Z"/></clipPath></defs>
+      <rect x="-6" y="139" width="212" height="9" rx="2" fill="#c89b63" stroke="#8a6436" stroke-width="1.5"/>
+      <path d="M6,143.5 H60 M90,143 H150 M170,144 H198" stroke="#a87a45" stroke-width="1" opacity=".7"/>
+      <rect x="108" y="70" width="84" height="69" rx="7" fill="#e5d8bd" stroke="#8a8478" stroke-width="2" stroke-dasharray="5 4"/>
+      <rect x="23" y="131" width="54" height="8" rx="4" fill="#b88a58" stroke="#7d5a32" stroke-width="1.5"/>
+      <path id="stream" d="M108,47 Q140,42 150,72" fill="none" stroke="var(--liq)" stroke-width="7" stroke-linecap="round" pathLength="1"/>
+      <g id="flaskG">
+        <g clip-path="url(#fclip)"><g id="liqG">
+          <rect id="liq" x="-60" y="88" width="220" height="170" fill="var(--liq)"/>
+          <path d="M-60,88 Q-35,84 -10,88 T40,88 T90,88 T140,88 T190,88" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+          <circle class="bub" cx="38" cy="124" r="2.6" fill="#fff"/><circle class="bub" cx="55" cy="127" r="2" fill="#fff"/>
+          <circle class="bub" cx="64" cy="121" r="3" fill="#fff"/><circle class="bub" cx="46" cy="116" r="1.8" fill="#fff"/>
+        </g></g>
+        <path d="M41,22 L41,58 L13,123 Q10,132 19,132 L81,132 Q90,132 87,123 L59,58 L59,22 Z" fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="36" y="16" width="28" height="7" rx="2" fill="#fff" stroke="#2b2b2b" stroke-width="3"/>
+        <path d="M24,116 L36,88" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>
+        <path d="M60,104 L70,104 M63,114 L74,114 M58,94 L66,94" stroke="#2b2b2b" stroke-width="1.6" opacity=".6"/>
+      </g>
+    </svg>
+    <button type="button" class="brick hide" id="brick"><span class="bz" id="bz"></span> <span class="bs" id="bs"></span>
+      <svg class="dots" id="dots" viewBox="0 0 100 100" aria-hidden="true" focusable="false"></svg><span class="bn" id="bn"></span>
+      <svg class="spk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#000"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="excard" id="exBox" hidden>
+    <button type="button" id="exCard"><span id="exZ"></span> <span id="exS"></span> <span id="exN"></span>
+      <svg class="spk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#000"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="info">
+    <div class="stats"><span id="prog">Размещено: 0 из 0</span><span id="timeBox" hidden>Время <span id="time">0:00</span></span><span id="best" hidden>Рекорд: пока нет</span><span id="score" hidden>Баллы: 0</span><span id="streak">С первой попытки подряд: 0</span></div>
+    <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+    <p id="msg" role="status"></p>
+    <button type="button" class="btn alt small" id="showName" hidden>Показать название</button>
+    <div class="endbtns"><button type="button" class="btn" id="again" hidden>Сыграть ещё раз</button><button type="button" class="btn alt" id="toRes" aria-haspopup="dialog" hidden>Мои результаты</button></div>
+  </div>
+</div>
+</div>
+</div>
+<p class="note phonetip">На телефоне поверните экран горизонтально: клетки станут крупнее.</p>
+
+<section class="card" aria-labelledby="myHead">
+<h2 id="myHead">Мои лучшие результаты</h2>
+<p>Игра хранит лучший результат каждого уровня на этом устройстве.</p>
+<div class="tablewrap">
+<table class="rec">
+<caption>Ваш лучший результат на каждом уровне</caption>
+<thead><tr><th scope="col">Уровень</th><th scope="col">Лучший результат</th></tr></thead>
+<tbody id="recBody"></tbody>
+</table>
+</div>
+
+</section>
+
+<h2 id="keyH" class="sr">Что означают цвета</h2>
+<ul class="legend" id="legend"></ul>
+<p class="note" id="keyNote">Каждое семейство подписано словами, а программа экранного доступа называет семейство каждой клетки, поэтому цвет никогда не бывает единственной подсказкой.</p>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Закрыть'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Уровни') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Уровни') + '. Выберите уровень'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'ptsort_',bar:['h1'],after:['#restart'],maxW:1180,minW:900,maxZ:1.6,panels:[{id:'levels',label:'Уровни',title:'Выберите уровень',cls:'lv',nodes:['#levels','#lockNote','#lead']},{id:'how',label:'Как играть',nodes:['details']},{id:'key',label:'Цвета',nodes:['#keyH','#legend','#keyNote']},{id:'results',label:'Мои результаты',nodes:['section[aria-labelledby="myHead"]']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+
+var LRU={h:'Водород',alkali:'Щелочные металлы (группа IA)',alkear:'Щёлочноземельные металлы (группа IIA)',trans:'Переходные металлы (группы B)',main:'Элементы групп IIIA–VIA',halo:'Галогены (группа VIIA)',noble:'Благородные газы (группа VIIIA)',lanth:'Лантаноиды и актиноиды'},FRU={h:['водород','водорода','Водород на месте.','Водород — самый лёгкий элемент. Звёзды состоят в основном из водорода.','У водорода свой цвет. Он стоит вверху группы IA.'],alkali:['щелочные металлы','щелочных металлов','Все щелочные металлы этого раунда на местах!','Натрий и калий так бурно реагируют с водой, что их хранят под слоем керосина или масла. Натрий входит в состав поваренной соли.'],alkear:['щёлочноземельные металлы','щёлочноземельных металлов','Все щёлочноземельные металлы этого раунда на местах!','Кальций делает кости и зубы прочными. Магний находится в центре молекулы хлорофилла — зелёного вещества растений.'],trans:['переходные металлы','переходных металлов','Все переходные металлы этого раунда на местах!','Из этих металлов строят и делают украшения: железо есть в стали, медь — в проводах, золото и серебро — в кольцах. Ртуть — единственный металл, жидкий при комнатной температуре.'],main:['элементы групп IIIA–VIA','элементов групп IIIA–VIA','Все элементы групп IIIA–VIA этого раунда на местах!','Углерод, азот, кислород, фосфор и сера есть в вашем теле. Кремний нужен для компьютерных микросхем.'],halo:['галогены','галогенов','Все галогены этого раунда на местах!','Галогены образуют с металлами соли. Хлор и натрий дают поваренную соль — хлорид натрия.'],noble:['благородные газы','благородных газов','Все благородные газы этого раунда на местах!','Благородные газы почти ни с чем не реагируют. Гелием наполняют воздушные шары, а неон светится в вывесках красно-оранжевым светом.'],lanth:['лантаноиды','лантаноидов','Все лантаноиды этого раунда на местах!',''],act:['актиноиды','актиноидов','Все актиноиды этого раунда на местах!','']},VRU=[['знакомство с таблицей','Все 118 элементов на своих местах. Нажмите на любой элемент. На большой карточке появятся его символ, название и цвет семейства. Баллов здесь нет: изучайте таблицу сколько хотите, а потом переходите на уровень 2.','<strong>На этом уровне</strong> кирпича нет. Выбирайте любой элемент и читайте о нём. Маленькая галочка отмечает элементы, которые вы уже посмотрели.'],['изучаем карту','Из колбы появляются цветные кирпичи. Поставьте каждый элемент в его клетку периодической таблицы. Цвет клетки показывает семейство элементов. Число попыток не ограничено, а после каждого промаха вы получите подсказку.','<strong>Подсказки:</strong> после промаха кирпич возвращается. Первый промах: игра назовёт семейство. Второй: столбец (или ряд) получит пунктирную рамку. Третий: сама клетка получит толстую рамку.'],['без номеров и подсказок','Теперь порядковых номеров и подсказок нет. Цвет клеток по-прежнему показывает семейства. На каждый кирпич две попытки: 2 балла, если вы правы с первой, и 1 балл, если со второй. После двух промахов игра сама покажет нужную клетку. В каждом раунде 25 элементов, выбранных из 50.','<strong>Две попытки:</strong> после первого промаха кирпич возвращается, и можно попробовать ещё раз. После второго игра сама ставит кирпич в его клетку с пунктирной рамкой, и баллов за него нет.'],['по названию','На кирпиче только название элемента и цвет семейства, символа нет. Вспомните символ и поставьте элемент в его клетку. Когда кирпич встанет на место, символ появится. На каждый кирпич две попытки: 2 балла с первой, 1 балл со второй. В каждом раунде 25 элементов, выбранных из 50.','<strong>По названию:</strong> прочитайте название на кирпиче и найдите клетку этого элемента. На каждый кирпич две попытки, как на уровне 3.'],['валентные электроны','На кирпиче загадочный элемент: вместо символа — точки. Точки — это валентные электроны (электроны внешнего энергетического уровня), а n — номер этого уровня. У элементов главных подгрупп (групп A) число валентных электронов равно номеру группы (от IA до VIIIA), а n равно номеру периода (строки). Поставьте кирпич в его клетку, и вы узнаете название. На каждый кирпич две попытки: 2 балла с первой, 1 балл со второй. В каждом раунде 25 элементов главных подгрупп.','<strong>Как читать кирпич:</strong> сосчитайте точки. Число валентных электронов = номер группы (от IA до VIIIA). Номер внешнего уровня n = номер периода. Есть одно исключение: у гелия 2 валентных электрона, и первый уровень уже заполнен, поэтому гелий стоит среди благородных газов, в группе VIIIA. На каждый кирпич две попытки, как на уровне 3.'],['все 118 на время','Все 118 элементов в случайном порядке, и время идёт. Поставьте каждый элемент в его клетку как можно быстрее. Порядковые номера и цвета семейств видны, число попыток не ограничено, а после промахов есть подсказки, как на уровне 2. Время идёт, только пока кирпич ждёт вас, поэтому анимация с колбой не считается. Лучшее время сохраняется на этом устройстве. Уложитесь в 5 минут?','<strong>На время:</strong> часы останавливаются, когда последний кирпич встаёт на место. Сыграйте ещё раз, чтобы улучшить своё время. Подсказки после промаха: сначала семейство, потом столбец (или ряд), потом клетка.']];var D=(function(s,k){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);return RU(JSON.parse(new TextDecoder().decode(u)))})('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','d3a0bac913f72dd7');
+function RU(d){var i,k,R={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII'},ab=function(s){return s&&s.replace(/\d/,function(x){return R[x]})},N='Водород Гелий Литий Бериллий Бор Углерод Азот Кислород Фтор Неон Натрий Магний Алюминий Кремний Фосфор Сера Хлор Аргон Калий Кальций Скандий Титан Ванадий Хром Марганец Железо Кобальт Никель Медь Цинк Галлий Германий Мышьяк Селен Бром Криптон Рубидий Стронций Иттрий Цирконий Ниобий Молибден Технеций Рутений Родий Палладий Серебро Кадмий Индий Олово Сурьма Теллур Иод Ксенон Цезий Барий Лантан Церий Празеодим Неодим Прометий Самарий Европий Гадолиний Тербий Диспрозий Гольмий Эрбий Тулий Иттербий Лютеций Гафний Тантал Вольфрам Рений Осмий Иридий Платина Золото Ртуть Таллий Свинец Висмут Полоний Астат Радон Франций Радий Актиний Торий Протактиний Уран Нептуний Плутоний Америций Кюрий Берклий Калифорний Эйнштейний Фермий Менделевий Нобелий Лоуренсий Резерфордий Дубний Сиборгий Борий Хассий Мейтнерий Дармштадтий Рентгений Коперниций Нихоний Флеровий Московий Ливерморий Теннессин Оганесон'.split(' ');d.els.forEach(function(e){e.name=N[e.z-1];e.ab=ab(e.ab)});for(i in d.groups)d.groups[i]=ab(d.groups[i]);for(k in FRU){i=d.fams[k];i.name=FRU[k][0];i.gen=FRU[k][1];i.done=FRU[k][2];i.fact=FRU[k][3];if(i.hint)i.hint=FRU[k][4]}d.legend.forEach(function(x){x[1]=LRU[x[0]]});d.levels.forEach(function(L,j){L.name='Уровень '+(j+1)+': '+VRU[j][0];L.lead=VRU[j][1];L.rule=VRU[j][2]});d.audio={};d.phr={};d.famAudio={};return d}var $=function(id){return document.getElementById(id)};
+var board=$('board'),brick=$('brick'),msg=$('msg'),scene=$('scene'),dock=$('dock');
+var EL={},cells={},pos={},FAM=D.fams,N=0,LV=null,LVI=0;
+D.els.forEach(function(e){EL[e.sym]=e});
+
+/* ---------- settings ---------- */
+var KEY='ptsort_';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(KEY+k);localStorage.setItem(KEY+k,v)}catch(err){return null}}
+var opt={sound:true,nums:true,calm:window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches};
+try{var saved=JSON.parse(ls('opt')||'null');if(saved)for(var k in opt)if(k in saved)opt[k]=saved[k]}catch(err){}
+function bindOpt(id,k){var c=$(id);c.checked=opt[k];c.addEventListener('change',function(){opt[k]=c.checked;ls('opt',JSON.stringify(opt));applyOpt(k)})}
+/* atomic numbers show only in levels that allow them, and only if the student keeps them on */
+function numsOn(){return !!(LV&&LV.nums&&opt.nums)}
+function applyOpt(k){
+  document.documentElement.classList.toggle('calm',opt.calm);
+  board.classList.toggle('nonums',!numsOn());
+  $('bz').hidden=!numsOn();
+  $('numsLabel').hidden=!(LV&&LV.nums);
+  if(k==='nums'){D.els.forEach(function(e){labelCell(e.sym)});labelBrick();if(S&&S.sel)showCard()}
+  if(k==='sound'&&!opt.sound)stopAudio();
+}
+
+
+/* one queue: clips play one after another; playSeq replaces the queue, playAfter adds to its end */
+var cur=null,cache={},actx=null,q=[];
+function clip(uri){if(!cache[uri])cache[uri]=new Audio(uri);return cache[uri]}
+function stopAudio(){q=[];if(cur){cur.onended=null;cur.pause();cur=null}}
+function playNext(){
+  if(!q.length){cur=null;return}
+  var a=clip(q.shift());cur=a;a.currentTime=0;a.onended=playNext;
+  var p=a.play();if(p&&p.catch)p.catch(function(){if(cur===a)playNext()}); /* blocked (no click yet): skip it */
+}
+function playSeq(list){return;stopAudio();q=list.filter(Boolean);playNext()}
+function playAfter(uri){
+  return;
+  var list=[].concat(uri).filter(Boolean);
+  if(cur&&!cur.paused&&!cur.ended){q=q.concat(list)}else playSeq(list);
+}
+
+var over=[]; /* the clips about the brick that is already in the table */
+function movedOn(ev){
+  if(!over.length||!S||S.busy||S.done||!S.cur)return; /* the new brick is not out yet */
+  if(ev.type==='keydown'&&/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(ev.key))return;
+  if(!ev.target.closest||!(brick.contains(ev.target)||ev.target.closest('.cell')))return;
+  var old=over;over=[];q=q.filter(function(u){return old.indexOf(u)<0});
+  if(cur&&old.some(function(u){return cache[u]===cur})){cur.onended=null;cur.pause();cur=null;playNext()}
+}
+['pointerdown','click','keydown'].forEach(function(t){document.addEventListener(t,movedOn,true)});
+function nameUri(sym){return D.audio[sym]}
+
+function P(k){return D.phr[k]}
+var OK={ok1:'Отлично!',ok2:'Да, верно!',ok3:'Превосходно!',ok4:'Прекрасно!',ok5:'Молодец!',ok6:'Хорошая работа!',ok7:'Получилось!'};
+var SECOND={second1:'Хорошо! Со второй попытки получилось.',second2:'Да, верно!'};
+var lastPick=null;
+function rnd(o){var k=Object.keys(o).filter(function(x){return x!==lastPick});lastPick=k[Math.floor(Math.random()*k.length)];return lastPick} /* never the same phrase twice in a row */
+function blip(){ /* short soft chime for a right answer (sound effect, not a voice) */
+  if(!opt.sound)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var t=actx.currentTime;
+    [523.25,783.99].forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.06,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.25);
+      o.connect(g);g.connect(actx.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(err){}
+}
+
+/* ---------- board ---------- */
+function el(tag,cls,html){var d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d}
+function build(){
+  for(var g=1;g<=18;g++){var h=el('div','gl','<b>'+D.groups[g]+'</b>'+g);h.setAttribute('aria-hidden','true');h.style.gridRow=1;h.style.gridColumn=g+1;board.appendChild(h)}
+  for(var p=1;p<=7;p++){var l=el('div','pl',String(p));l.setAttribute('aria-hidden','true');l.style.gridRow=p+1;l.style.gridColumn=1;board.appendChild(l)}
+  [['Лантаноиды',10],['Актиноиды',11]].forEach(function(x){var f=el('div','fl',x[0]);f.setAttribute('aria-hidden','true');f.style.gridRow=x[1];f.style.gridColumn='1 / 5';board.appendChild(f)});
+  D.els.forEach(function(e){
+    var b=el('button','cell','<span class="num">'+e.z+'</span> <span class="sym"></span>');
+    b.type='button';b.dataset.sym=e.sym;b.tabIndex=-1;b.style.gridRow=e.r;b.style.gridColumn=e.c;
+    b.style.setProperty('--c',FAM[e.fam].color);b.style.setProperty('--liq',FAM[e.fam].liq);
+    cells[e.sym]=b;pos[e.r+','+e.c]=e.sym;board.appendChild(b);
+  });
+  cells.H.tabIndex=0;
+  var lg=$('legend');
+  D.legend.forEach(function(x){var li=el('li',null,'<span class="sw" aria-hidden="true" style="background:'+FAM[x[0]].color+'"></span>'+x[1]);lg.appendChild(li)});
+}
+function where(e){return e.g?'группа '+e.ab+', период '+e.p:'ряд '+FAM[e.fam].gen+', период '+e.p}
+function labelCell(sym){
+  var e=EL[sym],b=cells[sym];
+  /* name starts with the visible text ("3 Li"), so voice-control users can say what they see (WCAG 2.5.3) */
+  if(S&&S.placed[sym])b.setAttribute('aria-label',(numsOn()?e.z+' ':'')+e.sym+', '+e.name.toLowerCase()+(numsOn()?', порядковый номер '+e.z:'')+', '+where(e)+', '+FAM[e.fam].name+
+    (S.shown[sym]?', клетку показала игра':'')+(S.heard&&S.heard[sym]?', уже изучен':'')+'.');
+  else b.setAttribute('aria-label','Пустая клетка'+(numsOn()?', порядковый номер '+e.z:'')+', '+where(e)+', '+FAM[e.fam].name+'.');
+}
+function labelBrick(){
+  if(!S||!S.cur){brick.setAttribute('aria-label','Кирпича нет');return}
+  var e=EL[S.cur];
+  if(LV.valence){brick.setAttribute('aria-label','Загадочный кирпич, валентных электронов: '+e.v+
+    ', внешний уровень n = '+e.p+', цвет семейства: '+FAM[e.fam].name+'.');return}
+  if(LV.listen)brick.setAttribute('aria-label','Кирпич: '+e.name.toLowerCase()+', символ скрыт, цвет семейства: '+FAM[e.fam].name+'.');
+  else brick.setAttribute('aria-label',(numsOn()?e.z+' ':'')+e.sym+' '+e.name+(numsOn()?', порядковый номер '+e.z:'')+', кирпич.');
+}
+/* the flask sits in the empty top middle of the table on wide screens, above the table on narrow ones */
+function placeDock(){
+  var wide=$('scroller').clientWidth>=860||(window.FIT&&FIT.active()&&window.innerWidth>window.innerHeight);
+  if(wide&&dock.parentNode!==board){board.appendChild(dock);dock.classList.add('inboard')}
+  if(!wide&&dock.parentNode!==$('dockTop')){$('dockTop').appendChild(dock);dock.classList.remove('inboard')}
+}
+
+/* ---------- keyboard: arrow keys move between boxes ---------- */
+function step(sym,dr,dc){var e=EL[sym],r=e.r,c=e.c;for(var i=0;i<20;i++){r+=dr;c+=dc;if(r<2||r>11||c<2||c>19)return null;var s=pos[r+','+c];if(s)return s}return null}
+function focusCell(sym){Object.keys(cells).forEach(function(s){cells[s].tabIndex=-1});cells[sym].tabIndex=0;cells[sym].focus()}
+board.addEventListener('keydown',function(ev){
+  var c=ev.target.closest&&ev.target.closest('.cell');if(!c)return;var s=c.dataset.sym,n=null;
+  if(ev.key==='ArrowRight')n=step(s,0,1);else if(ev.key==='ArrowLeft')n=step(s,0,-1);
+  else if(ev.key==='ArrowDown')n=step(s,1,0);else if(ev.key==='ArrowUp')n=step(s,-1,0);
+  else if(ev.key==='Home'||ev.key==='End'){var d=ev.key==='Home'?-1:1,t=s,x;while((x=step(t,0,d)))t=x;n=t}
+  else return;
+  ev.preventDefault();if(n)focusCell(n);
+});
+board.addEventListener('click',function(ev){
+  var c=ev.target.closest&&ev.target.closest('.cell');if(!c)return;var s=c.dataset.sym;
+  if(S&&performance.now()-S.dragEnd<400)return; /* the click that ends a drag is not a second try */
+  Object.keys(cells).forEach(function(k){cells[k].tabIndex=-1});c.tabIndex=0;
+  if(LV.explore){explore(s);return}
+  if(S.placed[s]){if(!S.busy&&!S.done)say('Здесь '+EL[s].name.toLowerCase()+' ('+s+'): '+where(EL[s])+'. Эта клетка уже занята.');return}
+  tryPlace(s,ev.isTrusted);
+});
+
+/* ---------- game state ---------- */
+var S=null,clock=null;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function say(html){msg.innerHTML=html}
+function showBest(){var r=rec(LVI);$('best').textContent='Рекорд: '+(r&&LV.timer?fmtT(r.v*100):'пока нет')}
+function stats(){
+  $('streak').hidden=!!LV.explore;
+  if(LV.explore){var h=Object.keys(S.heard).length;$('prog').textContent='Изучено элементов: '+h+' из '+N;$('pfill').style.width=(100*h/N)+'%';$('score').hidden=true;return}
+  var n=Object.keys(S.placed).length;
+  $('prog').textContent='Размещено: '+n+' из '+N;$('pfill').style.width=(100*n/N)+'%';
+  $('streak').textContent='С первой попытки подряд: '+S.streak;$('streak').classList.toggle('hot',S.streak>=3);
+  $('score').hidden=LV.hints;$('score').textContent='Баллы: '+S.score+' из '+(2*N);
+}
+var TIMER=false; /* only Level 6 has a clock (timer: true) */
+/* Fair clock: it runs only while a brick is out and waiting for the student, so the pouring animation, "Reduce motion"
+   and the sound make no difference to the time. */
+function clockNow(){return S.active+(S.readyAt?performance.now()-S.readyAt:0)}
+function startClock(){if(!TIMER||clock)return;clock=setInterval(function(){$('time').textContent=fmt(clockNow())},250)}
+function stopClock(){clearInterval(clock);clock=null}
+function fmtT(ms){var t=Math.round(ms/100),m=Math.floor(t/600),s=(t%600)/10;return m+':'+(s<10?'0':'')+s.toFixed(1).replace('.',',')} /* 4:07.3 */
+
+
+var SALT=D.salt;
+var AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h>>>0}
+function check(p){var a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='',i;
+  for(i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31)}for(i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31)}return s}
+/* r = {v: value (Level 2 first-try count, Levels 3-5 score, Level 6 time in tenths of a second), f: first-try count, d: yymmdd} */
+
+function playFlag(){
+  var t=S.times.slice().sort(function(a,b){return a-b}),n=t.length,x=S.untrusted?1:0;if(n<8)return x;
+  var med=t[n>>1],mean=t.reduce(function(a,b){return a+b},0)/n,sd=Math.sqrt(t.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/n);
+  if(med<600)x|=2;if(sd/mean<0.15)x|=4;return x}
+
+
+function target(){var L=D.levels.filter(function(x){return x.timer})[0];return L&&L.target?L.target:null}
+function targetText(){return target()?fmtT(target()*100):'скоро'}
+function beats(r){return !!(target()&&r&&r.v<target())}
+function medal5(r){return !r?'':beats(r)?'Gold':r.v<4200?'Silver':'Bronze'}
+function rkey(i){return D.levels[i].key||D.levels[i].rk}
+function recSig(i,r){return check('rec|'+rkey(i)+'|'+r.v+'|'+r.f+'|'+r.d+'|'+(r.x||0))}
+function rec(i){try{var r=JSON.parse(ls('rec'+rkey(i))||'null');return r&&r.m===recSig(i,r)?r:null}catch(err){return null}}  /* a hand-typed record gives no code */
+function better(i,a,b){if(!b)return true;if(D.levels[i].timer)return a.v<b.v||(a.v===b.v&&a.f>b.f);return a.v>b.v||(a.v===b.v&&a.f>b.f)}
+function resultText(i,r){var L=D.levels[i],n=L.round||L.els.length;
+  if(L.timer)return 'время '+fmtT(r.v*100)+' (с первой попытки: '+r.f+' из '+n+')'+(beats(r)?'. Вы уложились в 5 минут!':'');
+  if(L.hints)return 'с первой попытки: '+r.v+' из '+n;
+  return 'баллы: '+r.v+' из '+(2*n)}
+function today(){var t=new Date();return String(t.getFullYear()%100)+('0'+(t.getMonth()+1)).slice(-2)+('0'+t.getDate()).slice(-2)}
+function showRecords(){
+  var tb=$('recBody');tb.innerHTML='';
+  D.levels.forEach(function(L,i){if(L.explore)return; /* no score in Level 1 */
+    var r=rec(i),tr=document.createElement('tr');
+    tr.innerHTML='<th scope="row">'+L.name+'</th><td>'+(r?resultText(i,r)+(L.locked?'':passed(i)?' (пройден)':' (ещё не пройден)'):isLocked(i)?'закрыт: сначала пройдите уровни 2–5':'ещё не играли')+'</td>';
+    tb.appendChild(tr);
+  });
+}
+/* ---------- lock: Level 6 opens after Levels 2-5 are passed (best saved results count) ---------- */
+function passed(i){var L=D.levels[i],r=rec(i);return !!(r&&(!L.pass||r.v>=L.pass))}
+function toPass(){return D.levels.map(function(L,i){return i}).filter(function(i){return !D.levels[i].locked&&!D.levels[i].explore&&!passed(i)})}
+function isLocked(i){return !!D.levels[i].locked&&toPass().length>0}
+function showLocks(tried){
+  var left=toPass();
+  D.levels.forEach(function(L,i){var b=$('levels').children[i],k=isLocked(i);
+    b.textContent=(k?'\uD83D\uDD12 ':'')+L.name+(k?' (закрыт)':'');
+    if(k)b.setAttribute('aria-disabled','true');else{b.removeAttribute('aria-disabled');if(L.timer)b.insertAdjacentHTML('beforeend',MEDAL.chip(medal5(rec(i))))}});
+  var t=left.length?(tried?'Уровень 6 ещё закрыт. ':'Уровень 6 откроется, когда вы пройдёте уровни 2–5. ')+'Осталось пройти: '+
+    left.map(function(i){var L=D.levels[i];return 'уровень '+(i+1)+(L.pass?' ('+L.pass+' баллов из '+(2*L.round)+')':' (закончить раунд)')}).join(', ')+'.'
+    :'Вы прошли уровни 2–5. Уровень 6 открыт!';
+  if($('lockNote').textContent!==t)$('lockNote').textContent=t;
+}
+/* ---------- levels ---------- */
+function buildLevels(){
+  D.levels.forEach(function(L,i){var b=el('button','lvbtn',L.name);b.type='button';b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){setLevel(i)});$('levels').appendChild(b)});
+}
+function setLevel(i){
+  if(isLocked(i)){showLocks(true);return}
+  LVI=i;LV=D.levels[i];ls('level',String(i));
+  TIMER=!!LV.timer;$('timeBox').hidden=!TIMER;$('best').hidden=!TIMER;
+  [].forEach.call($('levels').children,function(b,j){b.setAttribute('aria-pressed',String(j===i))});
+  $('lvl').textContent=LV.name;$('lead').textContent=LV.lead+(LV.pass?' Чтобы пройти уровень, наберите за один раунд не меньше '+LV.pass+' баллов из '+(2*LV.round)+'.':'')+(LV.timer?' Медали: бронзовая — за финиш, серебряная — быстрее 7:00, золотая — быстрее 5:00.':'');$('rule').innerHTML=LV.rule;
+  document.title='Соберите таблицу Менделеева – '+LV.name;showLocks();
+  var ex=!!LV.explore;scene.hidden=ex;$('exBox').hidden=!ex;board.classList.toggle('explore',ex);
+  $('restart').textContent=ex?'Начать заново':'Новый раунд';$('helpEnter').textContent=ex?'узнать об элементе':'положить кирпич';
+  applyOpt('nums');newRound();if(window.FIT){placeDock();FIT.fresh()}
+}
+/* run fn after ms only if the same round is still going (a level switch or New round cancels it) */
+function later(fn,ms){var r=S;setTimeout(function(){if(S===r)fn()},ms)}
+/* ---------- Level 1: explore. Every element is in place; a click (or Enter) says its name. Nothing is scored or saved. ---------- */
+function showCard(){
+  var e=EL[S.sel];$('exBox').style.setProperty('--c',FAM[e.fam].color);
+  $('exZ').textContent=numsOn()?e.z:'';$('exS').textContent=e.sym;$('exN').textContent=e.name;
+  $('exCard').setAttribute('aria-label',(numsOn()?e.z+' ':'')+e.sym+' '+e.name);
+}
+function exText(e){var f=FAM[e.fam].name;return '<strong>'+e.name+'</strong> ('+e.sym+')'+(numsOn()?', порядковый номер '+e.z:'')+'. '+
+  (e.fam==='h'?'У него свой цвет.':'Семейство: '+f+'.')+' '+(e.g?'Группа '+e.ab+', период '+e.p:'Период '+e.p)+'.'}
+function explore(sym){
+  var e=EL[sym],all=Object.keys(S.heard).length===N;
+  Object.keys(cells).forEach(function(s){cells[s].classList.remove('sel')});
+  S.sel=sym;S.heard[sym]=true;cells[sym].classList.add('sel','heard');labelCell(sym);showCard();stats();
+  say(exText(e)+''+
+    (!all&&Object.keys(S.heard).length===N?' <span class="ok">Вы посмотрели все элементы: '+N+'!</span> Теперь попробуйте уровень 2.':''));
+  playSeq([nameUri(sym)]);
+}
+function newExplore(){
+  N=LV.els.length;S={set:LV.els,queue:[],placed:{},shown:{},heard:{},sel:'H',cur:null,done:true,dragEnd:0,times:[]};
+  D.els.forEach(function(e){var b=cells[e.sym];S.placed[e.sym]=true;b.classList.remove('pop','glow','shown','sel','heard');b.classList.add('placed');
+    b.querySelector('.sym').textContent=e.sym;b.tabIndex=-1;labelCell(e.sym)});
+  cells.H.tabIndex=0;brick.classList.add('hide');$('showName').hidden=$('again').hidden=$('toRes').hidden=true;
+  showCard();stats();say('Нажмите на любой элемент таблицы, чтобы узнать его название и семейство.');
+}
+
+['pointerover','focusin'].forEach(function(t){board.addEventListener(t,function(ev){
+  var c=ev.target.closest&&ev.target.closest('.cell');if(0)clip(nameUri(c.dataset.sym)).preload='auto'})});
+(function(){var b=$('exCard'),d=document.createElement('div');d.id='exCard';d.setAttribute('role','img');while(b.firstChild)d.append(b.firstChild);b.replaceWith(d)})(); /* no voice: the card is a picture, not a button */
+function newRound(){
+  stopClock();stopAudio();clearHints();msg.classList.remove('won');
+  if(LV.explore){newExplore();return}
+  var set=shuffle(LV.els);if(LV.round)set=set.slice(0,LV.round);N=set.length;
+  S={set:set,queue:set.slice(),placed:{},shown:{},cur:null,tries:0,streak:0,first:0,score:0,active:0,readyAt:null,readyT:0,times:[],untrusted:0,busy:false,done:false,dragEnd:0};
+  D.els.forEach(function(e){var b=cells[e.sym];b.classList.remove('placed','pop','glow','shown','sel','heard');b.querySelector('.sym').textContent='';labelCell(e.sym)});
+  Object.keys(cells).forEach(function(s){cells[s].tabIndex=-1});cells.H.tabIndex=0;
+  var refocus=document.activeElement===$('again');
+  $('time').textContent='0:00';$('again').hidden=true;$('toRes').hidden=true;showBest();stats();
+  S.focusBrick=refocus;
+  say(LV.valence?'Вот первый кирпич. Сосчитайте точки (валентные электроны), посмотрите внизу на n (номер внешнего уровня) и поставьте кирпич в его клетку.':
+      LV.listen?'Вот первый кирпич. Прочитайте название элемента и поставьте кирпич в его клетку.'
+               :'Вот первый кирпич. Поставьте его в нужную клетку таблицы.');
+  
+  if(/^https?:/.test(D.phr.start||'')){set.forEach(function(s){clip(nameUri(s)).preload='auto'});
+    Object.keys(D.phr).forEach(function(k){clip(D.phr[k]).preload='auto'});Object.keys(D.famAudio).forEach(function(k){clip(D.famAudio[k]).preload='auto'})}
+  playSeq([P('start')]); /* "Here comes the first brick!" (the browser may block it before the first click) */
+  nextBrick();
+}
+/* Lewis dot symbol of a mystery element: "?" in the middle, one dot on each side first (top, right, bottom, left), then pairs.
+   Helium's two electrons are drawn as one pair (its full first shell). */
+function lewis(v,pairOnly){
+  var sides=[[50,14,1,0],[86,50,0,1],[50,86,1,0],[14,50,0,1]],n=[0,0,0,0],i,out='<text x="50" y="62" text-anchor="middle" font-size="40" font-weight="700" fill="#000">?</text>';
+  if(pairOnly)n[1]=2;else for(i=0;i<v;i++)n[i%4]++;
+  sides.forEach(function(s,k){
+    if(n[k]===1)out+='<circle cx="'+s[0]+'" cy="'+s[1]+'" r="5.5" fill="#000"/>';
+    if(n[k]===2)out+='<circle cx="'+(s[0]-9*s[2])+'" cy="'+(s[1]-9*s[3])+'" r="5.5" fill="#000"/><circle cx="'+(s[0]+9*s[2])+'" cy="'+(s[1]+9*s[3])+'" r="5.5" fill="#000"/>';
+  });
+  return out;
+}
+function why(e){ /* how the brick's clues lead to the box */
+  if(e.sym==='He')return '2 валентных электрона заполняют первый уровень, поэтому гелий стоит среди благородных газов, в группе VIIIA; внешний уровень n = 1 → период 1';
+  return 'валентных электронов: '+e.v+' → группа '+e.ab+'; внешний уровень n = '+e.p+' → период '+e.p;
+}
+function nextBrick(){
+  S.cur=S.queue.shift()||null;S.tries=0;
+  if(!S.cur){finish();return}
+  var e=EL[S.cur],f=FAM[e.fam];
+  /* Level 4 (listen): the brick hides symbol and name; with sound off the name is shown as text right away */
+  S.nameShown=true; /* no voice: the name is always written */
+  $('bz').textContent=e.z;$('bs').textContent=LV.listen?'?':e.sym;$('bn').textContent=S.nameShown?e.name:'';
+  $('showName').hidden=S.nameShown;
+  brick.classList.toggle('val',!!LV.valence);brick.classList.toggle('byn',!!LV.listen);
+  if(LV.valence){$('dots').innerHTML=lewis(e.v,e.sym==='He');$('bn').textContent='n = '+e.p}
+  brick.style.setProperty('--c',f.color);labelBrick();
+  pour(f.liq);
+}
+function pour(liq){
+  S.busy=true;scene.style.setProperty('--liq',liq);
+  function ready(){S.busy=false;S.readyT=performance.now();if(S.focusBrick){S.focusBrick=false;brick.focus()}
+    if(TIMER){S.readyAt=performance.now();startClock()} /* the clock runs while this brick waits */
+    
+    if(!LV.valence)playAfter(nameUri(S.cur))} /* Level 5: the name would give the answer away; it plays once the brick is placed */
+  if(opt.calm){brick.classList.remove('hide','forming');ready();return}
+  brick.classList.add('noanim','forming','hide');void brick.offsetWidth;brick.classList.remove('noanim');
+  scene.classList.add('pour');
+  setTimeout(function(){scene.classList.add('flow')},350);
+  setTimeout(function(){brick.classList.remove('hide','forming')},560);
+  setTimeout(function(){scene.classList.remove('flow');scene.classList.add('drain');scene.classList.remove('pour')},1000);
+  setTimeout(function(){scene.classList.remove('drain');ready()},1350);
+}
+function clearHints(){Object.keys(cells).forEach(function(s){cells[s].classList.remove('hcol','hcell','over')})}
+function wobble(){if(opt.calm)return;brick.classList.remove('wobble');void brick.offsetWidth;brick.classList.add('wobble')}
+function tryPlace(sym,trusted){
+  if(!S||S.busy||S.done||!S.cur)return;
+  if(trusted===false)S.untrusted++; /* a click made by a script, not by a person (counted, never shown) */
+  var e=EL[S.cur],f=FAM[e.fam];
+  if(S.placed[sym]){say('Эта клетка уже занята: '+EL[sym].name.toLowerCase()+'. Попробуйте другую.');wobble();return}
+  if(sym!==S.cur){
+    S.tries++;S.streak=0;stats();clearHints();wobble();
+    if(!LV.hints){ /* Levels 3-5: no hints; after the last try the game shows the box */
+      if(S.tries<LV.maxTries){
+        var mk=Math.random()<0.5?'miss1':'miss2';
+        say('<span class="no">'+(mk==='miss1'?'Не сюда. Попробуйте ещё раз.':'Почти! Ещё одна попытка.')+'</span>');
+        playSeq([P(mk)]);
+        return;
+      }
+      S.busy=true;
+      var shownHtml=place(S.cur,true,[P('shown')]);
+      say('<span class="no">Вот его место.</span> '+(LV.valence?'Это '+e.name.toLowerCase()+' ('+e.sym+'), клетка с пунктирной рамкой ('+why(e)+').':
+          e.name+' ('+e.sym+'): '+where(e)+', клетка с пунктирной рамкой.')+' Баллов за него нет.'+shownHtml+
+          (S.queue.length?' Сейчас будет следующий кирпич.':''));
+      later(nextBrick,opt.calm?600:1800);
+      return;
+    }
+    
+    if(S.tries===1){
+      say('<span class="no">Не совсем. Посмотрите на цвета.</span> '+(f.hint||('Семейство этого элемента: '+f.name+'. Ищите клетки такого же цвета.')));
+      playSeq([P('miss3'),D.famAudio[e.fam]]);
+    }else if(S.tries===2){
+      var line=D.els.filter(function(x){return e.g?x.g===e.g&&x.fam!=='lanth'&&x.fam!=='act':x.r===e.r});
+      line.forEach(function(x){cells[x.sym].classList.add('hcol')});
+      say('<span class="no">Почти! Попробуйте ещё раз.</span> '+(e.g?'Нужна группа '+e.ab+': это столбец с пунктирной рамкой.':'Нужен ряд '+f.gen+': это ряд с пунктирной рамкой.'));
+      playSeq([P('miss2')]);
+    }else{
+      cells[e.sym].classList.add('hcell');
+      say('<span class="no">Не сюда. Попробуйте ещё раз.</span> '+e.name+' стоит в клетке с толстой рамкой: '+where(e)+(numsOn()?' (порядковый номер '+e.z+')':'')+'.');
+      playSeq([P('miss1')]);
+    }
+    return;
+  }
+  /* right box */
+  if(S.readyAt){S.active+=performance.now()-S.readyAt;S.readyAt=null} /* clock pauses until the next brick is out */
+  if(S.readyT){S.times.push(performance.now()-S.readyT);S.readyT=0} /* time for this brick, for the play check */
+  if(S.tries===0){S.first++;S.streak++}
+  var pts=LV.hints?0:(S.tries===0?2:1);S.score+=pts;
+  blip();
+  
+  var html='<span class="ok">Верно.</span> '+e.name+' ('+e.sym+')'+(LV.valence?' — '+why(e):': '+where(e))+'.'+(pts?' +'+pts+(pts===1?' балл.':' балла.'):'');
+  html+=place(sym,false,[]);
+  if(S.queue.length)html+=' Сейчас будет следующий кирпич.';
+  say(html);
+  later(nextBrick,opt.calm?150:650);
+}
+/* put an element in its box (shown=true: the game placed it after the last try). first = clips to say first (praise or
+   "Here is where it goes"). Returns the family-complete text, if any. Level 5 also says the element's name here. */
+function place(sym,shown,first){
+  var e=EL[sym],f=FAM[e.fam];
+  S.busy=true;brick.classList.add('hide');$('showName').hidden=true; /* the brick is now in the table; no more drops until the next one pours */
+  clearHints();S.placed[sym]=true;if(shown)S.shown[sym]=true;
+  var b=cells[sym];b.classList.add('placed');b.classList.toggle('shown',!!shown);b.querySelector('.sym').textContent=e.sym;labelCell(sym);
+  if(!opt.calm){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+  stats();
+  var html='',sounds=(LV.valence?[nameUri(sym)]:[]).concat(first||[]);
+  var fam=S.set.filter(function(s){return EL[s].fam===e.fam});
+  if(fam.every(function(s){return S.placed[s]})){
+    var pk=rnd(OK); /* her praise, then "The halogens are done!" */
+    html=' <strong>'+OK[pk]+' '+f.done+'</strong> '+f.fact;
+    sounds.push(P(pk),P('done_'+e.fam)||D.famAudio[e.fam]);
+    if(!opt.calm)fam.forEach(function(s){var c=cells[s];c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow')});
+  }
+  /* no new clips: what still plays (this brick's name or a hint) is about the finished brick too */
+  over=sounds.length?sounds.filter(Boolean):q.concat(Object.keys(cache).filter(function(u){return cache[u]===cur}));
+  if(sounds.length)playSeq(sounds);
+  return html;
+}
+function finish(){
+  S.done=true;S.cur=null;stopClock();labelBrick();
+  brick.classList.add('hide');
+  var done='<span class="ok">Получилось! Раунд пройден!</span> Все элементы на местах: '+N+'. С первой попытки: '+S.first+' из '+N+'. ';
+  var endClips=[P('end_complete')];
+  
+  var r={v:LV.timer?Math.round(S.active/100):LV.hints?S.first:S.score,f:S.first,d:today(),x:playFlag()},old=rec(LVI),nb=better(LVI,r,old),wasLocked=toPass().length>0;
+  if(nb){r.m=recSig(LVI,r);ls('rec'+rkey(LVI),JSON.stringify(r))}
+  showRecords();showLocks();
+  var saved=nb?' <strong>Новый рекорд этого уровня!</strong> Он сохранён в «Моих результатах».':
+                ' Ваш лучший результат на этом уровне прежний: '+resultText(LVI,old).replace(/!$/,'')+'.';
+  if(!LV.locked){
+    if(!LV.pass||r.v>=LV.pass)saved=' <strong>Уровень '+(LVI+1)+' пройден!</strong>'+saved;
+    else if(!passed(LVI))saved=' Чтобы пройти уровень, наберите за один раунд не меньше '+LV.pass+' баллов.'+saved;
+    if(wasLocked&&!toPass().length)saved+=' <strong>Уровень 6 открыт!</strong>';
+  }
+  if(!LV.hints){
+    var max=2*N,pc=S.score/max,nShown=Object.keys(S.shown).length;
+    var rk=S.score===max?'end_perfect':pc>=0.9?'end_excellent':pc>=0.7?'end_good':'end_keep';
+    endClips.push(P(rk));
+    say('<span class="ok">Получилось! Раунд пройден!</span> Баллы: <strong>'+S.score+' из '+max+'</strong>. С первой попытки: '+S.first+' из '+N+'.'+
+        (nShown?' Клеток, которые показала игра: '+nShown+'.':'')+' '+
+        (rk==='end_perfect'?'<strong>Раунд без единой ошибки! Блестяще!</strong>':rk==='end_excellent'?'<strong>Отлично! Вы знаете периодическую таблицу!</strong>':
+         rk==='end_good'?'Хорошая работа! Сыграйте ещё раз, чтобы набрать больше.':
+         'Продолжайте тренироваться, всё получится!'+(LV.valence?' Совет: число точек подсказывает группу, а n — период.':' Совет: уровень 2 помогает выучить карту.'))+
+        ' В каждом новом раунде новый набор элементов.'+saved);
+  }else if(TIMER){
+    $('time').textContent=fmtT(S.active);showBest();
+    var mk=medal5(r),beat=' '+MEDAL.chip(mk)+(mk==='Gold'?'! Вы уложились в 5 минут!':mk==='Silver'?'! Для золотой нужно меньше 5 минут.':'! Для серебряной нужно меньше 7 минут.');
+    say(done+'Ваше время: <strong>'+fmtT(S.active)+'</strong>.'+beat+saved+' Сыграйте ещё раз, чтобы улучшить время.');
+  }else{
+    if(S.first===N)endClips.push(P('end_perfect'));
+    say(done+(S.first===N?'<strong>Раунд без единой ошибки! Блестяще!</strong>':'Сыграйте ещё раз, чтобы чаще угадывать с первой попытки.')+saved);
+  }
+  /* 1-3 stars before the closing words (decoration: the words already give the result) */
+  var pct=LV.timer?(beats(r)?1:S.first/N):LV.hints?S.first/N:S.score/(2*N),ns=pct>=0.9?3:pct>=0.7?2:1;
+  msg.insertAdjacentHTML('afterbegin','<span class="stars" aria-hidden="true">'+'\u2605'.repeat(ns)+'<span class="off">'+'\u2605'.repeat(3-ns)+'</span></span> ');
+  msg.classList.add('won');
+  playAfter(endClips); /* after the last brick's praise finishes */
+  if(!opt.calm)S.set.forEach(function(s){var c=cells[s];c.classList.remove('glow');setTimeout(function(){c.classList.add('glow')},EL[s].c*70)});
+  $('toRes').hidden=!(TIMER&&beats(r)&&$('codesText')); 
+  $('again').hidden=false;$('again').focus();
+}
+
+/* ---------- brick: click to hear, drag to place ---------- */
+var drag=null;
+brick.addEventListener('click',function(){
+  if(performance.now()-S.dragEnd<400||!S.cur)return;
+  if(LV.valence){say('Название останется тайной, пока кирпич не встанет на место. Сосчитайте точки и посмотрите на n.');return}
+  say('Перетащите кирпич в его клетку или нажмите на эту клетку в таблице.');return;
+  playSeq([nameUri(S.cur)]);
+});
+brick.addEventListener('pointerdown',function(ev){
+  if(!S||S.busy||S.done||!S.cur||ev.button>0)return;
+  if(drag)return;
+  drag={x:ev.clientX,y:ev.clientY,id:ev.pointerId,moved:false,ghost:null,over:null};
+  window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);window.addEventListener('pointercancel',onCancel);
+});
+function onMove(ev){
+  if(!drag||ev.pointerId!==drag.id)return;
+  ev.preventDefault();
+  if(!drag.moved){if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<7)return;
+    /* the ghost is a copy of the scene box (same size, so the brick keeps its look) fixed to the page */
+    drag.moved=true;var sr=scene.getBoundingClientRect(),r=brick.getBoundingClientRect(),w=el('div','ghostwrap'),g=brick.cloneNode(true);
+    g.removeAttribute('id');g.classList.remove('wobble');w.setAttribute('aria-hidden','true');
+    w.style.width=sr.width+'px';w.style.height=sr.height+'px';w.style.setProperty('--c',brick.style.getPropertyValue('--c'));
+    drag.dx=r.left-sr.left+r.width/2;drag.dy=r.top-sr.top+r.height/2;
+    w.appendChild(g);document.body.appendChild(w);drag.ghost=w;brick.classList.add('lifted');}
+  drag.ghost.style.left=(ev.clientX-drag.dx)+'px';drag.ghost.style.top=(ev.clientY-drag.dy)+'px';
+  var t=document.elementFromPoint(ev.clientX,ev.clientY),c=t&&t.closest?t.closest('.cell'):null;
+  if(drag.over&&drag.over!==c)drag.over.classList.remove('over');
+  if(c){c.classList.add('over');drag.over=c}else drag.over=null;
+}
+function onUp(ev){if(drag&&ev.pointerId===drag.id)endDrag(ev,true)}
+function onCancel(ev){if(drag&&ev.pointerId===drag.id)endDrag(ev,false)}
+function endDrag(ev,drop){
+  var d=drag;drag=null;
+  window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onCancel);
+  if(d.over)d.over.classList.remove('over');
+  /* a release far from the start counts as a drop even if no move events came */
+  if(!d.moved&&Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<7)return;
+  S.dragEnd=performance.now();
+  if(d.ghost)d.ghost.remove();brick.classList.remove('lifted');
+  if(!drop)return;
+  var t=document.elementFromPoint(ev.clientX,ev.clientY),c=t&&t.closest?t.closest('.cell'):null;
+  if(c)tryPlace(c.dataset.sym,ev.isTrusted);else{say('Отпустите кирпич над клеткой таблицы.');wobble()}
+}
+
+/* Level 4: text alternative to the spoken name (no points lost) */
+function showName(moveFocus){
+  if(!S||!S.cur||S.nameShown)return;
+  var e=EL[S.cur];S.nameShown=true;$('bn').textContent=e.name;$('showName').hidden=true;labelBrick();
+  if(moveFocus)brick.focus();
+  say('Это <strong>'+e.name.toLowerCase()+'</strong>. Поставьте кирпич в его клетку.');
+}
+$('showName').addEventListener('click',function(){showName(true)});
+$('optSound').addEventListener('change',function(){if(!$('optSound').checked&&LV&&LV.listen)showName(false)});
+$('again').addEventListener('click',newRound);
+$('toRes').addEventListener('click',function(){FIT.open('results')});
+showRecords();
+$('restart').addEventListener('click',newRound);
+
+build();
+bindOpt('optSound','sound');bindOpt('optNums','nums');bindOpt('optCalm','calm');applyOpt();
+placeDock();
+if(window.ResizeObserver)new ResizeObserver(placeDock).observe($('scroller'));else window.addEventListener('resize',placeDock);
+[].forEach.call(document.querySelectorAll('.ecb'),function(x){x.textContent=D.ecPts});
+[].forEach.call(document.querySelectorAll('.psp'),function(x){x.textContent=D.levels[2].pass});
+buildLevels();
+var lv0=parseInt(ls('level')||'0',10);setLevel(lv0>=0&&lv0<D.levels.length&&!isLocked(lv0)?lv0:0);
+})();
+</script>
+</body>
+</html>
