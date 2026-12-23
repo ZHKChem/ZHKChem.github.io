@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ближе к атомам</title>
+<style>
+:root{--ink:#1b1b1b;--soft:#454545;--line:#c9c4ba;--bg:#f6f4ef;--card:#fff;--teal:#0c6469;--tealbg:#e1f0f0;
+  --see:#e8f3e0;--count:#fff4d6;--tiny:#e6eefb;--road:#b9aa8f;--start:#1f5fbf;--goal:#a8460f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Calibri,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 30px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 4px}
+h1 small{display:block;font-size:.55em;font-weight:600;color:var(--teal)}
+h2{font-size:19px;margin:18px 0 6px}
+h3{font-size:17px;margin:16px 0 4px}
+sup,sub{font-size:.72em;line-height:0}
+.lead{margin:0 0 10px;max-width:80ch}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+details ul,details ol{margin:4px 0 8px;padding-left:24px}
+.rules h2{font-size:17px;margin:12px 0 2px;color:var(--teal)}
+.rules p{margin:2px 0 6px;max-width:80ch}
+.rules li{margin:2px 0;max-width:80ch}
+kbd{font:600 13px "Segoe UI",Arial,sans-serif;border:1px solid #9a948a;border-radius:4px;padding:0 4px;background:#f3f1ec}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:10px}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:20px;height:20px;accent-color:var(--teal);margin:0}
+button{font-family:inherit}
+.btn{font-weight:600;font-size:15px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--teal)}
+.btn:disabled{background:#d9d6cf;border-color:#a9a49a;color:#4a4a4a;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.lvbtn{font-weight:600;font-size:15px;min-height:40px;padding:8px 14px;border-radius:8px;border:2px solid var(--teal);background:var(--card);color:var(--teal);cursor:pointer}
+.lvbtn[aria-pressed="true"]{background:var(--teal);color:#fff}
+.lvbtn[aria-pressed="true"]::before{content:"\2713\00a0"}
+.lvbtn[aria-disabled="true"]{border:2px dashed #6d675d;color:#454545;background:#eceae4;cursor:not-allowed}
+#lockNote{margin:0 0 8px;max-width:80ch;background:var(--tealbg);border-radius:8px;padding:6px 12px}
+/* task bar */
+.task{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:0;padding:8px 12px}
+.find{flex:1 1 320px;font-size:clamp(17px,2.2vw,21px);line-height:1.3;min-height:1.3em}
+.find b{color:var(--teal)}
+.stats{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
+.stats span{white-space:nowrap}
+/* the road: from what you can hold to what is too small to see */
+#mapbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:0 0 10px 10px;padding:8px 10px 14px}
+.zones{display:grid;grid-template-columns:2.62fr 1.62fr 2.62fr;gap:6px;margin-bottom:4px;font:700 13px/1.2 "Segoe UI",Arial,sans-serif;text-align:center}
+.zones div{border-radius:6px;padding:4px}
+.z1{background:var(--see);color:#24511b}.z2{background:var(--count);color:#6b4e00}.z3{background:var(--tiny);color:#1d3f7a}
+.mapgrid{position:relative;display:grid;grid-template-columns:1fr .62fr 1fr .62fr 1fr .62fr 1fr .62fr 1fr;align-items:center;padding-top:52px}
+.mapgrid::before{content:"";position:absolute;left:5%;right:5%;top:calc(52px + 50% - 26px);height:10px;margin-top:-5px;background:var(--road);border-radius:5px}
+.town,.bridge{position:relative;z-index:1;font:inherit;color:var(--ink);cursor:default}
+.town{display:flex;flex-direction:column;align-items:center;padding:5px 3px 7px;border:2px solid #6d675d;border-radius:10px;background:#fffdf7;min-height:92px;justify-content:center;text-align:center}
+.town svg{width:36px;height:36px}
+.town .tn{font-weight:700;font-size:14px;line-height:1.15}
+.town .tu{font-size:12.5px;color:var(--soft);line-height:1.2}
+.town.off{opacity:.45}
+.bridge{display:flex;flex-direction:column;align-items:stretch;justify-content:center;border:0;background:none;padding:2px 0;text-align:center;font-size:12px;line-height:1.15}
+.bridge .bn{font-weight:700;font-size:12.5px}
+.bridge .deck{display:block;height:14px;margin:3px 0;background:repeating-linear-gradient(90deg,#8a5a2b 0 6px,#a8743f 6px 9px);border-top:3px solid #5c3a1a;border-bottom:3px solid #5c3a1a}
+.bridge.done .deck{background:repeating-linear-gradient(90deg,#1d6b32 0 6px,#3d9b52 6px 9px)}
+.clickable .town,.clickable .bridge{cursor:pointer}
+.clickable .town:hover,.clickable .bridge:hover{background:#fff6d8}
+.town.start{border-color:var(--start);box-shadow:0 0 0 3px #cfe0fa}
+.town.goal{border-color:var(--goal);box-shadow:0 0 0 3px #fbdcc6}
+.town .tag{position:absolute;bottom:-11px;font:700 11px/1 "Segoe UI",Arial,sans-serif;color:#fff;border-radius:8px;padding:3px 7px;white-space:nowrap}
+.town .tag.s{background:var(--start)}
+.town .tag.g{background:var(--goal)}
+.hint::after{content:"";position:absolute;inset:-4px;border:3px dashed #000;border-radius:12px;pointer-events:none}
+#car{position:absolute;top:0;z-index:3;width:76px;height:50px;pointer-events:none;transition:left .9s ease-in-out}
+/* the zoom picture and the trip */
+.main{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:12px;margin-top:12px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px}
+.main h2{font-size:18px;margin:0 0 6px}
+#zoomPic svg{width:100%;height:auto;display:block}
+#zoomCap{margin:6px 0 0;font-size:15px}
+.zoomlvl{display:inline-block;font:700 12px "Segoe UI",Arial,sans-serif;background:var(--teal);color:#fff;border-radius:10px;padding:2px 8px;margin-bottom:4px}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:18px;background:#f7f5ef;border:1px solid #e2ddd3;border-radius:8px;padding:8px 10px;min-height:58px;margin-bottom:8px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid #000;padding:0 4px}
+.frac .b{padding:0 4px}
+.x{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#b3261e;color:#6b6b6b}
+.strip .q{font-weight:700;color:var(--teal)}
+.stepq{font-weight:600;margin:4px 0 6px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative;font:600 16px/1.3 "Segoe UI",Calibri,Arial,sans-serif;min-height:44px;padding:8px 14px;border-radius:9px;border:2px solid var(--teal);background:#fff;color:#000;cursor:pointer;text-align:left}
+.choice:hover{background:#eef7f7}
+.choice.hint::after{border-radius:9px}
+.ticket{position:relative;display:inline-flex;align-items:center;gap:12px;background:#fff8dc;border:2px dashed #8a6d12;border-radius:10px;padding:8px 16px;margin:2px 0 8px;font-size:20px}
+.ticket .lbl{font:700 12px "Segoe UI",Arial,sans-serif;color:#6e5410;writing-mode:vertical-rl;transform:rotate(180deg)}
+.ticket .frac{font-size:20px}
+.ticket.flip .frac{animation:flip .35s ease-in-out}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans{font:600 18px "Segoe UI",Calibri,Arial,sans-serif;min-height:44px;padding:6px 10px;border:2px solid #6d675d;border-radius:8px;width:min(260px,100%)}
+.mm{font-size:15px;color:var(--soft);margin:0 0 6px}
+.fact{background:#fffdf3;border:1px solid #d8c68a;border-radius:8px;padding:6px 12px;margin:0 0 8px}
+.fact p{margin:3px 0;max-width:85ch}
+.fact .two{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:18px}
+.why{background:var(--count);border:1px solid #e0c36a;border-radius:8px;padding:6px 12px;margin:0 0 8px}
+.why p{margin:3px 0}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:4px 0}
+.scard{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 15px/1.25 "Segoe UI",Calibri,Arial,sans-serif;padding:6px 6px 8px;border:2px solid var(--teal);border-radius:10px;background:#fff;color:#000;cursor:pointer;text-align:center}
+.scard:hover{background:#eef7f7}
+.scard svg{width:100%;height:64px}
+.scard:disabled{border-color:#a9a49a;background:#f1efe9;color:#3d3d3d;cursor:default}
+.scard .dn{font-size:13px;font-weight:700;color:#1d6b32}
+.wow{background:#fff4d6;border:1px solid #e0c36a;border-radius:8px;padding:6px 12px;margin:8px 0 6px}
+.wow p{margin:3px 0}
+.calc{display:inline-block;background:#26323a;border-radius:12px;padding:10px;margin:6px 0 8px}
+.calc .scr{display:block;min-width:250px;max-width:300px;min-height:52px;background:#d8f0d0;border-radius:6px;padding:4px 8px;margin-bottom:8px;text-align:right;font:600 15px Consolas,"Courier New",monospace;color:#000;overflow-wrap:anywhere}
+.calc .scr .res{display:block;font-size:20px;min-height:1.2em}
+.calc .keys{display:grid;grid-template-columns:repeat(4,60px);gap:6px}
+.calc button{font:700 17px "Segoe UI",Arial,sans-serif;min-height:42px;border-radius:7px;border:1px solid #111;background:#f4f4f4;color:#000;cursor:pointer}
+.calc button.op{background:#cfe3e4}
+.calc button.eq{background:#0c6469;color:#fff;grid-column:span 2}
+.calc button.av{background:#fff1cc;grid-column:span 2;font-size:15px}
+.calc button.use{background:#fff;grid-column:span 4;font-size:15px}
+.calc button:hover{filter:brightness(1.08)}
+.whyflip{margin:8px 0 0;padding:4px 12px;border-radius:8px}
+.whyflip p{margin:4px 0 6px;max-width:80ch}
+.hear{font:600 14px "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--teal);background:#fff;color:var(--teal);cursor:pointer}
+.post{background:#f2fbfb;border:1px solid #9fcfd1;border-radius:8px;padding:6px 12px;margin:8px 0 6px}
+.post ul{margin:2px 0;padding-left:20px}
+#msg{margin:10px 0 0;min-height:3em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#msg .ok{color:#1d6b32;font-weight:700}
+#msg .no{color:#8a1426;font-weight:700}
+.wait{font-weight:600}
+.waiting .choice,.waiting .ticket,.waiting .ans,.waiting .town,.waiting .bridge{filter:grayscale(.85);opacity:.72;cursor:wait}
+.cover{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:10px;background:#ffffff8c;border-radius:0 0 10px 10px}
+.cover .box{background:#fffffff5;border:2px solid var(--teal);border-radius:12px;padding:10px 18px;max-width:640px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cover .box p{margin:4px 0}
+.cover .box .big{font-size:clamp(18px,2.6vw,23px);font-weight:700}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin:14px 0}
+#review ul{list-style:none;padding:0;margin:4px 0}
+#review li{border-top:1px solid #e2ddd3;padding:8px 0}
+#review .strip{font-size:16px;min-height:0;margin:4px 0}
+.tablewrap{overflow-x:auto}
+table.rec{border-collapse:collapse;width:100%;margin:6px 0;font-size:15px}
+table.rec caption{text-align:left;font-weight:600;padding:4px 0}
+table.rec th,table.rec td{border:1px solid #b9b3a7;padding:6px 8px;text-align:left;vertical-align:top}
+table.rec thead th{background:var(--tealbg)}
+.note{color:var(--soft);font-size:15px;margin:4px 0}
+.namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 4px}
+.namerow input{font:inherit;min-height:40px;padding:6px 10px;border:1px solid #6d675d;border-radius:6px;width:min(320px,100%)}
+#codesText{width:100%;font:15px Consolas,"Courier New",monospace;padding:6px;border:1px solid #6d675d;border-radius:6px;resize:vertical}
+@media (max-width:880px){.main{grid-template-columns:1fr}#zoomBox{max-width:460px}}
+/* phones: the road runs top to bottom */
+@media (max-width:700px){
+  .zones{display:none}
+  .mapgrid{grid-template-columns:1fr;padding:0}
+  .mapgrid::before{display:none}
+  .town{flex-direction:row;gap:8px;min-height:0;justify-content:flex-start;text-align:left;padding:5px 10px}
+  .town .tag{top:-9px;bottom:auto;right:8px}
+  .bridge{flex-direction:row;align-items:center;gap:8px;padding:3px 0 3px 26px;text-align:left}
+  .bridge .deck{width:12px;height:24px;margin:0;border:0;background:#a8743f}
+  .bridge.done .deck{background:#3d9b52}
+  #car{display:none}
+}
+@media (max-width:600px){
+  .wrap{padding:10px 8px 24px}
+  .task{position:sticky;top:0;z-index:7;border-radius:10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .strip{font-size:16px}
+  .ticket,.ticket .frac{font-size:17px}
+}
+
+body{background:radial-gradient(1200px 500px at 50% -120px,#dff0ec 0,transparent 70%),var(--bg)}
+.hero{position:relative;display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin:0 0 10px;padding:14px 18px;border-radius:16px;
+  background:linear-gradient(100deg,#e8f3e0 0,#fff4d6 48%,#e6eefb 100%);border:1px solid #d5d0c4;box-shadow:0 3px 10px rgba(40,40,30,.08);overflow:hidden}
+.hero svg{flex:0 0 auto;width:118px;height:86px}
+.hero h1{font-size:clamp(28px,4vw,40px);letter-spacing:.5px;color:#123c3f}
+.hero h1 small{font-size:.46em;letter-spacing:0;margin-top:4px}
+.hero .tag1{margin:4px 0 0;font-size:15px;color:#2f3b3c;max-width:60ch}
+.hero .steps3{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hero .steps3 span{font:700 12.5px/1 "Segoe UI",Arial,sans-serif;border-radius:20px;padding:5px 10px;background:#fff;border:1px solid #cfc9bb}
+.hero .steps3 .a{color:#24511b}.hero .steps3 .b{color:#6b4e00}.hero .steps3 .c{color:#1d3f7a}
+.btn,.lvbtn,.choice,.scard,.hear{transition:transform .12s,box-shadow .12s,background .12s}
+.btn{box-shadow:0 2px 0 #08474b,0 3px 8px rgba(0,0,0,.12)}
+.btn.alt{box-shadow:0 2px 0 #9fcfd1}
+.btn:not(:disabled):active,.choice:active,.scard:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+.task{background:linear-gradient(#fff,#fbfaf6)}
+.stats span{background:#f1efe8;border-radius:14px;padding:2px 10px}
+/* the road scene: the three zones are bands behind the road */
+#mapbox{background:linear-gradient(90deg,#eef7e8 0 38.2%,#fff8e3 38.2% 61.8%,#edf2fc 61.8% 100%);padding-bottom:18px}
+.zones{background:none;margin-bottom:0}
+.zones div{background:none!important;letter-spacing:.3px;text-transform:uppercase;font-size:11.5px}
+.mapgrid::before{height:18px;margin-top:-9px;background:#6e6a63;box-shadow:inset 0 2px 0 #5a5650,inset 0 -2px 0 #5a5650}
+.mapgrid::after{content:"";position:absolute;left:5%;right:5%;top:calc(52px + 50% - 26px);height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,#fff3b0 0 12px,transparent 12px 24px);z-index:0}
+.town{background:#fff;border-color:#b5aea1;box-shadow:0 2px 6px rgba(40,40,30,.12);transition:transform .25s,box-shadow .25s}
+.town svg{width:40px;height:40px;padding:3px;border-radius:50%;background:#f4f1ea}
+.town.here{border-color:var(--teal);box-shadow:0 0 0 4px #9fd3d4,0 6px 14px rgba(12,100,105,.25);transform:translateY(-3px)}
+.town.past::before{content:"\2713" / "";position:absolute;top:-9px;left:-7px;width:22px;height:22px;border-radius:50%;background:#1d6b32;color:#fff;font:700 13px/22px "Segoe UI",Arial,sans-serif;text-align:center}
+.town.off{opacity:1;background:#f1efea;color:#5f5f5f;box-shadow:none;border-style:dashed}
+.town.off svg{opacity:.4}
+.bridge .bn{position:relative;z-index:1;background:#fff;border:1px solid #cbbfa8;border-radius:6px;padding:1px 4px;margin:0 2px 14px}
+.bridge .deck{position:relative;height:16px;border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.bridge .deck::before{content:"";position:absolute;left:8%;right:8%;bottom:100%;height:12px;border:3px solid #5c3a1a;border-bottom:0;border-radius:40px 40px 0 0}
+.bridge.done .deck::before{border-color:#1d6b32}
+.bridge .bu{margin-top:2px}
+#car{filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+#car circle{fill:#e8f4fb}
+/* the zoom picture: a lens frame + a meter from your eyes to atoms */
+#zoomBox{background:linear-gradient(#fff,#fbfdfd)}
+.zmeter{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;list-style:none;margin:2px 0 8px;padding:0}
+.zmeter li{position:relative;text-align:center;font:700 11.5px/1.2 "Segoe UI",Arial,sans-serif;color:#454545;padding:14px 2px 0}
+.zmeter li::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;border-radius:5px;background:#e2ded5}
+.zmeter li.on::before{background:var(--teal)}
+.zmeter li.now{color:var(--teal)}
+.zmeter li.now::after{content:"";position:absolute;top:-3px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--teal);box-sizing:border-box}
+#zoomPic{border-radius:14px;background:radial-gradient(circle at 50% 45%,#fff 55%,#eef5f6 100%);border:1px solid #d7e6e7;padding:4px;min-height:0}
+#zoomPic:empty{display:none}
+/* the setup strip reads like a calculator tape */
+.strip{background:#fff;border:1px solid #d9d4c9;border-left:5px solid var(--teal);box-shadow:inset 0 1px 3px rgba(0,0,0,.05)}
+/* a real bridge ticket: stub, notches, perforation */
+.ticket{border:2px solid #8a6d12;background:linear-gradient(135deg,#fff8dc 0,#fff1c2 100%);padding:10px 20px 10px 0;gap:16px;box-shadow:0 3px 8px rgba(110,84,16,.18);overflow:visible}
+.ticket::before,.ticket::after{content:"";position:absolute;left:27px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid #8a6d12;box-sizing:border-box}
+.ticket::before{top:-9px;clip-path:inset(50% 0 0 0)}
+.ticket::after{bottom:-9px;clip-path:inset(0 0 50% 0)}
+.ticket .lbl{align-self:stretch;display:flex;align-items:center;justify-content:center;width:35px;margin:-10px 0;border-right:2px dashed #b89a3e;background:#f4dd8f;border-radius:8px 0 0 8px;color:#5a440c;letter-spacing:1px}
+.waiting .ticket{opacity:1}
+/* sample cards */
+.pick{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.scard{position:relative;border-color:#9fcfd1;box-shadow:0 2px 6px rgba(12,100,105,.10);padding:0 0 8px;overflow:hidden}
+.scard svg{background:linear-gradient(#f2f8f8,#fff);height:74px;padding:4px 0;margin-bottom:4px}
+.scard:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 8px 16px rgba(12,100,105,.2);border-color:var(--teal);background:#fff}
+.scard:disabled{opacity:1;background:#f3f7f2;border-color:#9cc8a4}
+.scard:disabled svg{opacity:.55}
+.scard .dn{position:absolute;top:6px;right:6px;background:#1d6b32;color:#fff;border-radius:12px;padding:1px 8px;font-size:12.5px}
+/* facts, wow, summary, messages */
+.fact{border-left:5px solid #c9a23a;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.wow{position:relative;background:linear-gradient(120deg,#fff4d6,#ffe7b0);border:2px solid #e0b64a;border-radius:12px;padding:10px 14px 10px 74px;box-shadow:0 4px 12px rgba(160,110,0,.15)}
+.wow::before{content:"ОГО" / "";position:absolute;left:10px;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;background:#a8460f;color:#fff;font:800 13px/52px "Segoe UI",Arial,sans-serif;text-align:center;letter-spacing:.5px;box-shadow:0 0 0 4px #fff3d0}
+.post{border-left:5px solid var(--teal)}
+#msg{border-left:6px solid #b5aea1;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+#msg:has(.ok){border-left-color:#1d6b32;background:#f3faf4}
+#msg:has(.no){border-left-color:#8a1426;background:#fdf4f5}
+.cover{background:#ffffffb3;backdrop-filter:blur(2px)}
+.cover .box{border-width:3px;border-radius:16px;padding:16px 24px;background:linear-gradient(#fff,#f5fbfb)}
+.card,.panel,details,.bar{box-shadow:0 1px 4px rgba(40,40,30,.06)}
+@media (max-width:700px){
+  #mapbox{background:linear-gradient(180deg,#eef7e8 0 36%,#fff8e3 36% 52%,#edf2fc 52% 100%)}
+  .mapgrid::after{display:none}
+  .bridge .deck::before{display:none}
+  .bridge .bn{margin-bottom:0}
+  .town.here{transform:none}
+  .hero svg{width:84px;height:62px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm .town.here,.calm .scard:hover{transform:none}
+
+#mapbox{background:var(--card);padding:6px 10px 8px}
+.chainwrap{position:relative}
+#chain{display:block;width:100%;height:auto}
+#chain.wide{max-height:190px}
+body.fitted #chain.wide{max-height:160px}   /* the circles grow with the width; when the game is shrunk to fit, it gets wider inside, so cap them */
+#chain text{font-family:"Segoe UI",Calibri,Arial,sans-serif}
+.zgrow{animation:zgrow .7s ease .35s both;transform-box:fill-box;transform-origin:center}
+@keyframes zgrow{from{transform:scale(.15);opacity:0}to{transform:none;opacity:1}}
+.zdraw{stroke-dasharray:600;animation:zdraw .45s ease both}
+.zfade{animation:zfade .45s ease both}
+@keyframes zdraw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes zfade{from{opacity:0}}
+.zpulse{animation:zpulse 1.6s ease-in-out infinite}
+@keyframes zpulse{50%{stroke-width:4.5}}
+.waiting #chain{filter:grayscale(.85);opacity:.72}
+/* the lens (it was the bridge ticket): turn it around, then snap it on */
+.ticket.lensdisc{flex-direction:column;gap:3px;justify-content:center;border-radius:50%;border:8px solid #5a4a1a;padding:16px 52px;min-height:116px;min-width:190px;
+  background:radial-gradient(ellipse at 34% 26%,#fff 0,#fff 16%,var(--tint,#cfe6f5) 78%);box-shadow:0 4px 10px rgba(60,45,10,.25),inset 0 0 0 3px #ffffffa0}
+.ticket.lensdisc::before,.ticket.lensdisc::after{content:none}
+.ticket.lensdisc .lbl{align-self:auto;display:block;writing-mode:horizontal-tb;transform:none;width:auto;margin:0;border:0;background:none;border-radius:0;letter-spacing:.3px;font-size:12.5px;color:#3a2f10}
+.ticket.lensdisc .frac{background:#ffffffd9;border-radius:8px;padding:2px 6px;white-space:nowrap}
+body.fitted .ticket.lensdisc{padding:14px 26px}
+body.fitted .ticket.lensdisc .frac{font-size:18px}
+.ticket.lensdisc.flip{animation:lensturn .45s ease}
+.ticket.lensdisc.flip .frac{animation:none}
+@keyframes lensturn{from{transform:rotate(-180deg)}}
+@media (max-width:700px){.main{grid-template-columns:minmax(0,1fr)}.ticket.lensdisc{max-width:100%;min-width:0;padding:14px 20px}.ticket.lensdisc .frac{font-size:14px;padding:2px 3px}}
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#123c3f}
+body.fitted .task{padding:4px 12px}
+body.fitted #mapbox{padding:4px 10px 12px}
+body.fitted .mapgrid{padding-top:42px}
+body.fitted .mapgrid::before,body.fitted .mapgrid::after{top:calc(42px + 50% - 21px)}
+body.fitted .town{min-height:74px;padding:2px 3px 5px}
+body.fitted .town svg{width:32px;height:32px}
+body.fitted #car{height:42px}
+body.fitted .main{grid-template-columns:300px minmax(0,1fr);gap:8px;margin-top:8px;align-items:stretch}
+body.fitted .panel{padding:6px 12px 8px}
+body.fitted .main h2{font-size:17px;margin:0 0 3px}
+body.fitted #zoomCap{font-size:14px;line-height:1.35;margin-top:4px}
+body.fitted .strip{min-height:50px;padding:4px 10px;margin-bottom:6px}
+body.fitted #msg{margin-top:6px;min-height:4.4em;padding:4px 12px;line-height:1.4}
+body.fitted .pick{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+body.fitted .scard{font-size:14px;line-height:1.2}
+body.fitted .scard svg{height:60px}
+@media (min-width:881px),(orientation:landscape){
+ /* the ticket step: the fact on the left, the ticket and its buttons on the right */
+ body.fitted #step:has(.ticket){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 16px;align-content:start}
+ body.fitted #step:has(.ticket)>*{grid-column:2}
+ body.fitted #step:has(.ticket)>.fact{grid-column:1;grid-row:1/6;margin:0;align-self:start}
+ body.fitted #step:has(.ticket)>.ticket{justify-self:start}
+ /* the calculator step: the calculator on the left, the answer box on the right */
+ body.fitted #panel:has(.calc){display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 18px;align-content:start}
+ body.fitted #panel:has(.calc)>*,body.fitted #step:has(.calc)>*{grid-column:2}
+ body.fitted #step:has(.calc){display:contents}
+ body.fitted #step:has(.calc)>.calc{grid-column:1;grid-row:1/9;margin:0;align-self:start}
+ body.fitted .calc button{min-height:34px}
+ body.fitted .calc .scr{min-height:46px;margin-bottom:6px}
+ /* the end of a sample: two boxes side by side */
+ body.fitted #step:has(.wow){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:start}
+ body.fitted #step:has(.wow)>.btn{justify-self:start}
+}
+@media (max-width:880px) and (orientation:portrait){body.fitted .main{grid-template-columns:220px minmax(0,1fr)}body.fitted .pick{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/*END-FIT-CSS*/ .scard>span{font-size:.94em}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<svg viewBox="0 0 118 86" aria-hidden="true"><path d="M4 66 Q30 76 58 66 L104 54" stroke="#8d939a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="64" rx="24" ry="9" fill="#c9ced3" stroke="#6f767d" stroke-width="1.5"/><path d="M8 62 Q28 44 48 62 Z" fill="#fff" stroke="#b9b2a6"/><g fill="#fff" stroke="#c7c0b3" stroke-width=".8"><rect x="18" y="52" width="5" height="5" transform="rotate(20 20 54)"/><rect x="29" y="49" width="5" height="5" transform="rotate(-15 31 51)"/><rect x="36" y="55" width="5" height="5" transform="rotate(35 38 57)"/></g><circle cx="74" cy="34" r="25" fill="#e8f4fb" stroke="#1f3b57" stroke-width="6"/><g fill="#1d3f7a"><circle cx="66" cy="28" r="4"/><circle cx="76" cy="24" r="3" fill="#d33"/><circle cx="80" cy="36" r="4"/><circle cx="70" cy="40" r="3" fill="#d33"/><circle cx="62" cy="36" r="2.4" fill="#fff" stroke="#1d3f7a"/><circle cx="86" cy="28" r="2.4" fill="#fff" stroke="#1d3f7a"/></g><path d="M61 20 Q66 14 74 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M92 52 L110 72" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/></svg>
+<div><h1>Ближе к атомам <small id="lvl"></small></h1>
+<p class="tag1">Сколько атомов в вашей ложке? Приближайтесь к ним, линза за линзой.</p>
+<p class="steps3" aria-hidden="true"><span class="a">Можно взять в руки</span><span class="b">Считаем взвешиванием</span><span class="c">Глазом не видно</span></p></div>
+</header>
+<div class="levels" role="group" aria-label="Выберите уровень" id="levels"></div>
+<p id="lockNote" role="status"></p>
+<p class="lead" id="lead"></p>
+
+<details id="rules" open>
+<summary>Как играть</summary>
+<div class="rules">
+<h2>О чём игра</h2>
+<p>Любой образец можно описать по-разному. Его можно <strong>увидеть и взвесить</strong>: у него есть объём и масса. А можно <strong>приблизиться</strong> и посчитать, что внутри: молекулы и атомы. Связывает одно с другим <strong>моль</strong>.</p>
+<ul>
+<li><strong>Объём:</strong> сколько места занимает образец (мл или см³).</li>
+<li><strong>Масса:</strong> её показывают весы (граммы, г).</li>
+<li><strong>Количество вещества:</strong> его измеряют в молях. Моль — это счётное слово, как «десяток»: 1 моль = 6,022 × 10<sup>23</sup> частиц.</li>
+<li><strong>Молекулы</strong> (или атомы, или формульные единицы): частицы, посчитанные поштучно.</li>
+<li><strong>Атомы:</strong> атомы одного элемента внутри этих частиц.</li>
+</ul>
+<p><strong>Зачем нужны моли?</strong> Атомы слишком малы, поштучно их не посчитать. Но их можно взвесить. Поэтому химики <strong>считают взвешиванием</strong>. Так можно узнать и число яиц: достаточно взвесить коробку.</p>
+<h2>Как играть</h2>
+<ol>
+<li><strong>Выберите образец</strong>, например ложку сахара или золотое кольцо, и прочитайте вопрос.</li>
+<li>В каждом следующем круге образец виден ближе. Чтобы открыть следующий круг, нужна <strong>линза</strong>. В жёлтой рамке написано, какой факт в ней спрятан, например: «1 моль воды имеет массу 18,02 г».</li>
+<li><strong>Поверните линзу</strong> так, чтобы ваша единица измерения была <strong>внизу</strong>. Тогда она сократится. Если она вверху, нажмите <strong>«Перевернуть линзу»</strong>. Затем нажмите <strong>«Вставить линзу»</strong>.</li>
+<li><strong>Уровень 1:</strong> считает игра. Она показывает, что набрать на калькуляторе. <strong>Уровень 2:</strong> считаете вы, на калькуляторе на экране (в нём есть кнопка с числом Авогадро) или на своём, и вводите ответ. Приближайтесь, пока не дойдёте до цели. В конце вы узнаете, сколько времени нужно, чтобы пересчитать все атомы образца!</li>
+</ol>
+<p>Это тренировка, оценок нет. Если вы ошиблись, прочитайте объяснение, подождите несколько секунд и попробуйте ещё раз.</p>
+<p><strong>Баллы:</strong> 2 за образец без ошибок, 1 — если ошибка одна, 0 — если ошибок больше. <strong>Уровень 2 сначала закрыт.</strong> Чтобы открыть его, наберите не меньше 12 баллов из 16 за один раунд на уровне 1.</p>
+<p><strong>Медали на уровне 2:</strong> бронзовая — от <span class="ecMn"></span> баллов, серебряная — от <span class="ecSl"></span>, золотая — за <span class="ecGd"></span>.</p>
+<h2>Клавиатура</h2>
+<p>Клавишей <kbd>Tab</kbd> переходите между кнопками, клавишей <kbd>Enter</kbd> выбирайте.</p>
+</div>
+</details>
+
+<div class="bar" role="group" aria-label="Настройки">
+<label><input type="checkbox" id="optSound" checked> Звуки</label>
+<label hidden style="display:none"><input type="checkbox" id="optVoice"></label>
+<label><input type="checkbox" id="optCalm"> Меньше движения</label>
+</div>
+
+<div class="task">
+<div class="find" id="find">Нажмите <b>«Старт»</b>.</div>
+<div class="stats"><span id="sLeft">Осталось образцов: –</span><span id="sScore">Баллы: –</span><span id="sTime">Время: 0:00,0</span></div>
+</div>
+<div id="mapbox">
+<div class="chainwrap" id="map">
+ <svg id="chain" aria-hidden="true" focusable="false"></svg>
+ <ol class="sr" id="chainList" aria-label="Ваш путь: от того, что можно взять в руки, до того, что глазом не видно"></ol>
+</div>
+<div class="cover" id="cover"><div class="box" id="coverBox"></div></div>
+</div>
+
+<div class="main">
+<section class="panel" id="zoomBox" aria-labelledby="zH">
+<h2 id="zH">Что мы увидим</h2>
+<span class="zoomlvl" id="zoomLvl">Увеличение ×1</span>
+<ol class="zmeter" id="zmeter" aria-hidden="true"><li>Глаз</li><li>Счёт</li><li>Частицы</li><li>Атомы</li></ol>
+<div id="zoomPic"></div>
+<p id="zoomCap">Нажмите «Старт».</p>
+</section>
+<section class="panel" id="panel" aria-labelledby="tripHead">
+<h2 id="tripHead">Ваш образец</h2>
+<div id="tripInfo"></div>
+<div class="strip" id="strip" role="group" aria-label="Ваше решение"></div>
+<div id="step"></div>
+</section>
+</div>
+<p id="msg" aria-live="polite"></p>
+<section class="card" id="review" aria-labelledby="revH" hidden></section>
+
+<section class="card" aria-labelledby="recH">
+<h2 id="recH">Мои лучшие результаты</h2>
+<p class="note">Результаты хранятся только в этом браузере на этом устройстве. Это тренировка, оценок нет.</p>
+<div class="tablewrap"><table class="rec"><caption>Лучший результат на каждом уровне</caption>
+<thead><tr><th scope="col">Уровень</th><th scope="col">Баллы</th></tr></thead><tbody id="recBody"></tbody></table></div>
+
+</section>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Закрыть'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Уровни') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Уровни') + '. Выберите уровень'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'zin_',bar:['h1'],drop:['.hero'],maxW:1400,minW:900,maxZ:1.4,panels:[{id:'levels',label:'Уровни',title:'Выберите уровень',cls:'lv',nodes:['#levels','#lockNote','#lead']},{id:'how',label:'Как играть',nodes:['#rules']},{id:'review',label:'Повторите',hidden:true,nodes:['#review']},{id:'results',label:'Мои результаты',nodes:['section[aria-labelledby="recH"]']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script>
+
+(function () {
+'use strict';
+const D = (function (s, k) {
+  const b = atob(s), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ k.charCodeAt(i % k.length);
+  return RUZ(JSON.parse(new TextDecoder().decode(u)));
+})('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', '549544f0b7205101');
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('zin_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('zin_' + k, JSON.stringify(v)); } catch (e) {} } };
+let S = { lv: Math.min(store.get('lv', 0), D.levels.length - 1), sound: store.get('sound', true),
+  calm: store.get('calm', !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) };
+let R = null; /* Russian words for the data */ function RUZ(d) { const I = {"sugar": {"name": "сахароза (сахар)", "gen": "сахарозы", "obj": "ложка сахара"}, "water": {"name": "вода", "gen": "воды", "obj": "стакан воды"}, "salt": {"name": "хлорид натрия, поваренная соль", "gen": "хлорида натрия", "obj": "щепотка поваренной соли"}, "gold": {"name": "золото", "gen": "золота", "obj": "золотое кольцо"}, "aluminum": {"name": "алюминий", "gen": "алюминия", "obj": "лист алюминиевой фольги"}, "alcohol": {"name": "пропанол-2 (изопропиловый спирт)", "gen": "пропанола-2", "obj": "флакон изопропилового спирта", "lab": ["спирт", "C₃H₇OH"]}, "chalk": {"name": "карбонат кальция, мел", "gen": "карбоната кальция", "obj": "палочка мела"}, "dryice": {"name": "оксид углерода(IV), сухой лёд", "gen": "оксида углерода(IV)", "gd": "сухого льда", "obj": "кусок сухого льда"}, "soda": {"name": "гидрокарбонат натрия, пищевая сода", "gen": "гидрокарбоната натрия", "obj": "чайная ложка пищевой соды"}, "bleach": {"name": "гипохлорит натрия", "gen": "гипохлорита натрия", "obj": "гипохлорит натрия из стакана отбеливателя", "f": "NaClO", "els": [["Na", 1, 22.99], ["Cl", 1, 35.45], ["O", 1, 16.0]]}, "acetic": {"name": "уксусная кислота", "gen": "уксусной кислоты", "obj": "флакон уксусной кислоты", "f": "CH3COOH", "els": [["C", 2, 12.01], ["H", 4, 1.008], ["O", 2, 16.0]], "lab": ["уксусная", "кислота"]}, "copper": {"name": "медь", "gen": "меди", "obj": "кусок медной проволоки"}, "iron": {"name": "железо", "gen": "железа", "obj": "железный гвоздь"}, "aspirin": {"name": "ацетилсалициловая кислота (аспирин)", "gen": "ацетилсалициловой кислоты", "obj": "таблетка аспирина"}}, L = [{"short": "считает игра", "title": "считает игра", "intro": "Выберите образец. Переворачивайте каждую линзу так, чтобы ваша единица измерения сократилась, и вставляйте её. Шаг за шагом вы дойдёте до атомов! Считает игра.", "lead": "Сколько молекул и атомов в ложке сахара? А сколько атомов в золотом кольце? Начните с того, что можно взять в руки, и <strong>приближайтесь</strong> к атомам, линза за линзой.", "story": "Рассмотрим поближе!"}, {"short": "считаете вы", "title": "считаете вы", "intro": "Выберите образец. Правильно поверните каждую линзу, затем посчитайте на калькуляторе на экране и введите ответ.", "lead": "Образцы те же, но теперь <strong>считаете вы</strong>. Сначала вставьте линзы, затем считайте: умножайте на числа, которые стоят сверху, и делите на числа, которые стоят снизу. На калькуляторе есть кнопка с числом Авогадро.", "story": "Теперь считаете вы!"}], N = {"start_V1": "Вам известен объём. Сначала найдём массу в граммах. Поможет плотность.", "start_V2": "На этот раз известен объём. Первый шаг — найти массу. Используйте плотность.", "start_M1": "Вам известна масса в граммах. Сначала найдём количество вещества в молях. Поможет молярная масса.", "start_M2": "На этот раз известна масса. Первый шаг — перейти от граммов к молям. Используйте молярную массу.", "start_M3": "Известны граммы. По одним граммам атомы не посчитать, поэтому сначала найдём моли. Используйте молярную массу.", "got_M1": "Единица объёма сократилась. Теперь у нас есть масса в граммах.", "got_M2": "Мы перешли от объёма к массе. Теперь у нас граммы.", "got_N1": "Граммы сократились. Теперь у нас моли.", "got_N2": "Мы перешли от граммов к молям. Это шаг счёта.", "got_N3": "Хорошо. Граммов больше нет, теперь у нас моли.", "got_Pm1": "Моли сократились. Теперь у нас молекулы.", "got_Pm2": "Мы перешли от молей к молекулам. Цель всё ближе.", "got_Pf1": "Моли сократились. Теперь у нас формульные единицы.", "got_Pf2": "Мы перешли от молей к формульным единицам. Цель всё ближе.", "next_N1": "Дальше нужны моли. Чтобы перейти от граммов к молям, используйте молярную массу.", "next_N2": "Куда идти от граммов? К молям. Следующая линза — молярная масса.", "next_Pm1": "Дальше нужно число молекул. Чтобы перейти от молей к молекулам, используйте число Авогадро.", "next_Pm2": "Теперь приблизимся и посчитаем молекулы. Следующая линза — число Авогадро.", "next_Pf1": "Дальше нужно число формульных единиц. Чтобы перейти к ним от молей, используйте число Авогадро.", "next_Pf2": "Теперь приблизимся и посчитаем формульные единицы. Следующая линза — число Авогадро.", "next_Pe1": "Дальше нужно число атомов. Чтобы перейти от молей к атомам, используйте число Авогадро.", "next_Pe2": "Это простое вещество, оно состоит из отдельных атомов. От молей к атомам ведёт число Авогадро.", "next_Am1": "Дальше нужно число атомов. Посмотрите на формулу: она показывает, сколько атомов в одной молекуле.", "next_Am2": "Осталась одна линза. Заглянем внутрь молекул и посчитаем атомы. Используйте формулу.", "next_Af1": "Дальше нужно число атомов. Посмотрите на формулу: она показывает, сколько атомов в одной формульной единице.", "next_Af2": "Осталась одна линза. Заглянем внутрь формульных единиц и посчитаем атомы. Используйте формулу.", "setup_Pm1": "Это была последняя линза. Остались только молекулы, они нам и нужны. Теперь посчитайте.", "setup_Pf1": "Это была последняя линза. Остались только формульные единицы, они нам и нужны. Теперь посчитайте.", "setup_A1": "Это была последняя линза. Остались только атомы, они нам и нужны. Теперь посчитайте.", "done_Pm1": "Получилось! Теперь мы знаем, сколько молекул в образце.", "done_Pm2": "Цель достигнута. Вы нашли число молекул.", "done_Pf1": "Получилось! Теперь мы знаем, сколько формульных единиц в образце.", "done_Pf2": "Цель достигнута. Вы нашли число формульных единиц.", "done_Pe1": "Получилось! Теперь мы знаем, сколько атомов в образце.", "done_Pe2": "Цель достигнута. Вы нашли число атомов.", "done_A1": "Вы дошли до самых атомов! Теперь мы знаем, сколько таких атомов в образце.", "done_A2": "Цель достигнута. Вы начали с того, что можно взять в руки, и дошли до атомов."}; for (const k in I) Object.assign(d.items[k], I[k]); d.levels.forEach((l, i) => Object.assign(l, L[i])); for (const k in d.lines) d.lines[k] = N[k]; delete d.clues; return d; }
+const NA = 6.022e23;
+const EC = D.levels[D.levels.length - 1], ECMAX = 2 * EC.n;
+function ecMin() { return Math.ceil(0.75 * ECMAX); }
+document.querySelectorAll('.ecMin').forEach(e => e.textContent = ecMin());
+document.querySelectorAll('.ecMax').forEach(e => e.textContent = ECMAX);
+
+/* ---------- the map ---------- */
+const ORDER = ['V', 'M', 'N', 'P', 'A'];
+const TOWN = { V: 'Объём', M: 'Масса', N: 'Количество вещества', P: 'Молекулы', A: 'Атомы' };
+const BRIDGE = { VM: 'линза плотности', MN: 'линза молярной массы', NP: 'линза Авогадро', PA: 'линза формулы' };   // 12/18: the bridges became lenses
+const bkey = (a, b) => ORDER.indexOf(a) < ORDER.indexOf(b) ? a + b : b + a;
+const neighbors = t => { const i = ORDER.indexOf(t); return [ORDER[i - 1], ORDER[i + 1]].filter(Boolean); };
+// the stops this sample can really go to: no Volume stop for powders and chalk, no deeper Atoms stop for an element
+const ways = (t, T) => neighbors(t).filter(n => (n !== 'A' || T.it.kind !== 'element') && (n !== 'V' || T.it.vol));
+
+/* ---------- numbers and text ---------- */
+const SUPD = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function fHTML(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
+function sig(v, sf) {   // -> [the sf digits, exponent of the first digit]. Rounds like the textbook (a dropped 5 rounds up), on the
+                        // decimal digits: toFixed/toPrecision alone round 9.825 to 9.82, because the computer stores it as 9.8249999...
+  const [m, x] = Math.abs(v).toExponential(11).split('e'), d = m.replace('.', '');
+  let n = +d.slice(0, sf) + (+d[sf] >= 5 ? 1 : 0), e = +x;
+  if (String(n).length > sf) { n = Math.round(n / 10); e++; }   // 9.996 -> 10.0
+  return [String(n), e];
+}
+function sci(v, sf) {   // -> [mantissa string, exponent]
+  const [d, e] = sig(v, sf);
+  return [(v < 0 ? '-' : '') + d[0] + (sf > 1 ? ',' + d.slice(1) : ''), e];
+}
+function numHTML(v, sf) {   // 3 significant figures; scientific notation for very big or very small numbers, and for a whole
+                            // number ending in 0 (130 would look like 2 significant figures, so it shows as 1.30 × 10²)
+  sf = sf || 3; if (v === 0) return '0';
+  const [d, e] = sig(v, sf);
+  const s = e >= sf - 1 ? d + '0'.repeat(e - sf + 1) : e >= 0 ? d.slice(0, e + 1) + ',' + d.slice(e + 1) : '0,' + '0'.repeat(-e - 1) + d;
+  if (e >= 4 || e < -3 || /^\d*0$/.test(s)) { const [m] = sci(v, sf); return m + ' × 10<sup>' + String(e).replace('-', '−') + '</sup>'; }
+  return (v < 0 ? '-' : '') + s;
+}
+function numText(v, sf) { return numHTML(v, sf).replace(/<sup>(.*?)<\/sup>/, (m, e) => [...e.replace('−', '-')].map(c => SUPD[c] || c).join('')); }
+function round3(v) { return Number(v.toPrecision(3)); }
+const dc = x => String(x).replace('.', ','); /* forms: 1 / 2-4 / many / nominative plural / 'in one' */ const PF = { molecule: ['молекула', 'молекулы', 'молекул', 'молекулы', 'одной молекуле', 'одна молекула'], 'formula unit': ['формульная единица', 'формульные единицы', 'формульных единиц', 'формульные единицы', 'одной формульной единице', 'одна формульная единица'], atom: ['атом', 'атома', 'атомов', 'атомы', 'одном атоме', 'один атом'] }; function plN(n) { n = Math.abs(n) % 100; const a = n % 10; return n > 10 && n < 20 ? 2 : a === 1 ? 0 : a > 1 && a < 5 ? 1 : 2; } const ptW = n => ['балл', 'балла', 'баллов'][plN(n)]; const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* the five ways to describe a sample: unit text for each town */
+function volU(it) { return it.ph === 'l' ? 'мл' : 'см³'; }
+function unitHTML(t, T, one) {   // e.g. "g H2O", "molecules H2O", "H atoms"
+  const it = T.it, f = fHTML(it.f);
+  if (t === 'V') return volU(it) + ' ' + f;
+  if (t === 'M') return 'г ' + f;
+  if (t === 'N') return 'моль ' + f;
+  if (t === 'P') return PF[it.part][one === 'n' ? 3 : one ? plN(+one) : 2] + ' ' + f;
+  return PF.atom[one === 'n' ? 3 : one ? plN(+one) : 2] + ' ' + T.el[0];
+}
+function qHTML(v, t, T) { return numHTML(v) + ' ' + unitHTML(t, T); }
+function whatTown(t, T) {   // "the number of molecules", "the volume in mL" ...
+  const it = T.it;
+  if (t === 'A') return 'число атомов ' + T.el[0];
+  return { V: 'объём (' + volU(it) + ')', M: 'масса (г)', N: 'количество вещества (моль)', P: 'число ' + PF[it.part][2] }[t];
+}
+/* one side of a lens (conversion factor): the quantity that belongs to stop t */
+function side(bk, t, T) {
+  const it = T.it;
+  if (bk === 'VM') return t === 'V' ? { v: 1, s: '1', u: unitHTML('V', T) } : { v: it.d, s: dc(it.d.toPrecision(3)), u: unitHTML('M', T) };
+  if (bk === 'MN') return t === 'M' ? { v: it.mm, s: dc(it.mm.toFixed(2)), u: unitHTML('M', T) } : { v: 1, s: '1', u: unitHTML('N', T) };
+  if (bk === 'NP') return t === 'N' ? { v: 1, s: '1', u: unitHTML('N', T) } : { v: NA, s: '6,022 × 10<sup>23</sup>', u: unitHTML('P', T) };
+  return t === 'P' ? { v: 1, s: '1', u: unitHTML('P', T, true) } : { v: T.el[1], s: String(T.el[1]), u: unitHTML('A', T, T.el[1]) };
+}
+function factor(a, b, T) { const bk = bkey(a, b); return { bk, top: side(bk, b, T), bot: side(bk, a, T) }; }
+function fracHTML(top, bot, xt, xb) {
+  const u = (x, s) => x ? '<span class="x">' + s + '<span class="sr"> (сокращается)</span></span>' : s;
+  return '<span class="frac"><span class="t">' + top.s + ' ' + u(xt, top.u) + '</span><span class="b">' + bot.s + ' ' + u(xb, bot.u) + '</span></span>';
+}
+
+/* ---------- the zoom pictures (simplified drawings, made from the sample's data) ---------- */
+const ECOL = { Cu: '#b87333', Fe: '#7a7f86', H: '#ffffff', C: '#555555', O: '#d33333', N: '#3366cc', Na: '#8f6bd1', Cl: '#3c9d4a', Ca: '#b8a888', Al: '#b9c2cc', Au: '#e0b000' };
+const FLOOR = '<rect x="0" y="205" width="360" height="25" fill="#e7e1d4"/>';
+function svgPic(label, body) { return '<svg viewBox="0 0 360 230" role="img" aria-label="' + label.replace(/<[^>]+>/g, '').replace(/"/g, '') + '">' + body + '</svg>'; }
+function txt(x, y, s, size, bold, anchor) { return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 15) + '"' + (bold ? ' font-weight="700"' : '') + ' text-anchor="' + (anchor || 'middle') + '" font-family="Segoe UI,Arial">' + s + '</text>'; }
+function objIcon(p, cx, by, lab) {
+  lab = lab || ['спирт', ''];   // the everyday object, sitting with its bottom at y = by
+  if (p === 'spoon') return '<path d="M' + (cx + 30) + ' ' + (by - 9) + ' L' + (cx + 105) + ' ' + (by - 20) + ' L' + (cx + 106) + ' ' + (by - 13) + ' L' + (cx + 32) + ' ' + (by - 3) + ' Z" fill="#cfd5da" stroke="#555" stroke-width="1.5"/>' +
+    '<ellipse cx="' + cx + '" cy="' + (by - 6) + '" rx="36" ry="8" fill="#cfd5da" stroke="#555" stroke-width="1.5"/><path d="M' + (cx - 30) + ' ' + (by - 8) + ' Q' + cx + ' ' + (by - 40) + ' ' + (cx + 30) + ' ' + (by - 8) + ' Z" fill="#fff" stroke="#aaa"/>';
+  if (p === 'glass') return '<path d="M' + (cx - 28) + ' ' + (by - 84) + ' L' + (cx + 28) + ' ' + (by - 84) + ' L' + (cx + 22) + ' ' + by + ' L' + (cx - 22) + ' ' + by + ' Z" fill="#f4fbff" stroke="#333" stroke-width="2"/>' +
+    '<path d="M' + (cx - 26.5) + ' ' + (by - 64) + ' L' + (cx + 26.5) + ' ' + (by - 64) + ' L' + (cx + 21.5) + ' ' + (by - 2) + ' L' + (cx - 21.5) + ' ' + (by - 2) + ' Z" fill="#8ec5ea"/>';
+  if (p === 'pinch') { let s = ''; [[-14, 0], [-6, 0], [2, 0], [10, 0], [-10, -6], [-2, -6], [6, -6], [-6, -12], [2, -12]].forEach(([x, y]) => { s += '<rect x="' + (cx + x) + '" y="' + (by - 6 + y) + '" width="6" height="6" fill="#fff" stroke="#999" transform="rotate(' + (x * 3) + ' ' + (cx + x + 3) + ' ' + (by - 3 + y) + ')"/>'; }); return s; }
+  if (p === 'ring') return '<ellipse cx="' + cx + '" cy="' + (by - 12) + '" rx="30" ry="11" fill="none" stroke="#b88a00" stroke-width="9"/><ellipse cx="' + cx + '" cy="' + (by - 12) + '" rx="30" ry="11" fill="none" stroke="#f2cf4a" stroke-width="5"/>';
+  if (p === 'foil') return '<path d="M' + (cx - 60) + ' ' + by + ' L' + (cx - 52) + ' ' + (by - 10) + ' L' + (cx - 30) + ' ' + (by - 6) + ' L' + (cx - 6) + ' ' + (by - 13) + ' L' + (cx + 20) + ' ' + (by - 7) + ' L' + (cx + 48) + ' ' + (by - 12) + ' L' + (cx + 60) + ' ' + by + ' Z" fill="#c9d0d6" stroke="#777" stroke-width="1.5"/><path d="M' + (cx - 30) + ' ' + (by - 6) + ' L' + (cx - 22) + ' ' + by + ' M' + (cx + 20) + ' ' + (by - 7) + ' L' + (cx + 12) + ' ' + by + '" stroke="#999"/>';
+  if (p === 'bottle') return '<rect x="' + (cx - 24) + '" y="' + (by - 92) + '" width="48" height="92" rx="8" fill="#e3f1fb" stroke="#333" stroke-width="2"/><rect x="' + (cx - 10) + '" y="' + (by - 108) + '" width="20" height="18" fill="#e3f1fb" stroke="#333" stroke-width="2"/><rect x="' + (cx - 12) + '" y="' + (by - 118) + '" width="24" height="11" rx="2" fill="#1f5fbf"/>' +
+    '<rect x="' + (cx - 20) + '" y="' + (by - 66) + '" width="40" height="34" fill="#fff" stroke="#999"/>' + txt(cx, by - 52, lab[0], 8, true) + txt(cx, by - 41, lab[1], 8, true);
+  if (p === 'wire') { let w = ''; for (let k = 0; k < 6; k++) w += '<ellipse cx="' + (cx - 40 + k * 14) + '" cy="' + (by - 16) + '" rx="9" ry="15" fill="none" stroke="#b87333" stroke-width="4"/>'; return w; }
+  if (p === 'nail') return '<rect x="' + (cx - 50) + '" y="' + (by - 9) + '" width="96" height="6" fill="#8d939a" stroke="#555"/><rect x="' + (cx - 56) + '" y="' + (by - 15) + '" width="6" height="18" rx="1" fill="#7a7f86" stroke="#555"/><path d="M' + (cx + 46) + ' ' + (by - 9) + ' l12 3 l-12 3 z" fill="#8d939a" stroke="#555"/>';
+  if (p === 'tablet') return '<ellipse cx="' + cx + '" cy="' + (by - 8) + '" rx="22" ry="8" fill="#fbfbf8" stroke="#888" stroke-width="1.5"/><path d="M' + cx + ' ' + (by - 15) + ' v14" stroke="#bbb"/>';
+  if (p === 'jug') return '<path d="M' + (cx - 30) + ' ' + by + ' v-70 q0 -12 12 -12 h22 v-14 h14 v14 q12 0 12 12 v70 z" fill="#f4f4f4" stroke="#333" stroke-width="2"/><rect x="' + (cx - 22) + '" y="' + (by - 50) + '" width="44" height="26" fill="#fff" stroke="#999"/>' + txt(cx, by - 33, 'NaClO', 11, true);
+  if (p === 'chalk') return '<rect x="' + (cx - 55) + '" y="' + (by - 16) + '" width="110" height="16" rx="7" fill="#fbfbf8" stroke="#999" stroke-width="1.5"/>';
+  if (p === 'ice') return '<path d="M' + (cx - 40) + ' ' + by + ' L' + (cx - 44) + ' ' + (by - 34) + ' L' + (cx + 30) + ' ' + (by - 40) + ' L' + (cx + 42) + ' ' + (by - 4) + ' Z" fill="#f2f6f8" stroke="#8aa0ad" stroke-width="1.5"/>' +
+    '<path d="M' + (cx - 20) + ' ' + (by - 44) + ' q-8 -10 0 -20 q8 -10 0 -20 M' + (cx + 8) + ' ' + (by - 46) + ' q-8 -10 0 -20 q8 -10 0 -20" fill="none" stroke="#c3ccd2" stroke-width="3" stroke-linecap="round"/>';
+  return '';
+}
+function balancePic(T, val) {
+  const it = T.it, shown = val == null ? '? г' : numText(val) + ' г';
+  return svgPic(cap(it.obj) + ' на весах. Весы показывают: ' + shown, FLOOR + txt(180, 26, cap(it.obj), it.obj.length > 40 ? 12 : 15) +
+    '<rect x="60" y="152" width="240" height="52" rx="8" fill="#9aa3ab" stroke="#333" stroke-width="2"/><rect x="112" y="164" width="136" height="28" rx="4" fill="#d8f0d0" stroke="#333"/>' +
+    txt(180, 185, shown, 19, true).replace('Segoe UI,Arial', 'Consolas,monospace') + '<rect x="80" y="140" width="200" height="12" rx="3" fill="#c7ccd1" stroke="#333" stroke-width="1.5"/>' + objIcon(it.pic, 175, 140, it.lab));
+}
+/* a measuring cylinder with a real scale: the liquid stands at the sample's volume */
+function cylCap(v) { return [10, 25, 50, 100, 250, 500, 1000, 2000].find(c => c >= (v || 60) * 1.08) || 2000; }
+function cylinder(v, color, shown) {
+  const cp = cylCap(v), top = 50, bot = 196, H = bot - top, y = u => bot - H * u / cp;
+  const major = { 10: 2, 25: 5, 50: 10, 100: 20, 250: 50, 500: 100, 1000: 200, 2000: 500 }[cp], minor = major / 5;
+  const lv = v == null ? cp * 0.6 : v, ly = y(lv);
+  let g = '<rect x="150" y="36" width="60" height="164" fill="#fff" stroke="#333" stroke-width="2"/>' +
+    '<path d="M152 ' + (ly + 3) + ' Q180 ' + (ly - 3) + ' 208 ' + (ly + 3) + ' L208 198 L152 198 Z" fill="' + color + '"/>' +
+    '<path d="M152 ' + ly + ' Q180 ' + (ly + 6) + ' 208 ' + ly + '" fill="none" stroke="#2b5d80" stroke-width="1.5"/>';
+  for (let u = minor; u <= cp + 1e-9; u += minor) {
+    const isMaj = Math.abs(u / major - Math.round(u / major)) < 1e-6, yy = y(u).toFixed(1);
+    g += '<path d="M150 ' + yy + ' h' + (isMaj ? 16 : 8) + '" stroke="#333" stroke-width="' + (isMaj ? 1.4 : 0.9) + '"/>';
+    if (isMaj) g += txt(144, +yy + 4, String(Math.round(u)), 11, false, 'end');
+  }
+  g += txt(180, 46, 'мл', 10, true) + '<path d="M128 204 h104" stroke="#333" stroke-width="6" stroke-linecap="round"/>';
+  if (v != null) g += '<path d="M212 ' + ly.toFixed(1) + ' L232 ' + ly.toFixed(1) + '" stroke="#8a6d12" stroke-width="2"/>' +
+    '<rect x="232" y="' + (ly - 15).toFixed(1) + '" width="112" height="28" rx="4" fill="#fff8dc" stroke="#8a6d12"/>' + txt(288, (ly + 5).toFixed(1), shown, 16, true);
+  return g;
+}
+function volumePic(T, val) {
+  const it = T.it, shown = val == null ? '? ' + volU(it) : numText(val) + ' ' + volU(it);
+  if (it.ph === 'l') return svgPic(cap(it.obj) + '. Жидкость налита в мерный цилиндр на ' + cylCap(val) + ' мл. Её объём: ' + shown, FLOOR + txt(180, 24, 'Жидкость в мерном цилиндре', 14) + cylinder(val, it.pic === 'glass' ? '#8ec5ea' : '#b9dcf2', shown));
+  return svgPic(cap(it.obj) + '. Объём: ' + shown, FLOOR + txt(180, 26, cap(it.obj), it.obj.length > 40 ? 12 : 15) + objIcon(it.pic, 180, 205, it.lab) +
+    '<rect x="70" y="70" width="220" height="40" rx="6" fill="#fff8dc" stroke="#8a6d12"/>' + txt(180, 96, 'Объём: ' + shown, 16, true));
+}
+function countPic(T) {
+  const it = T.it, mm = dc(it.mm.toFixed(2)) + ' г';
+  let eggs = ''; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) eggs += '<ellipse cx="' + (48 + c * 21) + '" cy="' + (124 + r * 14) + '" rx="8.5" ry="10" fill="#fff6e6" stroke="#b39a78"/>';
+  const pile = it.ph === 'l' ? '<path d="M235 160 L240 112 H300 L305 160 Z" fill="#e3f1fb" stroke="#333" stroke-width="1.5"/><path d="M238 160 L241 128 H299 L302 160 Z" fill="' + (it.pic === 'glass' ? '#8ec5ea' : '#cfe6f6') + '"/>'
+    : it.kind === 'element' ? (function () { let s = ''; for (let i = 0; i < 14; i++) s += '<circle cx="' + (226 + (i % 5) * 12 + (Math.floor(i / 5) % 2) * 6) + '" cy="' + (154 - Math.floor(i / 5) * 9) + '" r="6" fill="' + ECOL[it.els[0][0]] + '" stroke="#555"/>'; return s; })()
+    : '<path d="M215 160 Q270 105 325 160 Z" fill="#fff" stroke="#aaa" stroke-width="1.5"/>';
+  return svgPic('Десяток яиц, 10 штук, имеет массу примерно 600 г. 1 моль ' + it.gen + ', 6,022 умножить на 10 в степени 23 частиц, имеет массу ' + mm, FLOOR +
+    '<rect x="15" y="160" width="150" height="44" rx="6" fill="#9aa3ab" stroke="#333" stroke-width="2"/><rect x="48" y="170" width="84" height="24" rx="3" fill="#d8f0d0" stroke="#333"/>' + txt(90, 188, '≈ 600 г', 15, true) +
+    '<rect x="25" y="125" width="130" height="35" rx="3" fill="#c9a77c" stroke="#6b4e2e" stroke-width="1.5"/>' + eggs +
+    txt(90, 40, '1 десяток яиц', 16, true) + txt(90, 60, '= 10 яиц', 14) +
+    '<rect x="195" y="160" width="150" height="44" rx="6" fill="#9aa3ab" stroke="#333" stroke-width="2"/><rect x="216" y="170" width="108" height="24" rx="3" fill="#d8f0d0" stroke="#333"/>' + txt(270, 188, mm, 15, true) + pile +
+    txt(270, 40, '1 моль ' + it.gen, it.gen.length > 18 ? 11.5 : it.gen.length > 11 ? 13 : 15, true) + txt(270, 60, '= 6,022 × 10²³ ' + PF[it.part][2], it.kind === 'ionic' ? 11 : 13) + txt(180, 100, '↔', 26));
+}
+function glyph(it, x, y) {   // one particle, drawn small (simplified)
+  const g = it.glyph, a = (e, dx, dy, r) => '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="' + r + '" fill="' + ECOL[e] + '" stroke="#333" stroke-width=".8"/>';
+  if (g === 'water') return a('O', 0, 0, 6) + a('H', -6, 5, 3.5) + a('H', 6, 5, 3.5);
+  if (g === 'co2') return a('O', -9, 0, 5) + a('C', 0, 0, 5) + a('O', 9, 0, 5);
+  if (g === 'alcohol') return a('C', -9, 2, 4.5) + a('C', 0, -3, 4.5) + a('C', 9, 2, 4.5) + a('O', 0, -11, 4.5);
+  if (g === 'acetic') return a('C', -6, 0, 4.5) + a('C', 4, 0, 4.5) + a('O', 11, -6, 4.2) + a('O', 11, 7, 4.2);
+  if (g === 'aspirin') return '<path d="M' + (x - 8) + ' ' + y + ' l4 -7 h8 l4 7 l-4 7 h-8 z" fill="none" stroke="#1d3f7a" stroke-width="1.8"/>' + a('O', 12, -6, 3.2) + a('O', 12, 7, 3.2);
+  if (g === 'sugar') return '<path d="M' + (x - 14) + ' ' + y + ' l4 -6 h7 l4 6 l-4 6 h-7 z M' + (x + 3) + ' ' + y + ' l4 -6 h7 l4 6 l-4 6 h-7 z" fill="none" stroke="#1d3f7a" stroke-width="1.8"/>';
+  return '';
+}
+function particlePic(T) {
+  const it = T.it; let s = '', label;
+  const W = '<circle cx="180" cy="115" r="105" fill="#f5f8ff" stroke="#1f3b57" stroke-width="5"/><clipPath id="zc"><circle cx="180" cy="115" r="100"/></clipPath><g clip-path="url(#zc)">';
+  if (it.kind === 'element') {
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 10; c++) s += '<circle cx="' + (80 + c * 22 + (r % 2) * 11) + '" cy="' + (22 + r * 19) + '" r="10.5" fill="' + ECOL[it.els[0][0]] + '" stroke="#555"/>';
+    label = 'атомы ' + it.gen + ', расположенные вплотную друг к другу';
+  } else if (it.kind === 'ionic') {
+    const [c1, c2] = it.els;   // NaCl: Na, Cl. CaCO3: Ca, then the carbonate group
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const x = 90 + c * 23, y = 24 + r * 23, odd = (r + c) % 2;
+      if (it.glyph === 'nacl') s += '<circle cx="' + x + '" cy="' + y + '" r="' + (odd ? 9 : 6) + '" fill="' + ECOL[odd ? 'Cl' : 'Na'] + '" stroke="#333" stroke-width=".8"/>';
+      else if (it.glyph === 'naocl') s += odd ? '<circle cx="' + (x - 3) + '" cy="' + y + '" r="6.5" fill="' + ECOL.Cl + '" stroke="#333" stroke-width=".8"/><circle cx="' + (x + 5) + '" cy="' + (y - 3) + '" r="4.5" fill="' + ECOL.O + '" stroke="#333" stroke-width=".6"/>'
+        : '<circle cx="' + x + '" cy="' + y + '" r="6" fill="' + ECOL.Na + '" stroke="#333" stroke-width=".8"/>';
+      else s += odd ? '<circle cx="' + x + '" cy="' + y + '" r="3.5" fill="' + ECOL.C + '"/>' + [0, 120, 240].map(d => '<circle cx="' + (x + 7 * Math.cos(d * Math.PI / 180)) + '" cy="' + (y + 7 * Math.sin(d * Math.PI / 180)) + '" r="3.8" fill="' + ECOL.O + '" stroke="#333" stroke-width=".6"/>').join('')
+        : '<circle cx="' + x + '" cy="' + y + '" r="' + (it.els[0][0] === 'Ca' ? 7 : 6) + '" fill="' + ECOL[it.els[0][0]] + '" stroke="#333" stroke-width=".8"/>'; }
+    label = 'ионы ' + it.gen + ', расположенные в правильном порядке';
+  } else {
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 6; c++) s += glyph(it, 92 + c * 36 + (r % 2) * 16 + ((r * 7 + c * 3) % 5) - 2, 26 + r * 28);
+    label = 'молекулы ' + it.gen + ', расположенные вплотную друг к другу';
+  }
+  return svgPic('Увеличенное изображение: ' + label, W + s + '</g>');
+}
+function atomPic(T) {
+  const it = T.it, rows = it.els, n = rows.reduce((a, e) => a + e[1], 0);
+  let s = '', y = 24; const step = Math.min(44, 170 / rows.reduce((a, e) => a + Math.ceil(e[1] / 12), 0));
+  rows.forEach(e => {
+    const lines = Math.ceil(e[1] / 12), hot = T.el && T.el[0] === e[0];
+    s += txt(12, y + 18, e[0] + ' × ' + e[1], 16, true, 'start').replace('<text', hot ? '<text fill="#a8460f"' : '<text');
+    for (let i = 0; i < e[1]; i++) s += '<circle cx="' + (100 + (i % 12) * 20) + '" cy="' + (y + 12 + Math.floor(i / 12) * 18) + '" r="' + (e[0] === 'H' ? 6 : 8) + '" fill="' + ECOL[e[0]] + '" stroke="' + (hot ? '#a8460f' : '#222') + '" stroke-width="' + (hot ? 2 : 1) + '"/>';
+    y += Math.max(step, lines * 18 + 10);
+  });
+  return svgPic(cap(PF[it.part][5]) + ' ' + it.gen + ', разделённая на атомы: ' + rows.map(e => e[1] + ' ' + e[0]).join(', ') + '. Всего ' + n + ' ' + PF.atom[plN(n)],
+    s + txt(180, 222, rows.map(e => e[1]).join(' + ') + ' = ' + n + ' ' + PF.atom[plN(n)] + ' в ' + PF[it.part][4], 14));
+}
+function zoomIntro(msg) { $('zoomLvl').textContent = 'Увеличение ×1'; meter(0);$('zoomPic').innerHTML = ''; $('zoomCap').textContent = msg || 'Нажмите «Старт».'; }
+function zoom(t) {   // show what the sample looks like at stop t
+  const T = R.T, it = T.it;
+  const known = t === T.route[0] || !R.L.typed || T.finished;
+  const val = known ? chainValue(T.start, routeTo(T, t), T) : null;
+  let lvl, pic, capt;
+  if (t === 'M') { lvl = 'Увеличение ×1: видно глазом'; pic = balancePic(T, val); capt = 'Весы показывают <b>массу</b>' + (val == null ? '.' : ': ' + numHTML(val) + ' г.'); }
+  else if (t === 'V') { lvl = 'Увеличение ×1: видно глазом'; pic = volumePic(T, val); capt = '<b>Объём</b> показывает, сколько места занимает образец' + (val == null ? '.' : ': ' + numHTML(val) + ' ' + volU(it) + '.'); }
+  else if (t === 'N') { lvl = 'Шаг счёта'; pic = countPic(T); capt = '<b>Моль</b> — счётное слово, как «десяток». Число яиц можно узнать, если взвесить коробку. Химики так же считают частицы: <b>взвешиванием</b>.' + (val == null ? '' : ' В вашем образце ' + numHTML(val) + ' моль.'); }
+  else if (t === 'P') { lvl = it.kind === 'element' ? 'Увеличение ×100 000 000' : 'Увеличение ×10 000 000'; pic = particlePic(T);
+    capt = (it.kind === 'element' ? 'Теперь видны отдельные <b>атомы</b> ' + it.gen + '.' : it.kind === 'ionic' ? 'Теперь видны ионы. Одна группа ионов ' + fHTML(it.f) + ' — это одна <b>формульная единица</b>.' : 'Теперь видны <b>молекулы</b>. Каждая фигурка — одна молекула ' + it.gen + '.') +
+      ' (Рисунок упрощён.)' + (val == null ? '' : ' Число таких частиц в вашем образце: ' + numHTML(val) + '.'); }
+  else { lvl = 'Увеличение ×100 000 000: ' + PF[it.part][5]; pic = atomPic(T); capt = cap(PF[it.part][5]) + ' ' + fHTML(it.f) + ', разделённая на атомы: ' + it.els.map(e => e[1] + ' ' + e[0]).join(', ') + '.' + (val == null ? '' : ' В вашем образце ' + numHTML(val) + ' атомов ' + T.el[0] + '.'); }
+  $('zoomLvl').textContent = lvl; $('zoomPic').innerHTML = pic; $('zoomCap').innerHTML = capt;
+  meter({ V: 0, M: 0, N: 1, P: it.kind === 'element' ? 3 : 2, A: 3 }[t]);
+}
+function meter(k) { [...$('zmeter').children].forEach((li, i) => { li.classList.toggle('on', i <= k); li.classList.toggle('now', i === k); }); }   // design 12/18: eyes -> counting -> particles -> atoms
+function routeTo(T, t) {   // the stops from the start to t, along the road
+  const a = ORDER.indexOf(T.route[0]), b = ORDER.indexOf(t), out = [];
+  for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) out.push(ORDER[i]);
+  return out;
+}
+/* the names on the road change with the sample: molecules / formula units / atoms */
+function setLabels(T) {
+  const it = T && T.it;
+  TOWN.P = it ? cap(PF[it.part][3]) : 'Молекулы';
+  TOWN.A = T && T.el ? 'Атомы ' + T.el[0] : 'Атомы';
+}
+function startPhrase(t, T) {
+  const q = '<b>' + numHTML(T.start) + ' ' + ({ V: volU(T.it), M: 'г', N: 'моль' }[t] || '') + '</b>';
+  return { V: 'объём ' + q, M: 'масса ' + q, N: 'количество вещества ' + q, P: 'число частиц ' + q, A: 'число атомов ' + q }[t];
+}
+function askText(t, T) {
+  if (t === 'V') return 'Каков объём этого образца (' + volU(T.it) + ')?';
+  if (t === 'M') return 'Какова масса этого образца (г)?';
+  if (t === 'N') return 'Сколько это молей?';
+  if (t === 'P') return 'Сколько в этом образце ' + PF[T.it.part][2] + '?';
+  return 'Сколько в этом образце атомов ' + T.el[0] + '?';
+}
+
+function fracText(top, bot) { const s = x => (x.s + ' ' + x.u).replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, ''); return 'сверху ' + s(top) + ', снизу ' + s(bot); }
+
+/* ---------- sound: short tones ---------- */
+let actx = null;
+function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
+function tone(freq, t0, dur, gain, type) {
+  const c = ac(); if (!c || !S.sound) return;
+  const o = c.createOscillator(), g = c.createGain(); o.type = type || 'sine'; o.frequency.value = freq;
+  const t = c.currentTime + t0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const sfx = {
+  ok() { tone(660, 0, 0.12, 0.12); tone(990, 0.08, 0.18, 0.12); },
+  buzz() { tone(150, 0, 0.18, 0.3, 'triangle'); tone(120, 0.12, 0.2, 0.25, 'triangle'); },
+  beep() { tone(523, 0, 0.12, 0.14, 'square'); tone(659, 0.14, 0.12, 0.14, 'square'); },
+  arrive() { [523, 659, 784].forEach((f, i) => tone(f, 0.1 * i, 0.3, 0.15)); },
+  done() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12 * i, 0.35, 0.18)); }
+};
+
+/* ---------- levels + settings ---------- */
+
+const SALT = D.salt, LAST = D.levels.length - 1;
+function passMin(i) { return Math.ceil(0.75 * 2 * D.levels[i].n); }
+function browserId() { let b = store.get('bid', null); if (!b) { b = Math.random().toString(36).slice(2, 12); store.set('bid', b); } return b; }
+function passSig(i) { return check('pass|' + i + '|' + browserId()); }
+function passed(i) { return store.get('pass' + i, null) === passSig(i); }
+function toPass() { return D.levels.map((L, i) => i).filter(i => i < LAST && !passed(i)); }
+function isLocked(i) { return i === LAST && toPass().length > 0; }
+function showLocks(tried) {
+  const left = toPass(), n = LAST + 1;
+  const t = left.length ? (tried ? 'Уровень ' + n + ' ещё закрыт. ' : 'Уровень ' + n + ' откроется, когда вы пройдёте уровень 1. ') + 'Осталось пройти: ' +
+    left.map(i => 'уровень ' + (i + 1) + ' (' + passMin(i) + ' ' + ptW(passMin(i)) + ' из ' + 2 * D.levels[i].n + ')').join(', ') + '.'
+    : 'Вы прошли уровень 1. Уровень ' + n + ' открыт!';
+  if ($('lockNote').textContent !== t) $('lockNote').textContent = t;
+}
+// after a round of Level 1: save the pass, and say what happened
+function passNote() {
+  if (S.lv === LAST) return '';
+  const was = passed(S.lv), need = passMin(S.lv);
+  if (R.score < need) return was ? '' : ' Чтобы пройти уровень, наберите за один раунд не меньше ' + need + ' ' + 'баллов из ' + 2 * nT() + '.';
+  const locked = toPass().length > 0; store.set('pass' + S.lv, passSig(S.lv));
+  return ' Уровень ' + (S.lv + 1) + ' пройден!' + (locked && !toPass().length ? ' Уровень ' + (LAST + 1) + ' открыт!' : '');
+}
+
+function medalMin() { const m = 2 * D.levels[LAST].n; return [Math.ceil(0.75 * m), Math.ceil(0.9 * m), m]; }
+function medalRule() { const m = medalMin(); return ' Медали: бронзовая — от ' + m[0] + ' баллов, серебряная — от ' + m[1] + ', золотая — за ' + m[2] + '.'; }
+function buildLevels() {
+  ['ecMn', 'ecSl', 'ecGd'].forEach((c, i) => document.querySelectorAll('.' + c).forEach(e => e.textContent = medalMin()[i]));
+  if (isLocked(S.lv)) { S.lv = 0; store.set('lv', 0); }
+  if (S.lv >= D.levels.length) S.lv = 0;
+  const box = $('levels'); box.innerHTML = '';
+  D.levels.forEach((L, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lvbtn'; const k = isLocked(i);
+    b.textContent = (k ? '\u{1F512} ' : '') + 'Уровень ' + (i + 1) + ': ' + L.short + (k ? ' (закрыт)' : '');
+    if (k) b.setAttribute('aria-disabled', 'true');
+    else if (i === LAST) { const g = validRec(store.get('ec', null)); if (g) b.insertAdjacentHTML('beforeend', MEDAL.chip(MEDAL.of(g.v, ...medalMin()))); }
+    b.setAttribute('aria-pressed', i === S.lv ? 'true' : 'false');
+    b.onclick = () => { if (isLocked(i)) { showLocks(true); return; } S.lv = i; store.set('lv', i); buildLevels(); newRound(); };
+    box.appendChild(b);
+  });
+  const L = D.levels[S.lv];
+  $('lvl').textContent = 'Уровень ' + (S.lv + 1) + ': ' + L.title;
+  $('lead').innerHTML = L.lead + (S.lv < LAST ? ' Чтобы пройти уровень, наберите за один раунд не меньше ' + passMin(S.lv) + ' баллов из ' + 2 * L.n + '.' : medalRule());
+  showLocks();
+}
+/* ---------- voice: short spoken explanations (the same words are on the page) ---------- */
+const VOICE = {};
+S.voice = false; /* no Russian voice */
+const heard = new Set(); let vq = [], vAud = null, vKey = null;
+function say(n) { /* no Russian voice */ }
+function sayOnce(n) { if (!S.voice || heard.has(n)) return; heard.add(n); say(n); }   // once per visit, even if cut off (12/17: re-queuing cut-off lines made them repeat at every bridge)
+/* step lines: start_ (where you are), got_ (what you have now), next_ (what you need next), setup_ (Level 2: calculate now),
+   done_ (goal). Each has versions 1, 2, 3 that take turns, so samples do not sound the same. Words: _build\voice_lines_steps.txt */
+const turn = {};
+function sayTurn(base) {   // picks the next version, says it (if there is a clip), and returns its words for the page
+  let n = 0; while (D.lines[base + (n + 1)]) n++;
+  if (!n) return '';
+  if (turn[base] == null) turn[base] = Math.floor(Math.random() * n);
+  const k = base + (turn[base] % n + 1); turn[base]++; say(k); return D.lines[k];
+}
+const CANCEL = 'Единицы сократились. Вы стали ближе к цели.';   // 12/18: new words; the old 'cancel' clip said 'bridge', so it is left out until it is recorded again
+function stopKey(t, T) {   // the line for stop t; particles are m = molecules, f = formula units, e = atoms of an element
+  const k = T.it.kind[0];   // molecular, ionic, element
+  return t === 'P' ? 'P' + { m: 'm', i: 'f', e: 'e' }[k] : t;
+}
+function nextKey(t, T) { return 'next_' + (t === 'A' ? 'A' + (T.it.kind === 'ionic' ? 'f' : 'm') : stopKey(t, T)); }
+function vNext() { const n = vq.shift(); vKey = n || null; if (!n) { vAud = null; return; } const a = vAud = new Audio(VOICE[n]); a.onended = vNext; a.onerror = vNext;
+  a.play().catch(() => { if (vAud === a) { vAud = null; vq = []; } }); }   // a clip stopped by hush() must not clear the lines queued after it
+function hush() { vq = []; if (vAud) { vAud.onended = vAud.onerror = null; vAud.pause(); vAud = null; } }
+
+const isOver = n => /^(got_|done_|wow$|moles$|cancel$)/.test(n || '') || (n === 'math' && !(R && R.L.typed));   // Level 2: "Now the math" is about the task in hand
+function movedOn(e) {
+  if (!$('step').contains(e.target) || !e.target.closest('button,input')) return;
+  if (e.type === 'keydown' && !/^([0-9.]|Backspace|Delete)$/.test(e.key)) return;   // Enter and Space arrive as a click
+  vq = vq.filter(n => !isOver(n));
+  if (!vAud || !isOver(vKey)) return;
+  vAud.onended = vAud.onerror = null; vAud.pause(); vAud = null; vNext();
+}
+['click', 'input', 'keydown'].forEach(ev => document.addEventListener(ev, movedOn, true));
+$('optVoice').checked = S.voice; $('optVoice').onchange = e => { S.voice = e.target.checked; store.set('voice', S.voice); if (!S.voice) hush(); };
+if (!Object.keys(VOICE).length) $('optVoice').closest('label').hidden = true;
+$('optSound').checked = S.sound; $('optCalm').checked = S.calm;
+$('optSound').onchange = e => { S.sound = e.target.checked; store.set('sound', S.sound); };
+$('optCalm').onchange = e => { S.calm = e.target.checked; store.set('calm', S.calm); document.body.classList.toggle('calm', S.calm); };
+document.body.classList.toggle('calm', S.calm);
+
+/* ---------- clock (runs only while a trip is being worked on) ---------- */
+let tick = null;
+function clockStart() { if (R.readyAt == null) R.readyAt = performance.now(); }
+function clockStop() { if (R.readyAt != null) { R.time += performance.now() - R.readyAt; R.readyAt = null; } }
+function clockNow() { return R ? R.time + (R.readyAt != null ? performance.now() - R.readyAt : 0) : 0; }
+function fmt(ms) { const t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor(t / 10) % 60; return m + ':' + String(s).padStart(2, '0') + ',' + (t % 10); }
+function showStats() {
+  if (!R) return;
+  $('sLeft').textContent = 'Осталось образцов: ' + (nT() - R.i);
+  $('sScore').textContent = 'Баллы: ' + R.score + ' из ' + 2 * nT();
+  $('sTime').textContent = 'Время: ' + fmt(clockNow());
+}
+
+/* ---------- making the trips ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+function valuesFromMoles(n, T) {   // the same sample, described in every town
+  const it = T.it, m = n * it.mm, P = n * NA;
+  return { N: n, M: m, V: it.d ? m / it.d : null, P, A: T.el ? P * T.el[1] : null };
+}
+function chainValue(v, route, T) { for (let i = 0; i + 1 < route.length; i++) { const f = factor(route[i], route[i + 1], T); v = v * f.top.v / f.bot.v; } return v; }
+function benchmark(dest, T) {   // the "quick guess" question: compare the answer with a friendly number
+  if (dest === 'N') return { v: 1, txt: '1 mol' };
+  if (dest === 'P' || dest === 'A') return { v: NA, txt: '6.022 × 10<sup>23</sup> (one mole’s worth)' };
+  if (dest === 'M') return { v: 10, txt: '10 g' };
+  return { v: 10, txt: '10 ' + volU(T.it) };
+}
+function nT() { return R.L.pick ? Math.min(R.L.n, R.trips.length) : R.trips.length; }   // how many samples in this round
+function fits(k, route) { const it = D.items[k]; return !(route.includes('V') && !it.vol) && !(route.includes('A') && it.kind === 'element'); }
+function makeTrip(route, used, only) {
+  const L = R.L;
+  for (let tries = 0; tries < 200; tries++) {
+    const pool = (only ? [only] : Object.keys(D.items)).filter(k => {
+      const it = D.items[k];
+      if (route.includes('V') && !it.vol) return false;
+      if (route.includes('A') && it.kind === 'element') return false;
+      return true;
+    });
+    const fresh = pool.filter(k => !used.includes(k));
+    const key = pickOne(fresh.length ? fresh : pool), it = D.items[key];
+    const T = { key, it, route, el: null };
+    if (route.includes('A')) { const many = it.els.filter(e => e[1] > 1); T.el = pickOne(many.length && Math.random() < 0.75 ? many : it.els); }
+    const mass = it.lo * Math.pow(it.hi / it.lo, Math.random());
+    const vals = valuesFromMoles(mass / it.mm, T);
+    T.start = round3(vals[route[0]]);
+    if (T.start >= 100 && T.start % 10 === 0) continue;   // 130 mL would look like 2 significant figures: pick another amount
+    T.answer = chainValue(T.start, route, T);
+    const dest = route[route.length - 1];
+    if (L.est) {
+      if (route.length === 2 && bkey(route[0], route[1]) === 'VM') T.est = { kind: 'dens' };
+      else {
+        const b = benchmark(dest, T), r = T.answer / b.v;
+        if (r > 0.6 && r < 1.6) continue;   // too close to call: make another trip
+        T.est = { kind: 'bench', b };
+      }
+    }
+    used.push(key);
+    return T;
+  }
+  throw new Error('no trip');
+}
+
+/* ---------- a round ---------- */
+function newRound() {
+  if (tick) clearInterval(tick); if (R) clearTimeout(R.waitT);
+  const L = D.levels[S.lv];
+  R = { L, trips: [], i: 0, score: 0, streak: 0, time: 0, readyAt: null, busy: true, done: false,
+        firsts: 0, missed: [], times: [], lastT: 0, untrusted: 0, T: null };
+  if (L.kind === 'clues') {   // one clue for each town and bridge, then one more
+    const by = {}; D.clues.forEach((c, i) => (by[c[1]] = by[c[1]] || []).push(i));
+    let pick = Object.keys(by).map(k => pickOne(by[k]));
+    pick.push(pickOne(D.clues.map((c, i) => i).filter(i => !pick.includes(i))));
+    R.trips = shuffle(pick).slice(0, L.n).map(i => ({ clue: D.clues[i] }));
+  } else {
+    const used = [], routes = shuffle(L.routes.slice());
+    if (L.pick) R.trips = Object.keys(D.items).map(k => makeTrip(pickOne(L.routes.filter(rt => fits(k, rt) && (D.items[k].ph !== 'l' || rt[0] === 'V'))), used, k));
+    else {
+      while (routes.length < L.n) routes.push(pickOne(L.routes));
+      R.trips = routes.slice(0, L.n).map(rt => makeTrip(rt, used));
+    }
+  }
+  $('sTime').hidden = !L.clock;
+  $('review').hidden = true; $('review').innerHTML = '';
+  $('panel').classList.remove('waiting'); $('mapbox').classList.remove('waiting');
+  $('map').classList.toggle('clickable', L.kind === 'clues');
+  setLabels(null); clearMap(); zoomIntro(L.kind === 'clues' ? 'In this level, the clues are about the road above.' : '');
+  $('tripInfo').innerHTML = ''; $('strip').innerHTML = ''; $('step').innerHTML = ''; $('strip').hidden = true;
+  $('find').innerHTML = 'Нажмите <b>«Старт»</b>.'; $('msg').innerHTML = '';
+  showStats(); $('sTime').textContent = 'Время: 0:00,0';
+  cover('<p class="big">' + L.story + '</p><p>' + L.intro + '</p><p><button class="btn" type="button" id="go">Старт</button></p>');
+  $('go').onclick = start;
+  if (window.FIT) FIT.fresh();
+}
+function cover(html) { $('coverBox').innerHTML = html; $('cover').hidden = false; $('panel').inert = true; $('map').inert = true; }
+function start() {
+  ac(); $('cover').hidden = true; store.set('seen', true); $('panel').inert = false;
+  if (!(window.FIT && FIT.active())) $('find').closest('.task').scrollIntoView({ block: 'start', behavior: S.calm ? 'auto' : 'smooth' });
+  tick = setInterval(showStats, 100);
+  hush(); sayOnce('welcome');
+  nextTrip();
+}
+function live(html) { $('msg').innerHTML = html; }
+
+/* ---------- map drawing ---------- */
+
+const LENS = { VM: ['Линза плотности', '#bfe3c4'], MN: ['Линза молярной массы', '#f6dc9a'], NP: ['Линза Авогадро', '#c9d8f6'], PA: ['Линза формулы', '#e6cdf2'] };
+const ZFILL = { V: '#e8f3e0', M: '#e8f3e0', N: '#fff4d6', P: '#e6eefb', A: '#e6eefb' };
+const ZWHAT = { V: 'сколько места занимает образец (мл или см³)', M: 'что показывают весы (граммы)', N: 'шаг счёта (моли)', P: 'частицы, посчитанные поштучно', A: 'атомы одного элемента внутри частиц' };
+const SUBD = '₀₁₂₃₄₅₆₇₈₉';
+function plainU(h) { return h.replace(/<sub>(\d+)<\/sub>/g, (m, d) => [...d].map(c => SUBD[c]).join('')).replace(/<[^>]+>/g, ''); }
+/* the picture inside each circle (a 100 x 100 box) */
+function stopArt(t, T) {
+  const it = T && T.it;
+  if (t === 'V') return '<svg viewBox="0 0 40 40"><path d="M14 4 h12 v30 h-12 z" fill="#fff" stroke="#333" stroke-width="1.6"/><path d="M15 18 h10 v15 h-10 z" fill="#8ec5ea"/><path d="M26 9h-4M26 14h-4M26 19h-4M26 24h-4M26 29h-4" stroke="#333" stroke-width="1.1"/><path d="M9 36.5h22" stroke="#333" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  if (t === 'M') return '<svg viewBox="0 0 40 40"><rect x="5" y="24" width="30" height="11" rx="2" fill="#9aa3ab" stroke="#333"/><rect x="10" y="27" width="20" height="5" rx="1" fill="#d8f0d0" stroke="#333" stroke-width=".7"/><rect x="9" y="20" width="22" height="4" rx="1" fill="#c7ccd1" stroke="#333"/><path d="M13 20 Q20 12 27 20 Z" fill="#fff" stroke="#999"/></svg>';
+  if (t === 'N') return '<svg viewBox="0 0 40 40"><rect x="4" y="16" width="32" height="14" rx="2" fill="#c9a77c" stroke="#6b4e2e"/><g fill="#fff6e6" stroke="#b39a78" stroke-width=".8"><ellipse cx="9.5" cy="16" rx="3.6" ry="4.4"/><ellipse cx="16.5" cy="16" rx="3.6" ry="4.4"/><ellipse cx="23.5" cy="16" rx="3.6" ry="4.4"/><ellipse cx="30.5" cy="16" rx="3.6" ry="4.4"/></g></svg>';
+  if (t === 'P') {
+    if (!it) return '<svg viewBox="0 0 40 40"><g fill="none" stroke="#1d3f7a" stroke-width="1.6"><path d="M6 14 l4 -5 h6 l3 5 l-3 5 h-6 z"/><path d="M22 14 l4 -5 h6 l3 5 l-3 5 h-6 z"/><path d="M6 30 l4 -5 h6 l3 5 l-3 5 h-6 z"/><path d="M22 30 l4 -5 h6 l3 5 l-3 5 h-6 z"/></g></svg>';
+    let s = '';
+    if (it.kind === 'element') { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) s += '<circle cx="' + (22 + c * 20 + (r % 2) * 10) + '" cy="' + (22 + r * 18) + '" r="9" fill="' + ECOL[it.els[0][0]] + '" stroke="#555"/>'; }
+    else if (it.kind === 'ionic') { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const odd = (r + c) % 2; s += '<circle cx="' + (20 + c * 20) + '" cy="' + (20 + r * 20) + '" r="' + (odd ? 8 : 6) + '" fill="' + (odd ? (it.glyph === 'nacl' ? ECOL.Cl : it.glyph === 'naocl' ? ECOL.Cl : ECOL.O) : ECOL[it.els[0][0]]) + '" stroke="#333" stroke-width=".8"/>'; } }
+    else [[28, 28], [70, 26], [24, 70], [68, 70], [48, 48]].forEach(([x, y]) => { s += glyph(it, x, y); });
+    return '<svg viewBox="0 0 100 100">' + s + '</svg>';
+  }
+  if (!it) return '<svg viewBox="0 0 40 40"><circle cx="14" cy="16" r="7" fill="#555" stroke="#222"/><circle cx="26" cy="14" r="6" fill="#d33" stroke="#222"/><circle cx="20" cy="27" r="4.5" fill="#fff" stroke="#222"/></svg>';
+  const atoms = []; it.els.forEach(e => { for (let i = 0; i < e[1]; i++) atoms.push(e[0]); });   // one particle, taken apart
+  const n = Math.min(atoms.length, 25), k = Math.ceil(Math.sqrt(n)), d = 84 / k;
+  let s = '';
+  for (let i = 0; i < n; i++) { const e = atoms[i], hot = T.el && T.el[0] === e;
+    s += '<circle cx="' + (8 + d / 2 + (i % k) * d).toFixed(1) + '" cy="' + (8 + d / 2 + Math.floor(i / k) * d + (84 - Math.ceil(n / k) * d) / 2).toFixed(1) + '" r="' + (d * (e === 'H' ? 0.3 : 0.38)).toFixed(1) + '" fill="' + ECOL[e] + '" stroke="' + (hot ? '#a8460f' : '#333') + '" stroke-width="' + (hot ? 3 : 1) + '"/>'; }
+  return '<svg viewBox="0 0 100 100">' + s + '</svg>';
+}
+function chainLayout() {
+  const w = $('map').clientWidth, wide = !w || w >= 760;
+  if (wide) { const R = 47; return { wide, R, w: 1250, h: 26 + 2 * R + 70, c: i => ({ x: 125 + i * 250, y: 26 + R }) }; }
+  const R = 34; return { wide, R, w: 360, h: 26 + 2 * R + 4 * 92, c: i => ({ x: 12 + R, y: 14 + R + i * 92 }) };
+}
+function tangents(c1, r1, c2, r2) {   // the two outside lines that touch both circles: the zoom lines
+  const th = Math.atan2(c2.y - c1.y, c2.x - c1.x), d = Math.hypot(c2.x - c1.x, c2.y - c1.y), a = Math.acos((r1 - r2) / d);
+  return [1, -1].map(s => { const n = th + s * a; return [{ x: c1.x + r1 * Math.cos(n), y: c1.y + r1 * Math.sin(n) }, { x: c2.x + r2 * Math.cos(n), y: c2.y + r2 * Math.sin(n) }]; });
+}
+let chainWide = null;
+function drawChain(opened) {   // opened = the circle that just opened (it grows out of the zoom lines)
+  const L = chainLayout(), R0 = L.R, svg = $('chain'), T = R && R.T && R.T.route && R.T.at ? R.T : null, f1 = n => n.toFixed(1);
+  chainWide = L.wide; svg.classList.toggle('wide', L.wide); svg.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
+  const anim = i => i === opened && !S.calm;
+  const ri = t => T ? T.route.indexOf(t) : -1, hereI = T ? T.route.indexOf(T.at) : -1, dest = T ? T.route[T.route.length - 1] : null;
+  const off = t => T && (t === 'V' && !T.it.vol || t === 'A' && T.it.kind === 'element');
+  const sr = Math.round(R0 * 0.25), items = [];
+  let defs = '<defs>', h = '';
+  ORDER.forEach((t, i) => {
+    const c = L.c(i), k = ri(t), open = !T || (k >= 0 && k <= hereI), here = T && t === T.at, faded = T && (k < 0 || off(t));
+    defs += '<clipPath id="zcl' + i + '"><circle cx="' + c.x + '" cy="' + c.y + '" r="' + R0 + '"/></clipPath>';
+    h += '<g' + (anim(i) ? ' class="zgrow"' : '') + '>';
+    if (open || faded) {
+      const a = R0 * 1.25;
+      h += '<g clip-path="url(#zcl' + i + ')"' + (faded ? ' opacity=".35"' : '') + '><circle cx="' + c.x + '" cy="' + c.y + '" r="' + R0 + '" fill="' + (faded ? '#f1efea' : ZFILL[t]) + '"/>' +
+        stopArt(t, T).replace('<svg ', '<svg x="' + f1(c.x - a / 2) + '" y="' + f1(c.y - a / 2) + '" width="' + f1(a) + '" height="' + f1(a) + '" ') + '</g>';
+      if (here) h += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (R0 + 5) + '" fill="none" stroke="#ffd24a" stroke-width="6"/>';
+      h += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + R0 + '" fill="none" stroke="' + (here ? '#000' : faded ? '#9a948a' : '#5c564c') + '" stroke-width="' + (here ? 4 : 2.5) + '"' + (faded ? ' stroke-dasharray="6 5"' : '') + '/>';
+    } else {
+      h += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + R0 + '" fill="#efede8" stroke="#8f897e" stroke-width="2.5" stroke-dasharray="8 6"/>' +
+        '<text x="' + c.x + '" y="' + (c.y + R0 * 0.25) + '" font-size="' + Math.round(R0 * 0.7) + '" font-weight="700" text-anchor="middle" fill="#6f695f">?</text>';
+    }
+    h += '</g>';
+    // Start and Goal tags, on the bottom of the circle
+    [[T && t === T.route[0], 'СТАРТ', '#1f5fbf'], [T && t === dest, 'ЦЕЛЬ', '#a8460f']].forEach(([on, w, col]) => {
+      const ty = c.y + (!L.wide && w === 'СТАРТ' ? -R0 : R0);   // phones: START on top, so the zoom lines going down do not cross it
+      if (on) h += '<rect x="' + (c.x - 26) + '" y="' + (ty - 9) + '" width="52" height="18" rx="9" fill="' + col + '"/><text x="' + c.x + '" y="' + (ty + 4.5) + '" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">' + w + '</text>'; });
+    // the words under (or beside) the circle
+    const bk = i ? ORDER[i - 1] + t : null, val = T && k >= 0 && k <= hereI && (k === 0 || !R.L.typed || T.finished) ? chainValue(T.start, routeTo(T, t), T) : null;
+    const big = L.wide ? 1.2 : 1, lines = [[TOWN[t], 700, faded ? '#5f5a52' : '#000', 16 * big]];
+    if (!T) lines.push([{ V: 'мл или см³', M: 'граммы (г)', N: 'моли (моль)', P: 'считаем поштучно', A: 'одного элемента' }[t], 400, '#454545', 13]);
+    else if (faded) lines.push([off(t) ? 'не для этого образца' : 'сейчас не нужно', 400, '#5f5a52', 12.5]);
+    else { lines.push([val != null ? numText(val) : '?', 700, val != null ? '#0c6469' : '#5f5a52', L.wide ? 15.5 : 15]); const un = plainU(unitHTML(t, T));
+      if (L.wide) lines[1][0] += '<tspan font-weight="400" fill="#333"> ' + un + '</tspan>'; else lines.push([un, 400, '#333', 12.5]); }
+    if (bk && (!T || (k > 0 && !faded))) lines.push([(T && k <= hereI ? '✓ ' : '') + LENS[bk][0], T && k <= hereI ? 700 : 400, T && k <= hereI ? '#1d6b32' : '#454545', 12.5 * big]);
+    if (here && !T.finished && !L.wide) lines.push(['🔍 Вы здесь', 700, '#000', 13]);
+    lines.forEach((ln, j) => {
+      const x = L.wide ? c.x : c.x + R0 + 16, y = L.wide ? c.y + R0 + 27 + j * 19 : c.y - 24 + j * 17;
+      h += '<text x="' + x + '" y="' + y + '" font-size="' + ln[3] + '" font-weight="' + ln[1] + '" fill="' + ln[2] + '" text-anchor="' + (L.wide ? 'middle' : 'start') + '">' + ln[0] + '</text>';
+    });
+    if (here && !T.finished && L.wide) h += '<text x="' + c.x + '" y="' + (c.y - R0 - 9) + '" font-size="13.5" font-weight="700" text-anchor="middle">🔍 Вы здесь</text>';
+    // the lens: used (lens + zoom lines to the next circle), or the empty spot where the next lens goes
+    const nt = ORDER[i + 1];
+    if (T && nt && k >= 0 && ri(nt) === k + 1 && k <= hereI) {
+      const p = { x: c.x + R0 * 0.42, y: c.y + R0 * 0.3 }, lens = LENS[t + nt];
+      if (k < hereI) {
+        const n = L.c(i + 1), [t1, t2] = tangents(p, sr, n, R0), dr = anim(i + 1) ? ' class="zdraw"' : '';
+        h += '<polygon points="' + [t1[0], t1[1], t2[1], t2[0]].map(q => f1(q.x) + ',' + f1(q.y)).join(' ') + '" fill="#0c6469" fill-opacity=".10"' + (anim(i + 1) ? ' class="zfade"' : '') + '/>' +
+          [t1, t2].map(tl => '<line x1="' + f1(tl[0].x) + '" y1="' + f1(tl[0].y) + '" x2="' + f1(tl[1].x) + '" y2="' + f1(tl[1].y) + '" stroke="#0c6469" stroke-width="2.5"' + dr + '/>').join('') +
+          '<circle cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="' + sr + '" fill="' + lens[1] + '" stroke="#5a4a1a" stroke-width="4"/><circle cx="' + f1(p.x - sr * 0.3) + '" cy="' + f1(p.y - sr * 0.3) + '" r="' + f1(sr * 0.28) + '" fill="#fff" opacity=".85"/>';
+      } else if (!T.finished) {
+        h += '<circle cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="' + sr + '" fill="#fff" fill-opacity=".9" stroke="#000" stroke-width="2.5" stroke-dasharray="4 3" class="zpulse"/>' +
+          '<text x="' + f1(p.x) + '" y="' + f1(p.y + sr * 0.42) + '" font-size="' + Math.round(sr * 1.2) + '" font-weight="700" text-anchor="middle">?</text>';
+      }
+    }
+    // the same chain in words, for screen readers
+    let li = TOWN[t] + (T && t === T.route[0] ? ' (старт)' : '') + (T && t === dest ? ' (цель)' : '') + ': ';
+    if (!T) li += ZWHAT[t] + '.' + (bk ? ' Сюда ведёт ' + BRIDGE[bk] + '.' : '');
+    else if (faded) li += off(t) ? 'не для этого образца.' : 'сейчас не нужно.';
+    else if (k <= hereI) li += (val != null ? numHTML(val) + ' ' : '') + unitHTML(t, T) + (val == null ? ' (это посчитаете вы)' : '') + '.' + (k > 0 ? ' Сюда привела ' + BRIDGE[bk] + '.' : '') + (here && !T.finished ? ' Вы здесь.' : '');
+    else li += 'ещё не открыто. Сюда ведёт ' + BRIDGE[bk] + '.';
+    items.push('<li>' + li + '</li>');
+  });
+  svg.innerHTML = defs + '</defs>' + h;
+  $('chainList').innerHTML = items.join('');
+}
+function clearMap() { drawChain(); }
+if (window.ResizeObserver) new ResizeObserver(() => { if (chainWide !== null && chainLayout().wide !== chainWide) drawChain(); }).observe($('map'));
+else window.addEventListener('resize', () => drawChain());
+
+/* ---------- the next trip (or clue) ---------- */
+function nextTrip() {
+  if (R.i >= nT()) return finish();
+  const T = R.trips[R.i]; R.T = T; T.mist = 0; T.stepMiss = 0;
+  clearMap(); $('step').innerHTML = '';
+  R.busy = false;
+  if (R.L.kind === 'clues') return showClue(T);
+  if (R.L.pick && !R.picked) return showPicker();
+  // steps: quick guess, then for each lens (choose the way), (build the molar mass), turn the lens; then type the answer
+  T.steps = [];
+  if (T.est) T.steps.push({ t: 'est' });
+  for (let b = 0; b + 1 < T.route.length; b++) {
+    const a = T.route[b], c = T.route[b + 1];
+    if (R.L.road && ways(a, T).length > 1) T.steps.push({ t: 'road', b });
+    if (R.L.mm && bkey(a, c) === 'MN' && T.it.els.length > 1) T.steps.push({ t: 'mm', b });
+    T.steps.push({ t: 'flip', b });
+  }
+  if (R.L.typed) T.steps.push({ t: 'num' });
+  T.si = 0; T.at = T.route[0]; T.crossed = 0; T.mmOK = !R.L.mm || T.it.els.length === 1;
+  const dest = T.route[T.route.length - 1];
+  setLabels(T);
+  drawChain(); zoom(T.at);
+  $('find').innerHTML = 'Образец ' + (R.i + 1) + ': <b>' + TOWN[T.route[0]] + '</b> → <b>' + TOWN[dest] + '</b>';
+  const ask = askText(dest, T), said = cap(T.it.obj) + ' (' + fHTML(T.it.f) + '): ' + startPhrase(T.route[0], T) + '.';
+  $('tripInfo').innerHTML = '<p id="tripText" style="margin:0 0 6px;font-size:17px">' + said + '<br><b>' + ask + '</b></p>';
+  $('tripHead').textContent = 'Образец ' + (R.i + 1) + ' из ' + nT() + ': ' + T.it.name;
+  $('strip').hidden = false; drawStrip();
+  live('Образец ' + (R.i + 1) + '. ' + plain(said) + ' ' + plain(ask) + '<br><b>' + sayTurn('start_' + T.route[0]) + '</b>');
+  clockStart(); R.tripT0 = clockNow();
+  showStep();
+}
+// message text: drop other tags but keep subscripts (H<sub>2</sub>O) and superscripts; a superscript is read as "to the 23"
+function plain(h) { return h.replace(/<sup>(.*?)<\/sup>/g, '\u0001$1\u0002').replace(/<sub>/g, '\u0003').replace(/<\/sub>/g, '\u0004').replace(/<[^>]+>/g, '').replace(/\u0003/g, '<sub>').replace(/\u0004/g, '</sub>').replace(/\u0001(.*?)\u0002/g, '<sup aria-hidden="true">$1</sup><span class="sr"> в степени $1</span>'); }
+function drawStrip(final) {
+  const T = R.T; let h = '<span>' + numHTML(T.start) + ' ' + (T.crossed ? '<span class="x">' + unitHTML(T.route[0], T) + '<span class="sr"> (сокращается)</span></span>' : unitHTML(T.route[0], T)) + '</span>';
+  for (let b = 0; b < T.crossed; b++) {
+    const f = factor(T.route[b], T.route[b + 1], T);
+    h += '<span aria-hidden="true">×</span><span class="sr">умножить на</span>' + fracHTML(f.top, f.bot, b + 1 < T.crossed, true);
+  }
+  if (T.crossed) {
+    const last = T.route[T.crossed];
+    h += '<span>=</span> ' + (final || !R.L.typed ? '<span class="q">' + numHTML(chainValue(T.start, T.route.slice(0, T.crossed + 1), T)) + ' ' + unitHTML(last, T) + '</span>'
+      : '<span class="q">? ' + unitHTML(last, T) + '</span>');
+  }
+  $('strip').innerHTML = h;
+}
+function curStep() { return R && R.T && R.T.steps ? R.T.steps[R.T.si] : null; }
+
+/* ---------- each kind of step ---------- */
+function showStep() {
+  const T = R.T, st = curStep(); T.stepMiss = 0;
+  if (!st) return arrive();
+  const box = $('step'), dest = T.route[T.route.length - 1];
+  if (st.t === 'est') {
+    let q, opts;
+    if (T.est.kind === 'dens') {
+      const from = T.route[0], to = T.route[1], fu = from === 'M' ? 'grams' : volU(T.it), tu = to === 'M' ? 'grams' : volU(T.it);
+      q = 'Before you calculate, guess: you start with <b>' + numHTML(T.start) + ' ' + fu + '</b>. Will the answer in <b>' + tu + '</b> be a bigger number than ' + numHTML(T.start) + ', or a smaller number?';
+      opts = [['big', 'Bigger than ' + numHTML(T.start)], ['small', 'Smaller than ' + numHTML(T.start)]];
+      st.right = (to === 'V') === (T.it.d < 1) ? 'big' : 'small';
+    } else {
+      q = 'Before you calculate, guess: will the answer be <b>more than ' + T.est.b.txt + '</b>, or <b>less</b>?';
+      opts = [['more', 'More than ' + T.est.b.txt], ['less', 'Less than ' + T.est.b.txt]];
+      st.right = T.answer > T.est.b.v ? 'more' : 'less';
+    }
+    box.innerHTML = '<p class="stepq">' + q + ' <span class="note">(Just a guess: it never costs points.)</span></p><div class="choices"></div>';
+    opts.forEach(([k, t]) => addChoice(t, () => answerEst(k)));
+  } else if (st.t === 'road') {
+    const here = T.route[st.b], next = T.route[st.b + 1];
+    box.innerHTML = '<p class="stepq">You are at <b>' + TOWN[here] + '</b>. To get to <b>' + TOWN[T.route[T.route.length - 1]] + '</b>, do you zoom in or zoom out?</p><div class="choices"></div>';
+    ways(here, T).forEach(n => addChoice((ORDER.indexOf(n) > ORDER.indexOf(here) ? 'Zoom in: ' : 'Zoom out: ') + 'use the ' + BRIDGE[bkey(here, n)] + ' to ' + TOWN[n], () => answerRoad(n), n === next ? 'right' : ''));
+  } else if (st.t === 'mm') {
+    const it = T.it, opts = mmOptions(it);
+    box.innerHTML = '<p class="stepq">First, find the molar mass of ' + fHTML(it.f) + '. Which one is right?</p>' +
+      '<p class="mm">Atomic masses: ' + it.els.map(e => e[0] + ' ' + e[2] + ' g/mol').join(', ') + '. ' +
+      'The formula ' + fHTML(it.f) + ' has ' + it.els.map(e => e[1] + ' ' + e[0]).join(', ') + '.</p><div class="choices"></div>';
+    opts.forEach(o => addChoice(o.html, () => answerMM(o), o.ok ? 'right' : ''));
+  } else if (st.t === 'flip') {
+    const a = T.route[st.b], c = T.route[st.b + 1], f = factor(a, c, T);
+    st.f = f; if (st.up == null) st.up = Math.random() < 0.5;   // up = the right way up
+    box.innerHTML = factHTML(f, T) +
+      '<p class="stepq">Сейчас ваша единица — <b>' + unitHTML(a, T, 'n') + '</b>. Чтобы она сократилась, в линзе она должна стоять <b>внизу</b>. Если нужно, нажмите <b>«Перевернуть линзу»</b>. Затем нажмите <b>«Вставить линзу»</b>.</p>' +
+      '<div class="ticket lensdisc" id="ticket" style="--tint:' + LENS[f.bk][1] + '"><span class="lbl" aria-hidden="true">' + LENS[f.bk][0].toUpperCase() + '</span><span id="tk"></span></div>' +
+      '<div class="row"><button type="button" class="btn alt" id="flipBtn">⟲ Перевернуть линзу</button><button type="button" class="btn" id="crossBtn">🔍 Вставить линзу</button></div>' +
+      '<details class="whyflip why"><summary>Зачем переворачивать линзу?</summary><p>Посмотрите, какая единица у вас сейчас. В линзе она должна стоять <b>внизу</b>. Одинаковые единицы сверху и снизу сокращаются, как 5 ÷ 5 = 1. Если ваша единица стоит сверху, она не сократится: получится граммы × граммы, а это не имеет смысла. Тогда переверните линзу. Ваша единица сократится, и останется только новая.</p>' +
+      '</details>';
+    drawTicket();
+    if ($('hearFlip')) $('hearFlip').onclick = () => { hush(); say('flip'); };
+    sayOnce('ticket'); sayOnce(f.bk); if (!st.up) sayOnce('flip');
+    $('flipBtn').onclick = e => { if (R.busy) return; noteTrust(e); st.up = !st.up; drawTicket(true); sfx.beep(); };
+    $('crossBtn').onclick = e => { if (R.busy) return; noteTrust(e); answerFlip(); };
+  } else if (st.t === 'num') {
+    const last = T.route[T.route.length - 1];
+    sayOnce('math');
+    box.innerHTML = '<p class="stepq">Теперь считайте. Начните с числа ' + numHTML(T.start) + '. Умножьте на каждое число сверху и разделите на каждое число снизу.</p>' + calcHTML() +
+      '<div class="row"><label for="ans" class="stepq" style="margin:0">Ваш ответ (' + unitHTML(last, T) + '):</label>' +
+      '<input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="ansHelp">' +
+      '<button type="button" class="btn" id="chk">Проверить</button></div><p class="note" id="ansHelp">Считайте на этом калькуляторе или на своём. Как записать ответ: 0,0153, или 6,02e23, или 6,02 × 10^23. Если делите на 6,022 × 10<sup>23</sup>, возьмите это число в скобки или наберите его с помощью клавиши ×10ⁿ.</p>';
+    calcWire();
+    $('chk').onclick = e => { if (R.busy) return; noteTrust(e); answerNum(); };
+    $('ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!R.busy) { noteTrust(e); answerNum(); } } };
+    setTimeout(() => $('ans') && $('ans').focus(), 30);
+  }
+  const first = box.querySelector('.choice, #flipBtn');
+  if (first && st.t !== 'num') setTimeout(() => first.focus(), 30);
+}
+/* what is inside the conversion factor: the fact in words, then the two ways to write it as a fraction */
+function factHTML(f, T) {
+  const it = T.it, nm = it.gen, gd = it.gd || it.gen, w1 = PF[it.part][4],   // the everyday name: "carbon (diamond)" -> "diamond"
+ v = volU(it);
+  let fact, how = '';
+  if (f.bk === 'VM') {
+    fact = '<b>Плотность</b> ' + gd + ' равна ' + dc(it.d.toPrecision(3)) + ' г/' + v + '. Это значит: <b>1 ' + v + ' ' + gd + ' имеет массу ' + dc(it.d.toPrecision(3)) + ' г.</b>';
+  } else if (f.bk === 'MN') {
+    fact = '<b>Молярная масса</b> ' + nm + ' равна ' + dc(it.mm.toFixed(2)) + ' г/моль. Это значит: <b>1 моль ' + nm + ' имеет массу ' + dc(it.mm.toFixed(2)) + ' г.</b>';
+    if (it.els.length === 1) how = 'Она численно равна относительной атомной массе из периодической таблицы.';
+    else if (!R.L.mm) how = 'Её находят по формуле ' + fHTML(it.f) + ': складывают массы всех атомов (' + it.els.map(e => e[0]).join(', ') + '). ' + it.els.map(e => (e[1] > 1 ? e[1] + ' × ' : '') + dc(e[2])).join(' + ') + ' = ' + dc(it.mm.toFixed(2)) + '.';
+  } else if (f.bk === 'NP') {
+    fact = '<b>Число Авогадро:</b> <b>1 моль ' + nm + ' содержит 6,022 × 10<sup>23</sup> ' + PF[it.part][2] + '.</b>';
+    how = 'Это верно для любого вещества: в одном моле всегда 6,022 × 10<sup>23</sup> частиц, как в десятке всегда 10 штук.';
+  } else {
+    fact = 'Смотрим на <b>формулу</b> ' + fHTML(it.f) + ': <b>в ' + w1 + ' ' + T.el[1] + ' ' + PF.atom[plN(T.el[1])] + ' ' + T.el[0] + '.</b>';
+    { const inF = [...it.f.matchAll(new RegExp(T.el[0] + '(?![a-z])(\\d*)', 'g'))].map(m => +(m[1] || 1)); how = inF.length > 1 ? 'Символ ' + T.el[0] + ' стоит в этой формуле в нескольких местах, поэтому числа складываем: ' + inF.join(' + ') + ' = ' + T.el[1] + '.' : 'Маленькое число (индекс) после ' + T.el[0] + ' показывает, сколько атомов ' + T.el[0] + ' в ' + w1 + (T.el[1] === 1 ? '. Если индекса нет, атом один' : '') + '.'; }
+  }
+  // natural form first ("8.96 g per 1 cm3", "46.07 g per 1 mol"...), so the first one shown is not always the one to use
+  const up = { VM: 'M', MN: 'M', NP: 'P', PA: 'A' }[f.bk], other = f.bk.replace(up, '');
+  const n1 = side(f.bk, up, T), n2 = side(f.bk, other, T);
+  return '<div class="fact"><p><b>Что внутри этой линзы?</b> ' + fact + (how ? ' ' + how : '') + '</p>' +
+    '<p>Этот факт можно записать дробью двумя способами. Оба верны:</p>' +
+    '<p class="two">' + fracHTML(n1, n2) + '<span>или</span>' + fracHTML(n2, n1) + '</p></div>';
+}
+function drawTicket(anim) {
+  const st = curStep(), f = st.f, top = st.up ? f.top : f.bot, bot = st.up ? f.bot : f.top;
+  $('tk').innerHTML = fracHTML(top, bot);
+  $('ticket').setAttribute('aria-label', LENS[f.bk][0] + ': ' + fracText(top, bot));
+  $('ticket').setAttribute('role', 'img');
+  if (anim) { const t = $('ticket'); t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip'); }
+}
+function noteTrust(e) { if (e && e.isTrusted === false) R.untrusted++; }
+function addChoice(html, fn, mark) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'choice'; b.innerHTML = html;
+  if (mark) b.dataset.right = '1';
+  b.onclick = e => { if (R.busy) return; noteTrust(e); fn(); };
+  $('step').querySelector('.choices').appendChild(b);
+}
+function mmOptions(it) {
+  const term = e => (e[1] > 1 ? e[1] + ' × ' : '') + e[2];
+  const ok = { html: it.els.map(term).join(' + ') + ' = ' + it.mm.toFixed(2) + ' g/mol', v: it.mm, ok: true };
+  const cands = [];
+  const one = it.els.reduce((s, e) => s + e[2], 0);
+  cands.push({ html: it.els.map(e => e[2]).join(' + ') + ' = ' + one.toFixed(2) + ' g/mol', v: one, why: 'Count every atom: the subscripts tell how many of each atom the formula has (' + it.els.map(e => e[1] + ' ' + e[0]).join(', ') + ').' });
+  if (it.els.length > 1) {
+    const sh = it.els.map((e, i) => [e[0], it.els[(i + 1) % it.els.length][1], e[2]]);
+    const v = sh.reduce((s, e) => s + e[1] * e[2], 0);
+    cands.push({ html: sh.map(term).join(' + ') + ' = ' + v.toFixed(2) + ' g/mol', v, why: 'A subscript belongs to the atom just before it. Match each number to the right element.' });
+    const prod = it.els.reduce((s, e) => s * e[2], 1);
+    cands.push({ html: it.els[0][2] + ' g/mol', v: it.els[0][2], why: 'Add the masses of <b>all</b> the atoms in the formula, not just the first one.' });
+    if (it.els.length === 2) cands.push({ html: it.els.map(e => e[2]).join(' × ') + ' = ' + prod.toFixed(1) + ' g/mol', v: prod, why: 'Add the atomic masses (one for each atom); do not multiply them together.' });
+  }
+  const wrong = cands.filter(c => Math.abs(c.v - it.mm) > 0.5).filter((c, i, a) => a.findIndex(d => Math.abs(d.v - c.v) < 0.01) === i).slice(0, 2);
+  return shuffle([ok].concat(wrong));
+}
+
+/* ---------- answers ---------- */
+function stepDone() {   // a step went right: on to the next one
+  const T = R.T; R.streak = 0;
+  T.si++; showStep();
+}
+function mistake(html, hintFn) {
+  const T = R.T; T.mist++; T.stepMiss++; R.streak++; sfx.buzz();
+  const w = Math.min(1 + R.streak, 4);
+  const showHint = T.stepMiss >= 2 && hintFn;
+  live('<span class="no">Не совсем.</span> ' + html + (showHint ? ' ' + hintFn() : '') + '<br><span class="wait" id="waitNote">Подождите ' + w + ' секунды и подумайте.</span>');
+  clockStop(); R.busy = true; $('panel').classList.add('waiting'); $('mapbox').classList.add('waiting');
+  clearTimeout(R.waitT);
+  R.waitT = setTimeout(() => {
+    if (R.done) return;
+    $('panel').classList.remove('waiting'); $('mapbox').classList.remove('waiting'); R.busy = false; clockStart();
+    const n = $('waitNote'); if (n) n.textContent = 'Можно пробовать ещё раз.';
+  }, w * 1000);
+}
+function markRight() { const b = $('step').querySelector('[data-right]'); if (b) b.classList.add('hint'); return 'The right choice now has a dashed frame.'; }
+function answerEst(k) {
+  const T = R.T, st = curStep(), ok = k === st.right;
+  let why;
+  if (T.est.kind === 'dens') {
+    why = T.it.name + ' has a density of ' + T.it.d.toPrecision(3) + ' g/' + volU(T.it) + (T.it.d > 1 ? ': each ' + volU(T.it) + ' has more than 1 g, so the number of grams is bigger than the number of ' + volU(T.it) + '.' : ': each ' + volU(T.it) + ' has less than 1 g, so the number of ' + volU(T.it) + ' is bigger than the number of grams.');
+  } else {
+    const b = T.est.b, inStart = b.v * T.start / T.answer;
+    why = b.txt + ' is the same as ' + qHTML(inStart, T.route[0], T) + '. You have ' + qHTML(T.start, T.route[0], T) + ', which is ' + (T.start > inStart ? 'more' : 'less') + ', so the answer is ' + (st.right === 'more' ? 'more' : 'less') + ' than ' + b.txt + '.';
+  }
+  if (ok) sfx.ok();
+  live((ok ? '<span class="ok">Good guess!</span> ' : '<span class="no">Not this time (no points lost).</span> ') + why);
+  stepDone();
+}
+function answerRoad(n) {
+  const T = R.T, st = curStep(), here = T.route[st.b], next = T.route[st.b + 1], dest = T.route[T.route.length - 1];
+  if (n === next) {
+    sfx.ok(); live('<span class="ok">Right way.</span> The ' + BRIDGE[bkey(here, n)] + ' leads toward ' + TOWN[dest] + '.');
+    return stepDone();
+  }
+  const away = Math.sign(ORDER.indexOf(n) - ORDER.indexOf(here)) !== Math.sign(ORDER.indexOf(dest) - ORDER.indexOf(here));
+  mistake('The ' + BRIDGE[bkey(here, n)] + ' goes to ' + TOWN[n] + (away ? ', which leads away from ' + TOWN[dest] + '.' : '.') +
+    (here === 'M' && dest !== 'V' || here === 'P' && dest === 'M' ? ' Between grams and particles, you always pass through moles: that is the counting step.' : ''), markRight);
+}
+function answerMM(o) {
+  const T = R.T;
+  if (o.ok) { sfx.ok(); live('<span class="ok">Right.</span> The molar mass of ' + fHTML(T.it.f) + ' is ' + T.it.mm.toFixed(2) + ' g/mol: one mole has a mass of ' + T.it.mm.toFixed(2) + ' g.'); return stepDone(); }
+  mistake(o.why, markRight);
+}
+function calcLine(T) {   // "10.0 ÷ 0.703 = 14.2": what the student would press on a calculator
+  let s = numHTML(T.start);
+  for (let b = 0; b < T.crossed; b++) {
+    const f = factor(T.route[b], T.route[b + 1], T);
+    if (f.top.v !== 1) s += ' × ' + f.top.s;
+    if (f.bot.v !== 1) s += ' ÷ ' + (f.bot.s.includes('×') ? '(' + f.bot.s + ')' : f.bot.s);   // ÷ (6.022 × 10^23): without the parentheses a calculator multiplies by 10^23
+    if (f.top.v === 1 && f.bot.v === 1) s += ' × 1';
+  }
+  return s + ' = ' + numHTML(chainValue(T.start, T.route.slice(0, T.crossed + 1), T));
+}
+function answerFlip() {  const T = R.T, st = curStep(), a = T.route[st.b], c = T.route[st.b + 1];
+  if (st.up) {
+    const last = st.b + 2 === T.route.length; hush();
+    let got = '', nxt = '';   // the words the voice says are the words on the page
+    if (!last) {   // what we have now, then (first time only) a short explanation, then what we need next
+      got = sayTurn('got_' + stopKey(c, T));
+      if (!R.L.typed) sayOnce('math'); if (c === 'N') sayOnce('moles');
+      nxt = sayTurn(nextKey(T.route[st.b + 2], T));
+    } else if (R.L.typed) got = sayTurn('setup_' + (c === 'P' && T.it.kind === 'element' ? 'A' : stopKey(c, T)));
+    if (!got) { say('cancel'); got = CANCEL; }   // Level 1, last lens: arrive() then says what we found
+    T.crossed++; T.at = c; sfx.arrive();
+    drawChain(ORDER.indexOf(c)); zoom(c); drawStrip();
+    live('<span class="ok">' + got + '</span>' +
+      (R.L.typed ? '' : ' ' + numHTML(T.start) + ' ' + unitHTML(T.route[0], T) + ' = <b>' + qHTML(chainValue(T.start, T.route.slice(0, T.crossed + 1), T), c, T) + '</b>.' +
+        '<br>На калькуляторе: <b>' + calcLine(T) + '</b> (на число сверху умножаем, на число снизу делим).') +
+      (nxt ? '<br><b>' + nxt + '</b>' : ''));
+    return stepDone();
+  }
+  hush(); say('flip_wrong');
+  mistake('Сейчас ваша единица (' + unitHTML(a, T, 'n') + ') стоит в линзе сверху и не сокращается: получилось бы «' + unitHTML(a, T, 'n') + ' × ' + unitHTML(a, T, 'n') + '». Переверните линзу, чтобы эта единица оказалась внизу.',
+    () => { st.up = true; drawTicket(true); return 'Теперь линза повёрнута правильно: нажмите «Вставить линзу».'; });
+}
+function parseNum(s) {   // accepts 0.0153, 1,250, 6.02e23, 6.02E+23, 6.02 x 10^23, 6.02×10²³, 6.02*10^23 (a unit after the number is fine)
+  s = String(s).trim().replace(/[хХ]/g, 'x').replace(/[еЕ](?=[-+−]?\d)/g, 'e').replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(c => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]).join('')).replace(/−/g, '-');
+  const m = /^([-+]?\d*\.?\d+)\s*(?:(?:x|×|\*|·)\s*10\s*(?:\^|\*\*)?\s*([-+]?\d+)|e\s*([-+]?\d+))?(?:\s*[a-zA-Zа-яёА-ЯЁµ³ ].*)?$/i.exec(s);
+  if (!m) return null;
+  const e = m[2] != null ? +m[2] : m[3] != null ? +m[3] : 0;
+  return { v: parseFloat(m[1]) * Math.pow(10, e), digits: m[1] };
+}
+function sigFigs(d) { d = d.replace(/^[-+]/, ''); if (d.includes('.')) return d.replace('.', '').replace(/^0+/, '').length || 1; return d.replace(/^0+/, '').replace(/0+$/, '').length || 1; }
+function answerNow() { return R.T.answer; }
+function answerNum() {
+  const T = R.T, dest = T.route[T.route.length - 1], inp = $('ans'), p = parseNum(inp.value);
+  if (!p || !isFinite(p.v)) { live('Введите число, например 0,0153 или 6,02e23.'); inp.focus(); return; }
+  const rel = Math.abs(p.v - T.answer) / Math.abs(T.answer);
+  if (rel <= 0.015) {
+    const sf = sigFigs(p.digits);
+    sfx.ok();
+    live('<span class="ok">Верно!</span> ' + numHTML(T.answer) + ' ' + unitHTML(dest, T) + '.' + (sf !== 3 ? ' Подсказка: в вашем ответе ' + sf + ' ' + ['значащая цифра', 'значащие цифры', 'значащих цифр'][plN(sf)] + '. В условии их 3, поэтому округлите до трёх: ' + numHTML(T.answer) + '.' : ''));
+    return stepDone();
+  }
+  // what went wrong? (the setup is already right, so it is the calculator)
+  const lr = Math.log10(Math.abs(p.v / T.answer)), why = [];
+  if (Math.abs(lr - Math.round(lr)) < 0.007 && Math.round(lr) !== 0) why.push('Цифры верные, но число ' + (lr > 0 ? 'больше' : 'меньше') + ' правильного в 10' + (Math.abs(Math.round(lr)) === 1 ? '' : '<sup>' + Math.abs(Math.round(lr)) + '</sup>') + ' раз. Проверьте степень числа 10 и место запятой.');
+  else {
+    for (let b = 0; b + 1 < T.route.length && !why.length; b++) {
+      const f = factor(T.route[b], T.route[b + 1], T), k = f.top.v / f.bot.v;
+      if (Math.abs(p.v / (T.answer / (k * k)) - 1) < 0.015) why.push('Похоже, на этом шаге (' + BRIDGE[f.bk] + ') вы ' + (k > 1 ? 'разделили, а нужно умножить' : 'умножили, а нужно разделить') + '. Число в этой линзе стоит ' + (f.top.v !== 1 ? 'сверху: умножаем' : 'снизу: делим') + '.');
+    }
+  }
+  if (!why.length) why.push('Линзы стоят правильно, значит, проверьте вычисления: умножаем на каждое число сверху, делим на каждое число снизу.');
+  mistake(why.join(' '), () => {
+    T.revealed = true;
+    setTimeout(() => { inp.value = numText(T.answer); }, 0);
+    return 'Ответ: <b>' + numHTML(T.answer) + ' ' + unitHTML(dest, T) + '</b>. Он уже в поле ответа: нажмите «Проверить».';
+  });
+}
+
+/* ---------- the student chooses the next sample ---------- */
+function showPicker() {
+  setLabels(null); drawChain(); $('strip').hidden = true; $('strip').innerHTML = '';
+  zoomIntro('Выберите образец. Затем приближайтесь к нему, линза за линзой.');
+  $('find').innerHTML = R.i ? 'Выберите следующий образец.' : 'Выберите образец, который хотите рассмотреть.';
+  $('tripHead').textContent = 'Выберите образец (' + (R.i ? 'готово ' + R.i + ' из ' + nT() : 'нужно любых ' + nT()) + ')';
+  $('tripInfo').innerHTML = '';
+  $('step').innerHTML = '<div class="pick" role="group" aria-label="Образцы"></div>';
+  const box = $('step').querySelector('.pick');
+  R.trips.forEach((T, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'scard'; const done = i < R.i;
+    const VB = { wire: '62 94 116 36', nail: '56 102 130 26', tablet: '90 104 60 26', jug: '60 24 120 104', spoon: '78 78 154 50', glass: '60 36 120 92', pinch: '96 98 50 30', ring: '75 90 90 40', foil: '55 100 130 28', bottle: '50 2 140 124', chalk: '60 98 120 32', ice: '60 36 120 92' };
+    b.innerHTML = '<svg viewBox="' + VB[T.it.pic] + '" aria-hidden="true">' + objIcon(T.it.pic, 120, 124, T.it.lab) + '</svg><span>' + cap(T.it.obj) + '</span>' + (done ? '<span class="dn">✓ Готово</span>' : '');
+    b.disabled = done;
+    b.onclick = e => { noteTrust(e); hush(); const t = R.trips[i]; R.trips[i] = R.trips[R.i]; R.trips[R.i] = t; R.picked = true; nextTrip(); };
+    box.appendChild(b);
+  });
+  live(R.i ? 'Выберите следующий образец.' : 'Выберите образец, который хотите рассмотреть.');
+  const first = box.querySelector('.scard:not(:disabled)'); if (first) setTimeout(() => first.focus(), 30);
+}
+/* ---------- the on-screen calculator (no eval: a small parser) ---------- */
+let CX = '';   // what was typed: digits . + - * / ( ) and E (= "times ten to the")
+function calcHTML() {
+  const k = (t, v, cls, lab) => '<button type="button" data-k="' + v + '"' + (cls ? ' class="' + cls + '"' : '') + (lab ? ' aria-label="' + lab + '"' : '') + '>' + t + '</button>';
+  return '<div class="calc" role="group" aria-label="Калькулятор"><output class="scr" id="cScr" aria-live="polite"><span id="cExp"></span><span class="res" id="cRes"></span></output><div class="keys">' +
+    k('C', 'C', 'op', 'Очистить') + k('⌫', 'B', 'op', 'Удалить последний знак') + k('(', '(', 'op') + k(')', ')', 'op') +
+    k('7', '7') + k('8', '8') + k('9', '9') + k('÷', '/', 'op', 'разделить') +
+    k('4', '4') + k('5', '5') + k('6', '6') + k('×', '*', 'op', 'умножить') +
+    k('1', '1') + k('2', '2') + k('3', '3') + k('−', '-', 'op', 'минус') +
+    k('0', '0') + k(',', '.', '', 'запятая') + k('×10ⁿ', 'E', 'op', 'умножить на 10 в степени') + k('+', '+', 'op', 'плюс') +
+    k('6,022 × 10<sup>23</sup>', 'A', 'av', 'Число Авогадро: 6,022 умножить на 10 в степени 23') + k('=', '=', 'eq', 'равно') +
+    k('Перенести результат в ответ', 'U', 'use') + '</div></div>';
+}
+function cPretty(x) { return x.replace(/\./g, ',').replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, '−').replace(/E(−?\d*)/g, (m, e) => ' × 10<sup>' + (e || '□') + '</sup>'); }
+function cEval(x) {   // returns a number, or null if the entry is not finished
+  let i = 0; const peek = () => x[i];
+  function num() { const m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+  function fac() { if (peek() === '-') { i++; return -fac(); } if (peek() === '(') { i++; const v = sum(); if (peek() !== ')') throw 0; i++; return v; } return num(); }
+  function prod() { let v = fac(); while (peek() === '*' || peek() === '/') { const o = x[i++]; const w = fac(); v = o === '*' ? v * w : v / w; } return v; }
+  function sum() { let v = prod(); while (peek() === '+' || peek() === '-') { const o = x[i++]; const w = prod(); v = o === '+' ? v + w : v - w; } return v; }
+  try { const v = sum(); return i === x.length && isFinite(v) ? v : null; } catch (e) { return null; }
+}
+function cShow(res) {
+  $('cExp').innerHTML = CX ? cPretty(CX) : '0';
+  $('cRes').innerHTML = res == null ? '' : '= ' + numHTML(res, 4);
+}
+function calcWire() {
+  CX = ''; cShow(null);
+  document.querySelectorAll('.calc button').forEach(b => b.onclick = e => {
+    if (R.busy) return; noteTrust(e); const k = b.dataset.k;
+    if (k === 'C') CX = '';
+    else if (k === 'B') CX = CX.slice(0, -1);
+    else if (k === 'A') CX += (/[\d.)]$/.test(CX) ? '*' : '') + '6.022E23';
+    else if (k === '=' || k === 'U') {
+      const v = cEval(CX);
+      if (v == null) { $('cRes').textContent = 'Выражение не закончено: проверьте запись.'; return; }
+      cShow(v);
+      if (k === 'U') { $('ans').value = numText(v, 3).replace(/ × 10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/, (m, e) => 'e' + [...e].map(c => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]).join('')); $('ans').focus(); }
+      return;
+    }
+    else CX += k;
+    cShow(null);
+  });
+}
+
+/* the big numbers, in words: 52 million, 1,200 */
+function bigWords(v) {
+  if (v >= 1e9) return dc(Number((v / 1e9).toPrecision(2))) + ' млрд раз';
+  if (v >= 1e6) return dc(Number((v / 1e6).toPrecision(2))) + ' млн раз';
+  v = Number(v.toPrecision(2)); return v.toLocaleString('ru-RU') + (v % 1 || plN(v) === 1 ? ' раза' : ' раз');
+}
+/* the "wow" at the end: how long it would take to count every atom in the sample */
+function wowHTML(T, nMol) {
+  const per = T.it.els.reduce((a, e) => a + e[1], 0), atoms = nMol * NA * per, years = atoms / 3.156e7, times = years / 1.38e10;
+  return '<div class="wow"><p><b>Ого!</b> ' + cap(T.it.obj) + ': всего примерно <b>' + numHTML(atoms, 2) + ' атомов</b>.</p>' +
+    '<p>Если считать по одному атому в секунду, днём и ночью, понадобится примерно <b>' + numHTML(years, 2) + ' лет</b>.' +
+    (times >= 2 ? ' Это примерно в <b>' + bigWords(times) + '</b> больше возраста Вселенной (13,8 млрд лет).' : '') + '</p></div>';
+}
+
+/* ---------- arriving ---------- */
+function arrive() {
+  const T = R.T, dest = T.route[T.route.length - 1];
+  clockStop(); R.times.push(clockNow() - R.tripT0); R.busy = true;
+  const pts = Math.max(0, 2 - T.mist); R.score += pts; if (!T.mist) R.firsts++; else R.missed.push(T);
+  T.finished = true; drawStrip(true); showStats(); zoom(dest); drawChain();
+  const towns = ['V', 'M', 'N', 'P', 'A'].filter(t => (t !== 'V' || T.it.vol) && (t !== 'A' || T.el));
+  let nMol;   // moles of this sample, worked out from the start amount
+  { const route = [T.route[0]]; let cur = T.route[0], v = T.start;
+    while (cur !== 'N') { const nx = ORDER.indexOf(cur) < ORDER.indexOf('N') ? ORDER[ORDER.indexOf(cur) + 1] : ORDER[ORDER.indexOf(cur) - 1]; const f = factor(cur, nx, T); v = v * f.top.v / f.bot.v; cur = nx; }
+    nMol = v; }
+  const vals = valuesFromMoles(nMol, T);
+  if (R.L.typed) hush();   // Level 2: stop the "now calculate" lines, the answer is in
+  const found = sayTurn('done_' + stopKey(dest, T)) || 'Ответ найден!'; sayOnce('wow');
+  const post = wowHTML(T, nMol) + '<div class="post"><b>Тот же образец, описанный по-разному:</b><ul>' + towns.map(t => '<li>' + TOWN[t] + ': ' + qHTML(vals[t], t, T) + '</li>').join('') + '</ul></div>';
+  $('step').innerHTML = post + '<p class="stepq">' + (pts === 2 ? 'Без ошибок: +2 балла!' : pts === 1 ? 'Готово: +1 балл.' : 'Готово: на этот раз 0 баллов. В конце раунда этот образец будет в списке «Повторите».') + '</p>' +
+    '<button type="button" class="btn" id="nextBtn">' + (R.i + 1 < nT() ? 'Выбрать следующий образец' : 'Закончить') + '</button>';
+  const said = $('msg').innerHTML;
+  live(said + ' <b>' + found + '</b>' + (pts ? ' +' + pts + ' ' + ptW(pts) + '.' : ''));
+  $('nextBtn').onclick = () => { R.i++; R.picked = false; nextTrip(); };
+  setTimeout(() => $('nextBtn') && $('nextBtn').focus(), 30);
+}
+
+/* ---------- Level 1: clues ---------- */
+function showClue(T) {
+  const c = T.clue;
+  $('strip').hidden = true;
+  $('map').inert = false;
+  $('find').innerHTML = 'Clue ' + (R.i + 1) + ': ' + c[0];
+  $('tripHead').textContent = 'Clue ' + (R.i + 1) + ' of ' + nT();
+  $('tripInfo').innerHTML = '<p style="margin:0 0 4px;font-size:18px"><b>Clue ' + (R.i + 1) + ':</b> ' + c[0] + '</p><p class="note" style="margin:0">Click the stop or the bridge on the road that this clue belongs to.</p>';
+  live('Clue ' + (R.i + 1) + ': ' + plain(c[0]) + '. Choose a stop or a bridge on the road.');
+  clockStart(); R.tripT0 = clockNow();
+  setTimeout(() => $('t_V') && $('t_V').focus(), 30);
+}
+function mapClick(id, e) {
+  if (!R || R.busy || R.done || R.L.kind !== 'clues' || !R.T) return;
+  noteTrust(e);
+  const T = R.T, c = T.clue, target = c[1], ok = id === target;
+  const name = id.length === 1 ? TOWN[id] : BRIDGE[id];
+  if (ok) {
+    sfx.ok(); clockStop(); R.times.push(clockNow() - R.tripT0); R.busy = true;
+    const pts = Math.max(0, 2 - T.mist); R.score += pts; if (!T.mist) R.firsts++; else R.missed.push(T);
+    showStats(); clearMap();
+    live('<span class="ok">Right: ' + name + '.</span> ' + c[2] + (pts ? ' +' + pts + ' point' + (pts > 1 ? 's' : '') + '.' : ''));
+    $('step').innerHTML = '<button type="button" class="btn" id="nextBtn">' + (R.i + 1 < nT() ? 'Next clue' : 'Finish') + '</button>';
+    $('map').inert = true;
+    $('nextBtn').onclick = () => { R.i++; nextTrip(); };
+    setTimeout(() => $('nextBtn') && $('nextBtn').focus(), 30);
+    return;
+  }
+  const wrongWhy = { V: 'Volume is how much space a sample takes up (mL, cm³).', M: 'Mass is how heavy a sample is (g).', N: 'Moles are the counting step (mol).', P: 'This stop is for counting particles one by one.', A: 'This stop is for counting one kind of atom inside the particles.',
+    VM: 'The density bridge is g/mL.', MN: 'The molar mass bridge is g/mol.', NP: 'The Avogadro bridge is 6.022 × 10<sup>23</sup> particles per mol.', PA: 'The formula bridge is atoms per molecule, from the subscripts.' }[id];
+  mistake('You chose ' + name + '. ' + wrongWhy, () => { return 'The right place now has a dashed frame.'; });
+}
+
+/* ---------- end of the drive ---------- */
+function finish() {
+  R.done = true; clearInterval(tick); showStats(); sfx.done(); $('map').inert = true;
+  const L = R.L, max = 2 * nT(), pct = R.score / max, t = Math.round(R.time);
+  const rating = pct === 1 ? 'Раунд без единой ошибки!' : pct >= 0.9 ? 'Отличная работа!' : pct >= 0.7 ? 'Хорошая работа. Сыграйте ещё раз, чтобы не было ни одной ошибки.' : 'Продолжайте тренироваться: сыграйте ещё раз.';
+  const best = store.get('best' + S.lv, null);
+  store.set('best' + S.lv, { score: Math.max(best ? best.score : 0, R.score), max, time: best && best.time != null ? Math.min(best.time, t) : t });
+  const pNote = passNote(); let ecNote = pNote, mBig = '';
+  if (L.ec) {
+    const r = { v: R.score, t: Math.round(R.time / 100), d: today(), x: playFlag() }, old = validRec(store.get('ec', null));
+    r.m = recSig(r); const mk = MEDAL.of(r.v, ...medalMin()); mBig = MEDAL.big(mk, MEDAL.next(mk, ...medalMin(), 'баллов'));   // signed, so a record typed into the browser's storage by hand gives no code
+    if (r.v < ecMin()) ecNote = ' Постарайтесь набрать не меньше ' + ecMin() + ' баллов из ' + max + '. Сыграйте на уровне 2 ещё раз!';
+    else ecNote = ' Уровень 2 пройден!';
+    if (r.v >= ecMin() && (!old || r.v > old.v || (r.v === old.v && r.t < old.t))) { store.set('ec', r); ecNote += ' Это ваш лучший раунд на уровне 2!'; }
+  }
+  showReview(); buildLevels(); showRecords();
+  $('find').innerHTML = '<b>Раунд окончен!</b>';
+  live('Раунд окончен! Баллы: ' + R.score + ' из ' + max + ' (образцов без ошибок: ' + R.firsts + ' из ' + nT() + ').' + (L.clock ? ' Время: ' + fmt(t) + '.' : '') + ' ' + rating + ecNote + (mBig ? mBig.replace(/<svg.*?<\/svg>/, '').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ') : ''));
+  cover('<p class="big">' + 'Раунд окончен!' + '</p><p>Баллы: <strong>' + R.score + ' из ' + max + '</strong>.' + (L.clock ? ' Время: <strong>' + fmt(t) + '</strong>.' : '') + '</p>' + (mBig || '<p>' + rating + pNote + '</p>') +
+    (L.ec && $('codesText') ? '<p><strong>' + ecNote.trim() + '</strong></p>' : '') +
+    (R.missed.length ? '<p>Образцы с ошибками — в разделе «Повторите» вверху.</p>' : '') +
+    '<p><button class="btn" type="button" id="re">Сыграть ещё раз</button>' + (L.ec && $('codesText') && R.score >= ecMin() ? ' <button class="btn alt" type="button" id="toRes" aria-haspopup="dialog">Мои результаты</button>' : '') + (S.lv + 1 < D.levels.length && !isLocked(S.lv + 1) ? ' <button class="btn alt" type="button" id="nx">Следующий уровень</button>' : '') + '</p>');
+  $('re').onclick = () => { newRound(); start(); };
+  if ($('toRes')) $('toRes').onclick = () => FIT.open('results');
+  if ($('nx')) $('nx').onclick = () => { S.lv++; store.set('lv', S.lv); buildLevels(); newRound(); start(); };
+  $('re').focus();
+}
+function showReview() {
+  const box = $('review');
+  if (!R.missed.length) box.innerHTML = '<h2 id="revH">Повторите</h2><p>На этот раз ошибок нет, повторять нечего. Отличная работа!</p>';
+  else {
+    box.innerHTML = '<h2 id="revH">Повторите</h2><p class="note">Здесь были ошибки. Прочитайте решения ещё раз.</p><ul></ul>';
+    const ul = box.querySelector('ul');
+    R.missed.forEach(T => {
+      const li = document.createElement('li');
+      if (T.clue) li.innerHTML = '<b>' + T.clue[0] + '</b> → ' + (T.clue[1].length === 1 ? TOWN[T.clue[1]] : BRIDGE[T.clue[1]]) + '<br><span class="note">' + T.clue[2] + '</span>';
+      else {
+        const dest = T.route[T.route.length - 1];
+        setLabels(T); let h = '<span>' + numHTML(T.start) + ' <span class="x">' + unitHTML(T.route[0], T) + '</span></span>';
+        for (let b = 0; b + 1 < T.route.length; b++) { const f = factor(T.route[b], T.route[b + 1], T); h += '<span>×</span>' + fracHTML(f.top, f.bot, b + 2 < T.route.length, true); }
+        h += '<span>=</span> <span class="q">' + qHTML(T.answer, dest, T) + '</span>';
+        li.innerHTML = '<b>' + qHTML(T.start, T.route[0], T) + '</b> (' + T.it.name + ') → ' + whatTown(dest, T) + '. Путь: ' + T.route.map(t => TOWN[t]).join(' → ') + '<div class="strip">' + h + '</div>';
+      }
+      ul.appendChild(li);
+    });
+  }
+  box.hidden = false;
+}
+function showRecords() {
+  const tb = $('recBody'); tb.innerHTML = '';
+  D.levels.forEach((L, i) => {
+    const b = store.get('best' + i, null), tr = document.createElement('tr');
+    tr.innerHTML = '<th scope="row">Уровень ' + (i + 1) + ': ' + L.title + '</th><td>' + (b ? b.score + ' из ' + b.max + (i === LAST ? '' : passed(i) ? ' (пройден)' : ' (ещё не пройден)') : isLocked(i) ? 'закрыт' : 'ещё не играли') + '</td>';
+    tb.appendChild(tr);
+  });
+  showCode();
+}
+
+
+var AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function check(p) { let a = h32(SALT + '|' + p), b = h32(p + '|' + SALT + '|' + a), s = '';
+  for (let i = 0; i < 3; i++) { s += AL[a % 31]; a = Math.floor(a / 31); } for (let i = 0; i < 3; i++) { s += AL[b % 31]; b = Math.floor(b / 31); } return s; }
+function today() { const d = new Date(); return String(d.getFullYear() % 100).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+/* play check: 1 = clicks made by a script, 2 = faster than a person can work a trip (typical trip under 4 s),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag() {
+  const t = R.times.slice().sort((a, b) => a - b), n = t.length; let x = R.untrusted ? 1 : 0; if (n < 6) return x;
+  const med = t[n >> 1], mean = t.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(t.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n);
+  if (med < 4000) x |= 2; if (sd / mean < 0.15) x |= 4; return x;
+}
+
+function recSig(r) { return check('rec|' + r.v + '|' + r.t + '|' + r.d + '|' + (r.x || 0)); }
+function validRec(r) { return r && typeof r.v === 'number' && r.m === recSig(r) ? r : null; }
+function showCode() {}
+document.querySelectorAll('.ecPts').forEach(e => e.textContent = D.ecPts);
+buildLevels(); showRecords(); newRound();
+
+})();
+</script>
+</body>
+</html>
