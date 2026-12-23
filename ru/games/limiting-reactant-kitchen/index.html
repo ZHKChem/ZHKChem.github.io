@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что закончится первым? Реагент в недостатке и выход продукта</title>
+<style>
+:root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.5 "Segoe UI",Calibri,Arial,sans-serif;min-height:100vh;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 6px,transparent 6px 46px),linear-gradient(170deg,#1d4a43,#143530 60%,#0f2a26)}
+.wrap{max-width:1160px;margin:0 auto;padding:14px clamp(8px,3vw,28px) 40px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #000;outline-offset:3px;box-shadow:0 0 0 7px #fff}
+h2:focus{outline:none;box-shadow:none}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;color:#fff7e0;margin-bottom:8px}
+h1{margin:0;font-size:clamp(25px,4vw,40px);letter-spacing:.05em;line-height:1.1}
+h1 small{display:block;font-size:.42em;letter-spacing:.03em;font-weight:600;color:#f3e2b0;margin-top:4px}
+.rank{display:flex;align-items:center;gap:8px;background:#0c211e;border:2px solid #c9a227;border-radius:999px;padding:4px 14px;font-size:15px;color:#fff7e0}
+.rank b{color:#ffe07a}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;color:#fff7e0;font-size:15px;margin:0 0 12px;align-items:center}
+.bar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.bar input{width:24px;height:24px;margin:0;accent-color:var(--gold)}
+.linkbtn{font:inherit;font-size:15px;color:#ffe07a;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0;min-height:32px}
+.panel{background:linear-gradient(var(--paper),var(--paper2));border-radius:12px;box-shadow:0 10px 24px #00000066;padding:14px clamp(12px,3vw,26px)}
+details.how{margin:0 0 16px}
+details.how summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.how p,details.how li{max-width:85ch}
+/* station map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+/* each level is a train ticket: a stub with the level number, a perforated line, and notches on both sides */
+.lv{position:relative;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:10px;padding:0;display:grid;grid-template-columns:74px 1fr;
+ background:linear-gradient(#fffaf0,#f3e6c8);box-shadow:0 8px 18px #00000066;transition:transform .15s;overflow:visible}
+.lv::before,.lv::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#163d37}
+.lv::before{left:-11px}.lv::after{right:-11px}
+.lv:hover,.lv:focus-visible{transform:translateY(-3px) rotate(-.5deg)}
+.lv .stub{background:var(--red);color:#fff;border-radius:10px 0 0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ border-right:3px dashed #fffaf0;padding:10px 4px;font:800 12px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.12em}
+.lv .stub b{font-size:38px;letter-spacing:0;line-height:1}
+.lv .body{display:block;padding:12px 16px 14px 14px}
+.lv .no{display:none}
+.lv .tt{display:block;font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.2}
+.lv .punch{position:absolute;right:12px;top:10px;width:44px;height:44px}
+.lv.locked .stub{background:#6d655a}
+.lv.passed .body{padding-right:60px}
+.lv .dd{display:block;font-size:15px;color:#3b3022}
+.lv .bb{display:block;margin-top:8px;font-weight:700;font-size:14px;color:#3b3022}
+.lv .ps{display:inline-block;margin-top:6px;font-weight:800;font-size:13px;padding:2px 8px;border-radius:5px;border:2px solid var(--green);color:var(--green);background:#eef8ef}
+.lv .ps.nyet{border-color:#7a5a16;color:#5b4200;background:#fff7d6}
+.lv.locked{background:linear-gradient(#e2ddd2,#cdc5b4);cursor:not-allowed;border-style:dashed}
+.lv .lock{display:block;margin-top:8px;font-weight:800;color:#3b3022}
+.boardmsg{color:#ffe07a;font-weight:700;min-height:1.5em;margin:10px 0}
+.ecbox{margin:22px 0 0}
+.ecbox h2{font-size:20px;margin:4px 0;color:var(--red)}
+.ecbox p{max-width:85ch;margin:4px 0}
+.ecbox .namerow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0}
+.ecbox input{font:inherit;min-height:42px;padding:6px 10px;border:2px solid #5b4a2c;border-radius:6px;width:min(340px,100%)}
+.ecbox textarea{width:100%;font:15px Consolas,"Courier New",monospace;padding:8px;border:2px solid #5b4a2c;border-radius:6px;resize:vertical;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+/* buttons */
+.btn{font:700 16px "Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.btn.solid{background:var(--navy);color:#fff}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* level view */
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:#fff7e0;margin-bottom:10px}
+.top h2{margin:0;font-size:clamp(20px,3vw,26px)}
+.back{font:700 15px "Segoe UI",Arial,sans-serif;color:#fff7e0;background:none;border:2px solid #fff7e0;border-radius:8px;padding:6px 12px;cursor:pointer;min-height:40px}
+.tix{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tix .lbl{font-size:14px;margin-right:4px}
+.tk{width:34px;height:22px}
+.tk.on{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+@media (max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+.story{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+@media (max-width:940px){body:not(.fitted) .sidecol{display:contents}body:not(.fitted) .sidecol .story{order:-1;margin:0}}
+.prof{flex:0 0 104px;width:104px;height:130px}
+.prof.hop{animation:hop .6s ease-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+/* the chef blinks, and moves the mouth while a recorded line plays */
+.prof .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+.prof .mo{opacity:0}
+.prof.talk .mo{animation:mopen .34s steps(1) infinite}
+.prof.talk .mc{animation:mclose .34s steps(1) infinite}
+@keyframes mopen{0%{opacity:1}50%{opacity:0}}
+@keyframes mclose{0%{opacity:0}50%{opacity:1}}
+.reduce .prof .lid,.reduce .prof.talk .mo,.reduce .prof.talk .mc{animation:none}
+.bubble .spk{display:inline-block;margin-right:6px}
+.bubble .spk[hidden]{display:none}
+/* golden ticket in the feedback box */
+.gt{display:inline-block;vertical-align:middle;width:120px;height:48px;margin-right:10px;animation:gt .7s ease-out}
+@keyframes gt{0%{transform:scale(.2) rotate(-25deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(-3deg)}}
+.reduce .gt{animation:none}
+.bubble{position:relative;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 14px;font-size:16px;min-height:50px;flex:1}
+.bubble::before{content:"";position:absolute;left:-12px;top:22px;border:10px solid transparent;border-right-color:var(--navy);border-left:0}
+.trip{font-size:19px;margin:10px 0 4px}
+.trip b{white-space:nowrap}
+.need{font-size:15px;color:var(--soft);margin:0 0 6px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .t{border-bottom:2px solid currentColor;padding:0 6px 2px}
+.frac .b{padding:2px 6px 0}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;min-height:2.6em;background:#fff;border:2px solid #c9bfa8}
+.fb.good{border-color:var(--green);background:#eef8ef}
+.fb.bad{border-color:var(--wrong);background:#fdf0f1}
+.ansline{font-size:18px;margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.opts .btn{min-width:130px}
+.typ{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.typ input{font:inherit;font-size:18px;min-height:44px;width:min(220px,100%);padding:6px 10px;border:2px solid #5b4a2c;border-radius:8px}
+.note{background:#fffbe6;border:2px solid #c9a227;border-radius:10px;padding:8px 14px}
+.note h3{margin:2px 0 6px;font-size:18px}
+.note p,.note li{font-size:15px;margin:4px 0}
+.note ul,.note ol{padding-left:20px;margin:4px 0}
+.note table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}
+.note caption{text-align:left;font-weight:700;padding:2px 0}
+.note th,.note td{border:1px solid #c9bfa8;padding:3px 6px;text-align:left}
+.timer{font-weight:700;font-size:16px}
+.done h2{color:var(--red);margin:4px 0}
+.passmark{font-weight:800;color:var(--green)}
+.nyetmark{font-weight:800;color:#5b4200}
+/* ===== KITCHEN ===== */
+:root{--red:#a83a1a;--navy:#4a2545}
+body{background:linear-gradient(rgba(255,255,255,.05) 2px,transparent 2px) 0 0/54px 54px,linear-gradient(90deg,rgba(255,255,255,.05) 2px,transparent 2px) 0 0/54px 54px,linear-gradient(170deg,#4d2b48,#371c34 60%,#28132a)}
+.rank{background:#28132a}
+.lv{background:linear-gradient(#fffaf0,#f6ead0);border-radius:12px}
+.lv::before,.lv::after{display:none}
+.lv .stub{border-radius:12px 0 0 12px;border-right:3px solid #c9a227}
+.lv .body{background:repeating-linear-gradient(transparent 0 27px,#e6d5b0 27px 28px);border-radius:0 12px 12px 0}
+.reduce .prof.hop,.reduce .tk.on{animation:none}
+sub,sup{line-height:0}
+.eqn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;background:#fff;border:2px solid #c9a227;border-radius:8px;padding:5px 12px;font-size:18px;font-weight:700;margin:6px 0}
+.eqn .k{font-weight:600;font-size:14px;color:var(--soft)}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 62px minmax(0,1fr);gap:8px;align-items:stretch;background:linear-gradient(#f7dfc0 0 78%,#b98b5e 78%);border:2px solid #8a6238;border-radius:12px;padding:8px}
+.tray{background:#fffdf8;border:2px solid #8a6238;border-radius:10px;padding:4px 6px 6px;min-height:150px;display:flex;flex-direction:column}
+.tray.out{border-color:var(--red);border-width:3px}
+.tray.prod{border-color:var(--green)}
+.tray .cap{font-size:14px;font-weight:700;line-height:1.3;min-height:2.6em}
+.tray .flag{font-size:13px;font-weight:800;color:var(--wrong)}
+.items{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;font-size:25px;line-height:1.15}
+.items svg{width:37px;height:31px}
+.items .new{animation:pop .4s ease-out}
+.reduce .items .new{animation:none}
+.pot{align-self:center;text-align:center}
+.pot svg{width:62px;height:74px;display:block}
+.cooking .pot svg{animation:wob .4s infinite alternate}
+@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.reduce .cooking .pot svg{animation:none}
+.jar{display:block;width:92px;height:104px;margin:auto auto 0}
+.jar .fill{transition:transform 1.4s ease-in-out;transform-box:fill-box;transform-origin:bottom}
+.reduce .jar .fill{transition:none}
+.bars{margin:8px 0 4px;font-size:15px}
+.bars .bh{font-weight:700;margin:0 0 2px}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;min-height:25px}
+.bline{display:flex;align-items:center;gap:8px}
+.bar1{height:17px;border-radius:4px;background:#6d4a86;min-width:4px}
+.brow.lim .bar1{background:repeating-linear-gradient(45deg,#a83a1a 0 7px,#c65a38 7px 11px)}
+.bline b{white-space:nowrap}
+.ask{font-size:18px;margin:8px 0 2px}
+.chain{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:15px;background:#fff;border:1px solid #c9bfa8;border-radius:8px;padding:5px 10px;margin:4px 0}
+.opts .btn{min-width:96px}
+.sidebtns{display:flex;gap:6px;margin:0 0 8px}
+.sidebtns .btn{flex:1;min-height:38px;padding:4px 6px;font-size:14px;border-color:#fff7e0}
+.sidebtns .btn[aria-pressed=true]{background:#ffe07a;color:#2a1228}
+.side .kc{margin:0 auto}
+.sumup{background:#eef8ef;border:2px solid var(--green);border-radius:8px;padding:6px 12px;margin:6px 0;font-size:16px}
+.sumup p{margin:2px 0}
+@media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod{grid-column:1/-1;min-height:90px}.brow{grid-template-columns:100px minmax(0,1fr)}}
+/*CALC-CSS*/
+
+.kc{background:#2f3b45;border-radius:14px;padding:10px 12px 12px;box-shadow:0 6px 14px #00000055;color:#fff;max-width:330px;width:100%}
+/* the screen never changes its height (a long line drops off at the top), so the keys never move while a student types */
+.kc h3{margin:0 0 6px;font:700 14px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#fff}
+.kc .scr{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#dcebd0;color:#10200f;border-radius:7px;padding:5px 10px;height:calc(var(--lines,3)*23px + 10px);font:600 17px/23px Consolas,"Courier New",monospace;text-align:right;overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0000004d}
+.kc .scr sup{font-size:.72em;line-height:0}
+.kc .scr .res{display:block;font-weight:800;min-height:23px}
+.kc .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.kc .keys button{font:700 17px/1 "Segoe UI",Arial,sans-serif;min-height:36px;padding:4px 2px;border:1px solid #10171d;border-radius:7px;background:#fff;color:#1d1a16;cursor:pointer}
+.kc .keys button:hover{background:#e9eef2}
+.kc .keys .op{background:#cfdbe6}
+.kc .keys .op:hover{background:#bccddc}
+.kc .keys .eq{background:#a8261c;color:#fff;grid-column:span 3}
+.kc .keys .eq:hover{background:#8c1d15}
+.kc .keys .use{grid-column:1/-1;font-size:15px;background:#ffe07a}
+.kc .keys .use:hover{background:#f7d255}
+.kc .keys sup{font-size:.72em;line-height:0}
+.kc .kchelp{margin:8px 0 0;font-size:14px;line-height:1.35;color:#fff}
+.kc .keys button:focus-visible{outline:4px solid #ffd54a;outline-offset:1px;box-shadow:inset 0 0 0 2px #10171d}
+.kc button:disabled{opacity:.55;cursor:not-allowed}
+/*END-CALC-CSS*/
+/*FIT-CSS*/
+
+body.fit .wrap{max-width:none;padding:6px 12px 4px}
+.fitbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 auto 6px;max-width:1500px}
+.fitbar h1{font-size:20px!important;margin:0 auto 0 0!important;line-height:1.2!important;letter-spacing:0!important;gap:8px!important}
+.fitbar h1 small{display:none!important}
+.fitbar h1 svg{width:26px;height:26px}
+.fitbtn{font:600 14px/1.2 "Segoe UI",Calibri,Arial,sans-serif;min-height:34px;padding:5px 12px;border-radius:8px;border:2px solid #0c6469;background:#fff;color:#0c6469;cursor:pointer}
+.fitbtn:hover{background:#e1f0f0}
+.fitbtn.lv{background:#0c6469;color:#fff}
+.fitbtn.lv:hover{background:#094c50}
+.fitdlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0 18px 14px;border:2px solid #0c6469;border-radius:14px;background:#fffdf8;color:#1b1b1b;font-size:16px}
+.fitdlg::backdrop{background:#000000a6}
+.fitdlg .fithead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;padding:10px 0 8px;margin-bottom:4px;border-bottom:1px solid #c9c4ba}
+.fitdlg .fithead h2{margin:0;font-size:20px;color:#1b1b1b}
+.fitdlg .card,.fitdlg .ecbox{margin:0;border:0;padding:0;box-shadow:none;background:none;transform:none}
+.fitdlg .bar{flex-direction:column;align-items:flex-start;border:0;padding:0;margin:0;box-shadow:none;background:none;color:#1b1b1b;font-size:16px}
+.fitdlg .linkbtn{color:#7a1a14}
+.fitdlg .dlgtext{color:#1b1b1b;font-size:15px}
+.fitnote{font-size:14px;color:#454545;margin:0 0 4px 30px;max-width:60ch}
+.fitstage{margin:0 auto;display:flow-root}
+body.fitted .fitstage>:last-child{margin-bottom:0}
+@media (max-width:699px){.fitbar h1{flex:1 1 100%}.fitbtn{min-height:40px}}
+
+body.fit .fitbar h1{color:#fff7e0}
+body.fit .fitbtn{border-color:#fff7e0}
+body.fit .fitdlg .fitbtn{border-color:#0c6469}
+
+body.fit .rank{font-size:14px;padding:2px 12px}
+body.fitted .boardmsg{margin:8px 0 0;min-height:0}
+body.fitted .map{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:14px 6px 0}
+@media (orientation:portrait){body.fitted .map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.fitted .top{margin-bottom:6px}
+body.fitted .back{min-height:34px;padding:3px 12px}
+body.fitted .lay{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+body.fitted #stage{padding:8px 16px}
+body.fitted .story{gap:12px;align-items:center;margin-bottom:8px}
+body.fitted .prof{flex:0 0 76px;width:76px;height:95px}
+body.fitted .bubble{font-size:14.5px;line-height:1.35;padding:6px 12px;min-height:72px}
+body.fitted .note{padding:6px 12px}
+body.fitted .note p,body.fitted .note li{font-size:14.5px;line-height:1.4;margin:3px 0}
+body.fitted .trip{margin:0 0 2px;font-size:17px;line-height:1.35}
+body.fitted .eqn{margin:4px 0;padding:3px 12px}
+body.fitted .need{margin:0 0 4px}
+body.fitted .tray{min-height:142px}
+body.fitted .jar{width:80px;height:90px}
+body.fitted .bars{margin:5px 0 2px}
+body.fitted .ask{margin:5px 0 2px;font-size:17px}
+body.fitted .opts{margin:4px 0}
+body.fitted .btn{min-height:40px;padding:5px 14px}
+body.fitted .row{margin-top:4px}
+body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
+/*END-FIT-CSS*/
+/* ===== KITCHEN DESIGN 2 (12/19/2026): order rail, drawn food, real kitchen scene. Kept after the FIT block on purpose, so it wins. ===== */
+body{background:linear-gradient(#ffffff14,transparent 45%),
+ repeating-linear-gradient(#0000 0 34px,#3a1f37 34px 36px),repeating-linear-gradient(90deg,#0000 0 78px,#3a1f3788 78px 80px),#43243f}
+/* menu: order tickets on a steel rail */
+.map,body.fitted .map{padding:20px 12px 0;gap:34px 22px}
+.lv{grid-template-columns:118px 1fr;border-radius:3px 3px 10px 10px;background:#fffaf0;min-height:138px;box-shadow:0 10px 18px #0000006b}
+.lv:hover,.lv:focus-visible{transform:translateY(3px)}
+.lv::before{display:block;top:-13px;left:-12px;right:-12px;width:auto;height:15px;margin:0;border-radius:0;background:linear-gradient(#f4f6f7,#aab2b8 45%,#7d868d);box-shadow:0 3px 5px #00000059;z-index:1}
+.lv .stub{position:relative;border:0;border-radius:3px 0 0 10px;padding:16px 4px 8px;justify-content:space-between;color:#2a1228;background:var(--h,#ffd9a0)}
+.lv .stub svg{width:84px;height:76px}
+.lv .stub b{display:inline;font-size:17px;letter-spacing:0;margin-left:4px}
+.lv .stub .ln{font:800 11.5px/1.3 "Segoe UI",Arial,sans-serif;background:#fffaf0;border-radius:99px;padding:3px 7px;white-space:nowrap}
+.lv .body{background:none;padding:18px 14px 12px 16px;border-left:2px dashed #cdb98c}
+.lv .tt{font-size:20px}
+.lv.locked,.lv.locked .stub{background:#e3ddd0}
+.lv.locked .stub svg{filter:grayscale(1);opacity:.6}
+.lv .punch{top:14px}
+.lv .bb{margin-top:5px}
+.boardmsg{text-align:center}
+/* menu: the chef behind the counter */
+.hero{display:flex;align-items:flex-end;gap:18px;margin:14px 0 0;padding:0 26px 22px;position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;border-radius:4px;background:linear-gradient(#d9a565,#b97f43 35%,#8a5a2b);box-shadow:0 8px 14px #00000066}
+.hero .prof{flex:0 0 112px!important;width:112px!important;height:140px!important;margin-bottom:-1px}
+.hero .bubble{flex:1 1 300px;max-width:520px;margin-bottom:22px;min-height:0!important;font-size:17px!important;padding:12px 18px!important;border:0}
+.hero .bubble{display:flex;align-items:center;gap:14px}
+.hero .bubble #heroT{flex:1}
+.hero .bubble .btn{min-height:40px;padding:4px 14px;white-space:nowrap}
+.hero .bubble b{font-size:19px}
+.bubble{border:0}
+.bubble::before{border-right-color:#fff;left:-10px}
+.hero .bubble::before{top:auto;bottom:22px}
+.shelf{margin-left:auto;display:flex;gap:10px;align-items:flex-end}
+.shelf svg{width:74px;height:74px;display:block}
+@media (max-width:699px){.hero{padding:0 8px 22px;gap:12px}.hero .bubble{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;gap:8px}.shelf{display:none}.lv{grid-template-columns:104px 1fr}}
+/* the order ticket */
+.ticket{background:#fffdf6;border:1px solid #d8c597;border-left:8px solid var(--red);border-radius:6px;padding:7px 14px 8px;margin:0 0 8px;box-shadow:0 2px 4px #0000001f}
+.ticket .trip{margin:0 0 4px!important}
+.ticket .eqn{background:none;border:0;padding:0!important;margin:0!important;font-size:20px}
+.ticket .eqn .fd{width:30px;height:30px;vertical-align:-8px}
+.ticket .need{margin:3px 0 0!important}
+.ticket .trip .no{display:inline-block;background:var(--red);color:#fff;border-radius:5px;padding:0 9px;margin-right:6px}
+.ticket .eqn{display:inline-flex}
+.ticket .need{display:inline-block;margin:0 0 0 22px!important}
+.ticket .eqn .k,.ticket .need{font-size:16px}
+.tray .flag{font-size:14px}
+/* the kitchen scene */
+.scene{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 96px minmax(0,1fr);gap:10px;padding:9px 10px 12px;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #8a6238;
+ background:linear-gradient(#0000 0 66%,#e2b077 66%,#c48b4f 72%,#a87039),repeating-linear-gradient(#0000 0 22px,#e4cfa8 22px 24px),repeating-linear-gradient(90deg,#fdf1d8 0 50px,#e4cfa8 50px 52px)}
+.tray,.tray.prod,.tray.out{border:0;padding:0;background:none;align-items:center}
+.tray .cap{align-self:stretch;min-height:0;background:#2f3a36;color:#fff;border-radius:7px;padding:3px 10px;font-size:15px;text-align:center}
+.tray.prod .cap{background:#1d5a30}
+.tray .cap .st{font-weight:600;font-size:15px;color:#dfe8e2}
+.tray .flag{background:#fff;color:var(--wrong);border-radius:99px;padding:0 9px;margin-left:4px;white-space:nowrap}
+.tray .items{align-self:stretch;flex:1;margin-top:7px;padding:8px 10px;gap:3px 3px;border-radius:12px;background:linear-gradient(#f7f9fa,#e4e9ec);border:4px solid #a9b3ba;box-shadow:inset 0 2px 5px #00000038,0 5px 7px #0000004d}
+.tray.prod .items{background:linear-gradient(#fffaf0,#f7e6c6);border-color:#8f5d2c}
+.tray.out .items{border:4px dashed var(--wrong);background:#fdf0f1}
+.items svg{width:37px;height:31px}
+.items .fd{width:35px;height:35px}
+.pot{align-self:end;margin-bottom:2px}
+.pot svg{width:96px;height:122px}
+.pot .steam{opacity:0}
+.cooking .pot .steam{opacity:1;animation:steam 1s infinite ease-out}
+@keyframes steam{from{transform:translateY(5px);opacity:0}40%{opacity:1}to{transform:translateY(-5px);opacity:0}}
+.cooking .pot svg{animation:none}
+.cooking .pot .lid2{animation:wob .25s infinite alternate;transform-box:fill-box;transform-origin:center}
+.reduce .cooking .pot .steam,.reduce .cooking .pot .lid2{animation:none}
+.jar,body.fitted .jar{width:102px;height:116px;margin:auto auto 0;filter:drop-shadow(0 4px 3px #00000040)}
+.jar .u{transition:opacity .35s ease-out}
+.reduce .jar .u{transition:none}
+/* how much each one could make: the empty track shows where the bar will go */
+.bars{background:#fff9;border-radius:8px;padding:5px 12px 6px}
+.brow{min-height:24px}
+/* fixed columns: both bars must have the same scale, with or without the label */
+.bline{display:grid;grid-template-columns:minmax(30px,1fr) 74px 112px}
+.btrack{height:18px;border-radius:5px;background:#e9dfc8;box-shadow:inset 0 0 0 1px #b9a67a}
+.btrack .bar1{display:block;height:18px;border-radius:5px;animation:growb .6s ease-out;transform-origin:left}
+@keyframes growb{from{transform:scaleX(0)}}
+.reduce .btrack .bar1{animation:none}
+.brow .lt{justify-self:start;background:var(--red);color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:0 7px;white-space:nowrap}
+@media (min-width:1250px){.bars{display:grid;grid-template-columns:230px minmax(0,1fr);column-gap:16px}.bars .bh{grid-row:1/3;align-self:center;line-height:1.35}.bars .brow{grid-column:2}}
+/* question and answers */
+.ask .k{display:inline-block;background:var(--navy);color:#fff;font-size:15px;font-weight:700;border-radius:99px;padding:2px 12px;margin-right:6px;vertical-align:1px}
+.opts,body.fitted .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:6px 0}
+.opts .btn{min-height:46px!important;font-size:17px;background:#fff;box-shadow:0 3px 0 var(--navy)}
+.opts .btn:hover:not(:disabled){background:#ffe9b0}
+.opts .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+.opts .btn:disabled{opacity:1;background:#ece5d6;border:2px dashed #8d8271;color:#655c4e;box-shadow:none}
+.opts .btn:disabled::before{content:"\2717";margin-right:8px;color:var(--wrong)}
+.btn.solid:hover{background:#5f3159}
+.fb:empty{background:none;border-color:transparent}
+.endrow{display:flex;gap:12px;align-items:stretch;margin-top:6px}
+.endrow .fb,body.fitted .endrow .fb{flex:1;margin:0;display:block}
+.endrow .btn{min-width:170px;font-size:18px}
+@media (max-width:600px){.endrow{flex-direction:column}.endrow .btn{order:2}}
+/* chef's notebook: a page with punched holes */
+.note{position:relative;border:0;border-radius:6px 10px 10px 6px;padding-left:34px!important;background:radial-gradient(circle at 15px 50%,#43243f 0 5px,#0000 5.5px) 0 4px/30px 42px repeat-y,linear-gradient(90deg,#0000 27px,#e39a8f 27px 28px,#0000 28px),#fffdf0;box-shadow:0 8px 16px #00000059}
+/* a tablet held upright: the chef on top, the order in the full width, the notebook below */
+@media (orientation:portrait) and (max-width:940px){body.fitted .lay{grid-template-columns:minmax(0,1fr)}body.fitted .sidecol{display:contents}body.fitted .sidecol .story{order:-1;margin:0}}
+/* level finished */
+.done{min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.done p{margin:2px 0}
+.done h2{font-size:30px}
+.done .bigstars{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
+.done .bigstars svg{width:50px;height:50px}
+.done .served{width:120px;height:104px}
+.done .row{justify-content:center;margin-top:14px!important}
+.done .passmark,.done .nyetmark{font-size:19px}
+@media (max-width:600px){.scene{grid-template-columns:1fr 1fr}.pot{display:none}.tray.prod .items{min-height:64px}.brow{grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}.bline{grid-template-columns:minmax(30px,1fr) 60px 94px;gap:5px}.brow .lt{font-size:13px;padding:0 5px}.ticket .eqn{font-size:18px}}
+/* ONE LINE 12/21/2026 (same as Partner Swap): the recipe equation stays on one line, so students can compare the left and right sides.
+   fitLines() makes the text smaller when it is too wide (never below 12 px); the line scrolls inside its own box if it still cannot fit.
+   On very narrow screens (360 px or less, the WCAG reflow width) it may wrap, so the page never scrolls sideways. */
+.eqn{flex-wrap:nowrap;white-space:nowrap;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.ticket .eqn .fd{width:1.5em;height:1.5em;vertical-align:-.4em}.ticket .eqn .k{font-size:.8em}
+@media (max-width:360px){.eqn{flex-wrap:wrap;white-space:normal;overflow-x:visible}}
+#stage .done .medal{justify-content:center;margin:8px auto}</style>
+</head>
+<body>
+<main class="wrap" id="app">
+<header>
+ <h1>Что закончится первым?<small>Узнайте, что закончится первым и сколько получится.</small></h1>
+ <div class="rank" id="rankText" aria-live="polite"></div>
+</header>
+<div class="bar" role="region" aria-label="Настройки игры">
+ <label><input type="checkbox" id="snd" checked> Звук</label>
+ <label><input type="checkbox" id="rm"> Меньше движения</label>
+</div>
+
+<section id="mapView" aria-labelledby="mapH">
+ <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
+ <details class="how panel">
+  <summary>Как играть</summary>
+  <p>В каждом заказе есть рецепт и два количества. Что-то одно закончится первым. От него и зависит, сколько получится.</p>
+  <ul>
+   <li><b>Отвечайте на вопросы</b> к каждому заказу: что закончится первым? сколько получится? что останется?</li>
+   <li>В химии рецепт — это <b>уравнение реакции</b> с коэффициентами. Реагент, который закончится первым, — это <b>реагент в недостатке</b>.</li>
+   <li>На <b>уровнях 1 и 2</b> после ошибки открывается <b>пробная кухня</b>. Нажимайте <b>«Приготовить порцию»</b> и смотрите, что закончится.</li>
+   <li>С <b>уровня 3</b> рядом с заказом можно открыть <b>калькулятор</b> или <b>тетрадь</b>.</li>
+   <li>За заказ без ошибок вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8 (на уровне 4 — 4 звезды из 5).</li>
+   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
+   <li><b>Банки</b> (уровни 3–6) показывают моли: чем полнее банка, тем больше молей. Твёрдое вещество лежит на дне. Газ занимает всю банку.</li>
+  </ul>
+  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку. Дробные числа можно вводить с запятой или с точкой.</p>
+ </details>
+ <div class="map" id="map"></div>
+ <p class="boardmsg" id="boardMsg" role="status"></p>
+ <div class="hero"><svg class="prof" id="heroP" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble"><div id="heroT"></div><button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><div class="shelf" id="heroS" aria-hidden="true"></div></div>
+ <div id="mapEc"></div>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+</section>
+
+<section id="lvView" hidden aria-labelledby="lvH">
+ <div class="sr" role="status" id="live"></div>
+ <div class="top">
+  <button type="button" class="back" id="backBtn">← Меню</button>
+  <h2 id="lvH" tabindex="-1"></h2>
+  <div class="tix" id="tix"></div>
+  <span class="timer" id="timer" hidden></span>
+ </div>
+ <div class="lay">
+  <div class="panel" id="stage"></div>
+  <div class="sidecol">
+   <div class="story">
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="Профессор в костюме повара улыбается"></svg>
+    <div class="bubble" id="bubble"><span class="sr">Шеф-повар говорит: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
+   </div>
+   <div class="side">
+    <div class="sidebtns" id="sideBtns" role="group" aria-label="Показать рядом с заказом"><button type="button" class="btn" id="sbN">Тетрадь</button><button type="button" class="btn" id="sbC">Калькулятор</button></div>
+    <aside class="note" id="notebook" aria-labelledby="nbH"></aside>
+    <div id="calcHost"></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<script id="fitScript">/*FIT-JS*/
+
+var FIT = (function () {
+  var cfg, stage, bar, z = 1, on = true, dl = {}, MINZ = 0.6;
+  function q(s) { return document.querySelector(s); }
+  function small() { return window.innerWidth < 700 || window.innerHeight < 430; }
+  function active() { return on && !small(); }
+  function set(v) {
+    z = v; var W = stage.parentNode.clientWidth - 24;
+    stage.style.zoom = v; stage.style.width = Math.floor(Math.min(W / v, cfg.maxW || 1300)) + 'px';
+  }
+  function room() { return window.innerHeight - stage.parentNode.getBoundingClientRect().top - bar.offsetHeight - 20; }
+  function tall() { return stage.getBoundingClientRect().height; }
+  function fits(H) { return tall() <= H && document.documentElement.scrollWidth <= window.innerWidth; }   // no scrolling down and none sideways
+  function search(hi) {   // the biggest size that fits
+    var H = room(), lo = MINZ, i, m;
+    set(hi); if (fits(H)) return;
+    for (i = 0; i < 8; i++) { m = (lo + hi) / 2; set(m); if (fits(H)) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fresh() {
+    document.body.classList.toggle('fitted', active());
+    if (!active()) { stage.style.zoom = ''; stage.style.width = ''; z = 1; document.documentElement.style.overflowY = ''; return; }
+
+    var W = stage.parentNode.clientWidth - 24, hi = cfg.maxZ || 1.5;
+    if (cfg.minW && window.innerWidth > window.innerHeight) hi = Math.max(MINZ, Math.min(hi, W / cfg.minW));
+    search(hi); told();
+  }
+  function told() {   // no scroll bar may flash while a message grows; if the game cannot get small enough, the page scrolls
+    document.documentElement.style.overflowY = tall() <= room() + 1 ? 'hidden' : ''; if (window.onFit) window.onFit();
+  }   // a game may redraw a picture for its new shape
+  function grew() { if (active() && !fits(room() + 1)) { search(z); told(); } }
+  /* screen pixels -> the game's own pixels (for pictures placed by the script) */
+  function px(el) { var w = el.offsetWidth; return w ? el.getBoundingClientRect().width / w : 1; }
+  function open(id) { var d = dl[id]; if (d && !d.open) { d.showModal(); d.scrollTop = 0; } }
+  function close(id) { var d = dl[id]; if (d && d.open) d.close(); }
+  function panel(p) {
+    var d = document.createElement('dialog'), h = document.createElement('div'), t = document.createElement('h2'), x = document.createElement('button');
+    d.className = 'fitdlg'; d.id = 'fit_' + p.id; h.className = 'fithead'; t.id = 'fith_' + p.id; t.textContent = p.title || p.label; t.tabIndex = -1; t.autofocus = true;
+    x.type = 'button'; x.className = 'fitbtn'; x.textContent = 'Закрыть'; x.onclick = function () { d.close(); };
+    d.setAttribute('aria-labelledby', t.id); h.append(t, x); d.append(h);
+    p.nodes.forEach(function (s) {
+      var n = typeof s === 'string' ? q(s) : s; if (!n) return;
+      if (n.tagName === 'DETAILS') { var b = document.createElement('div'); b.id = n.id; [].slice.call(n.childNodes).forEach(function (c) { if (c.tagName !== 'SUMMARY') b.append(c); }); n.remove(); n = b; }
+      d.append(n);
+    });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    document.body.append(d); dl[p.id] = d;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fitbtn' + (p.cls ? ' ' + p.cls : ''); b.textContent = p.label; b.id = 'fitb_' + p.id;
+    b.setAttribute('aria-haspopup', 'dialog'); b.onclick = function () { open(p.id); }; b.hidden = !!p.hidden;
+    bar.append(b); return b;
+  }
+  function init(c) {
+    cfg = c; var wrap = q(c.wrap || '.wrap');
+    try { on = localStorage.getItem(c.store + 'fit') !== '0'; } catch (e) {}
+    document.body.classList.add('fit');
+    bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
+    c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
+    var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
+    q('.bar').append(lab, nt);
+    c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
+    stage = document.createElement('div'); stage.className = 'fitstage';
+    (c.drop || []).forEach(function (s) { var n = q(s); if (n) n.remove(); });
+    [].slice.call(wrap.childNodes).forEach(function (n) { stage.append(n); });
+    wrap.append(bar, stage);
+    if (dl.levels) {   // the level button shows the current level; choosing an open level closes the panel
+      var lb = q('#fitb_levels'), lv = q('#lvl'), sync = function () { lb.textContent = (lv.textContent || 'Уровни') + ' \u25BE'; lb.setAttribute('aria-label', (lv.textContent || 'Уровни') + '. Выберите уровень'); };
+      new MutationObserver(sync).observe(lv, { childList: true, characterData: true, subtree: true }); sync();
+      dl.levels.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lvbtn'); if (b && b.getAttribute('aria-disabled') !== 'true') dl.levels.close(); }, true);
+    }
+    var rv = q('#review');
+    if (rv && dl.review) { var rb = q('#fitb_review'), rs = function () { rb.hidden = rv.hidden; }; new MutationObserver(rs).observe(rv, { attributes: true, attributeFilter: ['hidden'] }); rs(); }
+    window.addEventListener('resize', fresh);
+    if (window.ResizeObserver) new ResizeObserver(grew).observe(stage);
+    new MutationObserver(grew).observe(stage, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });   // resize before the new text is painted
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(grew);
+    fresh();
+  }
+  return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
+})();
+
+FIT.init({store:'lrk_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'how',label:'Как играть',nodes:['details.how']},{id:'ec',label:'Начать заново',title:'Начать заново',nodes:['#mapEc','#resetP']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
+
+window.MEDAL=(function(){
+ var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
+ var st=document.createElement('style');st.textContent='.medal{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:8px auto;max-width:420px}.medal svg{width:58px;height:70px;flex:none}.medal p{margin:0!important}.medal .mn{font-size:1.25em;font-weight:700}.done .medal{justify-content:flex-start;margin-left:0}#cover .medal{gap:8px;margin:4px auto}#cover .medal svg{width:33px;height:40px}#cover .medal p{line-height:1.25}#cover .medal .mn{font-size:1.1em}.mchip{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;font-weight:700;white-space:nowrap;margin-left:6px}.mchip svg{width:17px;height:21px}';document.head.append(st);
+ function svg(k){var c=C[k],a='',i,q;for(i=0;i<10;i++){q=i%2?4.6:10.5;a+=(24+q*Math.sin(Math.PI*i/5)).toFixed(1)+','+(39-q*Math.cos(Math.PI*i/5)).toFixed(1)+' '}
+  return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
+ var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
+  chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+})();
+
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
+/*END-FIT-JS*/</script>
+<script>
+
+(function () {
+  var f = HTMLElement.prototype.focus, s = Element.prototype.scrollIntoView, framed = true;
+  try { framed = window.self !== window.top; } catch (e) { }
+  function fits() { return window.FIT && FIT.active() && document.documentElement.scrollHeight <= window.innerHeight + 2; }
+  function own(e) { return !e.closest('dialog'); }
+  function near(e, top) {   /* scroll this page only, just enough to show e */
+    var r = e.getBoundingClientRect(), h = window.innerHeight;
+    if (top || r.top < 0 || r.height > h) window.scrollBy(0, r.top - 8); else if (r.bottom > h) window.scrollBy(0, r.bottom - h + 8);
+  }
+  HTMLElement.prototype.focus = function (o) {
+    if (!own(this) || (!framed && !fits())) return f.call(this, o);
+    var r = f.call(this, Object.assign({}, o, { preventScroll: true }));
+    if (!fits() && !(o && o.preventScroll)) near(this);
+    return r;
+  };
+  Element.prototype.scrollIntoView = function (o) {
+    if (!own(this) || (!framed && !fits())) return s.call(this, o);
+    if (!fits()) near(this, o === true || (o && o.block === 'start'));
+  };
+})();
+</script>
+<script id="calcScript">/*CALC-JS*/
+
+var CALC = (function () {
+  function value(x) {
+    var i = 0;
+    function num() { var m = /^(\d+\.?\d*|\.\d+)(E-?\d+)?/.exec(x.slice(i)); if (!m) throw 0; i += m[0].length; return parseFloat(m[0].replace('E', 'e')); }
+    function atom() { if (x[i] === '(') { i++; var v = sum(); if (x[i] !== ')') throw 0; i++; return v; } return num(); }
+    function pow() { var v = atom(); if (x[i] === '^') { i++; return Math.pow(v, un()); } return v; }
+    function un() { if (x[i] === '-') { i++; return -un(); } return pow(); }
+    function prod() { var v = un(), o; while (x[i] === '*' || x[i] === '/' || x[i] === '(') { if (x[i] === '(') { v *= pow(); continue; } o = x[i++]; v = o === '*' ? v * un() : v / un(); } return v; }
+    function sum() { var v = prod(), o; while (x[i] === '+' || x[i] === '-') { o = x[i++]; v = o === '+' ? v + prod() : v - prod(); } return v; }
+    try { var r = sum(); return i === x.length ? r : null; } catch (e) { return null; }
+  }
+  function sci(v, sf) { var p = v.toExponential(sf - 1).split('e'); return [String(+p[0]), +p[1]]; }
+  /* what the screen shows: up to 10 digits, like a pocket calculator; very big or small numbers as a × 10^b */
+  function parts(v) { var a = Math.abs(v); return v !== 0 && (a >= 1e10 || a < 1e-4) ? sci(v, 10) : [String(+v.toPrecision(10)), null]; }
+  function minus(s) { return String(s).replace('-', '\u2212').replace('.', ','); }
+  function resHTML(v) { var p = parts(v); return minus(p[0]) + (p[1] == null ? '' : ' × 10<sup>' + minus(p[1]) + '</sup>'); }
+  function resSay(v) { var p = parts(v); return p[0].replace('-', 'минус ').replace('.', ',') + (p[1] == null ? '' : ' умножить на 10 в степени ' + String(p[1]).replace('-', 'минус ')); }
+  function round3(v) { var a = Math.abs(v), s; if (v !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('+', ''); s = v.toPrecision(3); return s.indexOf('e') < 0 ? s : String(+s); }
+  var SGN = { '*': ' × ', '/': ' ÷ ', '+': ' + ', '-': ' \u2212 ' }, SAY = { '*': ' умножить на ', '/': ' разделить на ', '+': ' плюс ', '-': ' минус ' };
+  function show(x, say) {   // the entry as it is shown (or read aloud); □ = a power is still missing
+    return x.replace(/E(-?\d*)|\^(-?[\d.]*)|[*\/+\-]/g, function (m, e, p, at) {
+      if (SGN[m]) { var neg = m === '-' && (at === 0 || /[*\/+\-(]/.test(x[at - 1])); return say ? SAY[m] : neg ? '\u2212' : SGN[m]; }
+      var k = e != null ? e : p, open = !k && at + m.length === x.length;
+      if (say) return (e != null ? ' умножить на 10 в степени ' : ' в степени ') + k.replace('-', 'минус ');
+      return (e != null ? ' × 10' : '') + (k || open ? '<sup>' + (open ? '□' : minus(k)) + '</sup>' : '^');
+    });
+  }
+  var KEYS = [['C', 'C', 'op', 'Очистить'], ['\u232B', 'B', 'op', 'Удалить последний знак'], ['(', '(', 'op', 'открыть скобку'], [')', ')', 'op', 'закрыть скобку'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/', 'op', 'разделить на'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*', 'op', 'умножить на'],
+    ['1', '1'], ['2', '2'], ['3', '3'], ['\u2212', '-', 'op', 'минус'], ['0', '0'], [',', '.', '', 'запятая'], ['x<sup>y</sup>', '^', 'op', 'xy: возвести x в степень y'], ['+', '+', 'op', 'плюс'],
+    ['EE', 'E', 'op', 'умножить на 10 в степени'], ['=', '=', 'eq', 'равно']];
+  function make(o) {
+    o = o || {}; var x = '', done = null, box = document.createElement('div');
+    box.className = 'kc'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Калькулятор');
+    box.innerHTML = '<h3>Калькулятор</h3><div class="scr"><span aria-hidden="true"><span class="ex"></span><span class="res"></span></span><span class="sr" role="status"></span></div><div class="keys">' +
+      KEYS.map(function (k) { return '<button type="button" data-k="' + k[1] + '"' + (k[2] ? ' class="' + k[2] + '"' : '') + (k[3] ? ' aria-label="' + (/^[(),.C=+]$/.test(k[1]) || k[1] === 'E' ? k[0] + ' ' : '') + k[3] + '"' : '') + '>' + k[0] + '</button>'; }).join('') +
+      (o.use ? '<button type="button" data-k="U" class="use">Перенести результат в ответ</button>' : '') + '</div>' + (o.help ? '<p class="kchelp">' + o.help + '</p>' : '');
+    var ex = box.querySelector('.ex'), res = box.querySelector('.res'), say = box.querySelector('[role=status]');
+    function draw(msg) {
+      ex.innerHTML = x ? show(x).replace(/\./g, ',') : '0'; res.innerHTML = msg || (done == null ? '' : '= ' + resHTML(done));
+      say.textContent = msg || (done == null ? (x ? show(x, true).replace(/\./g, ',') : 'пусто') : 'равно ' + resSay(done));
+    }
+    function equals() {
+      var v = x ? value(x) : null;
+      if (v == null) { draw('Запись не закончена'); return null; }
+      if (!isFinite(v) || isNaN(v)) { draw(/\//.test(x) && !isFinite(v) ? 'На ноль делить нельзя' : 'Нет ответа'); return null; }
+      done = v; draw(); return v;
+    }
+    function press(k) {
+      if (k === '=') { equals(); return; }
+      if (k === 'U') { var v = done == null ? equals() : done; if (v != null) o.use(String(round3(v)).replace('.', ',')); return; }
+      if (done != null) {   // after "=": a number starts a new entry; + − × ÷ and power go on with the result
+        if (/[\d.(]/.test(k)) x = ''; else if (/[*\/+\-^]/.test(k)) { x = String(+done.toPrecision(12)).replace('e+', 'E').replace('e', 'E'); if (k === '^' && /[E\-]/.test(x)) x = '(' + x + ')'; }
+        done = null;
+      }
+      var last = x.slice(-1), cur = /[\d.]*(E-?\d*)?$/.exec(x)[0];   // cur = the number being typed
+      if (k === 'C') x = '';
+      else if (k === 'B') x = x.slice(0, -1);
+      else if (x.length >= 60) { draw('Строка заполнена'); return; }
+      else if (k === '.') { if (!/[.E]/.test(cur)) x += (cur || last === ')' ? '' : '0') + '.'; }
+      else if (k === 'E') { if (/\d/.test(cur) && !/E/.test(cur)) x += 'E'; }
+      else if (k === '-') { if (last === '-' || last === '+') x = x.slice(0, -1); x += '-'; }
+      else if (/[*\/+^]/.test(k)) { x = x.replace(/[*\/+\-^E]+$/, ''); if (x && last !== '(') x += k; }
+      else if (k === '(') x += (/[\d.]$/.test(x) ? '*' : '') + '(';
+      else if (/\d/.test(k) && last === ')') x += '*' + k;
+      else x += k;
+      draw();
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) press(b.dataset.k); });
+    box.addEventListener('keydown', function (e) {   // with the focus on the calculator, the keyboard works too (Enter presses the key that has the focus)
+      if (e.ctrlKey || e.altKey || e.metaKey) return; var k = { Backspace: 'B', Delete: 'C', x: '*', e: 'E', ',': '.' }[e.key]; if (k == null) k = e.key;
+      if (/^[\d.+\-*\/()^=BCE]$/.test(k)) { e.preventDefault(); press(k); }
+    });
+    draw(); return box;
+  }
+  return { make: make, value: value };
+})();
+/*END-CALC-JS*/</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* ---------- numbers ---------- */
+function fmt(x){
+ if(!isFinite(x))return '?';const a=Math.abs(x);
+ if(a!==0&&(a>=1e5||a<1e-3)){let e=Math.floor(Math.log10(a)),ms=(x/Math.pow(10,e)).toPrecision(3);
+  if(Math.abs(+ms)>=10){e++;ms=(x/Math.pow(10,e)).toPrecision(3);}return ms+' × 10<sup>'+e+'</sup>';}
+ const s=x.toPrecision(3);return s.includes('e')?String(Number(s)):s;
+}
+/* typed answers: 107, 1.07e2, 1.07 x 10^2, 1.07×10^-5, 1,070 */
+const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-'};
+function parseAns(s){
+ s=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>'^'+SUPD[c]).replace(/\^\^/g,'').replace(/\^(-?)\^/g,'^$1');
+ s=s.replace(/\s+/g,'').replace(/,/g,'.').replace(/−/g,'-').replace(/[еЕ](?=[-+]?\d+$)/,'e');
+ s=s.replace(/^(.*?)[×xXхХ*·]10\^?\(?(-?\d+)\)?$/,'$1e$2').replace(/^10\^\(?(-?\d+)\)?$/,'1e$1');
+ s=s.replace(/[A-Za-zА-Яа-яё\/µ°]+$/,'');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s))return NaN;return Number(s);
+}
+/* a whole number stays whole; others show up to 3 significant figures without extra zeros (used in Levels 1 and 2) */
+function plainN(x){return Math.abs(x-Math.round(x))<1e-9?String(Math.round(x)):String(+x.toPrecision(3));}
+
+/* ---------- chemicals ---------- */
+const AM={H:1.008,C:12.01,N:14.01,O:16.00,Na:22.99,Mg:24.31,Al:26.98,P:30.97,S:32.07,Cl:35.45,Fe:55.85};   /* PubChem, 2 decimals */
+const GEN={H2O:'воды',NH3:'аммиака',CO2:'углекислого газа',NO2:'оксида азота(IV)',HCl:'хлороводорода',SO3:'оксида серы(VI)',CH3OH:'метанола',NaCl:'хлорида натрия',MgO:'оксида магния',Al2O3:'оксида алюминия',AlCl3:'хлорида алюминия',Fe2O3:'оксида железа(III)',PCl3:'хлорида фосфора(III)',Fe:'железа'};const NAME={H2:'водород',O2:'кислород',H2O:'вода',N2:'азот',NH3:'аммиак',CH4:'метан',CO2:'углекислый газ',CO:'угарный газ',NO:'оксид азота(II)',
+ NO2:'оксид азота(IV)',Cl2:'хлор',HCl:'хлороводород',SO2:'оксид серы(IV)',SO3:'оксид серы(VI)',CH3OH:'метанол',Na:'натрий',NaCl:'хлорид натрия',
+ Mg:'магний',MgO:'оксид магния',Al:'алюминий',Al2O3:'оксид алюминия',AlCl3:'хлорид алюминия',Fe:'железо',Fe2O3:'оксид железа(III)',P4:'фосфор',PCl3:'хлорид фосфора(III)',C3H8:'пропан'};
+function atoms(f){const m={};f.replace(/([A-Z][a-z]?)(\d*)/g,(_,e,n)=>{m[e]=(m[e]||0)+(n?+n:1);});return m;}
+function MM(f){const a=atoms(f);return +Object.keys(a).reduce((s,e)=>s+AM[e]*a[e],0).toFixed(2);}
+function F(f){return f.replace(/(\d+)/g,'<sub>$1</sub>');}
+/* [reactant 1, reactant 2], [coefficients], product, its coefficient, other product (coefficient+formula), one sentence */
+const RX=[
+ [['H2','O2'],[2,1],'H2O',2,'','Так водород сгорает в ракетных двигателях.'],
+ [['N2','H2'],[1,3],'NH3',2,'','Из аммиака делают в основном удобрения.'],
+ [['CH4','O2'],[1,2],'CO2',1,'2H2O','Метан горит в газовой плите.'],
+ [['CO','O2'],[2,1],'CO2',2,'','Так катализатор в автомобиле очищает выхлопные газы.'],
+ [['NO','O2'],[2,1],'NO2',2,'','Оксид азота(IV) — бурый газ, он бывает в смоге.'],
+ [['H2','Cl2'],[1,1],'HCl',2,'','Хлороводород растворяют в воде и получают соляную кислоту.'],
+ [['SO2','O2'],[2,1],'SO3',2,'','Это одна из стадий получения серной кислоты.'],
+ [['CO','H2'],[1,2],'CH3OH',1,'','Из метанола получают другие вещества и топливо.'],
+ [['Na','Cl2'],[2,1],'NaCl',2,'','Хлорид натрия — это поваренная соль.'],
+ [['Mg','O2'],[2,1],'MgO',2,'','Магний горит ярким белым пламенем.'],
+ [['Al','O2'],[4,3],'Al2O3',2,'','Тонкий слой оксида алюминия защищает металл.'],
+ [['Al','Cl2'],[2,3],'AlCl3',2,'','Хлорид алюминия ускоряет некоторые другие реакции.'],
+ [['Fe','O2'],[4,3],'Fe2O3',2,'','Ржавчина — это в основном оксид железа(III) и немного воды.'],
+ [['P4','Cl2'],[1,6],'PCl3',4,'','Из хлорида фосфора(III) получают другие вещества.'],
+ [['C3H8','O2'],[1,5],'CO2',3,'4H2O','Пропан горит в газовом гриле.'],
+ [['Fe2O3','CO'],[1,3],'Fe',2,'3CO2','Так на заводах получают железо из руды.']
+];
+const RXM=RX.slice(0,8);                       /* Level 2: every substance is a molecule with a drawing in MOLE */
+/* ---------- kitchen recipes: two ingredients [one, many, picture, needed] and the dish [one, many, picture] ---------- */
+const FOOD=[
+ [['ломтик хлеба|ломтика хлеба|ломтиков хлеба|ломтики хлеба','','bread',2],['ломтик сыра|ломтика сыра|ломтиков сыра|ломтики сыра','','cheese',1],['бутерброд|бутерброда|бутербродов|бутерброды','','sandwich']],
+ [['яйцо|яйца|яиц|яйца','','egg',2],['ломтик бекона|ломтика бекона|ломтиков бекона|ломтики бекона','','bacon',3],['завтрак|завтрака|завтраков|завтраки','','breakfast']],
+ [['банан|банана|бананов|бананы','','banana',1],['ягода клубники|ягоды клубники|ягод клубники|ягоды клубники','','strawberry',4],['коктейль|коктейля|коктейлей|коктейли','','smoothie']],
+ [['печенье|печенья|печений|печенья','','cookie',2],['шарик мороженого|шарика мороженого|шариков мороженого|шарики мороженого','','scoop',1],['десерт|десерта|десертов|десерты','','icesand']],
+ [['помидор|помидора|помидоров|помидоры','','tomato',3],['огурец|огурца|огурцов|огурцы','','cucumber',1],['салат|салата|салатов|салаты','','salad']],
+ [['лимон|лимона|лимонов|лимоны','','lemon',2],['яйцо|яйца|яиц|яйца','','egg',3],['торт|торта|тортов|торты','','cake']],
+ [['блин|блина|блинов|блины','','pancake',3],['ягода клубники|ягоды клубники|ягод клубники|ягоды клубники','','strawberry',2],['тарелка блинов|тарелки блинов|тарелок блинов|тарелки блинов','','pancakes']],
+ [['морковка|морковки|морковок|морковки','','carrot',3],['картофелина|картофелины|картофелин|картофелины','','potato',2],['тарелка супа|тарелки супа|тарелок супа|тарелки супа','','soup']],
+ [['яблоко|яблока|яблок|яблоки','','apple',4],['лимон|лимона|лимонов|лимоны','','lemon',1],['пирог|пирога|пирогов|пироги','','pie']],
+ [['лепёшка тако|лепёшки тако|лепёшек тако|лепёшки тако','','taco',3],['плод авокадо|плода авокадо|плодов авокадо|плоды авокадо','','avocado',1],['обед|обеда|обедов|обеды','','tacos']]
+];
+
+/* ---------- molecule drawings (letters on every atom, so color is never the only clue) ---------- */
+const MOLE={H2:'H17,20 H31,20',O2:'O14,20 O33,20',N2:'N14,20 N33,20',Cl2:'Cl14,20 Cl33,20',HCl:'Cl17,20 H34,20',CO:'C14,20 O33,20',NO:'N14,20 O33,20',
+ H2O:'O24,15 H11,26 H37,26',NO2:'N24,13 O11,26 O37,26',SO2:'S24,13 O11,26 O37,26',CO2:'C24,20 O10,20 O38,20',SO3:'S24,21 O24,9 O11,30 O37,30',
+ NH3:'N24,17 H10,24 H38,24 H24,32',CH4:'C24,20 H24,8 H10,20 H38,20 H24,32',CH3OH:'C17,20 O32,20 H42,11 H6,20 H17,8 H17,32'};
+const ACOL={H:['#ffffff','#1b1b1b'],O:['#c62828','#ffffff'],N:['#2b4fb3','#ffffff'],C:['#3a3a3a','#ffffff'],Cl:['#1f7a3a','#ffffff'],S:['#f2cf3a','#1b1b1b']};
+function molSVG(f){
+ return `<svg viewBox="-2 -1 52 42" aria-hidden="true">`+MOLE[f].split(' ').map(a=>{const m=/([A-Z][a-z]?)(\d+),(\d+)/.exec(a),r=m[1]==='H'?7.5:10,c=ACOL[m[1]];
+  return `<circle cx="${m[2]}" cy="${m[3]}" r="${r}" fill="${c[0]}" stroke="#1b1b1b" stroke-width="1.2"/><text x="${m[2]}" y="${+m[3]+3.6}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" fill="${c[1]}">${m[1]}</text>`;}).join('')+'</svg>';
+}
+
+/* ---------- drawn food (our own pictures, so they look the same on every computer) ---------- */
+const PL='<ellipse cx="20" cy="29" rx="18" ry="8" fill="#fff" stroke="#7b8792"/><ellipse cx="20" cy="28" rx="12.5" ry="4.8" fill="#eef2f4" stroke="#b7c0c7" stroke-width="1"/>';
+const TACO='<path d="M5 29 A15 15 0 0 1 35 29Z" fill="#6fae3f" stroke="#3f7a24" transform="translate(0 -3)"/><circle cx="13" cy="15" r="3" fill="#d8382c" stroke="#8f1f17"/><circle cx="23" cy="12" r="3" fill="#d8382c" stroke="#8f1f17"/><path d="M4 31 A16 15 0 0 1 36 31 Q36 33 34 33 H6 Q4 33 4 31Z" fill="#f2bd4b" stroke="#9a6414"/><path d="M13 26 h.1 M20 22 h.1 M27 27 h.1 M20 29 h.1" stroke="#b97a1c" stroke-width="2.4"/>';
+const FOODART={
+ bread:'<path d="M7 18 Q2 8 13 7 H27 Q38 8 33 18 V31 Q33 34 30 34 H10 Q7 34 7 31Z" fill="#f7dcab" stroke="#9a5f24" stroke-width="3"/><path d="M14 16 h.1 M24 14 h.1 M19 23 h.1 M27 26 h.1 M13 28 h.1" stroke="#d3a563" stroke-width="2.6"/>',
+ cheese:'<path d="M6 10 L31 6 L35 30 L10 34Z" fill="#ffcb3d" stroke="#a8730c"/><circle cx="15" cy="16" r="3" fill="#eeaa1e"/><circle cx="26" cy="14" r="2.2" fill="#eeaa1e"/><circle cx="24" cy="25" r="3.4" fill="#eeaa1e"/><circle cx="14" cy="27" r="2" fill="#eeaa1e"/>',
+ sandwich:'<path d="M4 25 L24 29 L36 20 V25 L24 35 L4 31Z" fill="#f7dcab" stroke="#9a5f24"/><path d="M3 21 L24 25 L37 16 V20 L30 25 L28 30 L24 28 L13 26 L10 30 L7 25 L3 24Z" fill="#ffcb3d" stroke="#a8730c"/><path d="M4 15 L24 19 L36 10 V15 L24 24 L4 20Z" fill="#f7dcab" stroke="#9a5f24"/><path d="M4 15 L17 6 Q19 5 21 5.4 L34 8 Q37 9 36 10.5 L24 19Z" fill="#e0a050" stroke="#9a5f24"/><path d="M14 13 L23 8 M20 15 L29 10" stroke="#b97a32" stroke-width="2"/>',
+ egg:'<path d="M20 4 C28 4 33 17 33 23 A13 13 0 0 1 7 23 C7 17 12 4 20 4Z" fill="#f3cfa6" stroke="#8c5a30"/><path d="M13 20 Q14 12 18 9" stroke="#fff4e4" stroke-width="2.6"/>',
+ bacon:'<path d="M5 15 Q12 7 20 15 T35 15 V26 Q28 34 20 26 T5 26Z" fill="#b8392a" stroke="#6e1b12"/><path d="M5 19 Q12 11 20 19 T35 19" stroke="#f6cdb4" stroke-width="3"/><path d="M5 24 Q12 16 20 24 T35 24" stroke="#f6cdb4" stroke-width="1.8"/>',
+ breakfast:'<circle cx="20" cy="20" r="17" fill="#fff" stroke="#7b8792"/><circle cx="20" cy="20" r="12.5" fill="#eef2f4" stroke="#c4ccd2" stroke-width="1"/><path d="M11 12 Q17 8 20 13 Q26 14 23 19 Q20 25 14 22 Q7 20 11 12Z" fill="#fff" stroke="#a9a294" stroke-width="1.2"/><circle cx="16" cy="16.5" r="3.6" fill="#ffc21f" stroke="#c98a08" stroke-width="1.2"/><path d="M15 28 Q20 24 24 26 T32 22" stroke="#6e1b12" stroke-width="5.5"/><path d="M15 28 Q20 24 24 26 T32 22" stroke="#d8604c" stroke-width="3.4"/>',
+ banana:'<path d="M9 6 Q4 30 29 34 Q35 34 35 30 Q18 26 14 6 Q11 3 9 6Z" fill="#ffdc3f" stroke="#8f6a08"/><path d="M11.5 9 Q12 27 31 32" stroke="#d9ac15" stroke-width="1.4"/><path d="M9 7 L10 3 L13 3 L14 7Z" fill="#6b4a12" stroke="#6b4a12"/>',
+ strawberry:'<path d="M20 37 Q5 27 7 16 Q9 9 20 12 Q31 9 33 16 Q35 27 20 37Z" fill="#e0342f" stroke="#8f1a17"/><path d="M14 19 v1.6 M20 18 v1.6 M26 19 v1.6 M16 25 v1.6 M24 25 v1.6 M20 30 v1.6" stroke="#ffe08a" stroke-width="1.8"/><path d="M20 13 L11 13 L15 9 L12 5 L18 7 L20 3 L22 7 L28 5 L25 9 L29 13Z" fill="#5aa53a" stroke="#2f6b1c"/>',
+ smoothie:'<path d="M24 12 L28 2 L32 3" stroke="#2b6fb3" stroke-width="3"/><path d="M9 11 H31 L28 37 H12Z" fill="#f58fa9" stroke="#8c3350"/><path d="M9 11 H31 L30.4 16 Q26 19 20 16 Q14 13 9.6 16Z" fill="#ffd9e2" stroke="#8c3350"/>',
+ cookie:'<circle cx="20" cy="20" r="15.5" fill="#dca765" stroke="#8a5523"/><circle cx="14" cy="14" r="2.6" fill="#4f2a14"/><circle cx="25" cy="13" r="2.2" fill="#4f2a14"/><circle cx="20" cy="21" r="2.6" fill="#4f2a14"/><circle cx="12" cy="25" r="2.2" fill="#4f2a14"/><circle cx="28" cy="25" r="2.6" fill="#4f2a14"/>',
+ scoop:'<path d="M6 25 Q5 7 20 7 Q35 7 34 25 Q36 31 31 30 Q28 34 24 30 Q20 35 16 30 Q12 34 9 30 Q4 31 6 25Z" fill="#ffefc4" stroke="#a88a3c"/><path d="M12 19 Q13 13 18 11.5" stroke="#fff" stroke-width="2.6"/><path d="M25 16 h.1 M21 23 h.1 M28 23 h.1 M14 25 h.1" stroke="#7a5c22" stroke-width="1.8"/>',
+ icesand:'<rect x="4" y="25" width="32" height="8" rx="4" fill="#c98a49" stroke="#7d4a1c"/><rect x="6" y="15" width="28" height="10" rx="3" fill="#fff3d2" stroke="#a88a3c"/><rect x="4" y="7" width="32" height="8" rx="4" fill="#c98a49" stroke="#7d4a1c"/><path d="M11 11 h.1 M19 10.5 h.1 M28 11 h.1 M13 29 h.1 M22 29 h.1 M30 29 h.1" stroke="#4f2a14" stroke-width="2.8"/>',
+ tomato:'<path d="M20 10 Q36 6 36 21 Q35 35 20 35 Q5 35 4 21 Q4 6 20 10Z" fill="#e23b2e" stroke="#8f1f17"/><path d="M10 20 Q10 15 14 13.5" stroke="#ff9d90" stroke-width="2.4"/><path d="M20 11 L12 13 L16 9 L14 5 L19 7 L21 3 L23 7 L28 6 L25 10 L29 13Z" fill="#5aa53a" stroke="#2f6b1c"/>',
+ cucumber:'<g transform="rotate(-38 20 20)"><rect x="2" y="13" width="36" height="14" rx="7" fill="#4f9a3c" stroke="#24581a"/><path d="M8 17.5 H27 M11 22.5 H31" stroke="#8cca70" stroke-width="1.8" stroke-dasharray="5 4"/></g>',
+ salad:'<path d="M5 20 Q3 11 11 12 Q13 4 20 8 Q28 3 30 11 Q38 11 35 20Z" fill="#7cbf45" stroke="#3f7a24"/><circle cx="14" cy="17" r="4" fill="#e23b2e" stroke="#8f1f17"/><circle cx="26" cy="15.5" r="4.4" fill="#d9efc0" stroke="#24581a"/><path d="M3 20 H37 Q36 35 24 35 H16 Q4 35 3 20Z" fill="#3f7fb5" stroke="#1f4a70"/><path d="M8 25 H32" stroke="#a9d0ee" stroke-width="2"/>',
+ lemon:'<g transform="rotate(-25 20 20)"><path d="M2 20 Q6 18 8 14 Q13 8 20 8 Q27 8 32 14 Q34 18 38 20 Q34 22 32 26 Q27 32 20 32 Q13 32 8 26 Q6 22 2 20Z" fill="#ffe23b" stroke="#94790a"/><path d="M12 17 Q15 12.5 20 12" stroke="#fffbd0" stroke-width="2.6"/></g>',
+ cake:'<path d="M4 18 L26 8 Q36 11 36 18 V33 H4Z" fill="#ffe89a" stroke="#94790a"/><path d="M4 18 L26 8 Q36 11 36 18Z" fill="#fff" stroke="#94790a"/><path d="M4 25.5 H36" stroke="#fff" stroke-width="3.4"/><circle cx="26" cy="12" r="4" fill="#ffd21f" stroke="#94790a"/><path d="M4 18 H36 V33 H4Z" stroke="#94790a"/>',
+ pancake:'<path d="M3 19 V24 Q5 32 20 32 Q35 32 37 24 V19Z" fill="#f3d39a" stroke="#8a5523"/><ellipse cx="20" cy="18" rx="17" ry="8.5" fill="#d2914a" stroke="#8a5523"/><ellipse cx="18" cy="17" rx="10" ry="4" fill="#e2a862"/>',
+ pancakes:PL+'<path d="M8 21 V26 Q10 30 20 30 Q30 30 32 26 V21Z" fill="#f3d39a" stroke="#8a5523"/><path d="M8 15 V20 Q10 24.5 20 24.5 Q30 24.5 32 20 V15Z" fill="#f3d39a" stroke="#8a5523"/><ellipse cx="20" cy="14.5" rx="12" ry="5" fill="#d2914a" stroke="#8a5523"/><path d="M15 12 Q14 6 20 7 Q26 6 25 12 Q23 16 20 16.5 Q17 16 15 12Z" fill="#e0342f" stroke="#8f1a17"/><path d="M17 7.5 L20 4 L23 7.5Z" fill="#5aa53a" stroke="#2f6b1c"/>',
+ carrot:'<path d="M27 13 Q24 5 28 2 Q30 6 30 9 Q34 4 38 5 Q37 9 32 11 Q37 11 38 15 Q33 16 28 14Z" fill="#5aa53a" stroke="#2f6b1c"/><path d="M4 37 Q10 18 22 11 Q30 9 30 18 Q22 31 4 37Z" fill="#f58a26" stroke="#9c4b08"/><path d="M19 17 L23 20 M14 22 L19 25 M12 29 L15 31" stroke="#b95c0c"/>',
+ potato:'<path d="M7 27 Q1 15 12 10 Q22 3 31 11 Q40 20 33 29 Q26 36 17 33 Q10 33 7 27Z" fill="#cf9d62" stroke="#76501f"/><path d="M14 17 h2 M25 15 h2 M21 24 h2 M12 25 h1.5 M29 23 h1.5" stroke="#8a6029" stroke-width="2.2"/>',
+ soup:'<path d="M14 10 q-3 -3 0 -7 M21 10 q-3 -3 0 -7 M28 10 q-3 -3 0 -7" stroke="#8d979e" stroke-width="2"/><path d="M3 19 Q4 36 16 36 H24 Q36 36 37 19Z" fill="#c9503a" stroke="#6e2013"/><ellipse cx="20" cy="19" rx="17" ry="6.5" fill="#f3a13a" stroke="#6e2013"/><circle cx="13" cy="18.5" r="2.4" fill="#e8641a"/><circle cx="26" cy="20.5" r="2.4" fill="#e8641a"/><rect x="17" y="16" width="5" height="4" rx="1" fill="#f7e3b0"/>',
+ apple:'<path d="M20 12 Q27 6 33 12 Q38 20 32 29 Q27 38 20 34 Q13 38 8 29 Q2 20 7 12 Q13 6 20 12Z" fill="#d92f2b" stroke="#7d1512"/><path d="M11 19 Q11 14.5 14.5 13.5" stroke="#ff9f97" stroke-width="2.4"/><path d="M20 12 Q19 7 22 3" stroke="#5b3a1a" stroke-width="2.4"/><path d="M22 8 Q27 2 32 4 Q29 10 22 8Z" fill="#5aa53a" stroke="#2f6b1c"/>',
+ pie:'<path d="M5 22 L9 34 H31 L35 22Z" fill="#b9c2c9" stroke="#5c6670"/><path d="M3 22 Q5 10 20 10 Q35 10 37 22Z" fill="#e3a656" stroke="#8a5523"/><path d="M3 22 q3 4 6 0 q3 4 5.5 0 q3 4 5.5 0 q3 4 5.5 0 q3 4 5.5 0 q3 4 6 0" fill="#e3a656" stroke="#8a5523"/><path d="M14 15 L17 18.5 M20 13.5 V18 M26 15 L23 18.5" stroke="#8a5523" stroke-width="2.2"/>',
+ taco:TACO,
+ tacos:PL+'<g transform="translate(1 5) scale(.52)">'+TACO+'</g><g transform="translate(18 5) scale(.52)">'+TACO+'</g><g transform="translate(9.5 12) scale(.54)">'+TACO+'</g>',
+ avocado:'<path d="M20 4 Q27 5 29 15 Q35 22 33 27 Q30 37 20 37 Q10 37 7 27 Q5 22 11 15 Q13 5 20 4Z" fill="#3f6b26" stroke="#22400f"/><path d="M20 8 Q24 9 26 17 Q31 23 29.5 26.5 Q27 33.5 20 33.5 Q13 33.5 10.5 26.5 Q9 23 14 17 Q16 9 20 8Z" fill="#dfe98f"/><circle cx="20" cy="25" r="5.6" fill="#8a5523" stroke="#573210"/>'};
+function food(n,cls){return `<svg class="fd${cls||''}" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${FOODART[n]}</g></svg>`;}
+/* menu pictures, one for each level */
+const HUE=['#ffd9a0','#bfe0f5','#cfe8c2','#f6cdb4','#e0cdee','#ffe07a'];
+function levelArt(n){
+ const mini=(f,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${molSVG(f).replace(/<\/?svg[^>]*>/g,'')}</g>`,w=s=>`<svg viewBox="0 0 84 76" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">${s}</g></svg>`;
+ const jar=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">${jarSVG(.75,f).replace(/<\/?svg[^>]*>/g,'')}</g>`;
+ if(n===1)return food('sandwich');
+ if(n===2)return w(mini('H2',0,0,.95)+mini('O2',36,10,.95)+mini('H2O',18,38,.95));
+ if(n===3)return w(jar(0,20,.52,'O2')+jar(38,20,.52,'Fe2O3'));
+ if(n===4)return w(jar(25,0,.42,'Fe2O3')+'<path d="M16 44 H68 V48 H16Z" fill="#dfe5e8" stroke="#4b565e" stroke-width="2"/><path d="M36 48 H48 V54 H36Z" fill="#8b969e" stroke="#4b565e" stroke-width="2"/><path d="M14 54 H70 L75 73 H9Z" fill="#5c6670" stroke="#2a3238" stroke-width="2"/><rect x="25" y="58" width="34" height="11" rx="2" fill="#dcebd0"/><text x="42" y="67" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="700" textLength="29" lengthAdjust="spacingAndGlyphs" fill="#10200f">12,5 г</text>');
+ if(n===5)return w('<path d="M26 24 q-6 -7 0 -13 q5 -5 0 -10 M42 22 q-6 -7 0 -13 q5 -4 1 -8 M58 24 q-6 -7 0 -13 q5 -5 0 -10" stroke="#6a6470" stroke-width="3.5" fill="none"/><path d="M14 52 L20 72 H64 L70 52Z" fill="#b9c2c9" stroke="#5c6670" stroke-width="2"/><path d="M10 52 Q14 29 42 29 Q70 29 74 52Z" fill="#5a3a24" stroke="#2c1a0e" stroke-width="2"/><path d="M28 38 L33 45 M42 35 V44 M56 38 L51 45" stroke="#21130a" stroke-width="4"/>');
+ return w('<path d="M20 50 L16 34 Q2 30 8 17 Q16 6 27 13 Q34 2 46 6 Q56 2 60 13 Q74 8 78 20 Q80 31 67 34 L63 50Z" fill="#fff" stroke="#7d7568" stroke-width="2"/><path d="M19 48 H65 V60 H19Z" fill="#fff" stroke="#7d7568" stroke-width="2"/><g transform="translate(25 40) scale(1.02)"><path d="'+STAR+'" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></g>');
+}
+
+const NOTES={
+1:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <p>Не смотрите только на то, какое число меньше. Спросите себя: <b>на сколько блюд хватит каждого продукта?</b></p>
+ <p><b>Пример:</b> на 1 бутерброд нужно 2 ломтика хлеба и 1 ломтик сыра. У вас 10 ломтиков хлеба и 6 ломтиков сыра.</p>
+ <ul><li>Хлеб: 10 : 2 = 5 бутербродов</li><li>Сыр: 6 : 1 = 6 бутербродов</li></ul>
+ <p>Хлеба хватит на меньшее число бутербродов, поэтому <b>хлеб закончится первым</b>, хотя его больше. Получится 5 бутербродов.</p>
+ <p>Сыра уйдёт 5 ломтиков. Останется: 6 − 5 = 1.</p>`,
+2:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <p>Уравнение реакции — это рецепт для молекул. Большие числа перед формулами (коэффициенты) показывают, сколько молекул нужно.</p>
+ <p><b>Пример:</b> 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O. У вас 6 молекул H<sub>2</sub> и 5 молекул O<sub>2</sub>.</p>
+ <ul><li>H<sub>2</sub>: 6 : 2 · 2 = 6 молекул H<sub>2</sub>O</li><li>O<sub>2</sub>: 5 : 1 · 2 = 10 молекул H<sub>2</sub>O</li></ul>
+ <p>Из H<sub>2</sub> получится меньше, поэтому H<sub>2</sub> — <b>реагент в недостатке</b>. O<sub>2</sub> — <b>в избытке</b>: часть его останется.</p>`,
+3:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <p>С молями всё так же, как с молекулами. Коэффициенты показывают и <b>отношение молей</b>.</p>
+ <ol><li>Найдите, сколько молей продукта получится из каждого реагента.</li><li>Меньшее количество — это <b>теоретический выход</b>. Реагент, который его даёт, — в недостатке.</li>
+ <li>Осталось = было − израсходовано.</li></ol>
+ <p><b>Пример:</b> 1,20 моль N<sub>2</sub> · <span class="frac"><span class="t">2 моль NH<sub>3</sub></span><span class="b">1 моль N<sub>2</sub></span></span> = 2,40 моль NH<sub>3</sub></p>`,
+4:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <p>Весы показывают граммы, а рецепт считает моли. Поэтому идите так:</p>
+ <p><b>граммы → моли → моли продукта → граммы продукта</b></p>
+ <ol><li>Разделите на молярную массу реагента.</li><li>Умножьте на отношение молей.</li><li>Умножьте на молярную массу продукта.</li></ol>
+ <p>Сделайте это для <b>обоих</b> реагентов. Меньший ответ — теоретический выход. Никогда не складывайте эти два ответа.</p>`,
+5:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <p><b>Теоретический выход:</b> сколько могло получиться самое большее.<br><b>Практический выход:</b> сколько получилось на самом деле.</p>
+ <p>Выход в процентах = <span class="frac"><span class="t">практический выход</span><span class="b">теоретический выход</span></span> · 100%</p>
+ <p><b>Пример:</b> <span class="frac"><span class="t">18,0 г</span><span class="b">24,0 г</span></span> · 100% = 75,0%</p>
+ <p>Часть продукта обычно теряется, как тесто, которое осталось в миске. Поэтому практический выход обычно меньше.</p>`,
+6:`<h3 id="nbH">Тетрадь шеф-повара</h3>
+ <ol><li>Для каждого реагента: граммы : его молярная масса · отношение молей · молярная масса продукта.</li><li>Меньший ответ — теоретический выход.</li>
+ <li>Выход в процентах = практический : теоретический · 100%.</li></ol>
+ <p>Отношение молей = коэффициент продукта : коэффициент реагента.</p>
+ <p>Округляйте до 3 значащих цифр. Ответ засчитывается, если ошибка не больше 1%.</p>`
+};
+const LEVELS=[
+ {n:1,name:'Бутербродная',desc:'Рецепты блюд. Что закончится первым?',trips:8,pass:6},
+ {n:2,name:'Кухня молекул',desc:'Рецепт — уравнение реакции. Считаем молекулы.',trips:8,pass:6},
+ {n:3,name:'Кухня молей',desc:'Те же три вопроса, но в молях.',trips:8,pass:6},
+ {n:4,name:'Кухня граммов',desc:'Даны граммы. Найдите теоретический выход.',trips:5,pass:4},
+ {n:5,name:'Пригоревшая порция',desc:'Часть продукта потеряна. Найдите выход в процентах.',trips:8,pass:6},
+ {n:6,name:'Испытание шеф-повара',desc:'От граммов до выхода в процентах. Ответы вводите сами.',trips:5,pass:4}
+];
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d,when,type,vol){if(!$('snd').checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);o.type=type||'sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.15,t+0.03);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function clack(){tone(420,0.07,0,'square',0.05);}
+function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
+function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
+
+/* ---------- the professor as a chef ---------- */
+const PROF='Профессор в белом колпаке и кителе повара';
+const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
+function profSVG(mood){
+ const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
+  :mood==='think'?`<path class="mc" d="M46 75 Q52 72 58 75" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+  :`<path class="mc" d="M43 72 Q52 80 61 72" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ const brow=mood==='think'?`<path d="M36 44 L47 46" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/><path d="M57 43 L68 40" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>`
+  :`<path d="M36 45 Q41.5 41.5 47 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M57 45 Q62.5 41.5 68 45" stroke="${LINE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+ return `
+  <path d="M12 130 Q12 96 52 93 Q92 96 92 130Z" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <path d="M38 94 Q52 106 66 94 L60 108 L52 102 L44 108Z" fill="#a83a1a"/>
+  <path d="M52 106 V130" stroke="#b9b3a7" stroke-width="1.5"/>
+  <circle cx="44" cy="114" r="2.6" fill="#4a2545"/><circle cx="44" cy="124" r="2.6" fill="#4a2545"/><circle cx="60" cy="114" r="2.6" fill="#4a2545"/><circle cx="60" cy="124" r="2.6" fill="#4a2545"/>
+  <rect x="45" y="80" width="14" height="15" fill="${SKIN2}"/>
+  <ellipse cx="25.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M27 52 Q22.5 57 27 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="78.5" cy="57" rx="6.5" ry="9.5" fill="${SKIN}" stroke="${SKIN2}" stroke-width="1.5"/><path d="M77 52 Q81.5 57 77 62" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="52" cy="57" rx="25" ry="27" fill="${SKIN}"/>
+  <path d="M27 52 Q26 38 34 34 L70 34 Q78 38 77 52 Q73 42 66 41 Q52 44 38 41 Q31 42 27 52Z" fill="#5b3a22"/>
+  <path d="M30 34 L28 20 Q14 18 19 8 Q26 -1 36 5 Q42 -3 52 1 Q62 -3 68 5 Q78 -1 85 8 Q90 18 76 20 L74 34Z" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <path d="M40 30 L38 14 M52 30 V12 M64 30 L66 14" stroke="#d8d2c6" stroke-width="1.6" fill="none"/>
+  <rect x="27" y="30" width="50" height="9" rx="3" fill="#fdfdfb" stroke="#b9b3a7" stroke-width="1.5"/>
+  <circle cx="41.5" cy="56" r="2.5" fill="#2a1a10"/><circle cx="62.5" cy="56" r="2.5" fill="#2a1a10"/>
+  <circle cx="42.3" cy="55.2" r=".8" fill="#fff"/><circle cx="63.3" cy="55.2" r=".8" fill="#fff"/>
+  <rect class="lid" x="35" y="49" width="13" height="14" fill="${SKIN}"/><rect class="lid" x="56" y="49" width="13" height="14" fill="${SKIN}"/>
+  <circle cx="41.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/><circle cx="62.5" cy="56" r="7.5" fill="none" stroke="${LINE}" stroke-width="2"/>
+  <path d="M49 56 Q52 54 55 56" stroke="${LINE}" stroke-width="2" fill="none"/><path d="M34 55 L28 53 M70 55 L76 53" stroke="${LINE}" stroke-width="1.8"/>
+  <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
+}
+function drawProf(mood){
+ $('prof').innerHTML=profSVG(mood);
+ $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
+}
+
+/* ---------- voice: clips audio/lrk_<key>.mp3; every line is also shown in the speech bubble ----------
+   Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
+const AUDIO_DIR='audio/';
+const RECORDED=new Set();
+const TEXT={open1:"Добро пожаловать на мою кухню!",open2:"Надеваем фартуки! Заказы ждут.",open3:"С возвращением! Заказы уже ждут.",
+ lv1:"Уровень первый. Найдите продукт, который закончится первым.",lv2:"Уровень второй. Теперь рецепт — это уравнение реакции.",lv3:"Уровень третий. Те же вопросы, но в молях.",
+ lv4:"Уровень четвёртый. Сначала переведите граммы в моли.",lv5:"Уровень пятый. Сравните, сколько получилось и сколько могло получиться.",lv6:"Уровень шестой. Испытание шеф-повара. Вводите ответы сами.",
+ trip1:"Новый заказ! Сначала прочитайте рецепт.",trip2:"Следующий заказ. Что закончится первым?",trip3:"Ещё один заказ. Проверьте оба количества.",
+ step1:"Верно! Следующий вопрос.",step2:"Да! Готовим дальше.",step3:"Хорошо. Продолжаем.",
+ right1:"Заказ готов! Вам золотая звезда!",right2:"Вкусная работа! Без ошибок.",right3:"Идеальный заказ!",right4:"Вот так думает шеф-повар!",
+ second1:"Заказ готов. На ошибках повара и учатся.",second2:"Справились! В следующий раз будет золотая звезда.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы главный человек на этой кухне!",
+ wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте проверим рецепт.",wrong3:"Пока нет. Попробуйте ещё раз.",
+ why_lim:"Узнайте, сколько получится из каждого. Выбираем меньшее.",why_test:"Попробуйте пробную кухню. Готовьте по одной порции и смотрите.",
+ why_make:"Сколько получится, решает то, что закончится первым.",why_left:"Найдите, сколько израсходовано. Потом вычтите это из того, что было.",
+ why_gram:"Граммы в моли, потом отношение молей, потом снова в граммы.",why_theo:"Из каждого реагента получилось бы разное количество. Меньшее — это теоретический выход. Никогда их не складывайте.",
+ why_pct:"Практический выход сверху. Теоретический выход снизу.",calcline:"Вот что нужно набрать на калькуляторе.",together:"Давайте посмотрим на числа вместе.",
+ passed:"Уровень пройден! Отличная работа.",allopen:"Вы прошли уровни с первого по пятый! Испытание шеф-повара открыто!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Заказы каждый раз новые.",
+ perfect:"Все заказы без ошибок!",ecdone:"Испытание пройдено!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Повышение! У вас новое звание.",
+ menu1:"Добро пожаловать на мою кухню! Начните с первого уровня.",menu2:"Отличное начало! Выберите следующий уровень.",menu3:"Испытание шеф-повара открыто!",menu4:"Вы главный человек на этой кухне!",
+ jar_look:"Посмотрите на банки. Чем полнее банка, тем больше молей.",jar_empty:"Эта банка пуста. Этот реагент закончился первым."};
+const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
+ second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const lastPick={};
+function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
+let queue=[],playing=null,waitT=null,nowKey=null;
+function talk(on){$('prof').classList.toggle('talk',!!on);$('heroP').classList.toggle('talk',!!on&&$('lvView').hidden);$('spk').hidden=!on;}
+function playNext(){
+ clearTimeout(waitT);talk(false);
+ if(!queue.length){playing=null;nowKey=null;return;}
+ const c=queue.shift();nowKey=c;
+ const t=$('sayText');t.textContent=(t.dataset.keep&&queue.length+1<t.dataset.n?t.textContent+' ':'')+(TEXT[c]||'');
+ const rest=()=>{waitT=setTimeout(playNext,900+(TEXT[c]||'').length*45);};
+ if(!$('snd').checked||!RECORDED.has(c)){rest();return;}
+ playing=new Audio(AUDIO_DIR+'lrk_'+c+'.mp3');
+ /* only the clip that is playing now may move the queue on; a clip that was stopped or replaced does nothing */
+ const me=playing;let failed=false;const bad=()=>{if(playing!==me||failed)return;failed=true;talk(false);rest();};
+ me.onplaying=()=>{if(playing===me)talk(true);else me.pause();};me.onended=()=>{if(playing===me)playNext();};me.onerror=bad;
+ me.play().catch(bad);
+}
+/* say(mood, key, key, ...): the chef's face, then the lines in order; the bubble keeps every line of the group */
+function say(mood,...keys){
+ /* "Full steam ahead!" may still be playing when the train arrives: let it finish, then say the new lines */
+ if(playing&&/^go/.test(nowKey||'')&&playing.currentTime>0&&!playing.ended&&$('snd').checked){
+  drawProf(mood||'');queue=keys.filter(Boolean).map(pickLine);$('sayText').dataset.n=queue.length;return;}
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ clearTimeout(waitT);drawProf(mood||'');
+ queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
+}
+
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+function skipPraise(){
+ queue=queue.filter(c=>!isPraise(c));
+ if(!isPraise(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+
+const isOver=c=>isPraise(c)||/^(step|together|jar_empty)/.test(c||'');
+function movedOn(e){
+ if(!$('stage').contains(e.target)||!e.target.closest('button,input'))return;
+ if(e.type==='keydown'&&!/^([+=-]|Backspace|Delete)$/.test(e.key))return;   /* Enter and Space arrive as a click; Tab is only looking around */
+ queue=queue.filter(c=>!isOver(c));
+ if(!isOver(nowKey))return;
+ if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}
+ talk(false);playNext();
+}
+['click','input','keydown'].forEach(ev=>document.addEventListener(ev,movedOn,true));
+function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=null;playing.onplaying=null;playing.pause();playing=null;}clearTimeout(waitT);talk(false);}
+
+/* ---------- saved data ---------- */
+function load(k,d){try{const v=localStorage.getItem('lrk_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem('lrk_'+k,JSON.stringify(v));}catch(e){}}
+const RANKS=[[0,'Поварёнок'],[10,'Повар'],[25,'Су-шеф'],[40,'Шеф-повар']];
+function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
+function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+
+
+const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
+const SALT=(function(){const s='B1UHBAsDUAZTAQYDVVAAAFEDAlFdBVMC',k='3bf08ff0c5e20c92';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
+function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+function check(p){let a=h32(SALT+'|'+p),b=h32(p+'|'+SALT+'|'+a),s='';for(let i=0;i<3;i++){s+=AL[a%31];a=Math.floor(a/31);}for(let i=0;i<3;i++){s+=AL[b%31];b=Math.floor(b/31);}return s;}
+function today(){const d=new Date();return String(d.getFullYear()%100).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+function bid(){let b=load('bid',null);if(!b){b=Math.random().toString(36).slice(2,10);save('bid',b);}return b;}
+function passSig(n,b,d){return check('pass|'+n+'|'+b+'|'+d+'|'+bid());}
+function passed(n){const r=load('pass'+n,null);return !!(r&&typeof r.b==='number'&&r.b>=LEVELS[n-1].pass&&r.m===passSig(n,r.b,r.d));}
+function toPass(){return [1,2,3,4,5].filter(n=>!passed(n));}
+function recSig(r){return check('rec|'+r.v+'|'+r.t+'|'+r.d+'|'+(r.x||0)+'|'+bid());}
+function validRec(r){return r&&typeof r.v==='number'&&r.m===recSig(r)?r:null;}
+
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+/* play check for Level 6: 1 = clicks made by a script, 2 = faster than a person (median under 0.9 s between actions),
+   4 = machine-like even timing. 0 = looks like a person. */
+function playFlag(){
+ const t=G.times.slice().sort((a,b)=>a-b),n=t.length;let x=G.untrusted?1:0;if(n<12)return x;
+ const med=t[n>>1],mean=t.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(t.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n);
+ if(med<900)x|=2;if(sd/mean<0.15)x|=4;return x;
+}
+['click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(!G||G.L.n!==6||$('lvView').hidden||!$('stage').contains(e.target))return;
+ if(!e.isTrusted)G.untrusted=true;
+ if(e.target.closest('.kc'))return;   /* calculator keys are quick to press: not part of the speed check */
+ if(ev==='click'||e.key==='Enter'){const now=performance.now();if(G.lastAct)G.times.push(now-G.lastAct);G.lastAct=now;}
+},true));
+
+/* ---------- menu ---------- */
+/* the chef speaks on the menu when there is news (and any time the student presses Listen); a browser may block sound until the first click */
+let menuKey='menu1',menuSaid='menu1';
+function menuNews(){if(menuKey!==menuSaid){menuSaid=menuKey;say('',menuKey);}}
+function hearShow(){$('hear').hidden=!$('snd').checked||!RECORDED.size;}
+$('hear').addEventListener('click',()=>say('',menuKey));
+function drawMap(){
+ $('boardMsg').textContent='';   /* an old message (Level 6 is locked) must not stay after a level is passed */
+ const m=$('map');m.innerHTML='';const left=toPass();
+ LEVELS.forEach(L=>{
+  const b=el('button','lv');b.type='button';const best=load('best'+L.n,null),locked=L.n===6&&left.length>0;
+  let st='';
+  if(L.n<6){st=passed(L.n)?'<span class="ps">ПРОЙДЕН</span>':best!=null?'<span class="ps nyet">Ещё не пройден</span>':'';}
+  else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
+  const done=L.n<6&&passed(L.n);
+  b.style.setProperty('--h',HUE[L.n-1]);
+  b.innerHTML=`<span class="stub" aria-hidden="true">${levelArt(L.n)}<span class="ln">УРОВЕНЬ<b>${L.n}</b></span></span><span class="body"><span class="sr">Уровень ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+   (best!=null?`<span class="bb">Лучший результат: ${best} из ${L.trips} звёзд</span>`:'')+st+
+   (locked?`<span class="lock">🔒 Закрыт. Чтобы открыть, пройдите ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.</span>`:L.n===6&&!st?'<span class="bb">Медали: бронзовая — 4 звезды, золотая — 5</span>':'')+'</span>'+
+   (done?`<svg class="punch" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#eef8ef" stroke="#1d6b32" stroke-width="3" stroke-dasharray="5 3"/><path d="M12 23 L19 30 L32 14" stroke="#1d6b32" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`:'');
+  if(done)b.classList.add('passed');
+  if(locked){b.classList.add('locked');b.setAttribute('aria-disabled','true');}
+  b.addEventListener('click',()=>{if(locked){$('boardMsg').textContent=`Уровень 6 закрыт. Сначала пройдите ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`;return;}startLevel(L.n);});
+  m.appendChild(b);
+ });
+ const nxt=left[0]||6,r6=validRec(load('ec',null));
+ $('heroP').innerHTML=profSVG('');$('heroS').innerHTML=food('soup')+food('pie')+food('sandwich');
+ menuKey=left.length===5?'menu1':left.length?'menu2':r6&&r6.v>=EC_MIN?'menu4':'menu3';
+ const says=/^(.*?[.!]) ?(.*)$/.exec(TEXT[menuKey]);
+ $('heroT').innerHTML=`<b>${says[1]}</b><br>${says[2]} ${menuKey==='menu2'?`Дальше: уровень ${nxt}, «${LEVELS[nxt-1].name}».`:menuKey==='menu3'?'За уровень 6 дают медаль.':menuKey==='menu4'?MEDAL.chip(MEDAL.of(r6.v,4,5,5)):''}`;
+ showRank();if(window.FIT)FIT.fresh();
+}
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+
+/* ---------- orders ---------- */
+let G=null,timerId=null;
+const isInt=T=>T.lv<3;
+/* an amount of a substance: "10 slices of bread", "5 N2 molecules", "1.50 mol N2", "12.0 g N2" */
+function Q(T,v,R){return T.lv===1?`${v} ${plu(+v,R.one,R.few,R.many)}`:T.lv===2?`${v} ${plu(+v,'молекула','молекулы','молекул')} ${R.h}`:`${v} ${T.lv===3?'моль':'г'} ${R.h}`;}function QG(T,v,R){const one=v%10===1&&v%100!==11;return T.lv===1?`${v} ${one?R.few:R.many}`:T.lv===2?`${v} ${one?'молекулы':'молекул'} ${R.h}`:Q(T,v,R);}
+function nm(T,R){return T.lv===1?R.many:R.h;}const ofP=T=>T.lv===1?T.P.many:T.lv===2?'молекул '+T.P.h:(T.lv===3?'молей ':'граммов ')+T.P.h;
+function sub(f){return {f,h:F(f),many:NAME[f],M:MM(f)};}
+function base(lv,r){
+ if(lv===1){const R=x=>{const f=x[0].split('|');return {one:f[0],few:f[1],many:f[2],icon:x[2],h:f[3]};};return {lv,R:[R(r[0]),R(r[1])],c:[r[0][3],r[1][3]],P:R(r[2]),p:1,by:'',use:''};}
+ return {lv,R:r[0].map(sub),c:r[1],P:sub(r[2]),p:r[3],by:r[4],use:r[5]};
+}
+/* 4 different answer choices: the right one + typical mistakes, smallest first */
+function numOpts(ans,wrong,show,gap){
+ const o=[ans];wrong.forEach(x=>{if(o.length<4&&x>0&&isFinite(x)&&o.every(y=>gap?Math.abs(x/y-1)>gap&&show(x)!==show(y):x!==y))o.push(x);});
+ return o.sort((a,b)=>a-b).map(x=>({h:show(x),ok:x===ans}));
+}
+function limStep(T,q){
+ const o=T.R.map((R,i)=>({h:T.lv===1?R.h:`${R.h} (${R.many})`,ok:i===T.lim}));o.push({h:'закончатся одновременно',ok:false});
+ const w=()=>T.R.map((R,i)=>`Из ${QG(T,T.amt[i],R)} получится ${Q(T,T.can[i],T.P)}`).join('. ')+'.';
+ return {kind:'pick',id:'lim',q,opts:o,tip:`Найдите, сколько ${ofP(T)} получится из <b>каждого</b> ${T.lv===1?'продукта':'реагента'}. Не сравнивайте просто два исходных числа.`,
+  work:w,right:()=>(T.lv<4?'':w()+' ')+(T.lv===1?`${cap(T.R[T.lim].many)} хватит на меньшее, поэтому они закончатся первыми.`:`Из ${T.R[T.lim].h} получится меньше, поэтому ${T.R[T.lim].h} — <b>реагент в недостатке</b>.`),voice:'why_lim'};
+}
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/ ([·:]) (?=[\d<])/g,' $1\u00a0').replace(/ − (?=\d)/g,'\u00a0−\u00a0').replace(/(^|>)[^<]+/g,x=>x.replace(/(\d)\.(?=\d)/g,'$1,'));
+function eqStep(v,c,p){return `${v} : ${c} · ${p}`;}
+function makeInt(lv,r,big){
+ const T=base(lv,r);let m,x,ok,tries=0;
+ do{tries++;T.lim=ri(0,1);const e=1-T.lim;m=ri(2,lv===1?5:4);x=ri(1,6);T.amt=[0,0];T.amt[T.lim]=T.c[T.lim]*m;T.amt[e]=T.c[e]*m+x;
+  const ce=T.amt[e]/T.c[e]*T.p;   /* Level 1 may show halves (7 bread = 3.5 sandwiches); molecules come out whole */
+  ok=T.amt[e]<=16&&T.amt[T.lim]<=16&&T.amt[T.lim]>=3&&(lv===1?ce*2%1===0:ce%1===0);
+  /* every second order: the one you have MORE of runs out first */
+  if(ok&&tries<300)ok=big?T.amt[T.lim]>T.amt[e]:T.amt[T.lim]<=T.amt[e];
+ }while(!ok);
+ const L=T.lim,e=1-L;T.m=m;T.cooked=0;T.can=T.amt.map((a,i)=>plainN(a/T.c[i]*T.p));
+ const make=m*T.p,used=m*T.c[e],left=x;T.make=String(make);T.left=String(left);
+ const P=T.P,Re=T.R[e],many=lv===1?P.many:'молекул '+P.h,eMany=lv===1?Re.many:'молекул '+Re.h;
+ T.steps=[limStep(T,lv===1?'Что <b>закончится первым</b>?':'Какой реагент <b>в недостатке</b> (закончится первым)?'),
+  {kind:'pick',id:'make',q:`Сколько ${many} получится?`,opts:numOpts(make,[+T.can[e],T.amt[L],T.amt[e],make+T.p,make-T.p,make+1,make+2].map(Math.floor),String),
+   tip:`Всё решает ${lv===1?'продукт, который закончится первым':'реагент в недостатке'}. По рецепту из ${QG(T,T.c[L],T.R[L])} получается ${Q(T,T.p,P)}.`,
+   work:()=>`${T.amt[L]} : ${T.c[L]}${T.p>1?' · '+T.p:''} = ${make}`,right:()=>`Из ${QG(T,T.amt[L],T.R[L])} получится ${Q(T,make,P)}.`,voice:'why_make'},
+  {kind:'pick',id:'left',q:`Сколько ${eMany} <b>останется</b>?`,opts:numOpts(left,[Math.abs(T.amt[e]-T.amt[L]),T.amt[e],used,left+1,left-1,left+2,left+3],String),
+   tip:`Сначала найдите, сколько ${eMany} <b>израсходовано</b>. Потом вычтите: было − израсходовано = осталось.`,
+   work:()=>`Израсходовано: ${m} ${plu(m,'порция','порции','порций')} · ${T.c[e]} = ${used}. Осталось: ${T.amt[e]} − ${used} = ${left}`,right:()=>`Было ${T.amt[e]}, израсходовано ${used}, осталось ${left}.`,voice:'why_left'}];
+ return T;
+}
+function makeMol(r,big){
+ const T=base(3,r);let L,e,x,y,used,make,tries=0,ok;
+ do{tries++;L=T.lim=ri(0,1);e=1-L;x=+(1+Math.random()*5).toFixed(2);used=x*T.c[e]/T.c[L];y=+(used*(1.15+Math.random()*0.65)).toFixed(2);make=x*T.p/T.c[L];
+  used=+used.toFixed(2);ok=used>=1&&y<10&&y-used>=0.2&&make>=1&&make<10;if(ok&&tries<300)ok=big?x>y:x<=y;
+ }while(!ok);
+ T.amt=[];T.amt[L]=x.toFixed(2);T.amt[e]=y.toFixed(2);const left=+(y-used).toFixed(2),f2=v=>v.toFixed(2)+' моль';
+ T.can=T.amt.map((a,i)=>fmt(a*T.p/T.c[i]));T.make=T.can[L];T.left=left.toFixed(2);T.frac=left/y;
+ T.steps=[limStep(T,'Какой реагент <b>в недостатке</b>?'),
+  {kind:'pick',id:'make',q:`Чему равен <b>теоретический выход</b> ${T.P.h} в молях?`,opts:numOpts(+make,[+T.can[e],x*T.c[L]/T.p,+make+ +T.can[e],x,make/2,make*2,make*1.5],v=>fmt(v)+' моль',0.04),
+   tip:`Возьмите моли реагента в недостатке, ${T.R[L].h}. Умножьте на отношение молей: из ${T.c[L]} моль ${T.R[L].h} получается ${T.p} моль ${T.P.h}.`,
+   work:()=>`${T.amt[L]} · ${T.p} : ${T.c[L]} = ${T.make} моль ${T.P.h}`,right:()=>`Из ${Q(T,T.amt[L],T.R[L])} получится ${Q(T,T.make,T.P)}.`,voice:'why_make'},
+  {kind:'pick',id:'left',q:`Сколько молей ${T.R[e].h} <b>останется</b>?`,opts:numOpts(left,[+Math.abs(y-x).toFixed(2),used,y,+(left*2).toFixed(2),+(left/2).toFixed(2),+(left+1).toFixed(2)],f2,0.04),
+   tip:`Сначала найдите, сколько молей ${T.R[e].h} <b>израсходовано</b>: моли ${T.R[L].h} · ${T.c[e]} : ${T.c[L]}. Потом вычтите: было − израсходовано.`,
+   work:()=>`Израсходовано: ${T.amt[L]} · ${T.c[e]} : ${T.c[L]} = ${used.toFixed(2)} моль. Осталось: ${T.amt[e]} − ${used.toFixed(2)} = ${T.left} моль`,right:()=>`Было ${T.amt[e]} моль, израсходовано ${used.toFixed(2)} моль, осталось ${T.left} моль ${T.R[e].h}.`,voice:'why_left'}];
+ return T;
+}
+const goodN=s=>!(/^\d+0$/.test(s))&&!/×/.test(s);   /* no whole number that ends in 0: are its zeros significant? */
+function makeGram(lv,r,big){
+ const T=base(lv,r);let L,e,a,tries=0,ok,g;const k=i=>T.p*T.P.M/(T.c[i]*T.R[i].M);   /* grams of product per gram of reactant i */
+ do{tries++;L=T.lim=ri(0,1);e=1-L;a=[0,0];a[L]=+(4+Math.random()*40).toPrecision(3);a[e]=+(a[L]*k(L)*(1.18+Math.random()*0.7)/k(e)).toPrecision(3);
+  g=a.map((m,i)=>m*k(i));T.amt=a.map(fmt);T.can=g.map(fmt);
+  ok=a.every(m=>m>=2&&m<100)&&g.every(m=>m>=2&&m<400)&&T.can.every(goodN)&&T.amt.every(goodN);if(ok&&tries<300)ok=big?a[L]>a[e]:a[L]<=a[e];
+ }while(!ok);
+ T.g=g;T.make=T.can[L];T.frac=1-g[L]/g[e];T.left=fmt(a[e]*T.frac);
+ const P=T.P,th=+T.make;
+ let act;do{act=fmt(th*(0.55+Math.random()*0.4));}while(!goodN(act)||Math.abs(act/th-0.5)<0.03);T.act=act;const pct=act/th*100;T.pct=fmt(pct);
+ const gs=i=>{const R=T.R[i],M=R.M.toFixed(2),Mp=P.M.toFixed(2),line=()=>`${T.amt[i]} : ${M} · ${T.p} : ${T.c[i]} · ${Mp} = ${T.can[i]} г`;
+  const fr=(t,b)=>`<span class="frac"><span class="t">${t}</span><span class="sr"> разделить на </span><span class="b">${b}</span></span>`,X='<span aria-hidden="true">·</span><span class="sr"> умножить на </span>';
+  const s={id:'g'+i,ans:g[i],unit:'г '+P.h,q:`Сколько граммов ${P.h} получится из <b>${Q(T,T.amt[i],R)}</b>?`,
+   tip:`Переведите граммы ${R.h} в моли ${R.h}, потом в моли ${P.h}, потом в граммы ${P.h}.`,work:line,right:()=>`Из ${Q(T,T.amt[i],R)} получится ${Q(T,T.can[i],P)}.`,voice:'why_gram'};
+  if(lv===4){s.kind='pick';s.opts=numOpts(g[i],[a[i]/R.M*T.c[i]/T.p*P.M,a[i]*T.p/T.c[i],a[i]/P.M*T.p/T.c[i]*R.M,a[i]/R.M*P.M/T.p,g[i]*2,g[i]/2,g[i]*1.5],v=>fmt(v)+' г',0.06);
+   s.chain=`<span>${T.amt[i]} г ${R.h}</span>${X}${fr('1 моль '+R.h,M+' г '+R.h)}${X}${fr(T.p+' моль '+P.h,T.c[i]+' моль '+R.h)}${X}${fr(Mp+' г '+P.h,'1 моль '+P.h)}<span>= ? г ${P.h}</span>`;}
+  else s.kind='type';return s;};
+ const lim=limStep(T,'Какой реагент <b>в недостатке</b>?');
+ const theo={kind:'pick',id:'make',q:`Чему равен <b>теоретический выход</b> ${P.h}?`,opts:numOpts(th,[+T.can[e],g[0]+g[1]].concat(lv===5?[+act]:[(g[0]+g[1])/2]),v=>fmt(v)+' г',0.01),
+  tip:'Это количество, которое получится из реагента в недостатке. Когда он закончится, реакция остановится.',work:()=>`Меньшее количество: ${T.make} г ${P.h}`,right:()=>`Из ${T.R[L].h} получится ${T.make} г ${P.h}, а из ${T.R[e].h} — ${T.can[e]} г. ${T.R[L].h} закончится первым, поэтому больше ${T.make} г ${P.h} получить нельзя. Это и есть <b>теоретический выход</b>.`,voice:'why_theo'};
+ const pc={id:'pct',ans:pct,unit:'%',q:`На самом деле получилось ${act} г ${P.h}. Чему равен <b>выход продукта в процентах</b>?`,tip:'Выход в процентах = практический выход : теоретический выход · 100%.',
+  work:()=>`${act} : ${T.make} · 100 = ${T.pct}%`,right:()=>`${act} г : ${T.make} г · 100% = ${T.pct}%.`,voice:'why_pct'};
+ if(lv===4)T.steps=[gs(0),gs(1),lim,theo];
+ else if(lv===5){pc.kind='pick';pc.opts=numOpts(pct,[act/T.can[e]*100,th/act*100,100-pct,act/(g[0]+g[1])*100,pct*0.8],v=>fmt(v)+'%',0.02);T.steps=[lim,theo,pc];}
+ else {pc.kind='type';T.steps=[gs(0),gs(1),lim,pc];}
+ return T;
+}
+function makeOrder(lv,r,big){const T=lv<3?makeInt(lv,r,big):lv===3?makeMol(r,big):makeGram(lv,r,big);
+ return Object.assign(T,{si:0,ticket:true,done:false,known:[lv===5,lv===5]});}
+function bankOf(n){return n===1?FOOD:n===2?RXM:RX;}
+
+/* ---------- a round ---------- */
+
+function focusCalm(e){if(e)e.focus({preventScroll:!!(window.FIT&&FIT.active())});}
+function startLevel(n){
+ const L=LEVELS[n-1],pickd=shuffle(bankOf(n)).slice(0,L.trips);
+ const flip=ri(0,1);G={L,trips:pickd.map((r,i)=>makeOrder(n,r,(i+flip)%2===0)),i:0,got:0,streak:0,t0:Date.now(),times:[],untrusted:false,lastAct:0,side:'n'};
+ $('mapView').hidden=true;$('lvView').hidden=false;
+ $('lvH').textContent=`Уровень ${n}: ${L.name}`;$('notebook').innerHTML=tidy(NOTES[n]);$('calcHost').innerHTML='';G.calc=null;
+ $('timer').hidden=n!==6;clearInterval(timerId);
+ if(n===6){const t=()=>{$('timer').textContent='Время '+fmtT(Math.round((Date.now()-G.t0)/1000));};t();timerId=setInterval(t,1000);}
+ if(window.FIT)FIT.fresh();
+ drawSide();drawTix();showOrder();focusCalm($('lvH'));window.scrollTo(0,0);
+}
+$('backBtn').addEventListener('click',()=>{const n=G?G.L.n:1;clearInterval(timerId);clearInterval(cookT);stopVoice();G=null;$('lvView').hidden=true;$('mapView').hidden=false;drawMap();menuNews();focusCalm($('map').querySelectorAll('button')[n-1]);});
+/* notebook or calculator next to the order (calculator from Level 3 on) */
+function drawSide(){
+ const has=G.L.n>=3,c=has&&G.side==='c';$('sideBtns').hidden=!has;$('notebook').hidden=c;$('calcHost').hidden=!c;
+ $('sbN').setAttribute('aria-pressed',String(!c));$('sbC').setAttribute('aria-pressed',String(c));
+ if(c&&!G.calc){G.calc=CALC.make({help:'Округлите результат до 3 значащих цифр.',use:G.L.n===6?s=>{const i=$('ansIn');if(i){i.value=s;i.focus();}}:null});$('calcHost').append(G.calc);}
+}
+$('sbN').addEventListener('click',()=>{G.side='n';drawSide();});$('sbC').addEventListener('click',()=>{G.side='c';drawSide();});
+const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.9 19.9 L2 12.8 L12.6 11.6Z';
+function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30px;width:30px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="${on?'#f3c63f':'none'}" stroke="${on?'#7a5a10':'#f3e2b0'}" stroke-width="2" ${on?'':'stroke-dasharray="3 2"'}/></svg>`;}
+const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
+function drawTix(pop){
+ const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Звёзды:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Заказ ${Math.min(G.i+1,n)} из ${n}.</span>`;
+}
+
+/* ---------- pictures ---------- */
+const POT=`<svg viewBox="0 0 96 122" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">
+ <path class="steam" d="M32 24 q-6 -6 0 -11 q5 -5 0 -10 M48 22 q-6 -6 0 -11 q5 -5 0 -9 M64 24 q-6 -6 0 -11 q5 -5 0 -10" stroke="#8d979e" stroke-width="3" fill="none"/>
+ <g class="lid2"><circle cx="48" cy="32" r="4" fill="#3a444c"/><path d="M16 44 Q18 35 48 35 Q78 35 80 44Z" fill="#aeb8bf" stroke="#2a3238" stroke-width="2"/></g>
+ <path d="M15 52 H7 V60 H15 M81 52 H89 V60 H81" fill="none" stroke="#2a3238" stroke-width="4"/>
+ <path d="M15 45 H81 V70 Q81 78 73 78 H23 Q15 78 15 70Z" fill="#7b8792" stroke="#2a3238" stroke-width="2"/><path d="M23 51 V69" stroke="#c9d1d6" stroke-width="4"/>
+ <path d="M26 90 q-5 -5 0 -9 q5 4 0 9Z M41 90 q-5 -5 0 -9 q5 4 0 9Z M55 90 q-5 -5 0 -9 q5 4 0 9Z M70 90 q-5 -5 0 -9 q5 4 0 9Z" fill="#2f7fd6" stroke="#1b5aa0"/>
+ <path d="M10 79.5 H86 M14 80 V92 M82 80 V92" stroke="#1f262b" stroke-width="3.5" fill="none"/>
+ <rect x="4" y="92" width="88" height="28" rx="4" fill="#39434a" stroke="#1f262b" stroke-width="2"/><path d="M26 106 H66 M58 98 L68 106 L58 114" stroke="#ffe07a" stroke-width="5" fill="none"/></g></svg>`;
+/* how each substance looks at room temperature: s solid, g gas, l liquid; colors are close to the real ones (colorless gases are drawn pale blue) */
+const LOOK={H2:'g',O2:'g',N2:'g',CH4:'g',CO:'g',NO:'g',SO2:'g',SO3:'g',CO2:'g',NH3:'g',HCl:'g',C3H8:'g',Cl2:'g#c9d94a',NO2:'g#b5652b',H2O:'l#a9d3ee',CH3OH:'l#d5e6ee',PCl3:'l#dfe6df',
+ Na:'s#c3c9ce',Mg:'s#b4bbc1',Al:'s#d0d5d9',Fe:'s#7d858b',P4:'s#f4ecc0',NaCl:'s#ffffff',MgO:'s#f7f7f4',Al2O3:'s#f2f3f5',AlCl3:'s#f5efd2',Fe2O3:'s#a5452c'};
+const STATE={s:'твёрдое',g:'газ',l:'жидкость'};
+function stateOf(f){return STATE[LOOK[f][0]];}
+/* a jar that is `level` full (0 to 1). Solid = pieces heaped from the floor up; gas = particles spread through the whole jar (fewer when some is used); liquid = filled from the floor up */
+function jarSVG(level,f){
+ const k=LOOK[f][0],c=LOOK[f].slice(1)||'#cfe3f2',u=[];
+ if(k==='s'){for(let r=0;r<7;r++)for(let i=0;i<7-r%2;i++){const x=19+i*9+(r%2)*4.5,y=93-r*8.2,a=(r*53+i*97)%60;u.push(`<path d="M-5.2 -1.5 L-2 -4.8 L3.4 -4 L5.2 .8 L2.4 4.6 L-3.4 4.2Z" transform="translate(${x} ${y.toFixed(1)}) rotate(${a})" fill="${c}" stroke="#4a4038" stroke-width="1.1"/>`);}}
+ else if(k==='g'){for(let i=0;i<35;i++){const q=i*13%35;u.push(`<circle cx="${(21+(q%5)*12.5+(q*29%7-3)*.7).toFixed(1)}" cy="${(35+Math.floor(q/5)*9.4+(q*17%5-2)*.5).toFixed(1)}" r="3.4" fill="${c}" stroke="#35506a" stroke-width="1.2"/>`);}}
+ else for(let i=0;i<12;i++)u.push(`<rect x="12" y="${(92.5-i*5.6).toFixed(1)}" width="68" height="6.4" fill="${c}"/>`);
+ const on=Math.round(level*u.length);
+ return `<svg class="jar" viewBox="0 0 92 104" aria-hidden="true"><path d="M22 16 H70 V22 Q82 26 82 36 V92 Q82 100 74 100 H18 Q10 100 10 92 V36 Q10 26 22 22Z" fill="#fbfdfe"/><path d="M15 40 V84" stroke="#d3e0e8" stroke-width="3"/>`+
+  u.map((x,i)=>x.replace(/^<(\w+)/,`<$1 class="u" style="opacity:${i<on?1:0}"`)).join('')+
+  `<path d="M22 16 H70 V22 Q82 26 82 36 V92 Q82 100 74 100 H18 Q10 100 10 92 V36 Q10 26 22 22Z" fill="none" stroke="#4b565e" stroke-width="2.5"/><rect x="19" y="4" width="54" height="13" rx="3" fill="#b0763c" stroke="#5f3b17" stroke-width="2"/></svg>`;
+}
+function itemPic(T,R,n,fresh){let s='';for(let i=0;i<n;i++){const c=fresh&&i>=n-T.p?' class="new"':'';s+=T.lv===1?food(R.icon,c?' new':''):molSVG(R.f).replace('<svg','<svg'+c);}return s;}
+function sceneHTML(T){
+ const lv=T.lv,caps=[];let trays;
+ if(isInt(T)){
+  const now=T.R.map((R,i)=>T.amt[i]-T.cooked*T.c[i]),made=T.cooked*T.p,stop=T.cooked>=T.m;
+  trays=T.R.map((R,i)=>{const t=Q(T,now[i],R);caps.push(t);return `<div class="tray${stop&&now[i]===0?' out':''}"><div class="cap">${cap(t)}${stop&&now[i]===0?' <span class="flag">Закончилось!</span>':''}</div><div class="items">${itemPic(T,R,now[i])}</div></div>`;});
+  const pt=Q(T,made,T.P);caps.push('Готово: '+pt);
+  trays.push(`<div class="tray prod"><div class="cap">Готово: ${pt}</div><div class="items">${itemPic(T,T.P,made,made>0)}</div></div>`);
+ } else {
+  const mol=T.R.map((R,i)=>lv===3?+T.amt[i]:T.amt[i]/R.M),mx=Math.max(...mol),d=T.done;   /* the jars show moles, not grams */
+  trays=T.R.map((R,i)=>{const lim=i===T.lim,full=Math.max(.15,.95*mol[i]/mx),lev=d?(lim?0:full*T.frac):full;
+   const t=d?(lim?`${R.h}: всё израсходовано`:`Осталось около ${T.left} ${lv===3?'моль':'г'} ${R.h}`):Q(T,T.amt[i],R);caps.push(t+' ('+stateOf(R.f)+')');
+   return `<div class="tray${d&&lim?' out':''}"><div class="cap">${t} <span class="st">(${stateOf(R.f)})</span>${d&&lim?' <span class="flag">Закончилось!</span>':''}</div>${jarSVG(lev,R.f)}</div>`;});
+  const PS=` <span class="st">(${stateOf(T.P.f)})</span>`,sh=lv>=5&&(d||T.si>=T.steps.length-1),got=sh?`Получено ${T.act} г ${T.P.h}${PS}`:d?`Получено ${Q(T,T.make,T.P)}${PS}`:`? ${lv===3?'моль':'г'} ${T.P.h}`;caps.push(got);
+  trays.push(`<div class="tray prod"><div class="cap">${got}</div>${jarSVG(d||sh?0.8:0,T.P.f)}</div>`);
+ }
+ const say=caps.map(c=>c.replace(/<[^>]+>/g,'')).join('; ').replace(/(\d)\.(?=\d)/g,'$1,');
+ return `<div class="scene" id="scene" role="img" aria-label="Кухня. ${say}.">${trays[0]}${trays[1]}<div class="pot">${POT}</div>${trays[2]}</div>`;
+}
+function barsHTML(T){
+ const mx=Math.max(+T.can[0],+T.can[1]),at=id=>T.steps.findIndex(s=>s.id===id),shown=T.done||(T.lv<4&&T.si>at('make')),dn=T.done||T.si>at('lim');   /* Levels 1 to 3: the numbers stay hidden until the student has found the yield */
+ return `<div class="bars"><p class="bh">Сколько ${ofP(T)} получится из каждого ${T.lv===1?'продукта':'реагента'}:</p>`+T.R.map((R,i)=>{const k=T.known[i]||shown,l=dn&&i===T.lim,tag=l?` <span class="lt">${T.lv===1?'не хватит':'в недостатке'}</span>`:'';
+  return `<div class="brow${l?' lim':''}"><span>Из ${nm(T,R)}</span><span class="bline"><span class="btrack" aria-hidden="true">${k?`<span class="bar1" style="width:${Math.round(100*T.can[i]/mx)}%"></span>`:''}</span>${k?`<b>${T.can[i]}${isInt(T)?'':T.lv===3?' моль':' г'}</b>${tag}`:'<b>?</b>'+tag}</span></div>`;}).join('')+'</div>';
+}
+function eqHTML(T){
+ if(T.lv===1)return `<div class="eqn"><span class="k">Рецепт:</span> ${T.R.map((R,i)=>`<span>${Q(T,T.c[i],R)} ${food(R.icon)}</span>`).join(' + ')} <span aria-hidden="true">→</span><span class="sr">получается</span> <span>1 ${T.P.one} ${food(T.P.icon)}</span></div>`;
+ const c=(n,f)=>(n>1?n+' ':'')+F(f),by=T.by?/^(\d*)(.*)$/.exec(T.by):null;
+ let s=`<div class="eqn"><span class="k">Рецепт:</span> <span>${c(T.c[0],T.R[0].f)} + ${c(T.c[1],T.R[1].f)} <span aria-hidden="true">→</span><span class="sr"> получается </span> ${c(T.p,T.P.f)}${by?' + '+c(+by[1]||1,by[2]):''}</span></div>`;
+ if(T.lv===4||T.lv===6)s+=`<p class="need"><b>Молярные массы (г/моль):</b> ${T.R.concat(T.P).map(R=>`${R.h} — ${R.M.toFixed(2)}`).join('; ')}</p>`;
+ return s;
+}
+function storyHTML(T){
+ const P=T.P,a=`<b>${Q(T,T.amt[0],T.R[0])}</b> и <b>${Q(T,T.amt[1],T.R[1])}</b>`;
+ if(T.lv===1)return `У вас есть ${a}. Приготовьте как можно больше ${P.many}.`;
+ const by=T.by?` (Образуется и ${F(T.by.replace(/^\d+/,''))}, но этот заказ — только про ${P.h}.)`:'';
+ return `${T.use} У вас есть ${a}. Получите как можно больше ${GEN[P.f]} (${P.h}).${by}${T.lv===5?` На самом деле получилось <b>${T.act} г ${P.h}</b>.`:''}`;
+}
+
+/* ---------- show an order ---------- */
+let cookT=null;
+function showOrder(focus){
+ const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
+ let h=`<div class="ticket"><p class="trip"><b class="no">Заказ ${G.i+1} из ${n}</b> ${storyHTML(T)}</p>${eqHTML(T)}</div><div id="sceneBox">${sceneHTML(T)}</div>${barsHTML(T)}`;
+ if(!T.done){
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}<span class="sr">:</span></span> ${s.q}</h3>`;
+  if(s.chain)h+=`<div class="chain">${s.chain}</div>`;
+  if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
+  else h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
+  if(isInt(T)&&T.test)h+=`<div class="row" id="testRow"><b>Пробная кухня:</b><button type="button" class="btn" id="cook1">Приготовить порцию</button><button type="button" class="btn" id="cook0"${T.cooked?'':' disabled'}>Вернуть всё обратно</button></div>`;
+ } else h+=sumHTML(T);
+ const FB='<div class="fb" id="fb"></div>';
+ h+=T.done?`<div class="endrow">${FB}<button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий заказ →':'Посмотреть мои звёзды'}</button></div>`:FB;
+ $('stage').innerHTML=tidy(h);if(T.fbm)fb(T.fbm[0],T.fbm[1]);else announce('');
+ $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+ if($('ansIn')){const go=()=>typed($('ansIn').value);$('ansBtn').addEventListener('click',go);$('ansIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+ if($('cook1')){$('cook1').addEventListener('click',()=>cook(T));$('cook0').addEventListener('click',()=>{T.cooked=0;showOrder('cook1');fb('Все продукты снова на столе.');});}
+ if($('nextBtn'))$('nextBtn').addEventListener('click',next);
+ if(focus){const f=focus==='first'?$('stage').querySelector('.opts .btn:not([disabled]),#ansIn,#nextBtn'):$(focus);if(f)f.focus({preventScroll:!!(window.FIT&&FIT.active())});}   /* a scroll here would spoil the fit measurement */
+ if(!T.greeted){T.greeted=true;if(G.i===0){if(G.L.n===3||G.L.n===4)say('','lv'+G.L.n,'jar_look');else say('','open','lv'+G.L.n);}else say('','trip');}
+ fitLines();
+}
+/* ONE LINE 12/21/2026: shrink the recipe line until it fits its box (never below 12 px; 360 px screens or less wrap instead) */
+function fitLines(){
+ const narrow=innerWidth<=360;
+ document.querySelectorAll('#stage .eqn').forEach(el=>{
+  el.style.fontSize='';const w=el.clientWidth;if(!w)return;
+  if(!narrow){const base=parseFloat(getComputedStyle(el).fontSize),min=Math.min(base,12);let f=base;
+   for(let i=0;i<6&&el.scrollWidth>w+1&&f>min;i++){f=Math.max(min,Math.floor(f*w/el.scrollWidth*10)/10-.3);el.style.fontSize=f+'px';}}
+  kbScroll(el,w);
+ });
+}
+/* a line that still scrolls (phones) can be scrolled with the keyboard too (WCAG 2.1.1) */
+function kbScroll(el,w){
+ const kb=el.scrollWidth>w+1&&!el.matches('button,input')&&!el.querySelector('button,input,a[href]');
+ if(kb){el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Рецепт (прокручивается вбок)');el.dataset.kb='1';}
+ else if(el.dataset.kb){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-label');delete el.dataset.kb;}
+}
+let fitQ=0;function fitSoon(){if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitLines();});}
+window.onFit=fitSoon;window.addEventListener('resize',fitSoon);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('stage'));
+/* the feedback box is drawn again after every answer, so a screen reader may miss it; this area always stays on the page and is read aloud */
+let liveT=null;
+function announce(x){clearTimeout(liveT);$('live').textContent='';liveT=setTimeout(()=>{$('live').textContent=x;},80);}
+function fb(t,cls){const f=$('fb');if(!f)return;f.className='fb'+(cls?' '+cls:'');f.innerHTML=tidy(t);announce(f.textContent);if(G&&G.trips[G.i])G.trips[G.i].fbm=[t,cls];}
+/* the test kitchen: one batch at a time */
+function cook(T){
+ if(T.cooked>=T.m){fb(`Ещё одну порцию не приготовить: ${T.R[T.lim].h} ${T.lv===1?'закончились':'закончился'}. Осталось: ${Q(T,T.left,T.R[1-T.lim])}.`);return;}
+ T.cooked++;clack();showOrder('cook1');
+ fb(`Порция ${T.cooked} готова. На неё ушло: ${Q(T,T.c[0],T.R[0])} и ${Q(T,T.c[1],T.R[1])}.${T.cooked>=T.m?` Теперь ${T.R[T.lim].h} ${T.lv===1?'закончились':'закончился'}, больше приготовить нельзя.`:''}`);
+}
+function sumHTML(T){
+ const L=T.R[T.lim],E=T.R[1-T.lim],u=T.lv===3?' mol':' g';let s;
+ if(T.lv===1)s=`<p><b>Закончится первым:</b> ${L.h}. <b>Получится:</b> ${Q(T,T.make,T.P)}. <b>Останется:</b> ${Q(T,T.left,E)}.</p>`;
+ else if(T.lv<4)s=`<p><b>Реагент в недостатке:</b> ${L.h}. <b>${T.lv===3?'Теоретический выход':'Получится'}:</b> ${Q(T,T.make,T.P)}. <b>Останется:</b> ${Q(T,T.left,E)}.</p>`;
+ else s=`<p><b>Реагент в недостатке:</b> ${L.h}. <b>Теоретический выход:</b> ${T.make} г ${T.P.h}.${T.lv>4?` <b>Выход в процентах:</b> ${T.pct}%.`:''} ${E.h} — в избытке.</p>`;
+ if(+T.amt[T.lim]>+T.amt[1-T.lim])s+=`<p>Заметьте: ${nm(T,L)} было <b>больше</b>${T.lv>3?' (в граммах)':''}, но ${T.lv===1?'они всё равно закончились первыми':`${L.h} всё равно закончится первым`}. Всё решает рецепт, а не большее число.</p>`;
+ return `<div class="sumup">${s}</div>`;
+}
+
+/* ---------- answers ---------- */
+function stepDone(T,s,okay){
+ if(s.id==='g0')T.known[0]=true;if(s.id==='g1')T.known[1]=true;T.si++;
+ const msg=(okay?'<b>Верно.</b> ':'')+s.right();
+ if(T.si<T.steps.length){T.cooked=isInt(T)?0:undefined;T.fbm=[msg,okay?'good':'bad'];showOrder('first');if(okay){tone(880,0.15,0,'sine');say('','step');}return;}
+ /* the order is finished */
+ T.scored=true;
+ if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
+ T.fbm=[T.ticket?`${GOLD}<b>Золотая звезда!</b> ${s.right()}`:msg,okay?'good':'bad'];
+ const reduce=document.body.classList.contains('reduce');
+ if(isInt(T)){T.done=true;T.cooked=reduce?T.m:0;showOrder('first');if(!reduce)runCook(T);}
+ else{const b=reduce?'':sceneHTML(T);T.done=true;showOrder('first');   /* start from the full jars, then let them empty */
+  if(!reduce){const now=[...$('sceneBox').querySelectorAll('.jar .u')],old=[...el('div','',b).querySelectorAll('.jar .u')],end=now.map(f=>f.style.opacity);
+   now.forEach((f,i)=>{f.style.transition='none';f.style.opacity=old[i].style.opacity;});void $('sceneBox').offsetWidth;
+   now.forEach((f,i)=>{f.style.transition='';f.style.transitionDelay=(end[i]==='0'?(now.length-i)*9:i*9)+'ms';f.style.opacity=end[i];});}}
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second',T.lv>2&&G.i===0?'jar_empty':null);
+}
+function runCook(T){
+ clearInterval(cookT);const box=()=>$('sceneBox');if(box())box().classList.add('cooking');
+ cookT=setInterval(()=>{if(!G||G.trips[G.i]!==T||T.cooked>=T.m||!box()){clearInterval(cookT);if(box())box().classList.remove('cooking');return;}
+  T.cooked++;clack();box().innerHTML=sceneHTML(T);if(T.cooked>=T.m){clearInterval(cookT);box().classList.remove('cooking');}},550);
+}
+function missed(T,s,head){
+ T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();const first=isInt(T)&&!T.test;if(isInt(T))T.test=true;
+ const show=s.miss>=2;T.fbm=[`<b>${head}</b> ${s.tip}${show?`<br><b>Решение:</b> ${s.work()}`:''}${first?' Ещё вам поможет пробная кухня: готовьте по одной порции и смотрите.':''}`,'bad'];
+ say('think','wrong',first?'why_test':s.voice,show&&s.kind==='type'?'calcline':null);
+}
+function pick(i){
+ const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
+ if(o.ok){stepDone(T,s,true);return;}
+ o.bad=true;missed(T,s,`«${cap(o.h)}» — неверно.`);showOrder('first');
+}
+function typed(v){
+ const T=G.trips[G.i],s=T.steps[T.si],x=parseAns(String(v).replace(/%\s*$/,''));if(T.done)return;
+ if(!isFinite(x)){fb('Введите число, например 12,5.','bad');return;}
+ if(Math.abs(x-s.ans)<=Math.abs(s.ans)*0.01){stepDone(T,s,true);return;}
+ const safe=String(v).replace(/[<>&]/g,'');
+ if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Вот ответ.</b> ${s.work()}. ${r()}`;stepDone(T,s,false);say('think','together');return;}
+ missed(T,s,`${safe} — неверно.`);showOrder('first');
+}
+
+/* ---------- next order / end of round ---------- */
+function next(){
+ skipPraise();clearInterval(cookT);
+ if(G.i<G.L.trips-1){G.i++;drawTix();showOrder('first');if(!(window.FIT&&FIT.active()))$('stage').scrollIntoView({block:'start'});return;}
+ finish();
+}
+function finish(){
+ clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
+ const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
+ let h=`<div class="done"><svg class="served" viewBox="0 0 120 104" aria-hidden="true"><path d="M14 84 H106 Q104 96 92 96 H28 Q16 96 14 84Z" fill="#c8d0d5" stroke="#4b565e" stroke-width="2.5"/><path d="M18 82 Q20 34 60 32 Q100 34 102 82Z" fill="#e6ebee" stroke="#4b565e" stroke-width="2.5"/><path d="M32 72 Q34 48 52 43" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="25" r="6.5" fill="#f3c63f" stroke="#7a5a10" stroke-width="2.5"/></svg><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><div class="bigstars" aria-hidden="true">${G.trips.map(T=>tkSVG(!!(T.scored&&T.ticket)).replace(/ style="[^"]*"/,'').replace('#f3e2b0','#8d7a4a')).join('')}</div><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>`;
+ if(L.n<6){
+  if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
+   const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден!</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
+   say('delight',perf,left.length?'passed':'allopen',promo);}
+  else{h+=`<p class="nyetmark">Пока не пройден. Нужно звёзд: ${L.pass} из ${L.trips}. Сыграйте ещё раз: задания каждый раз новые.</p>`;say('','notyet',promo);}
+ } else {
+  h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
+  if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Испытание шеф-повара пройдено!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: задания каждый раз новые.</p>`;say('','ecmiss',promo);}
+ }
+ const go=L.n<6&&v>=L.pass?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;   /* the next level that is still open to pass */
+ h+=`<div class="row">${go?`<button type="button" class="btn go" id="goBtn">Перейти на уровень ${go} →</button>`:''}<button type="button" class="btn solid" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
+ $('stage').innerHTML=h;
+ 
+ $('againBtn').addEventListener('click',()=>startLevel(L.n));if(go)$('goBtn').addEventListener('click',()=>startLevel(go));$('mapBtn').addEventListener('click',()=>$('backBtn').click());
+ showRank();focusCalm($('doneH'));
+}
+
+/* ---------- settings ---------- */
+const rm=$('rm'),sn=$('snd');
+rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
+function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();if(!sn.checked)stopVoice();});
+applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
+
+})();
+</script>
+</body>
+</html>
