@@ -8,6 +8,16 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<style>
+/* One wide card. When a second game is added, delete the "solo" class and the .solo rules. */
+.solo .sports{display:flex;flex-wrap:wrap;gap:12px}
+.games.solo .sports img{width:64px;height:64px;border-radius:14px}
+@media (min-width:1000px) and (min-height:600px){
+ .list .games.solo{align-content:start;grid-auto-rows:auto;margin-top:24px}
+ .list .games.solo li:nth-child(n){grid-column:1/-1}
+ .list .games.solo p:not(.facts){max-width:46em}
+}
+</style>
 </head>
 <body class="list">
 <a class="skip" href="#main">Skip to the games</a>
@@ -17,33 +27,13 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Organic chemistry</h1>
- <p>Mechanism Arena teaches substitution and elimination. Each reaction mechanism is a sport. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. <a href="https://zhkchem.github.io/mechanism-arena/">See your progress on all five levels</a></p>
- <ul class="games">
-  <li><img src="img/icon-sn2-basketball.svg" width="120" height="120" alt="">
-   <div><h2>S<sub>N</sub>2 Court: basketball</h2>
-    <p>A strong nucleophile hits the back of the carbon as the leaving group leaves. Everything happens in one step.</p>
-    <p class="facts">Level 1. Substitution, one step.</p>
-    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/sn2-basketball.html">Play the S<sub>N</sub>2 Court</a></p></div></li>
-  <li><img src="img/icon-sn1-soccer.svg" width="120" height="120" alt="">
-   <div><h2>S<sub>N</sub>1 Field: soccer</h2>
-    <p>The leaving group leaves first and a carbocation forms. Then a weak nucleophile adds.</p>
-    <p class="facts">Level 2. Substitution with a carbocation.</p>
-    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/sn1-soccer.html">Play the S<sub>N</sub>1 Field</a></p></div></li>
-  <li><img src="img/icon-e2-volleyball.svg" width="120" height="120" alt="">
-   <div><h2>E2 Court: volleyball</h2>
-    <p>A strong base takes a hydrogen next to the carbon with the leaving group, and a double bond forms in the same step.</p>
-    <p class="facts">Level 3. Elimination, one step.</p>
-    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/e2-volleyball.html">Play the E2 Court</a></p></div></li>
-  <li><img src="img/icon-e1-baseball.svg" width="120" height="120" alt="">
-   <div><h2>E1 Field: baseball</h2>
-    <p>A carbocation forms first. Then a hydrogen next to it leaves, and a double bond forms.</p>
-    <p class="facts">Level 4. Elimination with a carbocation.</p>
-    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/e1-baseball.html">Play the E1 Field</a></p></div></li>
+ <ul class="games solo">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
-   <div><h2>Mechanism Olympiad: all four sports</h2>
-    <p>You are the referee. Decide which mechanism wins each event. Pass all four courts to open it.</p>
-    <p class="facts">Level 5. All four mechanisms together.</p>
-    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/olympiad.html">Play the Mechanism Olympiad</a></p></div></li>
+   <div><h2>Mechanism Arena</h2>
+    <p>Each reaction mechanism is a sport: S<sub>N</sub>2 basketball, S<sub>N</sub>1 soccer, E2 volleyball, and E1 baseball. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. Pass all four to open the Mechanism Olympiad.</p>
+    <p class="sports"><img src="img/icon-sn2-basketball.svg" width="64" height="64" alt=""><img src="img/icon-sn1-soccer.svg" width="64" height="64" alt=""><img src="img/icon-e2-volleyball.svg" width="64" height="64" alt=""><img src="img/icon-e1-baseball.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Five levels. Substitution and elimination.</p>
+    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/">Play Mechanism Arena</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Periodic table colors: this product includes color specifications and designs developed by Cynthia Brewer (<a href="https://colorbrewer.org/">colorbrewer.org</a>). Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></footer>
