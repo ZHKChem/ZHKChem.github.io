@@ -73,9 +73,16 @@ button:disabled{border-color:#6b7280;color:#4b5563;background:#eef0f3;cursor:def
 .desk{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:linear-gradient(#6d4526,#54331a);border:2px solid #d9a521;border-top:0;border-radius:0 0 8px 8px;padding:12px}
 .start li{margin:3px 0}.start ol,.start ul{margin:5px 0;padding-left:22px}.start .sheet p{margin:5px 0}
 .folders{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;align-content:center;padding-top:10px}
-.folders button{position:relative;text-align:left;color:#2c1c03;background:linear-gradient(#f0d9a8,#dfc186);border:1px solid #8a6a2c;border-radius:0 7px 7px 7px;padding:9px 11px;min-height:86px;box-shadow:0 4px 8px rgba(0,0,0,.4)}
+.folders button{position:relative;display:flex;flex-direction:column;text-align:left;color:#2c1c03;background:linear-gradient(#f0d9a8,#dfc186);border:1px solid #8a6a2c;border-radius:0 7px 7px 7px;padding:7px 7px 6px;box-shadow:0 4px 8px rgba(0,0,0,.4);transition:transform .15s}
+.folders button:hover{transform:translateY(-3px)}
+.folders button:focus-visible{outline:3px solid #b34700;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.folders{--h:74px}.folders svg{display:block;width:100%;height:var(--h);border:1px solid #6b5020;border-radius:3px}
 .folders button::before{content:"";position:absolute;left:-1px;top:-11px;width:46%;height:11px;background:#f0d9a8;border:1px solid #8a6a2c;border-bottom:0;border-radius:6px 9px 0 0}
-.folders b{display:block;font-size:17px}.folders span{display:block;font-weight:normal;font-size:14px}
+.folders .nm{display:flex;align-items:center;gap:8px;padding-top:6px;font-size:18px;line-height:1.15}
+.folders .num{flex:none;width:28px;height:23px;line-height:24px;text-align:center;font-size:15px;color:#1d1600;background:#ffce2e;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.folders .best{position:absolute;left:8px;top:calc(var(--h) - 14px);padding:1px 8px 1px 6px;font-size:13px;line-height:18px;background:#0c1120;color:#ffe08a;border-radius:0 5px 0 0}
+@media (max-width:620px){.folders{--h:92px}}
+@media (max-width:340px){.folders{grid-template-columns:repeat(2,minmax(0,1fr))}.folders .nm{flex-wrap:wrap;font-size:16px;gap:3px 6px}}
 .rank{display:flex;align-items:center;gap:14px;margin-bottom:4px}.rank svg{width:70px;height:70px;flex:none}.rank p{margin:2px 0}
 .end{border-top:2px solid #d9a521;border-radius:8px}
 .end .sheet{padding:12px 14px}
@@ -101,7 +108,7 @@ button:disabled{border-color:#6b7280;color:#4b5563;background:#eef0f3;cursor:def
 @media (max-width:620px){h1{flex-basis:calc(100% - 50px);font-size:17px}.game,.desk{grid-template-columns:1fr}}
 @media (max-width:380px){.suspects{grid-template-columns:1fr}}
 @media (min-width:621px) and (max-width:900px){body{font-size:13.5px}.suspects .says,.suspects .nick,.suspects button,.tag{font-size:13px}.scene figure>svg{height:96px}main{padding:6px}.sheet{padding:7px}.file,.room{padding:0 6px 6px}.mech{padding:7px}.tabs{padding:5px 0}.tabs button{padding:2px 8px;min-height:27px}.suspects{gap:5px}.suspects li{padding:4px 6px}.who{display:block}.who .ava{float:left;width:38px;height:49px;margin:0 6px 1px 0}.who .says{clear:both}.suspects .name{font-size:12.5px;line-height:1.2}.suspects .nick{line-height:1.2}.room h2{padding:2px 16px 3px;margin-bottom:5px;font-size:15px}.guilty .tag{margin-left:2px}.suspects .says{margin:1px 0 3px;line-height:1.25}.suspects button{min-height:27px;padding:1px 7px}header{padding:4px 12px}.game{gap:6px}.arrow,.arrow svg{width:32px}.desk{padding:9px}.guilty .tag{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.guilty .tag{animation:none}}
+@media (prefers-reduced-motion:reduce){.guilty .tag{animation:none}.folders button{transition:none}.folders button:hover{transform:none}}
 /* voice: Sound button and captions (the caption covers the title bar while the voice speaks, so nothing on the page moves) */
 header{position:relative}
 #snd{min-height:28px;padding:2px 9px;font-size:13px;background:#0c1120;color:#fff;border-color:#d9a521;position:relative;z-index:2}
@@ -439,20 +446,34 @@ function showSound(){ snd.textContent='Sound: '+(sound?'on':'off'); }
 snd.onclick=()=>{ sound=!sound; if(!sound) hush(); try{localStorage.setItem('rd_sound',sound?'on':'off');}catch(e){} showSound(); }; showSound();
 const pts=n=>n+(n===1?' point':' points');
 function head(){ $('#caseNo').textContent=i<0?'':`Case ${i+1} of ${CASES.length}`; $('#score').textContent=i<0?'':`Score: ${total}`; }
+const NIGHT=['Nightfall','Midnight','The Small Hours','Daybreak']; // names of the four parts, one night at the agency
+function nightPic(j){ // the same street at four times of the night
+  const SKY=[['#2b1f55','#8a3f72','#f08a4b'],['#050a1f','#101c47','#2a3d78'],['#0c2233','#1d4454','#4f7f86'],['#5b6fb5','#f2a08a','#ffe08a']][j], WALL=['#251a3d','#0a1128','#0e2430','#4a3a63'][j], LIT=[3,2,17,99][j];
+  const star=a=>a.map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="1.100" fill="#fff"/>`).join('');
+  let b='',x=0,n=0; while(x<200){const w=17+(n*7)%13,h=15+(n*17)%22;b+=`<rect x="${x}" y="${92-h}" width="${w}" height="${h}" fill="${WALL}"/>`;
+    for(let r=0;r<Math.floor((h-6)/8);r++)for(let c=0;c<Math.floor((w-4)/6);c++)if((r*5+c*3+n*2)%LIT===(j===2?6:0)&&j<3)b+=`<rect x="${x+4+c*6}" y="${97-h+r*8}" width="3" height="4" fill="#ffd873"/>`;x+=w+1;n++;}
+  const S=[
+    '<path d="M140 24a14 14 0 1 0 12 21a12 12 0 0 1-12-21z" fill="#fff3cf"/>'+star([[46,28],[78,36],[104,25],[60,8],[150,10]]),
+    '<circle cx="100" cy="39" r="20" fill="#fff" opacity=".120"/><circle cx="100" cy="39" r="14" fill="#f7efcf"/><circle cx="95" cy="35" r="2.600" fill="#e2d7ab"/><circle cx="105" cy="43" r="3.400" fill="#e2d7ab"/><circle cx="103" cy="32" r="1.500" fill="#e2d7ab"/>'+star([[14,26],[34,40],[52,28],[68,44],[134,27],[150,42],[170,26],[188,40],[80,10],[124,9]]),
+    '<circle cx="66" cy="50" r="13" fill="#dfe9e2" opacity=".900"/>'+star([[98,30],[128,38],[158,27],[110,10]]),
+    '<g stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".850"><path d="M100 34V25M81 39l-5-8M119 39l5-8M67 52l-9-4M133 52l9-4"/></g><circle cx="100" cy="62" r="22" fill="#fff0a0"/><path d="M34 32q5-6 9 0q4-6 9 0M38 45q4-5 7 0q3-5 7 0" fill="none" stroke="#33305c" stroke-width="1.800" stroke-linecap="round"/>'][j];
+  const fog=j===2?'<g fill="#cfe0df"><rect x="-10" y="60" width="130" height="6" rx="3" opacity=".450"/><rect x="70" y="70" width="140" height="7" rx="3.500" opacity=".500"/><rect x="-10" y="81" width="150" height="7" rx="3.500" opacity=".450"/></g>':'';
+  return `<svg viewBox="0 0 200 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="night${j}" x1="0" y1="0" x2="0" y2="1">${SKY.map((c,k)=>`<stop offset="${k/2}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="200" height="92" fill="url(#night${j})"/>${S}${b}${fog}</svg>`;
+}
 function startScreen(){
   i=-1;total=0;log=[];head();hush();
-  const FOLD=[['go','Part 1','Cases 1 to 5','Start here'],['go2','Part 2','Cases 6 to 10','Harder'],['go3','Part 3','Cases 11 to 15','For experts'],['go4','Part 4','Cases 16 to 21','New reagents, same patterns']];
+  const FOLD=['go','go2','go3','go4'];
   main.innerHTML=`<div class="start">${hero()}<div class="desk"><div class="sheet"><h2 tabindex="-1">An alkene has been changed. Who did it?</h2>
   <p>You see the alkene before and after the reaction. Six reagents are in the lineup. Only one is guilty.</p>
   <ol><li>Compare the two drawings.</li><li>Read the first clue.</li><li>Cross out the suspects that do not fit.</li><li>Accuse one suspect, or ask for another clue.</li></ol>
   <p><strong>Points:</strong> the fewer clues you need, the more points you earn: 1 clue = 5 points, 2 clues = 3, 3 clues = 2, 4 clues = 1. A wrong answer takes 1 point off that case.</p>
   <p>There is no timer. This is practice, not a grade.</p></div>
-  <div class="folders">${FOLD.map((f,j)=>`<button id="${f[0]}"><b>${f[1]}</b><span>${f[2]}</span><span>${f[3]}</span>${best[j]===undefined?'':`<span><strong>Best: ${best[j]} points</strong></span>`}</button>`).join('')}<p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></div></div>`;
+  <div class="folders">${FOLD.map((f,j)=>`<button id="${f}">${nightPic(j)}<span class="nm"><span class="num">${j+1}</span> <span>${NIGHT[j]}</span></span>${best[j]===undefined?'':` <span class="best">Best: ${best[j]} points</span>`}</button>`).join('')}<p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></div></div>`;
   $('#go').onclick=()=>part(0); $('#go2').onclick=()=>part(SET); $('#go3').onclick=()=>part(2*SET); $('#go4').onclick=()=>part(3*SET);
 }
 function part(n){ first=n; total=0; log=[]; streak=0; open(n);
   let back=false; try{back=!!localStorage.getItem('rd_seen');localStorage.setItem('rd_seen','1');}catch(e){}
-  const hello=said.hello?'':back?'open2':'open1'; said.hello=1; speak(hello,'part'+(n/SET+1)); }
+  const hello=said.hello?'':back?'open2':'open1'; said.hello=1; speak(hello); /* the lines part1 to part4 are off: they described the parts */ }
 function open(n){ i=n; st={clues:1,wrong:[],out:[],done:false,order:shuffle(CASES[n].line)}; render(); main.querySelector('h2').focus(); window.scrollTo(0,0); }
 function render(){
   const c=CASES[i], s=START[c.start], p=c.product; head();
@@ -543,9 +564,9 @@ function results(){
   const n=partEnd(first)-first, nextPart=partEnd(first)%CASES.length, max=PTS[0]*n, r=total>=.84*max?'Chief Inspector':total>=.56*max?'Senior Detective':total>=.28*max?'Detective':'Detective in Training';
   const old=best[first/SET], before=Object.keys(best).length; best[first/SET]=Math.max(old||0,total);
   speak(total===max?'perfect':'end1','rank'+{'Chief Inspector':4,'Senior Detective':3,'Detective':2,'Detective in Training':1}[r],old!==undefined&&total>old?'best':'',Object.keys(best).length===4&&before===3?'all':'four');
-  main.innerHTML=`<div class="start"><div class="desk end"><div class="sheet"><div class="rank"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5 6 8-1 1 8 6 6-6 6-1 8-8-1-5 6-5-6-8 1-1-8-6-6 6-6 1-8 8 1z" fill="#e3b02f" stroke="#7d5a06"/><circle cx="20" cy="20" r="10" fill="#0c1120"/><path d="M20 12l2.300 5.200 5.700.500-4.300 3.800 1.300 5.500-5-3-5 3 1.300-5.500-4.300-3.800 5.700-.500z" fill="#ffd34d"/></svg><div><h2 tabindex="-1">Part ${first/SET+1} closed: ${total} of ${max} points</h2><p>Your rank: <strong>${r}</strong></p></div></div>
+  main.innerHTML=`<div class="start"><div class="desk end"><div class="sheet"><div class="rank"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5 6 8-1 1 8 6 6-6 6-1 8-8-1-5 6-5-6-8 1-1-8-6-6 6-6 1-8 8 1z" fill="#e3b02f" stroke="#7d5a06"/><circle cx="20" cy="20" r="10" fill="#0c1120"/><path d="M20 12l2.300 5.200 5.700.500-4.300 3.800 1.300 5.500-5-3-5 3 1.300-5.500-4.300-3.800 5.700-.500z" fill="#ffd34d"/></svg><div><h2 tabindex="-1">${NIGHT[first/SET]}: ${total} of ${max} points</h2><p>Your rank: <strong>${r}</strong></p></div></div>
   <p><strong>For every alkene addition, ask:</strong></p><ol><li>What was added?</li><li>Which carbon got it?</li><li>Same face or opposite faces?</li><li>Did anything move?</li></ol>
-  <button class="main" id="other">Go to Part ${nextPart/SET+1}</button> <button id="again">Back to the start</button></div>
+  <button class="main" id="other">Next: ${NIGHT[nextPart/SET]}</button> <button id="again">Back to the start</button></div>
   <div class="sheet"><h3>Solved cases</h3><ul class="cells" role="list">${CASES.slice(first,partEnd(first)).map((c,j)=>`<li>${ava(c.guilty,'sad')}<div><strong>${c.title}</strong>: ${SUSPECTS[c.guilty].f}<br>${pts(log[j].w)}, ${log[j].clues} ${log[j].clues===1?'clue':'clues'}, ${log[j].wrong} wrong</div></li>`).join('')}</ul></div></div></div>`;
   $('#other').onclick=()=>part(nextPart);
   $('#again').onclick=()=>{startScreen();main.querySelector('h2').focus();}; main.querySelector('h2').focus();
