@@ -1,0 +1,236 @@
+:root{--ink:#16242e;--soft:#485863;--line:#cfd8dc;--paper:#fff;--wash:#f3f7f7;--teal:#0b5c60;--teal-d:#083f43;
+ --navy:#22384a;--mint:#dcefed;--sky:#dfe8f0;
+ --serif:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif;
+ --sans:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans)}
+.in{max-width:1120px;margin:0 auto;padding:0 28px}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--teal-d);text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #b45f06;outline-offset:3px;border-radius:2px}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
+sub{line-height:0}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:12px;background:#fff;padding:8px 14px;z-index:5}
+
+.top .in{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 28px;padding-top:22px;padding-bottom:18px}
+.brand{font:400 25px/1 var(--serif);color:var(--ink);text-decoration:none}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 26px}
+.top nav a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--ink)}
+.top nav a:hover{text-decoration:underline}
+
+.hero{background:var(--wash);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:52px;align-items:center;padding-top:68px;padding-bottom:68px}
+.hero h1{font-size:clamp(38px,5.2vw,60px)}
+.hero p{font-size:19px;color:var(--soft);margin:20px 0 28px;max-width:34em}
+.hero .motto{font:italic 400 25px/1.4 var(--serif);text-wrap:balance}
+.hero svg{width:100%;height:auto;display:block}
+.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;padding:12px 24px;border-radius:3px;font-weight:600}
+.btn:hover{background:var(--teal-d);color:#fff}
+
+.part{padding-top:72px}
+.part>h1{font-size:clamp(34px,9.5vw,48px)}.part>h2{font-size:36px}
+.part>p{color:var(--soft);margin:10px 0 0;max-width:42em}
+.games{list-style:none;margin:34px 0 0;padding:0}
+.games li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:center;padding:36px 0;border-top:1px solid var(--line)}
+.games img{border:1px solid var(--line);border-radius:3px;width:100%}
+.games h2{font-size:27px}
+.games p{margin:12px 0 0;max-width:36em}
+.facts{color:var(--soft);font-size:16px}
+.play{font-weight:600}
+
+.top nav a[aria-current]{border-bottom:2px solid var(--teal)}
+.courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:52px;margin-top:32px}
+.know{margin-top:64px;background:var(--wash);border-top:1px solid var(--line)}
+.know .in{padding-top:52px;padding-bottom:56px}
+.know h2{font-size:30px}
+.know dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 44px;margin:26px 0 0}
+.know dt{font-weight:600}
+.know dd{margin:4px 0 0;color:var(--soft)}
+footer .in{padding-top:24px;padding-bottom:30px;color:var(--soft);font-size:16px}
+footer p{margin:0}
+
+@media (max-width:820px){
+ .in{padding-left:18px;padding-right:18px}
+ .hero .in{grid-template-columns:minmax(0,1fr);gap:34px;padding-top:42px;padding-bottom:42px}
+ .part{padding-top:48px}.part>h2{font-size:31px}
+.courses{grid-template-columns:minmax(0,1fr);gap:44px}
+ .games li{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}
+ .know dl{grid-template-columns:minmax(0,1fr)}
+}
+
+/* home page: course covers made of element tiles */
+.home .hero{background:none;border:0}
+.home .hero .in{padding-top:34px;padding-bottom:30px;gap:64px}
+.home .hero h1{font-size:clamp(38px,5.4vw,64px);line-height:1.08}
+.home .hero .motto{font:italic 400 23px/1.3 var(--serif);margin:18px 0 0}
+.t0{fill:#e6eceb}.t1{fill:#8fcbc6}.t2{fill:#a9c3dc}.hero svg text{font:700 14px var(--sans);text-anchor:middle;fill:var(--ink)}
+.home .part{padding-top:26px}.home .part>h2{font-size:30px}.home .part>.facts{margin-top:6px}
+.home .courses{gap:24px;margin-top:22px}
+.course{position:relative;border-radius:18px;padding:44px 32px 28px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.intro{background:var(--teal);--t:var(--mint);--d:#8dbfbb;--n:#fff}.org{background:var(--navy);--t:var(--sky);--d:#93abc2;--n:#fff}
+.home .course h3{margin:0;font-size:32px}
+.course a{color:var(--n);text-decoration:none}.course a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.course:hover a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.course a:focus-visible{outline:0}.course a:focus-visible::after{outline:4px solid #b45f06;outline-offset:4px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;container-type:inline-size}.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.el{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1/1.16;background:var(--t);color:var(--ink);border-radius:10px;box-shadow:0 7px 0 var(--d);padding:7% 9% 6%;transition:transform .25s cubic-bezier(.3,1.6,.6,1)}
+.el i,.el em{font-style:normal;font-weight:600;font-size:2.7cqw;line-height:1.1}.el b{font-weight:800;font-size:10.2cqw;line-height:.9;letter-spacing:-.05em;margin:0 -20%;text-align:center}.el em{text-align:center}
+.n5 .el i,.n5 .el em{font-size:3.1cqw}.n5 .el b{font-size:12.2cqw}
+@media (prefers-reduced-motion:no-preference){.course:hover .el{transform:translateY(-8px)}.el:nth-child(2){transition-delay:.04s}.el:nth-child(3){transition-delay:.08s}.el:nth-child(4){transition-delay:.12s}.el:nth-child(5){transition-delay:.16s}.el:nth-child(6){transition-delay:.2s}}
+@media (max-width:820px){.home .hero .in{gap:30px;padding-top:20px}.home .courses{gap:18px}.course{padding:26px 18px 20px;gap:28px}.home .course h3{font-size:28px}.tiles{gap:5px}.el{border-radius:7px;box-shadow:0 5px 0 var(--d)}}
+@media (max-width:560px){.el em{display:none}.el{aspect-ratio:1/1.05}.el i,.n5 .el i{font-size:4cqw}}
+
+/* Home page on a computer: everything fits on one screen. Small windows and strong zoom go back to the scrolling layout above. */
+@media (min-width:1000px) and (min-height:600px){
+ .home{min-height:100vh;display:flex;flex-direction:column;font-size:16px;line-height:1.45}
+ .home .in{max-width:1280px;width:100%}
+ .home .top .in{padding-top:10px;padding-bottom:8px}
+ .home main{flex:1;display:flex;flex-direction:column}
+ .home .hero .in{display:flex;justify-content:space-between;gap:40px;padding-top:clamp(10px,2vh,30px);padding-bottom:clamp(10px,2vh,30px)}
+ .home .hero h1{font-size:clamp(38px,7.6vh,86px)}
+ .home .hero .motto{font-size:clamp(19px,3.1vh,31px);margin:clamp(8px,1.8vh,20px) 0 0}
+ .home .hero svg{width:auto;height:clamp(118px,24vh,340px)}
+ .home .part{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:10px;padding-bottom:10px}
+ .home .part>h2{font-size:clamp(24px,3.7vh,36px)}
+ .home .part>p{margin-top:2px;max-width:none}
+ .home .courses{gap:24px;margin-top:clamp(8px,1.6vh,18px);flex:1;max-height:480px}
+ .home .course{padding:clamp(16px,3.6vh,48px) 34px clamp(12px,2.2vh,30px);gap:clamp(12px,2.4vh,34px)}
+ .home .course h3{font-size:clamp(25px,4.2vh,40px)}
+ .home .know{margin-top:0}
+ .home .know .in{padding-top:10px;padding-bottom:10px}
+ .home .know h2{font-size:20px}
+ .home .know dl{gap:0 36px;margin-top:4px}
+ .home .know dl,.home footer .in{font-size:14px;line-height:1.4}
+ .home .know dd{margin-top:0}
+ .home footer .in{padding-top:7px;padding-bottom:8px}
+}
+@media (min-width:1000px) and (min-height:600px){.home footer p,.list footer p{display:inline}.home footer p+p,.list footer p+p{margin-left:.35em}}
+@media (min-width:1600px) and (min-height:850px){   /* large monitors */
+ .home{font-size:19px}
+ .home .in{max-width:1560px}
+ .home .part>p{font-size:18px}
+ .home .know h2{font-size:26px}
+ .home .know dl{font-size:17px}
+ .home footer .in{font-size:15px}
+}
+
+/* Course pages on a computer: all the games on one screen, as cards. Small windows and strong zoom keep the scrolling list. */
+@media (min-width:1000px) and (min-height:600px){
+ .list{min-height:100vh;display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+ .list .in{max-width:1280px;width:100%}
+ .list .top .in{padding-top:8px;padding-bottom:6px;font-size:16px}
+ .list main{flex:1;display:flex;flex-direction:column;padding-top:4px;padding-bottom:8px}
+ .list .part>h1{font-size:clamp(26px,4.4vh,40px)}
+ .list .part>p{margin-top:3px;max-width:none}
+ .list .games{flex:1;max-height:760px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(8px,1.6vh,20px) 20px;margin-top:clamp(8px,1.4vh,18px)}
+ .list .games li{grid-column:span 2;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 14px;align-items:start;align-content:start;padding:clamp(8px,1.4vh,18px) 14px;border:1px solid var(--line);border-radius:12px}
+ .list .games li:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+ .list .games li>div{display:contents}
+ .list .games img{grid-column:1;grid-row:1/3}
+ .list .games h2{grid-column:2;grid-row:1;align-self:end;font-size:clamp(17px,2.5vh,23px)}
+ .list .games p{grid-column:1/-1;margin:clamp(4px,.9vh,10px) 0 0;max-width:none}
+ .list .games .facts{grid-column:2;grid-row:2;font-size:14px;margin-top:3px}
+ .list .games li p:last-child{align-self:end}
+ .list footer .in{font-size:13px;line-height:1.35;padding-top:5px;padding-bottom:7px}
+}
+@media (min-width:1600px) and (min-height:850px){
+ .list{font-size:18px}
+ .list .in{max-width:1560px}
+ .list .top .in{font-size:18px}
+ .list .games .facts{font-size:16px}
+ .list footer .in{font-size:15px}
+}
+@media (min-width:1200px) and (min-height:700px){
+ .list .games li{grid-template-columns:48% minmax(0,1fr)}
+ .list .games p:not(.facts){font-size:1.07em}
+}
+@media (min-width:1600px) and (min-height:920px){
+ .list .games li{grid-template-columns:54% minmax(0,1fr);padding:18px}
+ .list .games p:not(.facts){font-size:1.12em}
+}
+@media (min-width:1000px) and (min-height:600px) and (max-height:660px){   /* short laptop windows */
+ .list .games li{grid-template-columns:31% minmax(0,1fr);padding-top:6px;padding-bottom:6px}
+ .list .games{margin-top:5px;gap:6px 16px}
+}
+
+/* polish */
+.home .hero{background:linear-gradient(100deg,#f3f7f7 0%,#e6f0ef 100%);border-bottom:1px solid var(--line)}
+.b1{fill:#a9cbc9}.b2{fill:#c3dbd9}.b3{fill:#d3e4e3}.b4{fill:#dae5e6}.t1{fill:var(--teal)}.t2{fill:#2b4a66}
+.home .hero svg text{fill:#fff;font:700 15px var(--serif)}
+.intro{background:linear-gradient(150deg,#0f6d71,#084a4e)}.org{background:linear-gradient(150deg,#2f4d68,#1b2e3f)}
+.course{box-shadow:0 1px 2px rgba(22,36,46,.2),0 10px 26px rgba(22,36,46,.16);transition:box-shadow .25s}
+.course:hover{box-shadow:0 2px 4px rgba(22,36,46,.22),0 16px 36px rgba(22,36,46,.28)}
+.el{background:linear-gradient(#fff,var(--t));box-shadow:0 5px 0 var(--d),0 9px 14px rgba(0,0,0,.2)}
+.el b{font-family:var(--serif);font-weight:700;letter-spacing:-.02em}
+.intro .el b{color:#0a5256}.org .el b{color:#22384a}
+.course h3{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.course h3::after{content:"";flex:none;width:.95em;height:.95em;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316242e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12h11M13 7.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E") center/100%;transition:transform .25s}
+@media (prefers-reduced-motion:no-preference){.course:hover h3::after{transform:translateX(5px)}}
+@media (min-width:561px){.n6 .el{aspect-ratio:1/1.41}.n6 .el b{font-size:10cqw}}
+@media (min-width:1000px) and (min-height:600px){.home .hero .in{padding-top:clamp(12px,2.4vh,34px);padding-bottom:clamp(12px,2.4vh,34px)}.home .part{padding-top:12px;padding-bottom:16px}}
+@media (min-width:1000px) and (min-height:600px) and (max-height:720px){.home .tiles{max-width:min(100%,calc(230vh - 1124px))}}   /* short laptop windows: tiles shrink only as much as needed */
+.list .games li{box-shadow:0 1px 2px rgba(22,36,46,.06),0 6px 16px rgba(22,36,46,.07)}
+.brand{color:rgba(22,36,46,.65)}.brand:hover{color:var(--ink)}   /* semi-transparent name; 0.65 keeps contrast above 4.5 */
+
+/* game icons instead of screenshots */
+.games li,.list .games li{grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:start}
+.games img,.list .games img{width:96px;height:96px;border:0;border-radius:21px;box-shadow:0 2px 5px rgba(22,36,46,.22)}
+@media (min-width:1000px) and (min-height:600px){
+ .list .games{max-height:none;flex:1;align-content:center}
+ .list .games li,.list .games li:nth-child(n){grid-template-columns:auto minmax(0,1fr);padding:clamp(12px,2.6vh,28px) clamp(16px,1.6vw,26px);border-radius:16px}
+ .list .games img{width:clamp(76px,13vh,132px);height:clamp(76px,13vh,132px)}
+ .list .games h2{font-size:clamp(19px,3vh,28px)}
+ .list .games p:not(.facts){font-size:clamp(15px,2.2vh,20px);margin-top:clamp(6px,1.6vh,16px)}
+}
+/* nine games: three rows of three, the text next to the icon */
+@media (min-width:1000px) and (min-height:600px){
+ .list:has(.nine) .in{max-width:1560px}
+ .list .nine{gap:clamp(6px,1.4vh,18px) clamp(10px,1.2vw,20px);margin-top:clamp(4px,1.2vh,16px)}
+ .list .nine li,.list .nine li:nth-child(n){padding:clamp(8px,1.8vh,24px) clamp(12px,1.2vw,24px);gap:0 clamp(11px,1.1vw,20px)}
+ .list .nine img{grid-row:1/5;width:clamp(50px,10vh,108px);height:clamp(50px,10vh,108px)}
+ .list .nine h2{font-size:clamp(17px,2.4vh,25px)}
+ .list .nine p:not(.facts){grid-column:2;font-size:clamp(14px,1.75vh,18px);line-height:1.35;margin-top:clamp(3px,.8vh,10px)}
+ .list .nine .facts{font-size:clamp(13px,1.6vh,16px);line-height:1.3;margin-top:2px}
+}
+@media (min-width:1000px) and (min-height:600px) and (max-height:670px){   /* short laptop windows: still one screen */
+ .list .part>h1{font-size:24px}
+ .list .nine{gap:6px 10px;margin-top:3px}
+ .list .nine li,.list .nine li:nth-child(n){padding:5px 10px;gap:0 10px}
+ .list .nine img{width:46px;height:46px;border-radius:11px}
+ .list .nine h2{font-size:16.5px}
+ .list .nine p:not(.facts){font-size:13.6px;line-height:1.3}
+ .list .nine .play{white-space:nowrap}
+}
+/* ten to twelve games: four columns, the description under the icon, one screen */
+@media (min-width:1100px) and (min-height:600px){
+ .list .twelve{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .list .twelve li,.list .twelve li:nth-child(n){grid-column:span 1;grid-template-rows:auto auto auto 1fr;padding:clamp(5px,1.3vh,20px) clamp(10px,1vw,20px);gap:0 clamp(8px,.8vw,16px)}
+ .list .twelve li:nth-child(9):nth-last-child(2){grid-column:2/span 1}
+ .list .twelve img{grid-row:1/3;align-self:center;width:clamp(40px,7.6vh,84px);height:clamp(40px,7.6vh,84px);border-radius:22%}
+ .list .twelve h2{font-size:clamp(16px,2.2vh,23px);line-height:1.15}
+ .list .twelve .facts{font-size:clamp(13px,1.5vh,15.5px);line-height:1.25}
+ .list .twelve p:not(.facts){grid-column:1/-1;font-size:clamp(13.5px,1.65vh,17px);line-height:1.3;margin-top:clamp(2px,.7vh,9px)}
+}
+/* thirteen to eighteen games: the name is the link and the whole card can be pressed; six columns on a computer */
+.many li{position:relative}
+.many h2 a{font-weight:400}
+.many h2 a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.many li:hover{border-color:var(--teal)}
+.many h2 a:focus-visible{outline:0}.many h2 a:focus-visible::after{outline:3px solid #b45f06;outline-offset:2px}
+@media (min-width:1100px) and (min-height:600px){
+ .list:has(.many) .in{max-width:1720px}
+ .list .many{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.2vh,16px) clamp(8px,.8vw,16px);margin-top:clamp(3px,1vh,14px)}
+ .list .many li,.list .many li:nth-child(n){grid-column:span 1;grid-template:auto auto 1fr/auto minmax(0,1fr);padding:clamp(5px,1.1vh,18px) clamp(9px,.8vw,18px);gap:0 clamp(7px,.6vw,12px)}
+ .list .many img{grid-row:1;align-self:center;width:clamp(36px,6.4vh,76px);height:clamp(36px,6.4vh,76px)}
+ .list .many h2{align-self:center;font-size:clamp(16px,2.2vh,24px)}
+ .list .many .play{white-space:normal}
+ .list .many .facts{grid-column:1/-1;grid-row:2;margin-top:clamp(3px,.6vh,10px)}
+ .list .many p:not(.facts){grid-row:3}
+ .list .many li p:last-child{align-self:start}
+}
+@media (min-width:1100px) and (min-height:600px) and (max-height:760px){.list:has(.many) .part>h1{font-size:24px}.list:has(.many) footer .in{font-size:12px}}
+@media (max-width:999px),(max-height:599px){.list .games li{box-shadow:none}}   /* plain list on phones */
