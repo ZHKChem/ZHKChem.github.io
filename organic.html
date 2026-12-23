@@ -4,18 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic chemistry games: ZHK_NSK</title>
-<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports.">
+<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Reagent Detective: find the reagent that changed the alkene.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-/* One wide card. When a second game is added, delete the "solo" class and the .solo rules. */
-.solo .sports{display:flex;flex-wrap:wrap;gap:12px}
-.games.solo .sports img{width:64px;height:64px;border-radius:14px}
+/* Two cards side by side. With a third game, delete the "duo" class and the .duo grid-column rule. */
+.duo .sports{display:flex;flex-wrap:wrap;gap:12px}
+.games.duo .sports img{width:56px;height:56px;border-radius:13px}
 @media (min-width:1000px) and (min-height:600px){
- .list .games.solo{align-content:start;grid-auto-rows:auto;margin-top:24px}
- .list .games.solo li:nth-child(n){grid-column:1/-1}
- .list .games.solo p:not(.facts){max-width:46em}
+ .list .games.duo{align-content:start;grid-auto-rows:auto;margin-top:24px}
+ .list .games.duo li:nth-child(n){grid-column:span 3}
 }
 </style>
 </head>
@@ -27,13 +26,18 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Organic chemistry</h1>
- <ul class="games solo">
+ <ul class="games duo">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
    <div><h2>Mechanism Arena</h2>
     <p>Each reaction mechanism is a sport: S<sub>N</sub>2 basketball, S<sub>N</sub>1 soccer, E2 volleyball, and E1 baseball. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. Pass all four to open the Mechanism Olympiad.</p>
     <p class="sports"><img src="img/icon-sn2-basketball.svg" width="64" height="64" alt=""><img src="img/icon-sn1-soccer.svg" width="64" height="64" alt=""><img src="img/icon-e2-volleyball.svg" width="64" height="64" alt=""><img src="img/icon-e1-baseball.svg" width="64" height="64" alt=""></p>
     <p class="facts">Five levels. Substitution and elimination.</p>
     <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/">Play Mechanism Arena</a></p></div></li>
+  <li><img src="img/icon-reagent-detective.svg" width="120" height="120" alt="">
+   <div><h2>Reagent Detective</h2>
+    <p>An alkene has been changed. Who did it? Compare the drawings, read the clues, and find the guilty reagent in a lineup of six. Then watch the curved arrows show how it happened.</p>
+    <p class="facts">21 cases in four parts. Additions to alkenes.</p>
+    <p><a class="play" href="games/reagent-detective/index.html">Play Reagent Detective</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Periodic table colors: this product includes color specifications and designs developed by Cynthia Brewer (<a href="https://colorbrewer.org/">colorbrewer.org</a>). Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></footer>
