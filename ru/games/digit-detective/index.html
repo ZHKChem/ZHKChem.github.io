@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Цифровой детектив: значащие цифры и округление</title>
+<title>Следствие ведут цифры: значащие цифры и округление</title>
 <style>
 :root{--paper:#fbf5e6;--paper2:#f3e9cf;--ink:#1d1a16;--soft:#4b4338;--red:#a3201b;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227}
 *{box-sizing:border-box}
@@ -396,41 +396,41 @@ body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
 <main class="wrap">
 <header>
  <h1><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#cfe8f7aa" stroke="#e8d9b0" stroke-width="4"/><path d="M30 30l12 12" stroke="#e8d9b0" stroke-width="6" stroke-linecap="round"/></svg>
-  <span>ЦИФРОВОЙ ДЕТЕКТИВ<small>Значащие цифры и округление</small></span></h1>
+  <span>СЛЕДСТВИЕ ВЕДУТ ЦИФРЫ<small>Значащие цифры и округление</small></span></h1>
  <div class="hud">
   <div class="rank" id="rank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#ffe07a" stroke="#6b4f00" stroke-width="1.3"/><path d="M12 7l1.5 3.2 3.5.4-2.6 2.3.8 3.4L12 14.6 8.8 16.3l.8-3.4L7 10.6l3.5-.4z" fill="#8a6a10"/></svg><span id="rankText"></span></div>
   <div class="badges" role="img" id="badges" aria-label="Дело не открыто"></div>
  </div>
 </header>
-<div class="bar" role="region" aria-label="Настройки игры"><label><input type="checkbox" id="snd" checked> Звук</label><label><input type="checkbox" id="calm"> Меньше движения</label></div>
+<div class="bar" role="region" aria-label="Настройки игры"><label><input type="checkbox" id="snd" checked> Звук</label><label><input type="checkbox" id="calm"> Меньше анимации</label></div>
 
 <!-- ========== CASE BOARD ========== -->
 <div id="boardView">
  <details class="how" id="how">
   <summary>Как играть</summary>
-  <p>Вы начинающий детектив. Ваша задача — выяснить, какие цифры в результате измерения значащие, и оставлять в ответах только их.</p>
+  <p>Вы — сыщик-стажёр. Ваша работа — выяснить, какие цифры в результате измерения значащие, а какие только притворяются. В ответе остаются только значащие.</p>
   <ul>
-   <li>Выберите дело. В каждом деле несколько улик. Лучше идти по порядку: каждое дело опирается на предыдущее.</li>
-   <li>За улику, разобранную без ошибок, вы получаете <b>золотой жетон</b>. Жетоны повышают ваше <b>звание</b>: новичок, детектив, инспектор, главный инспектор. Звание сохраняется в этом браузере.</li>
-   <li>Ошиблись? Прочитайте записку детектива. Через 2 секунды можно попробовать ещё раз. После двух ошибок ответ покажет пунктирная рамка.</li>
-   <li>Всё, что нужно знать, есть на карточке <b>«Правила детектива»</b> рядом с делом.</li>
-   <li>Дело <b>пройдено</b>, если вы получили не меньше <b>6 жетонов из 8</b>. Пройдите дела 1–5, и откроется <b>дело 6</b>.</li>
+   <li>Выберите дело. В каждом деле несколько улик. Лучше идти по порядку: каждое новое дело опирается на предыдущее.</li>
+   <li>Разобрали улику без ошибок — получайте <b>золотой жетон</b>. Чем больше жетонов, тем выше <b>звание</b>: стажёр, сыщик, инспектор, комиссар. Звание хранится в этом браузере.</li>
+   <li>Ошиблись? Загляните в блокнот детектива. Через 2 секунды можно попробовать ещё раз. После двух ошибок ответ покажет пунктирная рамка.</li>
+   <li>Всё, что нужно знать, есть в <b>памятке сыщика</b> рядом с делом.</li>
+   <li>Дело <b>раскрыто</b>, если у вас не меньше <b>6 жетонов из 8</b>. Раскройте дела 1–5, и вам доверят <b>дело 6</b>.</li>
    <li><b>Медали за дело 6:</b> бронзовая за 6 жетонов, серебряная за 7, золотая за все 8.</li>
    <li>Можно играть с клавиатуры: <kbd>Tab</kbd> — перейти к следующей кнопке, <kbd>Enter</kbd> — нажать её. Звук и движение можно выключить вверху, в настройках. Дробные числа можно вводить с запятой или с точкой.</li>
   </ul>
  </details>
- <h2 class="boardh">Доска с делами</h2>
+ <h2 class="boardh">Дела на сегодня</h2>
  <p id="boardMsg" class="boardmsg" role="status"></p>
  <div class="board" id="board"></div>
  <div id="ecBoard"></div>
- <p class="dlgtext" id="resetP">Хотите начать заново? <button type="button" class="linkbtn" id="resetRank">Стереть моё звание и жетоны</button> (Дело 6 снова станет недоступно.)</p>
+ <p class="dlgtext" id="resetP">Хотите начать заново? <button type="button" class="linkbtn" id="resetRank">Сдать жетоны и звание</button> (Дело 6 снова окажется под замком.)</p>
 </div>
 
 <!-- ========== A CASE ========== -->
 <div class="desk" id="caseView" hidden>
 <div class="file" id="file">
  <svg class="clip" viewBox="0 0 30 64" aria-hidden="true"><path d="M9 52V12a6 6 0 0 1 12 0v40a9 9 0 0 1-18 0V18" fill="none" stroke="#8d9399" stroke-width="3.2" stroke-linecap="round"/></svg>
- <div class="filetop"><span class="stamp" id="stamp"></span><button type="button" class="back" id="backBtn">← К доске</button></div>
+ <div class="filetop"><span class="stamp" id="stamp"></span><button type="button" class="back" id="backBtn">← К делам</button></div>
  <p class="clue" id="clue"></p>
  <p class="exhibit" id="exhibit"></p>
  <h2 class="task" id="task" tabindex="-1"></h2>
@@ -485,7 +485,7 @@ body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
     <path d="M53 65.5 Q60 67 67 62.5" fill="none" stroke="#5a2a1a" stroke-width="2.4" stroke-linecap="round"/></g>
   </svg>
  </div>
- <aside class="card" aria-labelledby="rulesH"><span class="pin" aria-hidden="true"></span><h2 id="rulesH">Правила детектива</h2><div id="rules"></div></aside>
+ <aside class="card" aria-labelledby="rulesH"><span class="pin" aria-hidden="true"></span><h2 id="rulesH">Памятка сыщика</h2><div id="rules"></div></aside>
 </div>
 </div>
 </main>
@@ -549,8 +549,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -583,11 +583,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -731,11 +731,11 @@ function roundSig(x,n){
 function truncSig(x,n){const e=Math.floor(Math.log10(x)),f=Math.pow(10,n-1-e);return (Math.floor(x*f+1e-9)/f).toFixed(Math.max(0,n-1-e));}
 /* ---------- clue data ---------- */
 const C1=[ // [number, exponent, unit, evidence]
- ["0.004050","","г","Крошечная проба соли на весах."],["1.0080","","г","Маленькая латунная гирька из набора для весов."],
- ["507","","мл","Вода в большом стакане."],["6.02","23","","Знаменитое число в химии. Вы ещё с ним встретитесь!"],
+ ["0.004050","","г","Крошечная проба соли на весах."],["1.0080","","г","Латунная гирька из старого набора."],
+ ["507","","мл","Вода в большом стакане."],["6.02","23","","Знаменитое число в химии. Ваша встреча ещё впереди!"],
  ["45.8","","мл","Сок в мерном стаканчике."],["0.0035","","г","Одна песчинка."],["20.06","","г","Столовая ложка сахара."],
  ["3.200","","м","Длина лабораторного стола."],["0.00109","","л","Около 20 капель воды, в литрах."],["10.0","","°C","Холодная вода из-под крана."],
- ["2.00","−3","м","Толщина монеты, в метрах."],["0.0450","","кг","Пачка жевательной резинки."],["100.5","","°C","Кипящая солёная вода."],
+ ["2.00","−3","м","Толщина монеты, в метрах."],["0.0450","","кг","Пачка жвачки."],["100.5","","°C","Кипяток, посоленный для макарон."],
  ["8.050","","г","Стопка из трёх монет."],["0.700","","л","Бутылка воды."]];
 const C2=[["3.4567",3],["12.743",3],["0.0045283",2],["156.85",4],["7.0349",3],["0.83750",2],["25.351",3],["9.8124",2],["1.0062",3],["0.40619",3],["48.96",2],["0.06149",2]];
 const C3=[
@@ -749,14 +749,14 @@ const C3=[
  {q:"Площадь бумажной полосы",f:"площадь = ширина × длина",a:["0.0632","м","ширина"],b:["1.4","м","длина"],op:"×",calc:"0.08848",unit:"м²"}];
 const C4=[
  {q:"Общая масса трёх образцов",parts:["12.52","349.0","8.24"],ops:["+","+"],calc:"369.76",unit:"г"},
- {q:"Масса жидкости, которая осталась после отливания части",parts:["102.1","3.257"],ops:["−"],calc:"98.843",unit:"г"},
- {q:"Температура воды была 21.35 °C, затем вода нагрелась на 4.2 °C. Конечная температура?",parts:["21.35","4.2"],ops:["+"],calc:"25.55",unit:"°C"},
- {q:"Стакан с жидкостью имеет массу 45.38 г. Масса жидкости 12.1 г. Масса пустого стакана?",parts:["45.38","12.1"],ops:["−"],calc:"33.28",unit:"г"},
+ {q:"Часть жидкости отлили. Сколько осталось?",parts:["102.1","3.257"],ops:["−"],calc:"98.843",unit:"г"},
+ {q:"Вода с температурой 21.35 °C нагрелась на 4.2 °C. Какой стала температура?",parts:["21.35","4.2"],ops:["+"],calc:"25.55",unit:"°C"},
+ {q:"Масса стакана с жидкостью 45.38 г, а масса самой жидкости 12.1 г. Какова масса пустого стакана?",parts:["45.38","12.1"],ops:["−"],calc:"33.28",unit:"г"},
  {q:"Общая длина трёх досок",parts:["3.025","11.1","0.45"],ops:["+","+"],calc:"14.575",unit:"м"},
- {q:"Общая длина двух кусков верёвки",parts:["7.84","13"],ops:["+"],calc:"20.84",unit:"см"},
- {q:"Масса после добавления щепотки соли",parts:["6.12","0.032"],ops:["+"],calc:"6.152",unit:"г"},
+ {q:"Общая длина двух кусков бечёвки",parts:["7.84","13"],ops:["+"],calc:"20.84",unit:"см"},
+ {q:"Добавили щепотку соли. Какой стала масса?",parts:["6.12","0.032"],ops:["+"],calc:"6.152",unit:"г"},
  {q:"Общий объём двух порций воды",parts:["9.6","14.23"],ops:["+"],calc:"23.83",unit:"мл"},
- {q:"Объём жидкости, оставшейся в цилиндре",parts:["150.25","48.6"],ops:["−"],calc:"101.65",unit:"мл"}];
+ {q:"Сколько жидкости осталось в цилиндре?",parts:["150.25","48.6"],ops:["−"],calc:"101.65",unit:"мл"}];
 const METALS=[{n:"магний",d:1.74},{n:"алюминий",d:2.70},{n:"титан",d:4.50},{n:"цинк",d:7.13},{n:"железо",d:7.87},{n:"медь",d:8.93},{n:"свинец",d:11.34},{n:"золото",d:19.28}];
 /*ENDCORE*/
 
@@ -776,31 +776,31 @@ const RECORDED=new Set();void(['open1','open2','open3','case1','case2','case3','
  'why_weak','why_exact','hint','together','snip','roll','closed','perfect','goodwork','nextcase',
  // set 2, recorded 12/17/2026 (cut_phrases_2.py)
  'case4','case5','case6','why_add','why_fewdp','why_read','why_meniscus','why_table','promo1','promo2']);
-const TEXT={open1:"Доброе утро, детектив! У нас новое дело.",open2:"Берите лупу. Посмотрим на улики.",
- open3:"С возвращением, детектив! Числа ждут.",case1:"Дело первое. Какие цифры значащие?",
- case2:"Дело второе. Горка округления. Куда покатится шарик?",case3:"Дело третье. Калькулятор говорит лишнее. Уберём лишние цифры.",
- case4:"Дело четвёртое. Пишем запятую под запятой. У сложения и вычитания своё правило.",
- case5:"Дело пятое. Снимаем показания приборов. Последняя цифра любого измерения — оценка на глаз.",
- case6:"Дело шестое. Загадочные металлы. Чтобы раскрыть его, понадобится всё, чему вы научились.",
- right1:"Раскрыто! Отличная работа, детектив.",right2:"Совершенно верно! Вы ничего не упустили.",right3:"Элементарно!",
- right4:"Зоркий глаз! Всё правильно.",right5:"Да! Улики всё подтверждают.",second1:"На этот раз получилось!",
- second2:"Хорошо! Каждая ошибка — это тоже подсказка.",streak3:"Три подряд! Вы прирождённый детектив!",streak5:"Пять подряд! От вас ничего не скроешь!",
- wrong1:"Хм, улики не сходятся.",wrong2:"Не спешите, детектив. Посмотрите ещё раз.",wrong3:"Почти! Проверьте ещё раз.",
- why_zero:"Присмотритесь к этому нулю.",why_leading:"Нули впереди числа никогда не значащие. Они только показывают разряд.",why_between:"Ноль между другими цифрами всегда значащий.",
+const TEXT={open1:"Доброе утро, коллега! У нас новое дело.",open2:"Берите лупу — и за улики!",
+ open3:"С возвращением, детектив! Цифры уже дают показания.",case1:"Дело первое. Кто тут значащий? Выясним, каким цифрам можно верить.",
+ case2:"Дело второе. Горка округления. Куда покатится шарик?",case3:"Дело третье. Калькулятор болтает лишнее. Наведём порядок.",
+ case4:"Дело четвёртое. Запятая под запятой. У сложения и вычитания своё правило.",
+ case5:"Дело пятое. Снимаем показания приборов. Последнюю цифру всегда оценивают на глаз.",
+ case6:"Дело шестое. Металлы инкогнито. Чтобы их опознать, пригодится всё, чему вы научились.",
+ right1:"Дело раскрыто! Отличная работа.",right2:"Совершенно верно! От вас ничего не ускользнуло.",right3:"Элементарно, коллега!",
+ right4:"Глаз-алмаз! Всё правильно.",right5:"Да! Улики это подтверждают.",second1:"Вот теперь сошлось!",
+ second2:"Хорошо! Ошибка — тоже улика.",streak3:"Три подряд! У вас нюх сыщика!",streak5:"Пять подряд! Мимо вас и запятая не проскочит!",
+ wrong1:"Хм, что-то не сходится.",wrong2:"Не торопитесь с выводами. Взгляните ещё раз.",wrong3:"Почти! Проверьте ещё раз.",
+ why_zero:"Присмотритесь к этому нулю: он что-то скрывает.",why_leading:"Нули впереди числа никогда не значащие. Они только показывают разряд.",why_between:"Ноль между другими цифрами всегда значащий.",
  why_trailing:"Ноль в конце числа значащий, если в числе есть десятичная запятая.",why_nonzero:"Все цифры, кроме нуля, всегда значащие.",
- why_scinot:"В стандартном виде числа считайте только цифры перед знаком умножения на десять.",why_count:"Пересчитайте цифры. Начните с первой цифры, которая не равна нулю.",
- why_first:"Смотрите только на первую отбрасываемую цифру.",why_up:"Пять или больше? Округляем в большую сторону.",why_down:"Четыре или меньше? Оставляем цифру без изменений.",
- why_weak:"Найдите самое слабое измерение — то, в котором меньше всего значащих цифр.",
- why_exact:"Ответ не может быть точнее, чем наименее точное измерение.",
+ why_scinot:"Если число записано в стандартном виде, считайте только цифры до знака умножения.",why_count:"Пересчитайте. Начинать нужно с первой цифры, не равной нулю.",
+ why_first:"Смотрите только на первую отбрасываемую цифру.",why_up:"Пять или больше? Прибавляем единицу.",why_down:"Четыре или меньше? Цифра остаётся как есть.",
+ why_weak:"Найдите слабое звено — измерение, в котором меньше всего значащих цифр.",
+ why_exact:"Ответ не бывает точнее самого грубого измерения.",
  why_add:"При сложении и вычитании смотрите на знаки после запятой, а не на значащие цифры.",
  why_fewdp:"Найдите измерение, в котором меньше всего знаков после запятой.",
- why_read:"Прочитайте все деления, в которых уверены, и оцените на глаз ещё одну цифру.",
+ why_read:"Запишите цифры, в которых уверены, и ещё одну оцените на глаз.",
  why_meniscus:"Уровень воды отсчитывают по нижнему краю мениска.",
- why_table:"Что это за металл? Сравните плотность с таблицей.",
- hint:"Вот подсказка. Смотрите на пунктирную рамку.",together:"Разберём ответ вместе.",snip:"Чик! Лишних цифр больше нет.",
- roll:"И шарик покатился с горки!",closed:"Дело закрыто!",perfect:"Безупречно! Разгаданы все улики!",
- goodwork:"Хорошая работа, детектив! Потренируйтесь на трудных уликах и возвращайтесь за новым делом.",nextcase:"Готовы к следующему делу? Папка уже на столе.",
- promo1:"Повышение! У вас новое звание.",promo2:"Ого, новое звание! Так держать, детектив!"};
+ why_table:"Что это за металл? Сверьте плотность с таблицей.",
+ hint:"Вот подсказка. Ответ — в пунктирной рамке.",together:"Разберём ответ вместе.",snip:"Чик! И никаких лишних цифр.",
+ roll:"И шарик покатился с горки!",closed:"Дело закрыто!",perfect:"Чистая работа! Все улики разобраны без ошибок!",
+ goodwork:"Хорошая работа! Разберитесь с трудными уликами и возвращайтесь за новым делом.",nextcase:"Готовы к следующему делу? Папка уже на столе.",
+ promo1:"Повышение! У вас новое звание.",promo2:"Ого, новое звание! Так держать!"};
 // right3 ('Two points') and second1 ('One point') are not used: this game has badges, not points.
 const LINES={open:['open1','open2','open3'],right:['right1','right2','right4','right5'],second:['second2'],
  wrong:['wrong1','wrong2','wrong3'],promo:['promo1','promo2']};
@@ -865,19 +865,19 @@ function setProf(m){
  p.setAttribute('aria-label',PROF+(m==='delight'?' широко улыбается':m==='think'?' задумался и поднял одну бровь':' улыбается'));
 }
 /* ---------- rank and saved badges ---------- */
-const RANKS=[[0,'Новичок'],[8,'Детектив'],[20,'Инспектор'],[35,'Главный инспектор']];
+const RANKS=[[0,'Стажёр'],[8,'Сыщик'],[20,'Инспектор'],[35,'Комиссар']];
 function load(k,d){try{const v=localStorage.getItem('dd_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem('dd_'+k,JSON.stringify(v));}catch(e){}}
 function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
 function showRank(){
  const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
- $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'жетон','жетона','жетонов')}`+'<span class="rankmore">'+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!')+'</span>';
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'жетон','жетона','жетонов')}`+'<span class="rankmore">'+(nx?` · ещё ${nx[0]-n} — и вы ${nx[1].toLowerCase()}`:' · выше некуда!')+'</span>';
 }
-$('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{save('best'+c.n,null);save('pass'+c.n,null);});showRank();drawBoard();$('boardMsg').textContent='Звание и жетоны стёрты. Дело 6 снова недоступно.';if(window.FIT)FIT.close('ec');});
+$('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{save('best'+c.n,null);save('pass'+c.n,null);});showRank();drawBoard();$('boardMsg').textContent='Жетоны и звание сданы. Дело 6 снова под замком.';if(window.FIT)FIT.close('ec');});
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='AAVRBl0ADwQGBVZWUlUDUgcGUVFaCQ4G',k='d0ad886600d5470d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BwNTBwNbD1BQUAFVVVoLUgAAU1AEUg5S',k='c6cefc6bfe36388d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -912,7 +912,7 @@ const RULES={
 1:`<ol><li>Все цифры, кроме нуля, <b>значащие</b>. <span class="ex">(45,8 → 3)</span></li><li>Нули <b>между</b> другими цифрами значащие. <span class="ex">(507 → 3)</span></li>
  <li>Нули <b>впереди</b> числа не значащие. Они только показывают разряд. <span class="ex">(0,0035 → 2)</span></li><li>Нули <b>в конце</b> значащие, если в числе есть десятичная запятая. <span class="ex">(3,200 → 4)</span></li>
  <li>В стандартном виде числа (a × 10<sup>n</sup>) считайте только цифры <b>перед × 10</b>.</li></ol>
- <p>По записи 1200 непонятно, значащие ли нули в конце. Поэтому пишут 1,2 × 10<sup>3</sup> или 1,200 × 10<sup>3</sup>. В этой игре таких неясных чисел нет.</p>`,
+ <p>По записи 1200 непонятно, значащие ли нули в конце. Поэтому пишут 1,2 × 10<sup>3</sup> или 1,200 × 10<sup>3</sup>. Таких тёмных личностей в этой игре нет.</p>`,
 2:`<ol><li>Найдите <b>последнюю цифру, которую оставляете</b>. Считайте с первой цифры, не равной нулю.</li><li>Смотрите только на <b>первую отбрасываемую цифру</b>.</li>
  <li><b>5 или больше:</b> прибавьте 1 к последней оставленной цифре.</li><li><b>4 или меньше:</b> не меняйте её.</li><li>Остальные цифры отбросьте.</li></ol>
  <p class="ex">Пример: 3,4567 до 3 значащих цифр. Оставляем 3,45, отбрасываем 67. Первая отбрасываемая цифра 6, поэтому округляем в большую сторону: <b>3,46</b>.</p>`,
@@ -921,21 +921,21 @@ const RULES={
 4:`<p><b>Сложение и вычитание:</b></p><ol><li>Смотрите на <b>знаки после запятой</b>, а не на значащие цифры.</li>
  <li>Найдите измерение, где знаков после запятой <b>меньше всего</b>.</li><li>В ответе должно быть столько же знаков после запятой.</li><li>Округлите.</li></ol>
  <p class="ex">Пример: 12,52 + 349,0 = 361,52. Меньше всего знаков после запятой в числе 349,0 — один, поэтому ответ <b>361,5</b>.</p>`,
-5:`<ol><li>Определите <b>цену деления</b>: расстояние между соседними штрихами.</li><li>Запишите все цифры, в которых уверены.</li><li><b>Оцените на глаз ещё одну цифру</b> между штрихами.</li>
- <li>Жидкость: отсчёт по <b>нижнему краю мениска</b> (вогнутой поверхности), глаз на том же уровне.</li></ol>
- <p class="ex">Пример: цена деления 0,1 см, значит, записываем до 0,01 см, например <b>4,37 см</b>. Последняя цифра — оценка на глаз. Это нормально!</p>`,
+5:`<ol><li>Определите <b>цену деления</b>: сколько приходится на промежуток между соседними штрихами.</li><li>Запишите все цифры, в которых уверены.</li><li><b>Оцените на глаз ещё одну цифру</b> между штрихами.</li>
+ <li>Уровень жидкости отсчитывайте по <b>нижнему краю мениска</b> (вогнутой поверхности). Глаз — на том же уровне.</li></ol>
+ <p class="ex">Пример: цена деления 0,1 см, значит, записываем до 0,01 см, например <b>4,37 см</b>. Последняя цифра — оценка на глаз, и это нормально!</p>`,
 6:`<ol><li>Снимите показания: уровень воды <b>до</b> погружения металла (V<sub>1</sub>) и <b>после</b> (V<sub>2</sub>).</li>
  <li>Объём металла = V<sub>2</sub> − V<sub>1</sub>. Правило вычитания: <b>знаки после запятой</b>.</li>
- <li>Плотность = масса ÷ объём. Правило деления: <b>значащие цифры</b>.</li><li>Сравните плотность с таблицей.</li></ol>`};
+ <li>Плотность = масса ÷ объём. Правило деления: <b>значащие цифры</b>.</li><li>Сверьте плотность с таблицей.</li></ol>`};
 
 /* ---------- the cases ---------- */
 const CASES=[
- {n:1,title:'Какие цифры значащие?',desc:'Найдите значащие цифры в результате измерения.',count:8},
+ {n:1,title:'Кто тут значащий?',desc:'Найдите в результате измерения все значащие цифры.',count:8},
  {n:2,title:'Горка округления',desc:'Округлите число до нужного количества значащих цифр.',count:8},
  {n:3,title:'Уборка за калькулятором',desc:'Умножение и деление: сколько значащих цифр оставить в ответе.',count:8},
  {n:4,title:'Запятая под запятой',desc:'Сложение и вычитание: сколько знаков оставить после запятой.',count:8},
- {n:5,title:'Показания приборов',desc:'Линейка, мерный цилиндр, термометр и стакан. Одну цифру оцените на глаз.',count:8},
- {n:6,title:'Загадочные металлы',desc:'Измерьте, вычислите и назовите восемь загадочных металлов. Пригодится всё сразу!',count:8}];
+ {n:5,title:'Показания приборов',desc:'Допросите линейку, цилиндр, термометр и стакан. Последнюю цифру оцените на глаз.',count:8},
+ {n:6,title:'Металлы инкогнито',desc:'Восемь металлов скрывают свои имена. Измерьте, вычислите и опознайте каждый!',count:8}];
 const CASEPIC={   // design 12/18: a small picture on each case folder (decorative)
  1:'<svg viewBox="0 0 72 52"><text x="2" y="32" font-family="Segoe UI,Arial" font-weight="800" font-size="17" fill="#3b3022">0,0450</text><circle cx="57" cy="34" r="9" fill="#cfe8f766" stroke="#3b2a1a" stroke-width="3"/><path d="M63 41l6 7" stroke="#3b2a1a" stroke-width="5" stroke-linecap="round"/></svg>',
  2:'<svg viewBox="0 0 72 52"><path d="M2 48 Q36 -4 70 48 Z" fill="#9fc58a" stroke="#4d6b3a" stroke-width="2"/><circle cx="36" cy="16" r="5" fill="#a3201b"/><path d="M14 40h44" stroke="#4d6b3a" stroke-width="1.5" stroke-dasharray="3 3"/></svg>',
@@ -950,13 +950,13 @@ function drawBoard(){
   const best=load('best'+c.n,null),locked=c.n===6&&toPass().length>0;
   const f=el('button','folder'+(locked?' locked':''));f.type='button';
   let status='';
-  if(c.n<6) status=passed(c.n)?'<span class="ps">ПРОЙДЕНО ✓</span>':`<span class="ps no">Нужно ${PASS_MIN} жетонов из 8</span>`;
+  if(c.n<6) status=passed(c.n)?'<span class="ps">РАСКРЫТО ✓</span>':`<span class="ps no">Нужно ${PASS_MIN} жетонов из 8</span>`;
   if(c.n===6&&!locked){const g=validRec(load('ec',null));status=g&&g.v>=6?MEDAL.chip(MEDAL.of(g.v,6,7,8)):'<span class="ps no">Медали: за 6, 7 и 8 жетонов</span>';}
   // design 12/18: pin, picture for each case, a row of 8 badge slots (best run), PASSED / TOP SECRET stamps
   const dots='<span class="dots" aria-hidden="true">'+Array.from({length:c.count},(_,i)=>`<i${best!=null&&i<best?' class="on"':''}></i>`).join('')+'</span>';
   f.innerHTML=`<span class="fpin" aria-hidden="true"></span><span class="fpic" aria-hidden="true">${CASEPIC[c.n]||''}</span><span class="st">ДЕЛО ${c.n}</span><span class="tt">${c.title}</span><span class="dd">${c.desc}</span>`+
-   `<span class="bb${best?' got':''}">${best==null?'Ещё не открывали':`Лучший результат: ★ ${best} из ${c.count}`}</span>${dots}${status}`+
-   (locked?`<span class="lock">🔒 Недоступно. Сначала пройдите ${toPass().length>1?'дела':'дело'} ${toPass().join(', ')}.</span><span class="secret" aria-hidden="true">СЕКРЕТНО</span>`:'');
+   `<span class="bb${best?' got':''}">${best==null?'Папку ещё не открывали':`Лучший результат: ★ ${best} из ${c.count}`}</span>${dots}${status}`+
+   (locked?`<span class="lock">🔒 Под замком. Сначала раскройте ${toPass().length>1?'дела':'дело'} ${toPass().join(', ')}.</span><span class="secret" aria-hidden="true">СЕКРЕТНО</span>`:'');
   if(locked) f.setAttribute('aria-disabled','true');
   f.addEventListener('click',()=>openCase(c.n));b.append(f);
  });
@@ -969,7 +969,7 @@ let G=null;   // the case being played
 let K=null;   // the clue being played
 let firstOpen=true;
 function openCase(n){
- if(n===6&&toPass().length){$('boardMsg').textContent=`Дело 6 пока недоступно. Сначала пройдите ${toPass().length>1?'дела':'дело'} ${toPass().join(', ')} (не меньше ${PASS_MIN} жетонов из 8 в каждом).`;if($('boardView').hidden)backToBoard();return;}
+ if(n===6&&toPass().length){$('boardMsg').textContent=`Дело 6 пока под замком. Сначала раскройте ${toPass().length>1?'дела':'дело'} ${toPass().join(', ')} (не меньше ${PASS_MIN} жетонов из 8 в каждом).`;if($('boardView').hidden)backToBoard();return;}
  $('boardMsg').textContent='';
  const c=CASES[n-1];
  G={c,clues:makeClues(n),i:0,badges:0,log:[],streak:0,missedAny:false,start:Date.now(),times:[],lastAct:0,untrusted:false};
@@ -1006,14 +1006,14 @@ function showClue(){
  ({1:runCount,2:runRound,3:runCalc,4:runAdd,5:runRead,6:runMetal})[n](c);
 }
 function task(html,focus){$('task').innerHTML=rh(html);if(focus!==false) setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body||!$('stage').contains(document.activeElement)||document.activeElement.disabled)$('task').focus();},0);}
-function note(html){$('msg').innerHTML='<span class="h">Записка детектива</span>'+rh(html);}
+function note(html){$('msg').innerHTML='<span class="h">Из блокнота детектива</span>'+rh(html);}
 function ex(t){$('exhibit').innerHTML=rh(t);}
 
 /* a mistake: count it, explain, lock 2 s. After 2 mistakes in one step, also show a hint. */
 function miss(html,voice,hintFn){
  K.miss++;K.stepMiss++;G.streak=0;G.missedAny=true;setProf('think');
- if(K.stepMiss>=2&&hintFn){hintFn();say('wrong',...voice,'hint');note(`<span class="no">Пока нет.</span> ${html} <b>Подсказка:</b> смотрите на пунктирную рамку. <span id="w" aria-hidden="true"></span>`);}
- else{say('wrong',...voice);note(`<span class="no">Пока нет.</span> ${html} <span id="w" aria-hidden="true"></span>`);}
+ if(K.stepMiss>=2&&hintFn){hintFn();say('wrong',...voice,'hint');note(`<span class="no">Не сходится.</span> ${html} <b>Подсказка:</b> ответ — в пунктирной рамке. <span id="w" aria-hidden="true"></span>`);}
+ else{say('wrong',...voice);note(`<span class="no">Не сходится.</span> ${html} <span id="w" aria-hidden="true"></span>`);}
  lockStage(2);
 }
 function lockStage(sec){
@@ -1042,8 +1042,8 @@ function solveClue(summary,answer,opt){
  } else G.streak=0;
  G.log.push({clue:G.i+1,answer:answer.replace(/\s+:/,':').trim(),star:perfect});
  if(!opt.gaveUp) $('solved').classList.add('show');setProf(opt.gaveUp?'':'delight');
- let html=opt.gaveUp?`<span class="no">Вот ответ.</span> ${summary}`:`<span class="ok">${perfect?'Раскрыто!':'Улика разгадана!'}</span> ${summary}`;
- if(!perfect&&!opt.gaveUp) html+=' <i>(Жетон дают только за ответ без ошибок. Следующий будет ваш!)</i>';
+ let html=opt.gaveUp?`<span class="no">Вот ответ.</span> ${summary}`:`<span class="ok">${perfect?'Элементарно!':'Улика разобрана!'}</span> ${summary}`;
+ if(!perfect&&!opt.gaveUp) html+=' <i>(Жетон дают за работу без ошибок. Следующий будет ваш!)</i>';
  if(promo) html+=` <b>Повышение! Ваше новое звание: ${rankOf(load('total',0))[1].toLowerCase()}.</b>`;
  note(html);
  const last=G.i>=G.clues.length-1;
@@ -1062,29 +1062,29 @@ function closeCase(){
  if(n<6){
   const wasLocked=toPass().length>0;
   if(G.badges>=PASS_MIN){const old=load('pass'+n,null);if(!passed(n)||G.badges>old.b){const d=today();save('pass'+n,{b:G.badges,d,m:passSig(n,G.badges,d)});}
-   passNote=`<p><b>Дело ${n} пройдено ✓</b></p>`+(wasLocked&&!toPass().length?'<p><b>Дело 6 открыто!</b></p>':'');}
-  else passNote=`<p>Чтобы пройти это дело, получите не меньше <b>${PASS_MIN} жетонов из 8</b>. Попробуйте ещё раз!</p>`;
+   passNote=`<p><b>Дело ${n} раскрыто ✓</b></p>`+(wasLocked&&!toPass().length?'<p><b>Вам доверили дело 6!</b></p>':'');}
+  else passNote=`<p>Чтобы раскрыть это дело, нужно не меньше <b>${PASS_MIN} жетонов из 8</b>. Возьмитесь за него ещё раз!</p>`;
  } else {
   const r={v:G.badges,t:Math.round((Date.now()-G.start)/1000),d:today(),x:playFlag()};r.m=recSig(r);
   const old=validRec(load('ec',null));
-  if(r.v<EC_MIN) passNote=`<p>Медали пока нет: для бронзовой нужно <b>${EC_MIN} жетонов из 8</b>. Сыграйте дело 6 ещё раз: порядок металлов и числа каждый раз новые.</p>`;
-  else{if(!old||r.v>old.v||(r.v===old.v&&r.t<old.t))save('ec',r);passNote=MEDAL.big(MEDAL.of(r.v,6,7,8),MEDAL.next(MEDAL.of(r.v,6,7,8),6,7,8,'жетонов'))+`<p><b>Вы раскрыли дело о загадочных металлах!</b> Порядок металлов и числа каждый раз новые.</p>`;}
+  if(r.v<EC_MIN) passNote=`<p>Медали пока нет: для бронзовой нужно <b>${EC_MIN} жетонов из 8</b>. Возьмитесь за дело 6 ещё раз: порядок металлов и числа каждый раз новые.</p>`;
+  else{if(!old||r.v>old.v||(r.v===old.v&&r.t<old.t))save('ec',r);passNote=MEDAL.big(MEDAL.of(r.v,6,7,8),MEDAL.next(MEDAL.of(r.v,6,7,8),6,7,8,'жетонов'))+`<p><b>Все металлы опознаны, дело раскрыто!</b> Порядок металлов и числа каждый раз новые.</p>`;}
  }
  $('clue').textContent='';ex('');$('next').hidden=true;$('solved').classList.remove('show');setProf('delight');
  task(`Дело ${n} закрыто. Получено жетонов: ${G.badges} из ${G.clues.length}.`);
  const s=$('stage');s.innerHTML='';
  const box=el('div','closed');
- box.innerHTML=`<div class="big" aria-hidden="true">ДЕЛО ЗАКРЫТО</div><p>${G.badges===G.clues.length?'Безупречно! Все улики разгаданы без ошибок.':'Звёздочка ★ — улика разгадана без ошибок. Попробуйте ещё раз, чтобы получить остальные жетоны.'}</p>${passNote}`;
+ box.innerHTML=`<div class="big" aria-hidden="true">ДЕЛО ЗАКРЫТО</div><p>${G.badges===G.clues.length?'Чистая работа: ни одной ошибки!':'Звёздочка ★ — улика разобрана без ошибок. Попробуйте ещё раз и заберите остальные жетоны.'}</p>${passNote}`;
  const ul=el('ul');G.log.forEach(r=>{ul.append(el('li','',`${r.star?'★':'○'} Улика ${r.clue}: <b>${r.answer}</b>${r.star?'':' <span class="sr">(без жетона)</span>'}`));});
  box.append(ul);
  const row=el('div','row');row.style.justifyContent='center';
- const again=el('button','btn','Сыграть это дело ещё раз');again.type='button';again.addEventListener('click',()=>openCase(n));
+ const again=el('button','btn','Расследовать ещё раз');again.type='button';again.addEventListener('click',()=>openCase(n));
  row.append(again);
  if(n<5||(n===5&&!toPass().length)){const nx=el('button','btn solid',`Дело ${n+1} →`);nx.type='button';nx.addEventListener('click',()=>openCase(n+1));row.append(nx);}
- const bd=el('button','btn','К доске');bd.type='button';bd.addEventListener('click',backToBoard);row.append(bd);
+ const bd=el('button','btn','К делам');bd.type='button';bd.addEventListener('click',backToBoard);row.append(bd);
  
  box.append(row);s.append(box);
- note(G.missedAny?'Хорошая работа! Мастерство приходит с практикой.':'От вас ничего не скроешь!');
+ note(G.missedAny?'Хорошая работа! Опыт — лучший напарник.':'Мимо вас и запятая не проскочит!');
  say('closed',G.missedAny?'goodwork':'perfect',n<6?'nextcase':null);
 }
 
@@ -1172,18 +1172,18 @@ function cards(items,onPick){
 /* ================= CASE 1: which digits count ================= */
 const WHY={leading:'нули впереди числа не значащие (они только показывают разряд)',nonzero:'все цифры, кроме нуля, всегда значащие',
  between:'нули между другими цифрами значащие',trailing:'нули в конце значащие, потому что в числе есть десятичная запятая'};
-const SAYS={leading:"Я ноль впереди числа. Я только показываю разряд, поэтому я не значащая цифра.",nonzero:"Я не ноль. Такие цифры всегда значащие!",
- between:"Я ноль между другими цифрами. Я значащая цифра!",trailing:"Я ноль в конце, и в числе есть десятичная запятая. Я значащая цифра!"};
+const SAYS={leading:"Я ноль впереди числа. Стою тут для разряда, так что я не значащая цифра.",nonzero:"Разве я похожа на ноль? Такие, как я, всегда значащие!",
+ between:"Я ноль, но у меня цифры с обеих сторон. Я значащая цифра!",trailing:"Я ноль в конце, зато в числе есть десятичная запятая. Я значащая цифра!"};
 function runCount(c){
  const info=sigInfo(c.m);let guess=null,tries=0,isDone=false;
  ex(`Улика: ${c.ex}`);
- task('<b>Шаг 1:</b> Посмотрите на число. Сколько в нём значащих цифр? Выберите свою версию.',G.i>0);
+ task('<b>Шаг 1:</b> Посмотрите на число. Сколько в нём значащих цифр? Какова ваша версия?');
  const st=$('stage');
  const gw=el('div','guess');gw.setAttribute('role','group');gw.setAttribute('aria-label','Ваша версия: сколько значащих цифр?');
  gw.append(el('span','q','Сколько значащих цифр?'));
  const gb=[];for(let n=1;n<=info.d.length;n++){const b=el('button','gbtn',String(n));b.type='button';b.setAttribute('aria-pressed','false');
   b.addEventListener('click',()=>{if(isDone)return;typeKey();guess=n;gb.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-   btns.forEach(x=>x.disabled=false);task('<b>Шаг 2:</b> Докажите. Нажмите на каждую <b>значащую</b> цифру. Затем нажмите <b>«Проверить улику»</b>.',false);tally();});
+   btns.forEach(x=>x.disabled=false);task('<b>Шаг 2:</b> Теперь докажите: отметьте все <b>значащие</b> цифры и нажмите <b>«Проверить улику»</b>.',false);tally();});
   gw.append(b);gb.push(b);}
  const {row,btns}=digitRow(c.m,{label:`Число ${c.m}${c.e?' умножить на 10 в степени '+c.e.replace('−','минус '):''}${c.u?' '+c.u:''}, каждая цифра — отдельная кнопка`,exp:c.e,unit:c.u});
  btns.forEach(b=>b.disabled=true);
@@ -1219,15 +1219,15 @@ function runCount(c){
   const bad=info.d.map((d,k)=>d.sig!==p[k]);
   if(!bad.includes(true)){
    reveal();
-   const gnote=guess===info.count?'':` Ваша первая версия была ${guess}. В следующий раз сначала сосчитайте.`;
-   solveClue(`Значащих цифр: <b>${info.count}</b> (${sigList()}).${gnote} Почему:${reasons()}Нажмите на любую цифру и спросите её саму.`,`${c.m}${c.e?' × 10<sup>'+c.e+'</sup>':''} ${c.u}: ${sfN(info.count)}`);
+   const gnote=guess===info.count?'':` А первая версия была ${guess}. В следующий раз сначала сосчитайте.`;
+   solveClue(`Значащих цифр: <b>${info.count}</b> (${sigList()}).${gnote} Почему:${reasons()}Не верите? Нажмите на любую цифру и допросите её.`,`${c.m}${c.e?' × 10<sup>'+c.e+'</sup>':''} ${c.u}: ${sfN(info.count)}`);
   } else {
    tries++;const k=bad.indexOf(true),d=info.d[k];
    if(tries<2){miss(`Проверьте цифру № ${k+1} (${d.ch}): ${WHY[d.why]}.`,['why_'+d.why]);}
    else{
     K.miss++;G.streak=0;G.missedAny=true;setProf('think');
     reveal();bad.forEach((x,i)=>{if(x)btns[i].classList.add('missed');});
-    solveClue(`Значащих цифр: <b>${info.count}</b> (${sigList()}). В пунктирных рамках — цифры, на которые стоит взглянуть ещё раз. Почему:${reasons()}Нажмите на любую цифру и спросите её саму.`,`${c.m}${c.e?' × 10<sup>'+c.e+'</sup>':''} ${c.u}: ${sfN(info.count)}`,{gaveUp:true});
+    solveClue(`Значащих цифр: <b>${info.count}</b> (${sigList()}). К цифрам в пунктирных рамках стоит присмотреться. Почему:${reasons()}Нажмите на любую цифру и допросите её.`,`${c.m}${c.e?' × 10<sup>'+c.e+'</sup>':''} ${c.u}: ${sfN(info.count)}`,{gaveUp:true});
    }
   }
  });
@@ -1236,8 +1236,8 @@ function runCount(c){
 /* ================= CASE 2: rounding hill ================= */
 function runRound(c){
  const info=sigInfo(c.s),keepK=keepForSig(c.s,c.sf),R=roundAt(c.s,keepK);
- ex('Это число выдал калькулятор. Детективу нужна запись покороче.');
- task(`<b>Шаг 1:</b> Округлите <b>${c.s}</b> до <b>${c.sf}</b> значащих цифр. Нажмите на <b>последнюю цифру, которую оставляете</b>.`,G.i>0);
+ ex('Калькулятор разговорился. Детективу нужно покороче.');
+ task(`<b>Шаг 1:</b> Округлите <b>${c.s}</b> до <b>${c.sf}</b> значащих цифр. Нажмите на <b>последнюю цифру, которую оставляете</b>.`);
  const {row,btns}=digitRow(c.s,{label:`Число ${c.s}, каждая цифра — отдельная кнопка`});
  $('stage').append(row);
  note(`Считайте значащие цифры с первой цифры, не равной нулю. Нужно оставить ${c.sf}.`);
@@ -1252,7 +1252,7 @@ function runRound(c){
 function runCalc(c){
  const na=sigCount(c.a[0]),nb=sigCount(c.b[0]),n=Math.min(na,nb),weak=na<nb?0:1;
  ex(`<b>${c.q}.</b> ${c.f}`);
- task('<b>Шаг 1:</b> В каком измерении <b>меньше всего значащих цифр</b>? От него зависит, насколько точным может быть ответ.',G.i>0);
+ task('<b>Шаг 1:</b> В каком измерении <b>меньше всего значащих цифр</b>? Точнее него ответ быть не может.');
  const st=$('stage');
  const C=cards([{label:c.a[2],v:c.a[0],u:c.a[1]},{label:c.b[2],v:c.b[0],u:c.b[1]}],(i,bs)=>{
   if(K.step!==0)return;
@@ -1281,7 +1281,7 @@ function runCalc(c){
 function runAdd(c){
  const dps=c.parts.map(decPlaces),minDp=Math.min(...dps),weak=dps.indexOf(minDp);
  ex(`<b>${c.q}</b>`);
- task('<b>Шаг 1:</b> Складываем или вычитаем — смотрим на <b>знаки после запятой</b>. В каком измерении их <b>меньше всего</b>?',G.i>0);
+ task('<b>Шаг 1:</b> Складываем или вычитаем — смотрим на <b>знаки после запятой</b>. В каком измерении их <b>меньше всего</b>?');
  const st=$('stage');
  const C=cards(c.parts.map((p,i)=>({label:i===0?'первое':i===1?'второе':'третье',v:p,u:c.unit})),(i,bs)=>{
   if(K.step!==0)return;
@@ -1322,7 +1322,7 @@ function runAdd(c){
    b.addEventListener('mouseenter',()=>lens(b));b.addEventListener('focus',()=>lens(b));b.addEventListener('mouseleave',()=>lens(null));b.addEventListener('blur',()=>lens(null));});
   st.append(grid);
   const keepK=keepForDp(c.calc,minDp),R=roundAt(c.calc,keepK);
-  task(`<b>Шаг 2:</b> Красная линия — это <b>стена</b>: ${dpN(minDp)}. Цифрам за стеной верить нельзя. Нажмите в ответе на <b>последнюю цифру, которую оставляете</b>.`);
+  task(`<b>Шаг 2:</b> Красная линия — это <b>стена</b>: ${dpN(minDp)}. Тем, кто за стеной, верить нельзя. Нажмите в ответе на <b>последнюю цифру, которую оставляете</b>.`);
   note(`Оставьте в ответе <b>${minDp}</b> ${plu(minDp,'знак','знака','знаков')} после запятой, как в ${c.parts[weak]} ${c.unit}.`);
   tapKeep(grid,ansBtns,keepK,k=>k<keepK?'Идите дальше: в ответе остаются все цифры до стены.':'Эта цифра за стеной. Остановитесь перед стеной.',
    ()=>{grid.querySelectorAll('.cut').forEach(x=>x.remove());say('snip');nextStep();
@@ -1335,7 +1335,7 @@ function runAdd(c){
 const r1=x=>Math.round(x*100)/100;
 const INST={
  ruler_mm:{name:'линейку с мелкими делениями',what:'Какова длина металлического бруска? (Его начало у отметки 0 см.)',unit:'см',mark:0.1,dec:2,tol:0.031,marks:['1 см','0.1 см','0.01 см'],right:1,gen:()=>r1(rnd(2,8)+rnd(0,9)/10+rnd(3,7)/100),draw:v=>svgRuler(v,true),shape:'wide',edge:'Конец бруска'},
- ruler_cm:{name:'простую линейку, на которой отмечены только сантиметры',what:'Какова длина карандаша? (Его начало у отметки 0 см.)',unit:'см',mark:1,dec:1,tol:0.16,marks:['10 см','1 см','0.1 см'],right:1,gen:()=>r1(rnd(2,8)+rnd(3,7)/10),draw:v=>svgRuler(v,false),shape:'wide',edge:'Кончик карандаша'},
+ ruler_cm:{name:'простую линейку с одними сантиметровыми делениями',what:'Какова длина карандаша? (Его начало у отметки 0 см.)',unit:'см',mark:1,dec:1,tol:0.16,marks:['10 см','1 см','0.1 см'],right:1,gen:()=>r1(rnd(2,8)+rnd(3,7)/10),draw:v=>svgRuler(v,false),shape:'wide',edge:'Кончик карандаша'},
  cyl:{name:'мерный цилиндр',what:'Сколько воды в мерном цилиндре?',unit:'мл',mark:1,dec:1,tol:0.26,marks:['10 мл','1 мл','0.1 мл'],right:1,gen:()=>r1(rnd(12,45)+rnd(2,8)/10),draw:v=>svgCyl(v),shape:'tall',edge:'Нижний край мениска'},
  thermo:{name:'термометр',what:'Какую температуру показывает термометр?',unit:'°C',mark:1,dec:1,tol:0.26,marks:['10 °C','1 °C','0.1 °C'],right:1,gen:()=>r1(rnd(15,35)+rnd(2,8)/10),draw:v=>svgThermo(v),shape:'tall',edge:'Верхний край красной жидкости'},
  beaker:{name:'химический стакан',what:'Сколько примерно воды в стакане?',unit:'мл',mark:10,dec:0,tol:2.6,marks:['100 мл','10 мл','1 мл'],right:1,gen:()=>rnd(2,8)*10+rnd(3,7),draw:v=>svgBeaker(v),shape:'tall',edge:'Поверхность воды'}};
@@ -1384,7 +1384,7 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
  const ds=el('details','desc','<summary>Описание рисунка словами</summary>');const dp=el('p','',describe(I,v));dp.id=did;ds.append(dp);side.append(ds);
  const expert=v.toFixed(I.dec);
  if(skipMarks){askReading();return;}
- task(`<b>Шаг ${stepA}:</b> Посмотрите на ${I.name}. Какова <b>цена деления</b>, то есть расстояние между соседними штрихами?`);
+ task(`<b>Шаг ${stepA}:</b> Посмотрите на ${I.name}. Какова <b>цена деления</b>, то есть сколько приходится на промежуток между соседними штрихами?`);
  const ch=el('div','choices');side.append(ch);
  const bs=I.marks.map((m,i)=>{const b=el('button','choice',m);b.type='button';ch.append(b);b.addEventListener('click',()=>{
   typeKey();
@@ -1393,7 +1393,7 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
  function askReading(){
   const md=I.mark<1?2:I.mark===1?1:0;
   task(`<b>Шаг ${stepB}:</b> Введите показание. Запишите цифры, в которых уверены, и <b>оцените на глаз ещё одну</b>.`);
-  note(`Цена деления ${I.mark} ${I.unit}, значит, записываем до ${I.dec===0?'1':I.dec===1?'0.1':'0.01'} ${I.unit} (${dpN(I.dec)}).${I===INST.cyl?' Отсчёт — по нижнему краю мениска.':''}`);
+  note(`Цена деления ${I.mark} ${I.unit}, значит, записываем до ${I.dec===0?'1':I.dec===1?'0.1':'0.01'} ${I.unit} (${I.dec===0?'целое число':dpN(I.dec)}).${I===INST.cyl?' Отсчёт — по нижнему краю мениска.':''}`);
   const rr=el('div','readrow');const id='rd'+Math.random().toString(36).slice(2,7);
   rr.innerHTML=`<label for="${id}">Ваше показание:</label><input id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="u">${I.unit}</span>`;
   const go=el('button','btn solid','Проверить');go.type='button';rr.append(go);side.append(rr);
@@ -1404,7 +1404,7 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
    let s=inp.value.trim().replace(',','.').replace(/[^\d.]|\.$/g,'');
    if(!/^\d+(\.\d+)?$/.test(s)){note('Введите число, например <b>'+(I.dec?'12.3':'45')+'</b>.');inp.focus();return;}
    const dp=decPlaces(s),x=parseFloat(s);
-   if(dp<I.dec) miss(`Добавьте цифру, оценённую на глаз: ${I.dec===1?'нужен':'нужно'} <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Оценка на глаз — это нормально!`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   if(dp<I.dec) miss(`Добавьте ещё одну цифру, на глаз: ${I.dec===1?'нужен':'нужно'} <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Не бойтесь ошибиться чуть-чуть!`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else if(dp>I.dec) miss(`Слишком много цифр. На глаз можно оценить только <b>одну</b> цифру между штрихами. ${I.dec===0?'Нужно целое число':(I.dec===1?'Нужен ':'Нужно ')+dpN(I.dec)}.`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else if(Math.abs(x-v)>I.tol) miss(`Посмотрите ещё раз. ${describe(I,v)}`,I===INST.cyl?['why_meniscus']:[],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else{inp.disabled=true;go.disabled=true;done(s,expert);}
@@ -1414,8 +1414,8 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
 function runRead(c){
  const I=INST[c.k];
  ex(`<b>${I.what}</b>`);
- readInstrument(I,c.v,1,2,$('stage'),(s,expert)=>solveClue(`Ваше показание: <b>${s} ${I.unit}</b>. У детектива получилось <b>${expert} ${I.unit}</b>. Последняя цифра — оценка на глаз, поэтому небольшое расхождение допустимо.`,`${s} ${I.unit}`));
- note('Загляните в карточку с правилами: сначала определите цену деления.');
+ readInstrument(I,c.v,1,2,$('stage'),(s,expert)=>solveClue(`Ваше показание: <b>${s} ${I.unit}</b>. У детектива получилось <b>${expert} ${I.unit}</b>. Последняя цифра — оценка на глаз, поэтому показания могут немного расходиться.`,`${s} ${I.unit}`));
+ note('Загляните в памятку: сначала определяют цену деления.');
 }
 
 /* ================= CASE 6: mystery metals ================= */
@@ -1437,7 +1437,7 @@ function svgBalance(mass,shape){
    <path d="M196 66 L214 52 L214 94 L196 108 Z" fill="#7a838b" stroke="#4f575e" stroke-width="1.5" stroke-linejoin="round"/><path d="M142 72 L142 100" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>`,
   nugget:`<path d="M138 104 C126 92 134 70 152 66 C160 52 184 50 196 62 C212 64 216 86 208 98 C202 108 184 109 170 108 C156 109 144 109 138 104 Z" fill="url(#${u}n)" stroke="#4f575e" stroke-width="1.5"/>
    <ellipse cx="160" cy="72" rx="10" ry="5" fill="#fff" opacity=".6" transform="rotate(-20 160 72)"/><ellipse cx="190" cy="80" rx="4" ry="2.5" fill="#fff" opacity=".45"/>`}[shape];
- return `<svg viewBox="0 0 360 236" role="img" aria-label="Лабораторные весы, на чашке загадочный металл с биркой «улика»: ${{cylinder:'цилиндр',block:'брусок',nugget:'кусок неправильной формы'}[shape]}. На экране ${mass} г.">
+ return `<svg viewBox="0 0 360 236" role="img" aria-label="Лабораторные весы, на чашке неизвестный металл с биркой «улика»: ${{cylinder:'цилиндр',block:'брусок',nugget:'кусок неправильной формы'}[shape]}. На экране ${mass} г.">
   <defs>
    <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset="1" stop-color="#cfd5da"/></linearGradient>
    <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e6ea"/><stop offset="1" stop-color="#a7b0b8"/></linearGradient>
@@ -1467,7 +1467,7 @@ function svgBalance(mass,shape){
 }
 function runMetal(c){
  const st=$('stage');
- ex(`<b>Загадочный металл № ${G.i+1}.</b> Найдите его плотность, а потом назовите его. Массу показывают весы.`);
+ ex(`<b>Неизвестный металл № ${G.i+1}.</b> Найдите плотность, и он себя выдаст. Массу показывают весы.`);
  // a digital balance with the metal on its pan; the screen shows the mass
  const bal=el('div','balance');
  const shape=['cylinder','block','nugget','cylinder'][G.i%4];
@@ -1481,7 +1481,7 @@ function runMetal(c){
  readInstrument(I,c.v1,1,1,part,(s1)=>{
   nextStep();
   const p2=el('div');st.append(p2);p2.scrollIntoView({block:'nearest'});const h2=el('h3','','После: металл на дне (V<sub>2</sub>)');h2.style.margin='10px 0 0';p2.append(h2);
-  note(`V<sub>1</sub> = ${c.v1.toFixed(1)} мл (показание детектива, дальше считаем с ним). Теперь металл опустили в воду, и её уровень поднялся.`);
+  note(`V<sub>1</sub> = ${c.v1.toFixed(1)} мл (показание детектива, дальше считаем с ним). Металл опустили в воду, и её уровень поднялся.`);
   readInstrument(I,c.v2,2,2,p2,()=>{
    nextStep();
    note(`V<sub>2</sub> = ${c.v2.toFixed(1)} мл (показание детектива).`);
@@ -1489,7 +1489,7 @@ function runMetal(c){
    const raw=(Math.round((c.v2-c.v1)*10)/10).toFixed(1);
    task(`<b>Шаг 3:</b> Объём металла = V<sub>2</sub> − V<sub>1</sub> = ${c.v2.toFixed(1)} мл − ${c.v1.toFixed(1)} мл. Какой ответ записан по правилу <b>вычитания</b>?`);
    const opts=shuffle([raw,raw+'0',String(Math.round(+raw))]);
-   const ch=el('div','choices');p3.classList.add('withkc');cal=CALC.make();p3.append(ch,cal,el('p','kcnote','Калькулятор не знает правил округления. Правильный ответ выбираете вы!'));
+   const ch=el('div','choices');p3.classList.add('withkc');cal=CALC.make();p3.append(ch,cal,el('p','kcnote','Калькулятор не знает правил округления. Последнее слово за вами!'));
    const bs=opts.map(o=>{const b=el('button','choice',`${o} мл`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
     typeKey();
     if(o===raw){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step4();}
@@ -1503,7 +1503,7 @@ function runMetal(c){
   const opts=shuffle(set);
   task(`<b>Шаг 4:</b> Плотность = масса ÷ объём = ${c.mass} г ÷ ${c.vol} мл. Какой ответ записан по правилу <b>деления</b>?`);
   note(`В ${c.mass} г — ${sfN(sigCount(c.mass))}. В ${c.vol} мл — ${sigCount(c.vol)}.`);
-  const ch=el('div','choices');p4.classList.add('withkc');cal.remove();cal=CALC.make();p4.append(ch,cal,el('p','kcnote','Калькулятор не знает правил округления. Правильный ответ выбираете вы!'));
+  const ch=el('div','choices');p4.classList.add('withkc');cal.remove();cal=CALC.make();p4.append(ch,cal,el('p','kcnote','Калькулятор не знает правил округления. Последнее слово за вами!'));
   const bs=opts.map(o=>{const b=el('button','choice',`${o} г/мл`);b.type='button';ch.append(b);b.addEventListener('click',()=>{
    typeKey();
    if(o===c.dens){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step5();}
@@ -1513,8 +1513,8 @@ function runMetal(c){
  }
  function step5(){
   cal.remove();const p5=el('div');p5.append(el('h3','','Шаг 5: что это за металл'));st.append(p5);p5.scrollIntoView({block:'nearest'});
-  task(`<b>Шаг 5:</b> Плотность равна <b>${c.dens} г/мл</b>. Какой это металл? Найдите в таблице самую близкую плотность.`);
-  note('Сравните свою плотность с каждым металлом в таблице.');say('why_table');
+  task(`<b>Шаг 5:</b> Плотность равна <b>${c.dens} г/мл</b>. Кто же это? Найдите в таблице самую близкую плотность.`);
+  note('Сравните найденную плотность с каждой строкой таблицы.');say('why_table');
   const tb=el('table','dens');tb.innerHTML='<caption>Плотность некоторых металлов</caption><thead><tr><th scope="col">Металл</th><th scope="col">Плотность (г/мл)</th></tr></thead><tbody>'+
    METALS.map(x=>`<tr><td>${x.n[0].toUpperCase()+x.n.slice(1)}</td><td>${ru(x.d.toFixed(2))}</td></tr>`).join('')+'</tbody>';
   p5.append(tb);
@@ -1522,15 +1522,15 @@ function runMetal(c){
   const bs=METALS.map(x=>{const b=el('button','choice',x.n[0].toUpperCase()+x.n.slice(1));b.type='button';ch.append(b);b.addEventListener('click',()=>{
    typeKey();
    if(x===c.m){bs.forEach(y=>{y.disabled=true;y.classList.remove('hint');});b.classList.add('right');
-    solveClue(`Плотность = <b>${c.dens} г/мл</b>. Загадочный металл — <b>${x.n}</b> (${x.d.toFixed(2)} г/мл)!`,`${c.dens} г/мл: ${x.n}`);}
-   else miss(`Плотность металла «${x.n}» — ${x.d.toFixed(2)} г/мл. У вашего металла ${c.dens} г/мл. Какая плотность ближе всего?`,[],()=>hintOn(bs[METALS.indexOf(c.m)]));});return b;});
+    solveClue(`Плотность = <b>${c.dens} г/мл</b>. Металл опознан: это <b>${x.n}</b> (${x.d.toFixed(2)} г/мл)!`,`${c.dens} г/мл: ${x.n}`);}
+   else miss(`${x.n[0].toUpperCase()+x.n.slice(1)} — это ${x.d.toFixed(2)} г/мл, а у неизвестного ${c.dens} г/мл. Чья плотность ближе всего?`,[],()=>hintOn(bs[METALS.indexOf(c.m)]));});return b;});
  }
 }
 
 
 /* ---------- start ---------- */
 showRank();drawBoard();
-$('sayText').textContent='Выберите дело, детектив!';
+$('sayText').textContent='За какое дело возьмёмся?';
 })();
 </script>
 </body>
