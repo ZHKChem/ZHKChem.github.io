@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Alkene Airport: name each alkene, send it to Gate E or Gate Z, and board the most stable alkene first.">
+<title>Alkene Airport: Names, E/Z, and Stability</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.35;color:#14233a;background:#9cc9e8;background:linear-gradient(#6fb1de 0,#cfe8f7 55%,#e9eef2 100%) fixed}
+#app{min-height:100%;display:flex;flex-direction:column}
+header{background:#14233a;color:#fff;padding:6px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:4px solid #ffc91f}
+header svg{width:34px;height:30px;flex:none}
+h1{font-size:19px;margin:0;flex:1 1 auto}
+header p{margin:0;font-weight:bold}
+header p:not(:empty){background:#26405f;border:1px solid #86a3c3;border-radius:14px;padding:2px 12px}
+h2{font-size:18px;margin:0 0 6px}h3{font-size:18px;margin:0 0 8px;line-height:1.3}
+main{flex:1;padding:10px;width:100%;max-width:1200px;margin:0 auto}
+sub{font-size:72%;line-height:0}
+button{font:inherit;font-weight:bold;border-radius:6px;border:2px solid #1b4f8a;background:#fff;color:#1b4f8a;padding:7px 12px;min-height:36px;cursor:pointer}
+button.main{background:#1b4f8a;color:#fff}
+button:hover:not(:disabled){text-decoration:underline}
+button:disabled{border-color:#75808d;color:#4d5763;background:#edf0f3;cursor:default}
+button:focus-visible,h2:focus-visible,h3:focus-visible{outline:3px solid #a33a00;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.panel{background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 4px 12px rgba(20,35,58,.3)}
+/* voice: Sound button and captions (the caption covers the title bar while the voice speaks, so nothing on the page moves) */
+header{position:relative}
+#snd{min-height:28px;padding:2px 9px;font-size:13px;background:#14233a;color:#fff;border-color:#ffc91f;position:relative;z-index:2}
+header button:focus-visible{outline-color:#ffc91f;box-shadow:0 0 0 7px #14233a}
+#say{position:absolute;left:0;top:0;bottom:0;right:108px;z-index:1;background:#14233a;color:#ffd34d;font-weight:bold;font-size:17px;line-height:1.2;padding:2px 8px 2px 14px;display:flex;align-items:center}
+#say[hidden]{display:none}
+@media (max-width:620px){#say{position:fixed;right:0;bottom:auto;min-height:42px;font-size:14px;z-index:5;pointer-events:none;border-bottom:2px solid #ffc91f}#snd{margin-left:auto}}
+/* start: the terminal and the departure board */
+.hall{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch;margin-bottom:12px}
+.hall p,.hall ol{margin:0 0 6px}.hall ol{padding-left:22px}
+.hall>svg{width:100%;height:100%;border-radius:10px;box-shadow:0 4px 12px rgba(20,35,58,.3)}
+.board{background:#10151d;border:6px solid #3b4655;border-radius:10px;padding:8px 10px 10px;color:#fff}
+.board h2{color:#ffd34d;letter-spacing:2px}
+.board ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.board button{width:100%;display:grid;grid-template-columns:90px 1.1fr 70px 2fr 175px;gap:12px;align-items:center;text-align:left;background:#1c2430;border:1px solid #6d7c8f;color:#ffd34d;border-radius:3px;min-height:42px}
+.board .new{color:#fff;font-weight:normal}
+.board button:focus-visible{outline-color:#ffd34d;box-shadow:0 0 0 7px #10151d}
+/* the stations */
+.set{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.strip{grid-column:1/-1;display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.strip li{flex:1;background:#14233a;color:#fff;border-radius:5px;padding:5px 10px;font-weight:bold;font-size:15px}
+.strip li.now{background:#ffc91f;color:#14233a}
+.stage{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(20,35,58,.3);background:#8a5a2b}
+.stage .bar{background:#ffc91f;color:#14233a;font-weight:bold;padding:6px 12px;display:flex;gap:10px;align-items:center}
+.stage .bar svg{width:34px;height:40px;flex:none;margin:-3px 0}
+.film{flex:1;min-height:445px;display:flex;align-items:center;justify-content:center;padding:10px;background:#fff;margin:10px;border-radius:6px}
+.stage.xray{background:#5d6b7b}
+.stage.xray .film{background:#0d2740;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(120,200,255,.1) 23px 24px),#0d2740;color:#fff}
+.pic{position:relative;flex:none;width:calc(var(--k,.5)*var(--w)*1px)}
+.pic svg{display:block;width:100%;height:auto;overflow:visible;font-family:Arial,Helvetica,sans-serif}
+.spot{position:absolute;width:var(--d,40px);height:var(--d,40px);min-height:0;transform:translate(-50%,-50%);padding:0;border-radius:50%;border:3px dashed #1b4f8a;background:rgba(27,79,138,.08)}
+.spot:hover{background:rgba(27,79,138,.25)}
+.xray .spot{border-color:#ffd34d;background:rgba(255,211,77,.1);color:#ffd34d}
+.xray .spot:hover{background:rgba(255,211,77,.35)}
+.xray .spot:focus-visible{outline-color:#fff;box-shadow:0 0 0 7px #a33a00}
+.spot.bad,.xray .spot.bad{border:3px solid #b3261e;background:rgba(255,255,255,.88);color:#b3261e;font-size:18px;line-height:1}
+.desk{min-width:0;order:2}.set .stage{order:1} /* the question comes first for the keyboard, the drawing stays on the left */
+.tip{margin:0 0 8px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opts button{width:100%;text-align:left}
+.opts.pass button{border-left:12px solid #1b4f8a;border-radius:4px 12px 12px 4px;font-size:18px;min-height:46px}
+.opts.pass button:disabled{border-left-color:#75808d}
+.opts.gates{grid-template-columns:1fr 1fr}
+.opts.gates button{text-align:center;background:#ffc91f;color:#14233a;border-color:#14233a;font-size:16px}
+.opts.gates b{display:block;font-size:44px;line-height:1}
+.opts.gates button:disabled{background:#edf0f3;color:#4d5763}
+.ok,.no{border-radius:4px;padding:8px 10px;margin:0 0 10px}
+.ok{background:#e4f4e9;border-left:6px solid #1c6b3a}
+.no{background:#fdecea;border-left:6px solid #b3261e;margin:10px 0 0;display:flex;gap:10px;align-items:center}
+.no svg{width:46px;height:56px;flex:none}.no p{margin:0}
+/* boarding and departure */
+.row3{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.row3>li{min-width:0}
+.row3 button,.card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:10px;padding:10px 8px}
+.row3 button:disabled{color:#14233a;background:#f4f6f8}
+.row3 .hold{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.row3 .seat{background:#1c6b3a;color:#fff;border-radius:4px;padding:2px 12px}
+.card{border:2px solid #1b4f8a;background:#fff}
+.card p{margin:0}.card .nm{font-weight:bold;font-size:17px}
+.gate{background:#ffc91f;color:#14233a;border-radius:4px;padding:1px 10px;font-weight:bold}
+.sky{height:76px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(#5aa5d8,#bfe0f4);margin-bottom:10px}
+.sky svg{position:absolute;width:150px;height:64px;left:62%;top:4px;animation:fly 3s ease-in both}
+@keyframes fly{from{transform:translate(-640px,24px) rotate(0)}35%{transform:translate(-360px,24px) rotate(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sky svg{animation:none}}
+.sky p{position:absolute;left:14px;top:12px;margin:0;font-weight:bold;font-size:20px;background:#14233a;color:#fff;border-radius:6px;padding:8px 14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.axis{margin:0 0 8px;font-weight:bold;text-align:center}
+.end{max-width:780px;margin:0 auto}.end ul{padding-left:22px}
+@media (max-width:900px){h3{font-size:16.5px}.hall{grid-template-columns:minmax(0,1fr);font-size:15px;margin-bottom:8px}.hall>svg{display:none}.board{padding:5px 8px 8px}.board button{grid-template-columns:70px 1fr 60px 1.5fr 120px;gap:8px;font-size:14px}.film{min-height:340px}.strip li{font-size:14px}.desk{padding:10px}}
+@media (max-width:700px){.set{grid-template-columns:minmax(0,1fr)}.film{min-height:0}.hall{grid-template-columns:minmax(0,1fr)}.hall>svg{display:none}.row3{grid-template-columns:minmax(0,1fr)}.board button{grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px}.board .new{grid-column:1/-1}.board .stat{grid-column:1/-1}main{padding:8px}.sky{height:118px}.sky p{font-size:16px;top:8px}.sky svg{left:calc(50% - 75px);top:52px}}
+@media (max-width:620px){header>svg{display:none}h1{flex-basis:100%;font-size:17px}.strip li{padding:4px 6px;font-size:13px;text-align:center}.panel{padding:10px}}
+/* website: link back to the games, credit line */
+#home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
+#home:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+#say{left:102px}
+.credit{margin:6px 0 0;color:#14233a;font-size:13px;line-height:1.25}
+@media (min-width:701px){.hall{margin-bottom:8px}.hall .panel{padding:8px 16px 4px}.board{padding:5px 10px 7px}.board h2{margin-bottom:3px}.board ul{gap:4px}.board button{min-height:39px;padding-top:4px;padding-bottom:4px}}
+@media (max-width:900px){header>svg{display:none}h1{font-size:15px}}
+@media (max-width:620px){#say{left:0}#home{order:1}header p,#snd{order:2}h1{flex-basis:100%;font-size:17px}header{gap:6px 7px}header p:not(:empty),#home,#snd{font-size:13px}header p:not(:empty){padding:2px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><a id="home" href="../../organic.html">← All games</a><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 24l7-1 7 4 9-3L12 9l5-1 18 13 5-1q4 0 3 3-1 3-6 4L16 33q-4 1-6-2z" fill="#ffc91f"/></svg><h1>Alkene Airport: Names, E/Z, and Stability</h1><p id="fno"></p><p id="late"></p><button id="snd" aria-pressed="true">Sound: on</button><div id="say" hidden></div></header>
+<main id="main"></main>
+<div id="live" class="sr" role="status"></div>
+</div>
+<script>
+/*DATA-START  all the chemistry is here
+  atoms: [id, bonded to, angle in degrees, bond order, label]; no label = carbon. close = last ring bond.
+  db = the C=C; c1 = right starting carbons; paths = parent carbons in order (one for each c1); deg = carbon groups on the C=C
+  why = reason for a wrong starting carbon, only where the automatic reason does not fit; names = first is right, then [wrong name, reason] */
+const HEX=[['r1'],['r2','r1',-30,2],['r3','r2',-90],['r4','r3',-150],['r5','r4',150],['r6','r5',90]];
+const RINGRULE='In a ring, the two C=C carbons are always C1 and C2.';
+const P={
+ but1:{smiles:'C=CCC',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30]],db:['a','b'],paths:['abcd'],deg:1,
+  names:['1-butene',['3-butene','Number from the end closer to the C=C. The C=C starts at C1.'],['2-butene','The C=C is between C1 and C2. The name uses the lower number, 1.'],['butane','The ending -ane means there is no C=C. An alkene ends in -ene.']]},
+ zbut:{smiles:'C/C=C\\C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60]],db:['b','c'],paths:['abcd','dcba'],deg:2,
+  names:['2-butene',['3-butene','The C=C is between C2 and C3. The name uses the lower number, 2.'],['1-butene','The C=C does not start at C1. The first carbon is a CH<sub>3</sub>.'],['2,3-butene','Use one number for one C=C: the lower one.']]},
+ ebut:{smiles:'C/C=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60]],db:['b','c'],paths:['abcd','dcba'],deg:2,
+  names:['2-butene',['3-butene','The C=C is between C2 and C3. The name uses the lower number, 2.'],['1-butene','The C=C does not start at C1. The first carbon is a CH<sub>3</sub>.'],['butane','The ending -ane means there is no C=C. An alkene ends in -ene.']]},
+ me2but2:{smiles:'CC=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60]],db:['b','c'],paths:['abcd','mbcd'],deg:3,
+  names:['2-methyl-2-butene',['3-methyl-2-butene','The C=C gets number 2 from both ends. Then the methyl group gets the lower number: 2, not 3.'],['2-methyl-1-butene','The C=C is between C2 and C3, so its number is 2.'],['2-pentene','The longest chain has four carbons, not five. One CH<sub>3</sub> is a branch.']]},
+ epent:{smiles:'CC/C=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60],['e','d',0]],db:['b','c'],paths:['abcde'],deg:2,
+  names:['2-pentene',['3-pentene','Number from the end closer to the C=C. Then the C=C starts at C2.'],['1-pentene','C1 is a CH<sub>3</sub>. The C=C starts at the next carbon, C2.'],['2-butene','Count again. The chain has five carbons.']]},
+ me3but1:{smiles:'C=CC(C)C',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30],['m','c',-90]],db:['a','b'],paths:['abcd'],deg:1,
+  names:['3-methyl-1-butene',['2-methyl-3-butene','The C=C is more important than the methyl group. The C=C gets the lowest number.'],['3-methyl-2-butene','The C=C is between C1 and C2, so its number is 1.'],['2-methyl-1-butene','C2 is part of the C=C and has no methyl group. The methyl group is on C3.']]},
+ tetra:{smiles:'CC(C)=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60],['n','c',-60]],db:['b','c'],paths:['abcd','mbcd','dcba','ncba'],deg:4,
+  names:['2,3-dimethyl-2-butene',['2,3-methyl-2-butene','There are two methyl groups. The name needs “di”: dimethyl.'],['2,3-dimethyl-1-butene','The C=C is between C2 and C3, so its number is 2.'],['3-methyl-2-pentene','The longest chain has four carbons, not five. There are two branches.']]},
+ e3m2p:{smiles:'CC/C(C)=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60],['e','d',0],['m','c',-60]],db:['b','c'],paths:['abcde'],deg:3,
+  names:['3-methyl-2-pentene',['3-methyl-3-pentene','Number from the end closer to the C=C. Then the C=C starts at C2.'],['2-ethyl-2-butene','A longer chain is possible. Go through the ethyl group: five carbons.'],['2-methyl-2-pentene','C2 has no branch. The methyl group is on C3.']]},
+ z4m2p:{smiles:'C/C=C\\C(C)C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60],['e','d',0],['m','d',-120]],db:['b','c'],paths:['abcde'],deg:2,
+  names:['4-methyl-2-pentene',['2-methyl-3-pentene','The C=C is more important than the methyl group. The C=C gets the lowest number, 2.'],['1,1-dimethyl-2-butene','A longer chain is possible. One of these CH<sub>3</sub> groups is part of the chain: five carbons.'],['4-methyl-3-pentene','The C=C is between C2 and C3, so its number is 2.']]},
+ mch1:{smiles:'CC1=CCCCC1',ring:1,atoms:[...HEX,['m','r1',90]],close:['r6','r1'],db:['r1','r2'],c1:['r1'],paths:[['r1','r2','r3','r4','r5','r6']],deg:3,
+  why:{r2:'If you start here, the methyl group gets number 2. Start at the other C=C carbon, and it gets number 1.',m:'The ring is the parent. This CH<sub>3</sub> is a branch.',x:RINGRULE},
+  names:['1-methylcyclohexene',['2-methylcyclohexene','Start at the C=C carbon that has the methyl group. Then the methyl group gets number 1.'],['1-methylcyclohexane','The ending -ane means there is no C=C. An alkene ends in -ene.'],['1-methylcyclopentene','Count the ring again. It has six carbons.']]},
+ mch3:{smiles:'CC1C=CCCC1',ring:1,atoms:[...HEX,['m','r3',-30]],close:['r6','r1'],db:['r1','r2'],c1:['r1'],paths:[['r1','r2','r3','r4','r5','r6']],deg:2,
+  why:{r2:'C1 and C2 must be the C=C. From here you would go away from the methyl group, and it would get number 6. From the other C=C carbon it gets number 3.',m:'The ring is the parent. This CH<sub>3</sub> is a branch.',x:RINGRULE},
+  names:['3-methylcyclohexene',['6-methylcyclohexene','Go around the ring the other way. Then the methyl group gets number 3.'],['1-methylcyclohexene','The methyl group is not on a C=C carbon. C1 and C2 are the C=C.'],['2-methylcyclohexene','The methyl group is not on a C=C carbon. C1 and C2 are the C=C.']]},
+ vcp:{smiles:'C=CC1CCCC1',atoms:[['r1'],['r2','r1',-36],['r3','r2',-108],['r4','r3',180],['r5','r4',108],['v','r1',90],['w','v',30,2]],close:['r5','r1'],db:['v','w'],c1:['r1'],paths:[['r1','r2','r3','r4','r5']],deg:1,
+  why:{v:'The ring is the parent here. The C=C is in the side group, called a vinyl group.',w:'The ring is the parent here. The C=C is in the side group, called a vinyl group.',x:'The ring is the parent. C1 is the ring carbon that holds the side group.'},
+  names:['vinylcyclopentane',['ethylcyclopentane','An ethyl group has no C=C. The group CH=CH<sub>2</sub> is called vinyl.'],['1-ethylcyclopentene','The C=C is in the side group, not in the ring.'],['vinylcyclohexane','Count the ring again. It has five carbons.']]},
+ e3m2p2:{smiles:'CCC(CC)=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60],['e','d',0],['f','c',-60],['g','f',0]],db:['b','c'],paths:['abcde','mbcde'],deg:4,
+  names:['3-ethyl-2-methyl-2-pentene',['2-methyl-3-ethyl-2-pentene','The numbers are right, but the groups go in alphabetical order: ethyl before methyl.'],['3-ethyl-4-methyl-3-pentene','Number from the end closer to the C=C. Then the C=C starts at C2.'],['3-ethyl-2-methyl-1-pentene','The C=C is between C2 and C3, so its number is 2.']]},
+ z3e4m:{smiles:'CC/C(=C/C)C(C)C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60],['e','d',0],['m','d',-120],['f','c',60],['g','f',0]],db:['b','c'],paths:['abcde'],deg:3,
+  names:['3-ethyl-4-methyl-2-pentene',['3-isopropyl-2-pentene','Two chains have five carbons. Choose the chain with more branches: ethyl and methyl.'],['4-methyl-3-ethyl-2-pentene','The numbers are right, but the groups go in alphabetical order: ethyl before methyl.'],['3-ethyl-2-methyl-3-pentene','Number from the end closer to the C=C. Then the C=C starts at C2.']]},
+ e4m1p:{smiles:'C=CC(CC)C(C)C',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30],['e','d',-30],['m','d',90],['f','c',-90],['g','f',-30]],db:['a','b'],paths:['abcde'],deg:1,
+  names:['3-ethyl-4-methyl-1-pentene',['3-isopropyl-1-pentene','Two chains have five carbons. Choose the chain with more branches: ethyl and methyl.'],['3-ethyl-2-methyl-4-pentene','The C=C is more important than the branches. The C=C gets the lowest number, 1.'],['4-methyl-3-ethyl-1-pentene','The numbers are right, but the groups go in alphabetical order: ethyl before methyl.']]},
+ brcl:{smiles:'C/C=C(/Cl)Br',ez:'Z',atoms:[['b'],['x','b',240,1,'Br'],['y','b',120,1,'Cl'],['c','b',0,2],['d','c',-60]],db:['b','c'],names:['1-bromo-1-chloropropene']},
+ clbut:{smiles:'C/C=C(\\C)Cl',ez:'E',atoms:[['b'],['x','b',120,1,'Cl'],['a','b',240],['c','b',0,2],['d','c',-60]],db:['b','c'],names:['2-chloro-2-butene']},
+ enol:{smiles:'C/C=C(/CO)C(C)C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['o','c',60],['h','o',0,1,'OH'],['p','c',-60],['q','p',0],['s','p',-120]],db:['b','c'],names:['2-isopropyl-2-buten-1-ol']},
+ diene:{smiles:'C/C=C(C=C)/CC',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['v','c',-60],['w','v',0,2],['f','c',60],['g','f',0]],db:['b','c'],names:['3-ethyl-1,3-pentadiene']}
+};
+// p = passengers in boarding order: the most stable alkene first
+const FLIGHTS=[
+ {no:'AL 101',to:'Butene Bay',f:'C<sub>4</sub>H<sub>8</sub>',is:'First flight: short chains',p:['ebut','zbut','but1']},
+ {no:'AL 202',to:'Pentene Park',f:'C<sub>5</sub>H<sub>10</sub>',is:'The C=C and a branch',p:['me2but2','epent','me3but1']},
+ {no:'AL 303',to:'Hexene Harbor',f:'C<sub>6</sub>H<sub>12</sub>',is:'E and Z when cis and trans do not work',p:['tetra','e3m2p','z4m2p']},
+ {no:'AL 404',to:'Ring Island',f:'C<sub>7</sub>H<sub>12</sub>',is:'Rings',p:['mch1','mch3','vcp']},
+ {no:'AL 505',to:'Octene Heights',f:'C<sub>8</sub>H<sub>16</sub>',is:'Two branches and tie breakers',p:['e3m2p2','z3e4m','e4m1p']},
+ {no:'AL 606',to:'E/Z Express',f:'mixed',is:'Security only: Br, Cl, OH, and a second C=C',express:1,p:['brcl','clbut','enol','diene']}
+];
+/*DATA-END*/
+/*VOICE-START  made by _build/make_voice_lines.js, do not edit here*/
+const LINES={"open1":"Welcome to Alkene Airport. Today, you run the airport.","f1":"Now checking in: the flight to Butene Bay.","f2":"Now checking in: the flight to Pentene Park.","f3":"Now checking in: the flight to Hexene Harbor.","f4":"Now checking in: the flight to Ring Island.","f5":"Now checking in: the flight to Octene Heights.","f6":"Now at security: the express flight.","q_c1":"Which carbon is carbon one?","q_name":"Which name goes on the boarding pass?","q_ez":"Next, the scanner. Now you can see the hidden hydrogen atoms.","q_w":"Look at one side at a time. Which group has the higher priority?","q_gate":"Which gate? Same side, or opposite sides?","q_board":"Time to board. The most stable alkene goes first.","q_board2":"Who boards next?","good1":"That is right.","good2":"Very good.","good3":"Yes, exactly.","good4":"Well done.","noletter":"No letter is needed. Please go to boarding.","gateE":"Gate E. Opposite sides.","gateZ":"Gate Z. Same side.","welcome":"Welcome on board!","stop1":"Please step aside.","stop2":"One moment, please.","stop3":"Let us check that again.","c_end":"From that end, the double bond gets a higher number.","c_mid":"Numbering starts at an end of the chain.","c_tie":"Both ends work for the double bond. Now look at the branch.","c_ring":"In a ring, the double bond carbons are one and two.","c_way":"Think about the methyl group. It needs the lowest number too.","c_parent":"The ring is the parent.","n_low":"The double bond gets the lowest number.","n_place":"Check where the double bond starts.","n_count":"Count the carbons again.","n_branch":"Check the number of the branch.","n_ane":"An alkene name does not end like an alkane name.","n_di":"There are two methyl groups. Say dimethyl.","n_abc":"Use alphabetical order. Ethyl comes before methyl.","n_more":"Choose the chain with more branches.","n_side":"The double bond is in the side group.","e_same":"One carbon has two identical groups.","e_diff":"On each carbon, the two groups are different.","e_ring":"The small ring allows only one form.","e_noring":"This double bond is not in a ring.","w_first":"Compare the first atoms. The higher atomic number wins.","w_tie":"The first atoms are the same. Look at the next atoms.","g_look":"Look at the green circles again.","o_more":"More carbon groups make an alkene more stable.","o_trans":"Trans is more stable than cis.","ontime":"The flight leaves on time. Perfect work!","late":"The flight is in the air. Here is your flight report.","day":"Your day at the airport is over. Here are your results.","p_name":"Next time, practice the names.","p_ez":"Next time, practice the scanner.","p_order":"Next time, practice the boarding order.","p_none":"No mistakes. Excellent work!","m_ebut":"Two butene.","m_but1":"One butene.","m_me2but2":"Two methyl two butene.","m_epent":"Two pentene.","m_me3but1":"Three methyl one butene.","m_tetra":"Two three dimethyl two butene.","m_e3m2p":"Three methyl two pentene.","m_z4m2p":"Four methyl two pentene.","m_mch1":"One methyl cyclohexene.","m_mch3":"Three methyl cyclohexene.","m_vcp":"Vinyl cyclopentane.","m_e3m2p2":"Three ethyl two methyl two pentene.","m_z3e4m":"Three ethyl four methyl two pentene.","m_e4m1p":"Three ethyl four methyl one pentene.","m_brcl":"One bromo one chloro propene.","m_clbut":"Two chloro two butene.","m_enol":"Two isopropyl two buten one ol.","m_diene":"Three ethyl one three pentadiene."};
+const NAMEKEY={"but1":"m_but1","zbut":"m_ebut","ebut":"m_ebut","me2but2":"m_me2but2","epent":"m_epent","me3but1":"m_me3but1","tetra":"m_tetra","e3m2p":"m_e3m2p","z4m2p":"m_z4m2p","mch1":"m_mch1","mch3":"m_mch3","vcp":"m_vcp","e3m2p2":"m_e3m2p2","z3e4m":"m_z3e4m","e4m1p":"m_e4m1p","brcl":"m_brcl","clbut":"m_clbut","enol":"m_enol","diene":"m_diene"}, NW={"but1":["n_low","n_place","n_ane"],"zbut":["n_low","n_place","n_low"],"ebut":["n_low","n_place","n_ane"],"me2but2":["n_branch","n_place","n_count"],"epent":["n_low","n_place","n_count"],"me3but1":["n_low","n_place","n_branch"],"tetra":["n_di","n_place","n_count"],"e3m2p":["n_low","n_count","n_branch"],"z4m2p":["n_low","n_count","n_place"],"mch1":["n_branch","n_ane","n_count"],"mch3":["n_branch","n_branch","n_branch"],"vcp":["n_side","n_side","n_count"],"e3m2p2":["n_abc","n_low","n_place"],"z3e4m":["n_more","n_abc","n_low"],"e4m1p":["n_more","n_low","n_abc"]};
+/*VOICE-END*/
+{
+const $=q=>document.querySelector(q), main=$('#main'), L=62, AN={H:1,C:6,O:8,Cl:17,Br:35};
+const mix=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]];}return a;};
+const WORD=['','one carbon group','two carbon groups','three carbon groups','four carbon groups'], SUBST=['','monosubstituted','disubstituted','trisubstituted','tetrasubstituted'];
+const plain=t=>t.replace(/<[^>]*>/g,'');
+const best={}, miss={name:0,ez:0,order:0};
+let F=-1, st=null, Z=1;
+
+/* ---------- molecules ---------- */
+function geo(k,fx=1,fy=1){ // coordinates; fx, fy = -1 turns the drawing over (E and Z do not change)
+  const p=P[k], A={}, B=[];
+  p.atoms.forEach(([id,from,ang,o=1,lab])=>{ const r=(ang||0)*Math.PI/180, q=from?A[from]:null; A[id]={id,el:lab?(lab==='OH'?'O':lab):'C',lab,x:q?q.x+Math.cos(r):0,y:q?q.y+Math.sin(r):0,n:[]}; if(from) B.push([from,id,o]); });
+  if(p.close) B.push([...p.close,1]);
+  for(const a of Object.values(A)){a.x*=fx;a.y*=fy;}
+  B.forEach(([a,b,o])=>{A[a].n.push([b,o]);A[b].n.push([a,o]);});
+  for(const a of Object.values(A)) a.h=a.el==='C'?4-a.n.reduce((s,q)=>s+q[1],0):a.lab==='OH'?1:0;
+  const hs=[]; p.db.forEach(id=>{ const a=A[id]; if(a.h===1){const r=gap(A,a);hs.push({id:'H_'+id,on:id,el:'H',x:a.x+Math.cos(r)*.85,y:a.y+Math.sin(r)*.85});}
+    if(a.h===2){const q=A[a.n[0][0]],r=Math.atan2(q.y-a.y,q.x-a.x);[1,-1].forEach(s=>hs.push({id:'H'+s+'_'+id,on:id,el:'H',x:a.x+Math.cos(r+s*2.0944)*.85,y:a.y+Math.sin(r+s*2.0944)*.85}));} });
+  return {k,p,A,B,hs,ends:p.db.slice().sort((a,b)=>A[a].x-A[b].x)};
+}
+function gap(A,a){ // direction of the largest free space around an atom
+  const t=a.n.map(([b])=>Math.atan2(A[b].y-a.y,A[b].x-a.x)).sort((x,y)=>x-y); let g=-1,m=0;
+  t.forEach((x,i)=>{const y=i+1<t.length?t[i+1]:t[0]+2*Math.PI;if(y-x>g+1e-6){g=y-x;m=(x+y)/2;}}); return m; }
+function grp(g,id,from){ // text of a group, for example CH(CH3)2
+  if(id[0]==='H'&&id.includes('_')) return 'H'; if(id[0]==='r') return 'ring'; const a=g.A[id]; if(a.lab) return a.lab; const s='C'+(a.h?'H'+(a.h>1?`<sub>${a.h}</sub>`:''):''), c={}, kids=a.n.filter(q=>q[0]!==from);
+  kids.forEach(([b,o])=>{const t=(o===2?'=':'')+grp(g,b,id);c[t]=(c[t]||0)+1;}); const e=Object.entries(c);
+  return s+e.map(([t,n])=>n>1?`(${t})<sub>${n}</sub>`:e.length>1?`(${t})`:t).join(''); }
+const elOf=(g,id)=>id.includes('_')?'H':g.A[id].el;
+function around(g,id,from){ const a=g.A[id], r=[]; a.n.forEach(([b,o])=>{ if(b===from) return; for(let i=0;i<o;i++) r.push(g.A[b].el); }); for(let i=0;i<a.h;i++) r.push('H'); return r.sort((x,y)=>AN[y]-AN[x]); }
+function groups(g,end){ const o=g.p.db.find(x=>x!==end); return g.A[end].n.map(q=>q[0]).filter(x=>x!==o).concat(g.hs.filter(h=>h.on===end).map(h=>h.id)); }
+function contest(g,end){ // the higher-priority group on one C=C carbon, and the reason
+  const [a,b]=groups(g,end), ea=AN[elOf(g,a)], eb=AN[elOf(g,b)]; let w,t;
+  if(ea!==eb){ w=ea>eb?a:b; const l=w===a?b:a; t=`Compare the first atoms: ${elOf(g,w)} (atomic number ${AN[elOf(g,w)]}) beats ${elOf(g,l)} (atomic number ${AN[elOf(g,l)]}).`; }
+  else { const la=around(g,a,end), lb=around(g,b,end), i=la.findIndex((x,j)=>x!==lb[j]); w=AN[la[i]]>AN[lb[i]]?a:b; const l=w===a?b:a, lw=w===a?la:lb, ll=w===a?lb:la;
+    t=`Both first atoms are C, so look at the atoms on them. ${grp(g,w,end)} has (${lw.join(', ')}). ${grp(g,l,end)} has (${ll.join(', ')}). At the first difference, ${lw[i]} beats ${ll[i]}.${/=/.test(grp(g,w,end))?' A C=C counts as two bonds to C.':''}`; }
+  return {w,t}; }
+const letters=g=>{const m={};Object.values(g.A).sort((a,b)=>a.x-b.x||b.y-a.y).forEach((a,i)=>m[a.id]=String.fromCharCode(65+i));return m;};
+const unit=a=>a.lab||'C'+(a.h?'H'+(a.h>1?a.h:''):'');
+function words(g){ const m=letters(g); return 'Bond-line drawing. '+Object.values(g.A).sort((a,b)=>m[a.id]<m[b.id]?-1:1).map(a=>`${m[a.id]} is ${unit(a)}`).join(', ')+'. Bonds: '+g.B.map(([a,b,o])=>[m[a],m[b]].sort().join(o===2?'=':'-')).sort().join(', ')+'.'; }
+function sides(g){ return 'Scanner picture of the C=C. '+g.ends.map((e,i)=>`${i?'Right':'Left'} carbon: `+groups(g,e).map(x=>`${plain(grp(g,x,e))} ${pos(g,x).y>g.A[e].y?'up':'down'}`).join(', ')).join('. ')+'.'; }
+const pos=(g,id)=>g.A[id]||g.hs.find(h=>h.id===id);
+function pic(g,o={}){ // o: H show H atoms, win ids with a ring, num path to number, spots [[id,label,bad,data]], alt
+  const A=g.A, all=Object.values(A).concat(o.H?g.hs:[]), pad=.75, x0=Math.min(...all.map(a=>a.x))-pad, x1=Math.max(...all.map(a=>a.x))+pad, y0=Math.min(...all.map(a=>a.y))-pad, y1=Math.max(...all.map(a=>a.y))+pad;
+  const X=a=>(a.x-x0)*L, Y=a=>(y1-a.y)*L, w=(x1-x0)*L, h=(y1-y0)*L, s=[], n=v=>v.toFixed(1);
+  const line=(a,b,c=1)=>s.push(`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>`);
+  const cut=(a,b)=>{ // stop the bond before a letter
+    let p=[X(a),Y(a)], q=[X(b),Y(b)]; const d=Math.hypot(q[0]-p[0],q[1]-p[1]), u=[(q[0]-p[0])/d,(q[1]-p[1])/d]; if(b.lab||b.el==='H') q=[q[0]-u[0]*17,q[1]-u[1]*17]; if(a.lab) p=[p[0]+u[0]*17,p[1]+u[1]*17]; return [p,q,u]; };
+  const inRing=g.p.close?Object.values(A).filter(a=>a.id[0]==='r'):[], cx=inRing.reduce((t,a)=>t+X(a),0)/(inRing.length||1), cy=inRing.reduce((t,a)=>t+Y(a),0)/(inRing.length||1);
+  (o.win||[]).forEach(id=>{const a=pos(g,id);s.push(`<circle cx="${n(X(a))}" cy="${n(Y(a))}" r="23" fill="${o.dark?'#1c6b3a':'#d5efdd'}" stroke="${o.dark?'#fff':'#1c6b3a'}" stroke-width="3"/>`);});
+  g.B.forEach(([a,b,k])=>{ const [p,q,u]=cut(A[a],A[b]), N=[-u[1],u[0]]; if(k===1){line(p,q);return;}
+    const ring=a[0]==='r'&&b[0]==='r', mid=[(p[0]+q[0])/2,(p[1]+q[1])/2]; let v=0; const main2=o.H&&g.p.db.includes(a)&&g.p.db.includes(b);
+    if(ring) v=(cx-mid[0])*N[0]+(cy-mid[1])*N[1]; else if(!main2) [a,b].forEach(e=>A[e].n.forEach(([z])=>{ if(z!==a&&z!==b) v+=(X(A[z])-mid[0])*N[0]+(Y(A[z])-mid[1])*N[1]; }));
+    if(Math.abs(v)<1){ [-5,5].forEach(f=>line([p[0]+N[0]*f,p[1]+N[1]*f],[q[0]+N[0]*f,q[1]+N[1]*f])); return; } // both lines equal
+    const f=v>0?10:-10, c=ring?8:0; line(p,q); line([p[0]+N[0]*f+u[0]*c,p[1]+N[1]*f+u[1]*c],[q[0]+N[0]*f-u[0]*c,q[1]+N[1]*f-u[1]*c]); });
+  if(o.H) g.hs.forEach(z=>{const [p,q]=cut(A[z.on],z);line(p,q);});
+  const text=(x,y,t,sz,c,an='middle')=>s.push(`<text x="${n(x)}" y="${n(y)}" font-size="${sz}" font-weight="700" text-anchor="${an}" fill="${c||'currentColor'}">${t}</text>`);
+  Object.values(A).concat(o.H?g.hs:[]).forEach(a=>{ if(a.lab||a.el==='H'){ const left=a.lab==='OH'&&A[a.n[0][0]].x>a.x+.3; text(X(a)+(a.lab==='OH'?(left?10:-10):0),Y(a)+9,a.lab==='OH'?(left?'HO':'OH'):(a.lab||'H'),26,'',a.lab==='OH'?(left?'end':'start'):'middle'); } });
+  if(o.num) o.num.forEach((id,i)=>{const a=A[id],r=gap(A,a),z=(o.win||[]).includes(id)?36:22;text(X(a)+Math.cos(r)*z,Y(a)-Math.sin(r)*z+7,i+1,20,'#1b4f8a');});
+  let ov=''; (o.spots||[]).forEach(([id,lab,bad])=>{const a=pos(g,id);ov+=`<button class="spot${bad?' bad':''}" data-o="${id}" style="left:${n(X(a)/w*100)}%;top:${n(Y(a)/h*100)}%" title="${lab}" aria-label="${lab}${bad?', already tried':''}"${bad?' disabled':''}>${bad?'✘':''}</button>`;});
+  return `<div class="pic" style="--w:${n(w)}" data-w="${n(w)}" data-h="${n(h)}"><svg viewBox="0 0 ${n(w)} ${n(h)}" ${o.alt?`role="img" aria-label="${o.alt}"`:'aria-hidden="true"'}>${s.join('')}</svg>${ov}</div>`; }
+
+/* ---------- people ---------- */
+const COAT=['#b3402e','#1c6b3a','#6a3d8f','#8a5a00'];
+function person(i){ const c=COAT[i%4]; return `<svg viewBox="0 0 46 56" aria-hidden="true"><path d="M6 56q0-22 17-22t17 22z" fill="${c}"/><circle cx="23" cy="22" r="13" fill="#f3cfa6" stroke="#14233a" stroke-width="1.500"/><path d="${['M9 17q14-14 28 0l3 2H6z','M10 20q0-14 13-14t13 14q-6-7-13-7t-13 7z','M12 12h22V3H12zM7 14h32','M9 20Q8 5 23 6t14 14l3 12-7-3q3-14-10-16-13 2-10 16l-7 3z'][i%4]}" fill="${c}" stroke="${c}" stroke-width="2"/><circle cx="18" cy="22" r="1.800"/><circle cx="28" cy="22" r="1.800"/><path d="M18 28q5 4 10 0" stroke="#14233a" stroke-width="1.800" fill="none"/></svg>`; }
+const OFFICER='<svg viewBox="0 0 46 56" aria-hidden="true"><path d="M4 56q0-22 19-22t19 22z" fill="#14233a"/><path d="M23 36l-4 6 4 12 4-12z" fill="#ffc91f"/><circle cx="23" cy="24" r="12" fill="#c98f62" stroke="#14233a" stroke-width="1.500"/><path d="M8 16q15-16 30 0l-2 4H10z" fill="#14233a"/><circle cx="23" cy="12" r="3" fill="#ffc91f"/><circle cx="18" cy="24" r="1.800"/><circle cx="28" cy="24" r="1.800"/><path d="M19 31h8" stroke="#14233a" stroke-width="2"/></svg>';
+const PLANE='<svg viewBox="0 0 150 64" aria-hidden="true"><path d="M8 12h14l16 18h70q26 0 34 12 0 6-34 6H34Q18 46 8 12z" fill="#fff" stroke="#14233a" stroke-width="2"/><path d="M62 40h28L64 62H52z" fill="#ffc91f" stroke="#14233a" stroke-width="2"/><g fill="#1b4f8a"><circle cx="52" cy="36" r="3"/><circle cx="64" cy="36" r="3"/><circle cx="76" cy="36" r="3"/><circle cx="88" cy="36" r="3"/><circle cx="100" cy="36" r="3"/><path d="M118 33q10 0 15 6h-15z"/></g></svg>';
+const HALL='<svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#bfe0f4" d="M0 0h300v210H0z"/><circle cx="250" cy="38" r="18" fill="#ffc91f"/><path d="M20 50q12-18 28-6 18-12 28 6zM120 34q10-14 22-5 14-9 22 5z" fill="#fff"/><path d="M0 160h300v50H0z" fill="#8b98a6"/><path d="M20 185h40M90 185h40M160 185h40M230 185h40" stroke="#fff" stroke-width="5"/><path d="M46 80h12v80H46z" fill="#dfe5ea"/><path d="M30 58h44l-6 24H36z" fill="#1b4f8a"/><path d="M36 64h32" stroke="#fff" stroke-width="5"/><path d="M84 130h206v30H84z" fill="#dfe5ea"/><path d="M92 137h190v12H92z" fill="#1b4f8a"/><g transform="translate(95 66) scale(1.150)">'+PLANE.replace(/<\/?svg[^>]*>/g,'')+'</g></svg>';
+
+/* ----- voice: clips are in the folder "audio" next to this file ----- */
+let queue=[], clip=null, vt=0, sound=true, V=[]; const said={}, turn={}, bank={};
+try{sound=localStorage.getItem('apt_sound')!=='off';}catch(e){}
+const cap=$('#say'), snd=$('#snd');
+function hush(){ queue=[]; clearTimeout(vt); if(clip){clip.onended=clip.onerror=null;clip.pause();clip=null;} cap.hidden=true; cap.textContent=''; }
+const load=k=>bank[k]&&!bank[k].error?bank[k]:(bank[k]=Object.assign(new Audio('audio/apt_'+k+'.mp3'),{preload:'auto'}));
+function soon(...k){ if(sound) k.flat().filter(Boolean).forEach(load); }
+const shown=k=>k.startsWith('m_')?P[k.slice(2)].names[0]:LINES[k]; // the caption of a name shows the written name
+function nextLine(){ clearTimeout(vt); const k=queue.shift(); if(!k){clip=null;cap.hidden=true;cap.textContent='';return;}
+  cap.textContent=shown(k); cap.hidden=false; const a=clip=load(k); let failed=false; if(a.currentTime) a.currentTime=0; soon(queue[0]);
+  a.onended=()=>{ if(clip===a) vt=setTimeout(nextLine,250); };
+  const fail=()=>{ if(clip===a&&!failed){failed=true;vt=setTimeout(nextLine,1200+45*LINES[k].length);} }; // no sound file: the caption stays long enough to read
+  a.onerror=fail; const p=a.play(); if(p&&p.catch) p.catch(fail); }
+// a new action always stops the old line
+function speak(...k){ hush(); if(!sound) return; queue=k.flat().filter(Boolean); nextLine(); }
+function flush(...k){ const a=V; V=[]; speak(a,k); } // V = lines of the last answer; then the next question
+const pick=(name,...k)=>k[(turn[name]=(turn[name]===undefined?-1:turn[name])+1)%k.length]; // takes turns, so lines do not repeat
+const once=k=>said[k]?'':(said[k]=k);
+const nice=()=>pick('good','good1','good2','good3','good4'), stop=()=>pick('stop','stop1','stop2','stop3');
+function showSound(){ snd.textContent='Sound: '+(sound?'on':'off'); snd.setAttribute('aria-pressed',sound); }
+snd.onclick=()=>{ sound=!sound; if(!sound) hush(); try{localStorage.setItem('apt_sound',sound?'on':'off');}catch(e){} showSound(); }; showSound();
+
+/* ---------- screens ---------- */
+const read=t=>{const v=$('#live');v.textContent='';setTimeout(()=>{v.textContent=plain(t);},120);};
+const late=n=>n?`Delayed ${n} minutes`:'On time';
+function head(){ $('#fno').textContent=F<0?'':`Flight ${FLIGHTS[F].no}`; $('#late').textContent=F<0?'':late(st.delay); }
+function start(foc){ hush(); F=-1; head();
+  main.innerHTML=`<div class="hall"><div class="panel"><h2 tabindex="-1">Welcome! You run the airport today.</h2><p>Your passengers are alkenes. On most flights, all the passengers are isomers: they have the same formula. Help each one get to the plane.</p><ol><li><strong>Check-in desk.</strong> Find carbon 1, and then choose the right name.</li><li><strong>Security scanner.</strong> The scanner shows the hidden H atoms. Choose the higher-priority groups, and send the alkene to Gate E or Gate Z.</li><li><strong>Boarding.</strong> The most stable alkene boards first.</li></ol><p>Each mistake delays the flight by 5 minutes. There is no time limit, so think first.</p></div>${HALL}</div>
+  <div class="board"><h2>DEPARTURES</h2><ul role="list">${FLIGHTS.map((f,j)=>`<li><button data-f="${j}"><span>${f.no}</span><span>${f.to}</span><span>${f.f}</span><span class="new">${f.is}</span><span class="stat">${best[j]===undefined?'Ready to check in':best[j]?`Left ${best[j]} min late`:'★ Left on time'}</span></button></li>`).join('')}</ul></div>${Object.keys(best).length?'<div class="ctl"><button class="main" id="res">See my results</button></div>':''}<p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p>`;
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>open(+b.dataset.f)); if($('#res')) $('#res').onclick=results; if(foc) main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
+function open(j){ F=j; const f=FLIGHTS[j], S=()=>Math.random()<.5?-1:1;
+  st={i:0,delay:0,bad:[],seated:[],pass:mix(f.p).map(k=>({k,g:geo(k,S(),S()),win:[]}))}; st.cards=mix(f.p); steps(); V=[once('open1'),'f'+(j+1)]; ask(); window.scrollTo(0,0); }
+function steps(){ const p=st.pass[st.i].g.p; st.todo=[...(FLIGHTS[F].express?[]:['c1','name']),'ez',...(p.ez?['w0','w1','gate']:[])]; st.ord=null; st.bad=[]; }
+const cur=()=>st.pass[st.i], c1s=p=>p.c1||p.paths.map(x=>x[0]);
+const isRight=id=>c1s(cur().g.p).includes(id);
+function strip(n){ const e=FLIGHTS[F].express, a=e?['Security scanner']:['Check-in desk','Security scanner','Boarding']; return `<ol class="strip" role="list" aria-label="Stations">${a.map((t,j)=>`<li class="${j+(e?1:0)===n?'now':''}"${j+(e?1:0)===n?' aria-current="step"':''}>${e?'':j+1+'. '}${t}</li>`).join('')}</ol>`; }
+function ask(note,wrong){ // one question
+  if(!st.todo.length){ const n=note; if(st.i<st.pass.length-1){ st.i++; steps(); ask(n); } else if(FLIGHTS[F].express) depart(n); else board(n); return; }
+  const s=st.todo[0], c=cur(), g=c.g, p=g.p, desk=s==='c1'||s==='name', m=letters(g); let q,tip='',body='',o={},L2;
+  if(s==='c1'){ q='Which carbon is C1?'; tip=p.close?'Which part is the parent? Choose one of the blue dashed circles.':'Find the longest chain with the C=C. From which end do you start? Choose one of the blue dashed circles.';
+    o={alt:words(g),spots:Object.values(g.A).sort((a,b)=>m[a.id]<m[b.id]?-1:1).map(a=>[a.id,`Carbon ${m[a.id]}: ${unit(a)}`,st.bad.includes(a.id)])}; }
+  if(s==='name'){ q='Which name goes on the boarding pass?'; o={alt:words(g)+' Numbers: '+c.path.map((x,i)=>`${m[x]} is carbon ${i+1}`).join(', ')+'.',num:c.path}; st.ord=st.ord||mix(p.names.map((x,i)=>i));
+    body=`<ul class="opts pass" role="list">${st.ord.map(i=>{const t=i?p.names[i][0]:p.names[0],b=st.bad.includes(i);return `<li><button data-o="${i}"${b?' disabled':''}>${b?'✘ ':''}${t}</button></li>`;}).join('')}</ul>`; }
+  if(!desk) o={alt:sides(g),H:1,dark:1,win:c.win};
+  if(s==='ez'){ q='Can this C=C have E and Z forms?'; const T=['Yes. Each C=C carbon has two different groups.','No. One C=C carbon has two identical groups.','No. The C=C is inside a small ring.'];
+    body=`<ul class="opts" role="list">${T.map((t,i)=>{const b=st.bad.includes(i);return `<li><button data-o="${i}"${b?' disabled':''}>${b?'✘ ':''}${t}</button></li>`;}).join('')}</ul>`; }
+  if(s==='w0'||s==='w1'){ const e=g.ends[+s[1]]; q=`Look at the ${s==='w0'?'left':'right'} C=C carbon. Which group has the higher priority?`; tip='Compare atomic numbers. Choose one of the two yellow dashed circles.';
+    o.spots=groups(g,e).sort((a,b)=>pos(g,b).y-pos(g,a).y).map(x=>[x,`${plain(grp(g,x,e))} group, ${pos(g,x).y>g.A[e].y?'up':'down'}`,st.bad.includes(x)]); }
+  if(s==='gate'){ q='Which gate?'; tip='Look at the two green circles. Z = same side. E = opposite sides.'; o.alt+=' Higher priority: '+g.ends.map((e,i)=>`${plain(grp(g,c.win[i],e))} on the ${i?'right':'left'}`).join(', ')+'.';
+    body=`<ul class="opts gates" role="list">${['E','Z'].map(t=>`<li><button data-o="${t}"${st.bad.includes(t)?' disabled':''}>Gate<b>${st.bad.includes(t)?'✘ ':''}${t}</b></button></li>`).join('')}</ul>`; }
+  main.innerHTML=`<div class="set">${strip(desk?0:1)}<section class="panel desk" aria-label="Your decision">${note?`<p class="ok">${note}</p>`:''}<h2 tabindex="-1" id="q">${q}</h2>${tip?`<p class="tip">${tip}</p>`:''}${body}<div id="msg">${wrong?oops(wrong):''}</div></section>
+  <section class="stage${desk?'':' xray'}" aria-label="${desk?'Check-in desk':'Security scanner'}"><div class="bar">${person(st.i)}<span>Passenger ${st.i+1} of ${st.pass.length}${c.named?`: ${p.names[0]}`:''}</span></div><div class="film">${pic(g,o)}</div></section></div>`;
+  main.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(s,b.dataset.o)); head(); size(); $('#q').focus({preventScroll:true}); flush(wrong?'':once('q_'+(s==='w0'||s==='w1'?'w':s))); soon('stop1','stop2','stop3',NAMEKEY[c.k],s==='gate'&&['gateE','gateZ']);
+  if(wrong){ read('Please step aside. '+wrong); if(innerWidth<=700) $('#msg').scrollIntoView({block:'nearest'}); } else { if(note) read(note); if(innerWidth<=700) window.scrollTo(0,0); } }
+const oops=t=>`<div class="no">${OFFICER}<p><strong>Please step aside. The flight is 5 minutes later.</strong><br>${t}</p></div>`;
+function good(note){ st.todo.shift(); st.bad=[]; st.ord=null; ask(note); }
+function bad(v,why,kind,k){ V=[stop(),k]; st.bad.push(v); st.delay+=5; miss[kind]++; ask('',why); }
+function answer(s,v){
+  const c=cur(), g=c.g, p=g.p;
+  if(s==='c1'){ if(isRight(v)){ V=[nice()]; c.path=[...p.paths[c1s(p).indexOf(v)]]; good('<strong>Right!</strong> Now the parent carbons have numbers.'); } else bad(v,whyC1(g,v),'name',sayC1(g,v)); }
+  if(s==='name'){ if(v==='0'){ V=[NAMEKEY[c.k]]; c.named=true; good(`<strong>Boarding pass printed: ${p.names[0]}.</strong> Next: the scanner.`); } else bad(+v,p.names[v][1],'name',NW[c.k][v-1]); }
+  if(s==='ez'){ const ok=p.ez?0:p.ring?2:1; if(+v===ok){ V=[p.ez?nice():'noletter']; good(p.ez?'<strong>Right!</strong> It needs an E or a Z in its name.':p.ring?'<strong>Right!</strong> In a small ring the C=C can only be cis, so no letter is needed. This passenger can go to boarding.':'<strong>Right!</strong> No letter is needed. This passenger can go to boarding.'); } else bad(+v,whyEZ(g,+v),'ez',p.ring?'e_ring':+v===2?'e_noring':p.ez?'e_diff':'e_same'); }
+  if(s==='w0'||s==='w1'){ const r=contest(g,g.ends[+s[1]]); if(v===r.w){ V=[nice()]; c.win.push(v); good(`<strong>Right!</strong> ${r.t}`); } else bad(v,r.t,'ez',/^Both/.test(r.t)?'w_tie':'w_first'); }
+  if(s==='gate'){ if(v===p.ez){ V=['gate'+v,NAMEKEY[c.k]]; good(`<strong>Gate ${v}!</strong> The full name is (<i>${v}</i>)-${p.names[0]}.`); } else bad(v,`The higher-priority groups are on ${p.ez==='Z'?'the same side. That is Z.':'opposite sides. That is E.'}`,'ez','g_look'); }
+}
+function sayC1(g,v){ const t=whyC1(g,v); return /^From both/.test(t)?'c_tie':/^From this/.test(t)?'c_end':/^Numbering/.test(t)?'c_mid':/^In a ring/.test(t)?'c_ring':/^(If you|C1 and)/.test(t)?'c_way':'c_parent'; }
+function whyC1(g,v){ const p=g.p,a=g.A[v]; if(p.why) return p.why[v]||p.why.x; if(a.n.length>1) return 'Numbering starts at an end of the chain. This carbon is not an end.';
+  const dist=x=>{let n=1,S=[x],seen={[x]:1};while(!S.some(z=>p.db.includes(z))){S=S.flatMap(z=>g.A[z].n.map(q=>q[0])).filter(z=>!seen[z]&&(seen[z]=1));n++;}return n;};
+  const here=dist(v), low=dist(c1s(p)[0]); return here>low?`From this end, the C=C starts at C${here}. From the correct end, it starts at C${low}. The C=C gets the lowest number.`:`From both ends the C=C starts at C${low}. Then the branch gets the lowest number. From this end, the methyl group is on C3. From the other end, it is on C2.`; }
+function whyEZ(g,v){ const p=g.p, list=e=>groups(g,e).map(x=>grp(g,x,e));
+  if(p.ring) return 'The C=C is inside a six-membered ring. The ring holds it in the cis form, because a trans C=C does not fit. So there is only one form.';
+  if(v===2) return 'This C=C is not inside a ring.';
+  if(p.ez) return `Look at both carbons. ${g.ends.map((e,i)=>`The ${i?'right':'left'} one has ${list(e).join(' and ')}`).join('. ')}. The groups are different on each carbon.`;
+  const e=p.db.find(x=>new Set(list(x)).size===1); return `One C=C carbon has two identical groups: ${list(e).join(' and ')}. If you switch them, nothing changes.`; }
+const full=k=>(P[k].ez?`(<i>${P[k].ez}</i>)-`:'')+P[k].names[0];
+function board(note,wrong){ const f=FLIGHTS[F], n=st.seated.length;
+  main.innerHTML=`<div class="set">${strip(2)}</div><section class="panel" style="margin-top:12px" aria-label="Boarding">${note?`<p class="ok">${note}</p>`:''}<h2 tabindex="-1" id="q">${n?'Who boards next?':'Who boards first?'} Choose the most stable alkene ${n?'that is still waiting':'of the three'}.</h2><p class="tip">Count the carbon groups on the two C=C carbons. For a tie, ask: cis or trans?</p><ul class="row3" style="--n:3" role="list">${st.cards.map(k=>{const s=st.seated.indexOf(k);return `<li><button data-k="${k}"${s>=0||st.bad.includes(k)?' disabled':''}><span class="hold">${pic(st.pass.find(x=>x.k===k).g)}</span><strong>${st.bad.includes(k)?'✘ ':''}${full(k)}</strong>${s>=0?`<span class="seat">Seat ${s+1}: ${WORD[P[k].deg]}</span>`:''}</button></li>`;}).join('')}</ul><div id="msg">${wrong?oops(wrong):''}</div></section>`;
+  main.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, y=f.p[n];
+    if(k===y){ V=[n===1?'':'welcome']; st.bad=[]; st.seated.push(k); if(n===1){ st.seated.push(f.p[2]); depart(); } else board(`<strong>Welcome on board, ${full(k)}!</strong> It has ${WORD[P[k].deg]} on its C=C${P[k].deg===2&&P[k].ez==='E'?', and they are trans':''}.`); }
+    else { V=[stop(),P[k].deg<P[y].deg?'o_more':'o_trans']; st.delay+=5; st.bad.push(k); miss.order++; const a=P[k], z=P[y]; board('',a.deg<z.deg?`${full(k)} has ${WORD[a.deg]} on its C=C. Another alkene here has more. More carbon groups make an alkene more stable.`:`Two alkenes here have ${WORD[a.deg]} on the C=C. This one is cis: its groups are close together and push on each other. The trans one is more stable.`); } });
+  head(); size(); $('#q').focus({preventScroll:true}); flush(wrong?'':n?'q_board2':'q_board'); if(wrong){ read('Please step aside. '+wrong); if(innerWidth<=700) $('#msg').scrollIntoView({block:'nearest'}); } else { read(note||''); window.scrollTo(0,0); } }
+function depart(note){ const f=FLIGHTS[F]; best[F]=Math.min(best[F]===undefined?1e9:best[F],st.delay);
+  main.innerHTML=`<div class="sky"><p>${st.delay?`Flight ${f.no} left ${st.delay} minutes late.`:`★ Flight ${f.no} left on time. Perfect!`}</p>${PLANE}</div><section class="panel" aria-label="Flight report"><h2 tabindex="-1">Flight report: ${f.to}</h2>${f.express?'':'<p class="axis">Most stable → least stable</p>'}<ol class="row3" style="--n:${f.p.length}" role="list">${f.p.map((k,j)=>{ const c=st.pass.find(x=>x.k===k), p=P[k], g=c.g; return `<li><div class="card"><div class="hold">${pic(g,{num:c.path,win:c.win,H:!!f.express,alt:p.ez?sides(g).replace('Scanner picture','Picture'):words(g)})}</div><p class="nm">${full(k)}</p>${p.ez?`<p><span class="gate">Gate ${p.ez}</span></p><p>Higher priority: ${g.ends.map((e,i)=>grp(g,c.win[i],e)).join(' and ')}, on ${p.ez==='Z'?'the same side':'opposite sides'}.</p>`:`<p>No E or Z: ${p.ring?'the C=C is in a small ring.':'one C=C carbon has two identical groups.'}</p>`}${f.express?'':`<p><strong>Seat ${j+1}:</strong> ${WORD[p.deg]} on the C=C (${SUBST[p.deg]}).</p>`}</div></li>`; }).join('')}</ol><div class="ctl"><button class="main" id="nx">${F<FLIGHTS.length-1?'Next flight':'See my results'}</button><button id="re">Fly again</button><button id="all">Departure board</button></div></section>`;
+  $('#nx').onclick=()=>F<FLIGHTS.length-1?open(F+1):results(); $('#re').onclick=()=>open(F); $('#all').onclick=()=>start(true);
+  head(); size(); flush(st.delay?'late':'ontime'); main.querySelector('h2').focus({preventScroll:true}); read($('.sky p').textContent); window.scrollTo(0,0); }
+function results(){ F=-1; head(); const n=Object.keys(best).length, ok=Object.values(best).filter(x=>!x).length, t=Object.values(best).reduce((a,b)=>a+b,0);
+  const T={name:'<strong>Check-in desk.</strong> The C=C gets the lowest number. Then the branches get the lowest numbers, and their names go in alphabetical order.',ez:'<strong>Security scanner.</strong> Look at one C=C carbon at a time. Compare atomic numbers at the first atom. For a tie, look at the next atoms.',order:'<strong>Boarding.</strong> More carbon groups on the C=C make it more stable. For a tie, trans is more stable than cis.'}, w=Object.keys(T).sort((a,b)=>miss[b]-miss[a])[0];
+  main.innerHTML=`<div class="end panel"><h2 tabindex="-1">Your day at the airport</h2><p><strong>Flights: ${n} of ${FLIGHTS.length}. On time: ${ok}. Total delay: ${t} minutes.</strong></p><p>${miss[w]?`<strong>Practice next:</strong> ${T[w]}`:'You made no mistakes. Excellent work!'}</p><h3>For every alkene, ask:</h3><ul><li>Where is C1? Which end is closer to the C=C?</li><li>Does each C=C carbon have two different groups?</li><li>Are the higher-priority groups on the same side (Z) or on opposite sides (E)?</li><li>How many carbon groups are on the C=C? More groups make it more stable.</li></ul><p>You may also see names like but-2-ene. It is the same as 2-butene. Both are correct.</p><button class="main" id="all">Departure board</button></div>`;
+  speak('day',miss[w]?'p_'+w:'p_none'); $('#all').onclick=()=>start(true); main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
+
+/* ---------- size ---------- */
+function size(){ const V=[...main.querySelectorAll('.pic')]; if(!V.length) return; const small=innerWidth<=700, set=k=>V.forEach(v=>v.style.setProperty('--k',k)), W=Math.max(...V.map(v=>+v.dataset.w)), H=Math.max(...V.map(v=>+v.dataset.h)); set(.1);
+  const film=$('.film'), box=film||$('.row3 .hold'), aw=box.clientWidth-(film?20:4); let k;
+  if(film) k=Math.min(1.5,aw/W,(small?250:film.clientHeight-20)/H);
+  else { const free=(innerHeight-main.lastElementChild.getBoundingClientRect().bottom-scrollY)/Z-14, hh=Math.min(...[...main.querySelectorAll('.hold')].map(x=>x.clientHeight)); k=Math.min(1.1,aw/W,small?170/H:Math.max(105,Math.min(320,free+hh))/H); }
+  set(k.toFixed(3)); if(film) film.style.setProperty('--d',Math.max(26,Math.min(46,Math.floor(L*k*.8)))+'px');
+  if(!film&&!small) for(let i=0;i<14&&k>.42&&document.documentElement.scrollHeight>innerHeight+1;i++){k*=.94;set(k.toFixed(3));} }
+function fit(){ const W=innerWidth,H=innerHeight; Z=1; if(W>900) Z=Math.min(W/1140,H/640); else if(W>700&&H>560) Z=Math.min(W/740,H/640); Z=W>700&&H>500?Math.max(.85,Math.min(1.7,Z)):1; $('#app').style.zoom=Z; size(); }
+window.addEventListener('resize',fit);
+start(); fit();
+}
+</script>
+</body>
+</html>
