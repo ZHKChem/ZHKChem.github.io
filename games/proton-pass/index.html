@@ -1001,7 +1001,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
-const SALT=(function(){const s='WwwKXABTVgxSB1FUAwQOUF0DCF0CU1dU',k='948846553e050693';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BFsABgZSB1wEA1hVAAIDWwJUAgcEUgYE',k='fc2b27deea943048';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1072,7 +1072,7 @@ function crowdG(rows,w){
 function hoopG(x,y,f){return `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-26 150V34L4 20" stroke="#33425a" stroke-width="9" fill="none"/><path d="M2 -22L10 -26V46L2 50Z" fill="#fff" stroke="#33425a" stroke-width="3"/><path d="M8 30H52" stroke="#e0560c" stroke-width="5" stroke-linecap="round"/><path d="M13 32L20 60H42L50 32M22 32L38 60M40 32L24 60M16 45H46" stroke="#fff" stroke-width="2.200" fill="none"/></g>`;}
 function courtBG(H,k,rows){
  let p='';for(let i=-14;i<=14;i++)p+=`M${450+i*34} ${k}L${450+i*88} ${H}`;
- return `<rect width="900" height="${H}" fill="#0e1d38"/>${crowdG(rows,900)}<path d="M150 0L60 ${H}H330ZM750 0L570 ${H}H840Z" fill="url(#gBeam)"/><rect y="${k-24}" width="900" height="24" fill="#0a1424"/><g font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" fill="#ffc27a" letter-spacing="2"><text x="450" y="${k-7}" text-anchor="middle">★ ACIDS GIVE H⁺ · BASES TAKE H⁺ ★</text></g>
+ return `<rect width="900" height="${H}" fill="#0e1d38"/>${crowdG(rows,900)}<path d="M150 0L60 ${H}H330ZM750 0L570 ${H}H840Z" fill="url(#gBeam)"/><rect y="${k-24}" width="900" height="24" fill="#0a1424"/><g font-family="Segoe UI,Arial,sans-serif" font-size="11.500" font-weight="800" fill="#ffc27a" letter-spacing=".3"><text x="450" y="${k-7}" text-anchor="middle">★ ACIDS GIVE H⁺ · BASES TAKE H⁺ ★</text></g>
   <rect y="${k}" width="900" height="${H-k}" fill="url(#gWood)"/><path d="${p}" stroke="#7a4a1e" stroke-width="1.500" opacity=".3"/><g fill="none" stroke="#fffaf0" stroke-width="4"><path d="M-20 ${k+12}H920M450 ${k+12}V${H}"/><ellipse cx="450" cy="${(H+k)/2+20}" rx="128" ry="${(H-k)/3.4}" fill="#c9500c40"/></g>${hoopG(38,k-44,1)}${hoopG(862,k-44,-1)}`;
 }
 function menuPass(){
