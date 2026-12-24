@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Аэропорт Алкеново: дайте название каждому алкену, отправьте его к выходу E или Z и посадите в самолёт первым самый устойчивый алкен.">
+<title>Аэропорт Алкеново: названия, E/Z и устойчивость</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.35;color:#14233a;background:#9cc9e8;background:linear-gradient(#6fb1de 0,#cfe8f7 55%,#e9eef2 100%) fixed}
+#app{min-height:100%;display:flex;flex-direction:column}
+header{background:#14233a;color:#fff;padding:6px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:4px solid #ffc91f}
+header svg{width:34px;height:30px;flex:none}
+h1{font-size:19px;margin:0;flex:1 1 auto}
+header p{margin:0;font-weight:bold}
+header p:not(:empty){background:#26405f;border:1px solid #86a3c3;border-radius:14px;padding:2px 12px}
+h2{font-size:18px;margin:0 0 6px}h3{font-size:18px;margin:0 0 8px;line-height:1.3}
+main{flex:1;padding:10px;width:100%;max-width:1200px;margin:0 auto}
+sub{font-size:72%;line-height:0}
+button{font:inherit;font-weight:bold;border-radius:6px;border:2px solid #1b4f8a;background:#fff;color:#1b4f8a;padding:7px 12px;min-height:36px;cursor:pointer}
+button.main{background:#1b4f8a;color:#fff}
+button:hover:not(:disabled){text-decoration:underline}
+button:disabled{border-color:#75808d;color:#4d5763;background:#edf0f3;cursor:default}
+button:focus-visible,h2:focus-visible,h3:focus-visible{outline:3px solid #a33a00;outline-offset:2px;box-shadow:0 0 0 7px #fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.panel{background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 4px 12px rgba(20,35,58,.3)}
+/* voice: Sound button and captions (the caption covers the title bar while the voice speaks, so nothing on the page moves) */
+header{position:relative}
+#snd{min-height:28px;padding:2px 9px;font-size:13px;background:#14233a;color:#fff;border-color:#ffc91f;position:relative;z-index:2}
+header button:focus-visible{outline-color:#ffc91f;box-shadow:0 0 0 7px #14233a}
+#say{position:absolute;left:0;top:0;bottom:0;right:108px;z-index:1;background:#14233a;color:#ffd34d;font-weight:bold;font-size:17px;line-height:1.2;padding:2px 8px 2px 14px;display:flex;align-items:center}
+#say[hidden]{display:none}
+@media (max-width:620px){#say{position:fixed;right:0;bottom:auto;min-height:42px;font-size:14px;z-index:5;pointer-events:none;border-bottom:2px solid #ffc91f}#snd{margin-left:auto}}
+/* start: the terminal and the departure board */
+.hall{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch;margin-bottom:12px}
+.hall p,.hall ol{margin:0 0 6px}.hall ol{padding-left:22px}
+.hall>svg{width:100%;height:100%;border-radius:10px;box-shadow:0 4px 12px rgba(20,35,58,.3)}
+.board{background:#10151d;border:6px solid #3b4655;border-radius:10px;padding:8px 10px 10px;color:#fff}
+.board h2{color:#ffd34d;letter-spacing:2px}
+.board ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.board button{width:100%;display:grid;grid-template-columns:90px 1.1fr 70px 2fr 175px;gap:12px;align-items:center;text-align:left;background:#1c2430;border:1px solid #6d7c8f;color:#ffd34d;border-radius:3px;min-height:42px}
+.board .new{color:#fff;font-weight:normal}
+.board button:focus-visible{outline-color:#ffd34d;box-shadow:0 0 0 7px #10151d}
+/* the stations */
+.set{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.strip{grid-column:1/-1;display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.strip li{flex:1;background:#14233a;color:#fff;border-radius:5px;padding:5px 10px;font-weight:bold;font-size:15px}
+.strip li.now{background:#ffc91f;color:#14233a}
+.stage{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 12px rgba(20,35,58,.3);background:#8a5a2b}
+.stage .bar{background:#ffc91f;color:#14233a;font-weight:bold;padding:6px 12px;display:flex;gap:10px;align-items:center}
+.stage .bar svg{width:34px;height:40px;flex:none;margin:-3px 0}
+.film{flex:1;min-height:445px;display:flex;align-items:center;justify-content:center;padding:10px;background:#fff;margin:10px;border-radius:6px}
+.stage.xray{background:#5d6b7b}
+.stage.xray .film{background:#0d2740;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(120,200,255,.1) 23px 24px),#0d2740;color:#fff}
+.pic{position:relative;flex:none;width:calc(var(--k,.5)*var(--w)*1px)}
+.pic svg{display:block;width:100%;height:auto;overflow:visible;font-family:Arial,Helvetica,sans-serif}
+.spot{position:absolute;width:var(--d,40px);height:var(--d,40px);min-height:0;transform:translate(-50%,-50%);padding:0;border-radius:50%;border:3px dashed #1b4f8a;background:rgba(27,79,138,.08)}
+.spot:hover{background:rgba(27,79,138,.25)}
+.xray .spot{border-color:#ffd34d;background:rgba(255,211,77,.1);color:#ffd34d}
+.xray .spot:hover{background:rgba(255,211,77,.35)}
+.xray .spot:focus-visible{outline-color:#fff;box-shadow:0 0 0 7px #a33a00}
+.spot.bad,.xray .spot.bad{border:3px solid #b3261e;background:rgba(255,255,255,.88);color:#b3261e;font-size:18px;line-height:1}
+.desk{min-width:0;order:2}.set .stage{order:1} /* the question comes first for the keyboard, the drawing stays on the left */
+.tip{margin:0 0 8px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opts button{width:100%;text-align:left}
+.opts.pass button{border-left:12px solid #1b4f8a;border-radius:4px 12px 12px 4px;font-size:18px;min-height:46px}
+.opts.pass button:disabled{border-left-color:#75808d}
+.opts.gates{grid-template-columns:1fr 1fr}
+.opts.gates button{text-align:center;background:#ffc91f;color:#14233a;border-color:#14233a;font-size:16px}
+.opts.gates b{display:block;font-size:44px;line-height:1}
+.opts.gates button:disabled{background:#edf0f3;color:#4d5763}
+.ok,.no{border-radius:4px;padding:8px 10px;margin:0 0 10px}
+.ok{background:#e4f4e9;border-left:6px solid #1c6b3a}
+.no{background:#fdecea;border-left:6px solid #b3261e;margin:10px 0 0;display:flex;gap:10px;align-items:center}
+.no svg{width:46px;height:56px;flex:none}.no p{margin:0}
+/* boarding and departure */
+.row3{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.row3>li{min-width:0}
+.row3 button,.card{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border-radius:10px;padding:10px 8px}
+.row3 button:disabled{color:#14233a;background:#f4f6f8}
+.row3 .hold{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.row3 .seat{background:#1c6b3a;color:#fff;border-radius:4px;padding:2px 12px}
+.card{border:2px solid #1b4f8a;background:#fff}
+.card p{margin:0}.card .nm{font-weight:bold;font-size:17px}
+.gate{background:#ffc91f;color:#14233a;border-radius:4px;padding:1px 10px;font-weight:bold}
+.sky{height:76px;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(#5aa5d8,#bfe0f4);margin-bottom:10px}
+.sky svg{position:absolute;width:150px;height:64px;left:62%;top:4px;animation:fly 3s ease-in both}
+@keyframes fly{from{transform:translate(-640px,24px) rotate(0)}35%{transform:translate(-360px,24px) rotate(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sky svg{animation:none}}
+.sky p{position:absolute;left:14px;top:12px;margin:0;font-weight:bold;font-size:20px;background:#14233a;color:#fff;border-radius:6px;padding:8px 14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.axis{margin:0 0 8px;font-weight:bold;text-align:center}
+.end{max-width:780px;margin:0 auto}.end ul{padding-left:22px}
+@media (max-width:900px){h3{font-size:16.5px}.hall{grid-template-columns:minmax(0,1fr);font-size:15px;margin-bottom:8px}.hall>svg{display:none}.board{padding:5px 8px 8px}.board button{grid-template-columns:70px 1fr 60px 1.5fr 120px;gap:8px;font-size:14px}.film{min-height:340px}.strip li{font-size:14px}.desk{padding:10px}}
+@media (max-width:700px){.set{grid-template-columns:minmax(0,1fr)}.film{min-height:0}.hall{grid-template-columns:minmax(0,1fr)}.hall>svg{display:none}.row3{grid-template-columns:minmax(0,1fr)}.board button{grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px}.board .new{grid-column:1/-1}.board .stat{grid-column:1/-1}main{padding:8px}.sky{height:118px}.sky p{font-size:16px;top:8px}.sky svg{left:calc(50% - 75px);top:52px}}
+@media (max-width:620px){header>svg{display:none}h1{flex-basis:100%;font-size:17px}.strip li{padding:4px 6px;font-size:13px;text-align:center}.panel{padding:10px}}
+/* website: link back to the games */
+#home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
+#home:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+#say{left:116px}
+@media (min-width:701px){.hall{margin-bottom:8px}.hall .panel{padding:8px 16px 4px}.board{padding:5px 10px 7px}.board h2{margin-bottom:3px}.board ul{gap:4px}.board button{min-height:39px;padding-top:4px;padding-bottom:4px}}
+@media (max-width:900px){header>svg{display:none}h1{font-size:15px}}
+@media (max-width:620px){#say{left:0}#home{order:1}header p,#snd{order:2}h1{flex-basis:100%;font-size:17px}header{gap:6px 7px}header p:not(:empty),#home,#snd{font-size:13px}header p:not(:empty){padding:2px 8px}}
+#say{left:116px;right:140px}@media (max-width:900px){.board button{grid-template-columns:64px 1fr 60px 1.5fr 150px}}@media (max-width:700px){.board button{grid-template-columns:62px minmax(0,1fr) auto}}@media (max-width:620px){#say{left:0;right:0}header p:not(:empty),#home,#snd{font-size:12px}.strip li{font-size:12px;padding:4px;overflow-wrap:anywhere}}</style>
+</head>
+<body>
+<div id="app">
+<header><a id="home" href="../../alkene-city/index.html">← Алкенград</a><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 24l7-1 7 4 9-3L12 9l5-1 18 13 5-1q4 0 3 3-1 3-6 4L16 33q-4 1-6-2z" fill="#ffc91f"/></svg><h1>Аэропорт Алкеново: названия, E/Z и устойчивость</h1><p id="fno"></p><p id="late"></p><button id="snd" aria-pressed="true">Реплики: вкл.</button><div id="say" hidden></div></header>
+<main id="main"></main>
+<div id="live" class="sr" role="status"></div>
+</div>
+<script>
+/*DATA-START  all the chemistry is here
+  atoms: [id, bonded to, angle in degrees, bond order, label]; no label = carbon. close = last ring bond.
+  db = the C=C; c1 = right starting carbons; paths = parent carbons in order (one for each c1); deg = carbon groups on the C=C
+  why = reason for a wrong starting carbon, only where the automatic reason does not fit; names = first is right, then [wrong name, reason] */
+const HEX=[['r1'],['r2','r1',-30,2],['r3','r2',-90],['r4','r3',-150],['r5','r4',150],['r6','r5',90]];
+const RINGRULE='В кольце атомы связи C=C — это всегда C1 и C2.';
+const P={
+ but1:{smiles:'C=CCC',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30]],db:['a','b'],paths:['abcd'],deg:1,
+  names:['бутен-1',['бутен-3','Начинайте нумерацию с того конца, к которому ближе связь C=C. Тогда она начинается у C1.'],['бутен-2','Связь C=C находится между C1 и C2. В названии указывают меньший номер: 1.'],['бутан','Суффикс -ан означает, что связи C=C нет. У алкенов суффикс -ен.']]},
+ zbut:{smiles:'C/C=C\\C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60]],db:['b','c'],paths:['abcd','dcba'],deg:2,
+  names:['бутен-2',['бутен-3','Связь C=C находится между C2 и C3. В названии указывают меньший номер: 2.'],['бутен-1','Связь C=C начинается не у C1: первый атом углерода — это группа CH<sub>3</sub>.'],['бутен-2,3','Для одной связи C=C нужен один номер — меньший.']]},
+ ebut:{smiles:'C/C=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60]],db:['b','c'],paths:['abcd','dcba'],deg:2,
+  names:['бутен-2',['бутен-3','Связь C=C находится между C2 и C3. В названии указывают меньший номер: 2.'],['бутен-1','Связь C=C начинается не у C1: первый атом углерода — это группа CH<sub>3</sub>.'],['бутан','Суффикс -ан означает, что связи C=C нет. У алкенов суффикс -ен.']]},
+ me2but2:{smiles:'CC=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60]],db:['b','c'],paths:['abcd','mbcd'],deg:3,
+  names:['2-метилбутен-2',['3-метилбутен-2','С обоих концов связь C=C получает номер 2. Тогда меньший номер должна получить метильная группа: 2, а не 3.'],['2-метилбутен-1','Связь C=C находится между C2 и C3, поэтому её номер 2.'],['пентен-2','В главной цепи четыре атома углерода, а не пять. Одна группа CH<sub>3</sub> — это заместитель.']]},
+ epent:{smiles:'CC/C=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60],['e','d',0]],db:['b','c'],paths:['abcde'],deg:2,
+  names:['пентен-2',['пентен-3','Начинайте нумерацию с того конца, к которому ближе связь C=C. Тогда она начинается у C2.'],['пентен-1','C1 — это группа CH<sub>3</sub>, а связь C=C начинается у следующего атома, C2.'],['бутен-2','Пересчитайте: в цепи пять атомов углерода.']]},
+ me3but1:{smiles:'C=CC(C)C',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30],['m','c',-90]],db:['a','b'],paths:['abcd'],deg:1,
+  names:['3-метилбутен-1',['2-метилбутен-3','Связь C=C старше метильной группы, поэтому наименьший номер получает она.'],['3-метилбутен-2','Связь C=C находится между C1 и C2, поэтому её номер 1.'],['2-метилбутен-1','Атом C2 входит в связь C=C, и метильной группы у него нет. Она стоит у C3.']]},
+ tetra:{smiles:'CC(C)=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60],['n','c',-60]],db:['b','c'],paths:['abcd','mbcd','dcba','ncba'],deg:4,
+  names:['2,3-диметилбутен-2',['2,3-метилбутен-2','Метильных групп две, поэтому нужна приставка «ди»: диметил.'],['2,3-диметилбутен-1','Связь C=C находится между C2 и C3, поэтому её номер 2.'],['3-метилпентен-2','В главной цепи четыре атома углерода, а не пять. Заместителей два.']]},
+ e3m2p:{smiles:'CC/C(C)=C/C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',60],['e','d',0],['m','c',-60]],db:['b','c'],paths:['abcde'],deg:3,
+  names:['3-метилпентен-2',['3-метилпентен-3','Начинайте нумерацию с того конца, к которому ближе связь C=C. Тогда она начинается у C2.'],['2-этилбутен-2','Есть цепь длиннее: пройдите через этильную группу и получите пять атомов углерода.'],['2-метилпентен-2','У C2 нет заместителя. Метильная группа стоит у C3.']]},
+ z4m2p:{smiles:'C/C=C\\C(C)C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60],['e','d',0],['m','d',-120]],db:['b','c'],paths:['abcde'],deg:2,
+  names:['4-метилпентен-2',['2-метилпентен-3','Связь C=C старше метильной группы, поэтому наименьший номер, 2, получает она.'],['1,1-диметилбутен-2','Есть цепь длиннее: одна из этих групп CH<sub>3</sub> входит в неё, и получается пять атомов углерода.'],['4-метилпентен-3','Связь C=C находится между C2 и C3, поэтому её номер 2.']]},
+ mch1:{smiles:'CC1=CCCCC1',ring:1,atoms:[...HEX,['m','r1',90]],close:['r6','r1'],db:['r1','r2'],c1:['r1'],paths:[['r1','r2','r3','r4','r5','r6']],deg:3,
+  why:{r2:'Если начать отсюда, метильная группа получит номер 2. Начните с другого атома связи C=C, и она получит номер 1.',m:'Основа названия здесь — кольцо. Эта группа CH<sub>3</sub> — заместитель.',x:RINGRULE},
+  names:['1-метилциклогексен',['2-метилциклогексен','Начните с того атома связи C=C, у которого стоит метильная группа. Тогда она получит номер 1.'],['1-метилциклогексан','Суффикс -ан означает, что связи C=C нет. У алкенов суффикс -ен.'],['1-метилциклопентен','Пересчитайте атомы кольца: их шесть.']]},
+ mch3:{smiles:'CC1C=CCCC1',ring:1,atoms:[...HEX,['m','r3',-30]],close:['r6','r1'],db:['r1','r2'],c1:['r1'],paths:[['r1','r2','r3','r4','r5','r6']],deg:2,
+  why:{r2:'C1 и C2 — это всегда атомы связи C=C. Отсюда нумерация пошла бы прочь от метильной группы, и та получила бы номер 6. Если начать с другого атома связи C=C, её номер будет 3.',m:'Основа названия здесь — кольцо. Эта группа CH<sub>3</sub> — заместитель.',x:RINGRULE},
+  names:['3-метилциклогексен',['6-метилциклогексен','Обойдите кольцо в другую сторону. Тогда метильная группа получит номер 3.'],['1-метилциклогексен','Метильная группа стоит не у связи C=C. Атомы связи C=C — это C1 и C2.'],['2-метилциклогексен','Метильная группа стоит не у связи C=C. Атомы связи C=C — это C1 и C2.']]},
+ vcp:{smiles:'C=CC1CCCC1',atoms:[['r1'],['r2','r1',-36],['r3','r2',-108],['r4','r3',180],['r5','r4',108],['v','r1',90],['w','v',30,2]],close:['r5','r1'],db:['v','w'],c1:['r1'],paths:[['r1','r2','r3','r4','r5']],deg:1,
+  why:{v:'Основа названия здесь — кольцо. Связь C=C находится в боковой цепи, такая группа называется винил.',w:'Основа названия здесь — кольцо. Связь C=C находится в боковой цепи, такая группа называется винил.',x:'Основа названия — кольцо. C1 — это атом кольца, с которым связана боковая цепь.'},
+  names:['винилциклопентан',['этилциклопентан','В этиле нет связи C=C. Группа CH=CH<sub>2</sub> называется винил.'],['1-этилциклопентен','Связь C=C находится в боковой цепи, а не в кольце.'],['винилциклогексан','Пересчитайте атомы кольца: их пять.']]},
+ e3m2p2:{smiles:'CCC(CC)=C(C)C',atoms:[['b'],['a','b',120],['m','b',240],['c','b',0,2],['d','c',60],['e','d',0],['f','c',-60],['g','f',0]],db:['b','c'],paths:['abcde','mbcde'],deg:4,
+  names:['2-метил-3-этилпентен-2',['3-этил-2-метилпентен-2','Номера верные, но заместители называют по алфавиту: метил раньше, чем этил.'],['4-метил-3-этилпентен-3','Начинайте нумерацию с того конца, к которому ближе связь C=C. Тогда она начинается у C2.'],['2-метил-3-этилпентен-1','Связь C=C находится между C2 и C3, поэтому её номер 2.']]},
+ z3e4m:{smiles:'CC/C(=C/C)C(C)C',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['d','c',-60],['e','d',0],['m','d',-120],['f','c',60],['g','f',0]],db:['b','c'],paths:['abcde'],deg:3,
+  names:['4-метил-3-этилпентен-2',['3-изопропилпентен-2','Есть две цепи из пяти атомов углерода. Выберите ту, у которой больше заместителей: метил и этил.'],['3-этил-4-метилпентен-2','Номера верные, но заместители называют по алфавиту: метил раньше, чем этил.'],['2-метил-3-этилпентен-3','Начинайте нумерацию с того конца, к которому ближе связь C=C. Тогда она начинается у C2.']]},
+ e4m1p:{smiles:'C=CC(CC)C(C)C',atoms:[['a'],['b','a',30,2],['c','b',-30],['d','c',30],['e','d',-30],['m','d',90],['f','c',-90],['g','f',-30]],db:['a','b'],paths:['abcde'],deg:1,
+  names:['4-метил-3-этилпентен-1',['3-изопропилпентен-1','Есть две цепи из пяти атомов углерода. Выберите ту, у которой больше заместителей: метил и этил.'],['2-метил-3-этилпентен-4','Связь C=C старше заместителей, поэтому наименьший номер, 1, получает она.'],['3-этил-4-метилпентен-1','Номера верные, но заместители называют по алфавиту: метил раньше, чем этил.']]},
+ brcl:{smiles:'C/C=C(/Cl)Br',ez:'Z',atoms:[['b'],['x','b',240,1,'Br'],['y','b',120,1,'Cl'],['c','b',0,2],['d','c',-60]],db:['b','c'],names:['1-бром-1-хлорпропен-1']},
+ clbut:{smiles:'C/C=C(\\C)Cl',ez:'E',atoms:[['b'],['x','b',120,1,'Cl'],['a','b',240],['c','b',0,2],['d','c',-60]],db:['b','c'],names:['2-хлорбутен-2']},
+ enol:{smiles:'C/C=C(/CO)C(C)C',ez:'E',atoms:[['b'],['a','b',240],['c','b',0,2],['o','c',60],['h','o',0,1,'OH'],['p','c',-60],['q','p',0],['s','p',-120]],db:['b','c'],names:['2-изопропилбутен-2-ол-1']},
+ diene:{smiles:'C/C=C(C=C)/CC',ez:'Z',atoms:[['b'],['a','b',240],['c','b',0,2],['v','c',-60],['w','v',0,2],['f','c',60],['g','f',0]],db:['b','c'],names:['3-этилпентадиен-1,3']}
+};
+// p = passengers in boarding order: the most stable alkene first
+const FLIGHTS=[
+ {no:'АЛ 101',to:'Бутенбург',f:'C<sub>4</sub>H<sub>8</sub>',is:'Первый рейс: короткие цепи',p:['ebut','zbut','but1']},
+ {no:'АЛ 202',to:'Пентеногорск',f:'C<sub>5</sub>H<sub>10</sub>',is:'Связь C=C и заместитель',p:['me2but2','epent','me3but1']},
+ {no:'АЛ 303',to:'Гексенодар',f:'C<sub>6</sub>H<sub>12</sub>',is:'E и Z там, где цис и транс не подходят',p:['tetra','e3m2p','z4m2p']},
+ {no:'АЛ 404',to:'Кольцово',f:'C<sub>7</sub>H<sub>12</sub>',is:'Кольца',p:['mch1','mch3','vcp']},
+ {no:'АЛ 505',to:'Усть-Октенск',f:'C<sub>8</sub>H<sub>16</sub>',is:'Два заместителя и спорные случаи',p:['e3m2p2','z3e4m','e4m1p']},
+ {no:'АЛ 606',to:'Экспресс E/Z',f:'разные',is:'Только досмотр: Br, Cl, OH и вторая связь C=C',express:1,p:['brcl','clbut','enol','diene']}
+];
+/*DATA-END*/
+/*VOICE-START  made by _build/make_voice_lines.js, do not edit here*/
+const LINES={"open1":"Добро пожаловать в аэропорт Алкеново! Сегодня вы — начальник смены.","f1":"Внимание! Начинается регистрация на рейс в Бутенбург.","f2":"Внимание! Начинается регистрация на рейс в Пентеногорск.","f3":"Уважаемые пассажиры! Начинается регистрация на рейс в Гексенодар.","f4":"Внимание! Начинается регистрация на рейс в Кольцово.","f5":"Уважаемые пассажиры! Начинается регистрация на рейс в Усть-Октенск.","f6":"Пассажиров экспресса приглашаем пройти досмотр.","q_c1":"Какой атом углерода первый?","q_name":"Какое название напечатать в посадочном талоне?","q_ez":"Проходим на досмотр. На сканере видны скрытые атомы водорода.","q_w":"Рассмотрите каждую сторону отдельно. Какая группа старше?","q_gate":"К какому выходу? Группы с одной стороны или с разных?","q_board":"Объявляется посадка! Первым на борт проходит самый устойчивый алкен.","q_board2":"Кто следующий?","good1":"Правильно!","good2":"Отлично!","good3":"Да, именно так!","good4":"Так держать!","noletter":"Буква не нужна. Приглашаем на посадку.","gateE":"Выход E: группы с разных сторон.","gateZ":"Выход Z: группы с одной стороны.","welcome":"Добро пожаловать на борт!","stop1":"Отойдите, пожалуйста, в сторону.","stop2":"Минуточку, пожалуйста.","stop3":"Давайте проверим ещё раз.","c_end":"С этого конца номер двойной связи больше.","c_mid":"Нумерацию начинают с конца цепи.","c_tie":"Двойной связи подходят оба конца. Теперь посмотрите на заместитель.","c_ring":"В кольце первый и второй атомы — это атомы двойной связи.","c_way":"Не забудьте о метильной группе: ей тоже нужен наименьший номер.","c_parent":"Основа названия — кольцо.","n_low":"Наименьший номер получает двойная связь.","n_place":"Проверьте, где начинается двойная связь.","n_count":"Пересчитайте атомы углерода.","n_branch":"Проверьте номер заместителя.","n_ane":"У алкенов и алканов разные суффиксы.","n_di":"Метильных групп две, значит, нужно «диметил».","n_abc":"Заместители называют по алфавиту: метил раньше, чем этил.","n_more":"Выберите цепь, у которой больше заместителей.","n_side":"Двойная связь находится в боковой цепи.","e_same":"У одного атома углерода две одинаковые группы.","e_diff":"У каждого атома углерода две разные группы.","e_ring":"В маленьком кольце возможна только одна форма.","e_noring":"Эта двойная связь не входит в кольцо.","w_first":"Сравните первые атомы. Старше тот, у которого больше атомный номер.","w_tie":"Первые атомы одинаковые. Смотрите на следующие.","g_look":"Ещё раз посмотрите на зелёные круги.","o_more":"Чем больше алкильных заместителей, тем устойчивее алкен.","o_trans":"Транс-изомер устойчивее, чем цис-изомер.","ontime":"Рейс вылетает по расписанию. Безупречная работа!","late":"Самолёт набрал высоту. Вот отчёт о рейсе.","day":"Ваша смена окончена. Подведём итоги.","p_name":"В следующий раз уделите внимание названиям.","p_ez":"В следующий раз уделите внимание досмотру: E и Z.","p_order":"В следующий раз уделите внимание порядку посадки.","p_none":"Ни одной ошибки. Превосходная работа!","m_ebut":"Two butene.","m_but1":"One butene.","m_me2but2":"Two methyl two butene.","m_epent":"Two pentene.","m_me3but1":"Three methyl one butene.","m_tetra":"Two three dimethyl two butene.","m_e3m2p":"Three methyl two pentene.","m_z4m2p":"Four methyl two pentene.","m_mch1":"One methyl cyclohexene.","m_mch3":"Three methyl cyclohexene.","m_vcp":"Vinyl cyclopentane.","m_e3m2p2":"Three ethyl two methyl two pentene.","m_z3e4m":"Three ethyl four methyl two pentene.","m_e4m1p":"Three ethyl four methyl one pentene.","m_brcl":"One bromo one chloro propene.","m_clbut":"Two chloro two butene.","m_enol":"Two isopropyl two buten one ol.","m_diene":"Three ethyl one three pentadiene."};
+const NAMEKEY={"but1":"m_but1","zbut":"m_ebut","ebut":"m_ebut","me2but2":"m_me2but2","epent":"m_epent","me3but1":"m_me3but1","tetra":"m_tetra","e3m2p":"m_e3m2p","z4m2p":"m_z4m2p","mch1":"m_mch1","mch3":"m_mch3","vcp":"m_vcp","e3m2p2":"m_e3m2p2","z3e4m":"m_z3e4m","e4m1p":"m_e4m1p","brcl":"m_brcl","clbut":"m_clbut","enol":"m_enol","diene":"m_diene"}, NW={"but1":["n_low","n_place","n_ane"],"zbut":["n_low","n_place","n_low"],"ebut":["n_low","n_place","n_ane"],"me2but2":["n_branch","n_place","n_count"],"epent":["n_low","n_place","n_count"],"me3but1":["n_low","n_place","n_branch"],"tetra":["n_di","n_place","n_count"],"e3m2p":["n_low","n_count","n_branch"],"z4m2p":["n_low","n_count","n_place"],"mch1":["n_branch","n_ane","n_count"],"mch3":["n_branch","n_branch","n_branch"],"vcp":["n_side","n_side","n_count"],"e3m2p2":["n_abc","n_low","n_place"],"z3e4m":["n_more","n_abc","n_low"],"e4m1p":["n_more","n_low","n_abc"]};
+/*VOICE-END*/
+{
+const $=q=>document.querySelector(q), main=$('#main'), L=62, AN={H:1,C:6,O:8,Cl:17,Br:35};
+const mix=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]];}return a;};
+const WORD=['','один алкильный заместитель','два алкильных заместителя','три алкильных заместителя','четыре алкильных заместителя'], SUBST=['','монозамещённый алкен','дизамещённый алкен','тризамещённый алкен','тетразамещённый алкен'];
+const plain=t=>t.replace(/<[^>]*>/g,'');
+const best={}, miss={name:0,ez:0,order:0};
+let F=-1, st=null, Z=1;
+
+/* ---------- molecules ---------- */
+function geo(k,fx=1,fy=1){ // coordinates; fx, fy = -1 turns the drawing over (E and Z do not change)
+  const p=P[k], A={}, B=[];
+  p.atoms.forEach(([id,from,ang,o=1,lab])=>{ const r=(ang||0)*Math.PI/180, q=from?A[from]:null; A[id]={id,el:lab?(lab==='OH'?'O':lab):'C',lab,x:q?q.x+Math.cos(r):0,y:q?q.y+Math.sin(r):0,n:[]}; if(from) B.push([from,id,o]); });
+  if(p.close) B.push([...p.close,1]);
+  for(const a of Object.values(A)){a.x*=fx;a.y*=fy;}
+  B.forEach(([a,b,o])=>{A[a].n.push([b,o]);A[b].n.push([a,o]);});
+  for(const a of Object.values(A)) a.h=a.el==='C'?4-a.n.reduce((s,q)=>s+q[1],0):a.lab==='OH'?1:0;
+  const hs=[]; p.db.forEach(id=>{ const a=A[id]; if(a.h===1){const r=gap(A,a);hs.push({id:'H_'+id,on:id,el:'H',x:a.x+Math.cos(r)*.85,y:a.y+Math.sin(r)*.85});}
+    if(a.h===2){const q=A[a.n[0][0]],r=Math.atan2(q.y-a.y,q.x-a.x);[1,-1].forEach(s=>hs.push({id:'H'+s+'_'+id,on:id,el:'H',x:a.x+Math.cos(r+s*2.0944)*.85,y:a.y+Math.sin(r+s*2.0944)*.85}));} });
+  return {k,p,A,B,hs,ends:p.db.slice().sort((a,b)=>A[a].x-A[b].x)};
+}
+function gap(A,a){ // direction of the largest free space around an atom
+  const t=a.n.map(([b])=>Math.atan2(A[b].y-a.y,A[b].x-a.x)).sort((x,y)=>x-y); let g=-1,m=0;
+  t.forEach((x,i)=>{const y=i+1<t.length?t[i+1]:t[0]+2*Math.PI;if(y-x>g+1e-6){g=y-x;m=(x+y)/2;}}); return m; }
+function grp(g,id,from){ // text of a group, for example CH(CH3)2
+  if(id[0]==='H'&&id.includes('_')) return 'H'; if(id[0]==='r') return 'кольцо'; const a=g.A[id]; if(a.lab) return a.lab; const s='C'+(a.h?'H'+(a.h>1?`<sub>${a.h}</sub>`:''):''), c={}, kids=a.n.filter(q=>q[0]!==from);
+  kids.forEach(([b,o])=>{const t=(o===2?'=':'')+grp(g,b,id);c[t]=(c[t]||0)+1;}); const e=Object.entries(c);
+  return s+e.map(([t,n])=>n>1?`(${t})<sub>${n}</sub>`:e.length>1?`(${t})`:t).join(''); }
+const elOf=(g,id)=>id.includes('_')?'H':g.A[id].el;
+function around(g,id,from){ const a=g.A[id], r=[]; a.n.forEach(([b,o])=>{ if(b===from) return; for(let i=0;i<o;i++) r.push(g.A[b].el); }); for(let i=0;i<a.h;i++) r.push('H'); return r.sort((x,y)=>AN[y]-AN[x]); }
+function groups(g,end){ const o=g.p.db.find(x=>x!==end); return g.A[end].n.map(q=>q[0]).filter(x=>x!==o).concat(g.hs.filter(h=>h.on===end).map(h=>h.id)); }
+function contest(g,end){ // the higher-priority group on one C=C carbon, and the reason
+  const [a,b]=groups(g,end), ea=AN[elOf(g,a)], eb=AN[elOf(g,b)]; let w,t;
+  if(ea!==eb){ w=ea>eb?a:b; const l=w===a?b:a; t=`Сравните первые атомы: ${elOf(g,w)} (атомный номер ${AN[elOf(g,w)]}) старше, чем ${elOf(g,l)} (атомный номер ${AN[elOf(g,l)]}).`; }
+  else { const la=around(g,a,end), lb=around(g,b,end), i=la.findIndex((x,j)=>x!==lb[j]); w=AN[la[i]]>AN[lb[i]]?a:b; const l=w===a?b:a, lw=w===a?la:lb, ll=w===a?lb:la;
+    t=`Оба первых атома — C, поэтому смотрим, с чем они связаны. ${grp(g,w,end)}: (${lw.join(', ')}). ${grp(g,l,end)}: (${ll.join(', ')}). Первое различие: ${lw[i]} старше, чем ${ll[i]}.${/=/.test(grp(g,w,end))?' Связь C=C считается за две связи с C.':''}`; }
+  return {w,t}; }
+const letters=g=>{const m={};Object.values(g.A).sort((a,b)=>a.x-b.x||b.y-a.y).forEach((a,i)=>m[a.id]=String.fromCharCode(65+i));return m;};
+const unit=a=>a.lab||'C'+(a.h?'H'+(a.h>1?a.h:''):'');
+function words(g){ const m=letters(g); return 'Скелетная формула. '+Object.values(g.A).sort((a,b)=>m[a.id]<m[b.id]?-1:1).map(a=>`${m[a.id]} — ${unit(a)}`).join(', ')+'. Связи: '+g.B.map(([a,b,o])=>[m[a],m[b]].sort().join(o===2?'=':'-')).sort().join(', ')+'.'; }
+function sides(g){ return 'Снимок связи C=C на сканере. '+g.ends.map((e,i)=>`${i?'Правый':'Левый'} атом углерода: `+groups(g,e).map(x=>`${plain(grp(g,x,e))} ${pos(g,x).y>g.A[e].y?'вверху':'внизу'}`).join(', ')).join('. ')+'.'; }
+const pos=(g,id)=>g.A[id]||g.hs.find(h=>h.id===id);
+function pic(g,o={}){ // o: H show H atoms, win ids with a ring, num path to number, spots [[id,label,bad,data]], alt
+  const A=g.A, all=Object.values(A).concat(o.H?g.hs:[]), pad=.75, x0=Math.min(...all.map(a=>a.x))-pad, x1=Math.max(...all.map(a=>a.x))+pad, y0=Math.min(...all.map(a=>a.y))-pad, y1=Math.max(...all.map(a=>a.y))+pad;
+  const X=a=>(a.x-x0)*L, Y=a=>(y1-a.y)*L, w=(x1-x0)*L, h=(y1-y0)*L, s=[], n=v=>v.toFixed(1);
+  const line=(a,b,c=1)=>s.push(`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>`);
+  const cut=(a,b)=>{ // stop the bond before a letter
+    let p=[X(a),Y(a)], q=[X(b),Y(b)]; const d=Math.hypot(q[0]-p[0],q[1]-p[1]), u=[(q[0]-p[0])/d,(q[1]-p[1])/d]; if(b.lab||b.el==='H') q=[q[0]-u[0]*17,q[1]-u[1]*17]; if(a.lab) p=[p[0]+u[0]*17,p[1]+u[1]*17]; return [p,q,u]; };
+  const inRing=g.p.close?Object.values(A).filter(a=>a.id[0]==='r'):[], cx=inRing.reduce((t,a)=>t+X(a),0)/(inRing.length||1), cy=inRing.reduce((t,a)=>t+Y(a),0)/(inRing.length||1);
+  (o.win||[]).forEach(id=>{const a=pos(g,id);s.push(`<circle cx="${n(X(a))}" cy="${n(Y(a))}" r="23" fill="${o.dark?'#1c6b3a':'#d5efdd'}" stroke="${o.dark?'#fff':'#1c6b3a'}" stroke-width="3"/>`);});
+  g.B.forEach(([a,b,k])=>{ const [p,q,u]=cut(A[a],A[b]), N=[-u[1],u[0]]; if(k===1){line(p,q);return;}
+    const ring=a[0]==='r'&&b[0]==='r', mid=[(p[0]+q[0])/2,(p[1]+q[1])/2]; let v=0; const main2=o.H&&g.p.db.includes(a)&&g.p.db.includes(b);
+    if(ring) v=(cx-mid[0])*N[0]+(cy-mid[1])*N[1]; else if(!main2) [a,b].forEach(e=>A[e].n.forEach(([z])=>{ if(z!==a&&z!==b) v+=(X(A[z])-mid[0])*N[0]+(Y(A[z])-mid[1])*N[1]; }));
+    if(Math.abs(v)<1){ [-5,5].forEach(f=>line([p[0]+N[0]*f,p[1]+N[1]*f],[q[0]+N[0]*f,q[1]+N[1]*f])); return; } // both lines equal
+    const f=v>0?10:-10, c=ring?8:0; line(p,q); line([p[0]+N[0]*f+u[0]*c,p[1]+N[1]*f+u[1]*c],[q[0]+N[0]*f-u[0]*c,q[1]+N[1]*f-u[1]*c]); });
+  if(o.H) g.hs.forEach(z=>{const [p,q]=cut(A[z.on],z);line(p,q);});
+  const text=(x,y,t,sz,c,an='middle')=>s.push(`<text x="${n(x)}" y="${n(y)}" font-size="${sz}" font-weight="700" text-anchor="${an}" fill="${c||'currentColor'}">${t}</text>`);
+  Object.values(A).concat(o.H?g.hs:[]).forEach(a=>{ if(a.lab||a.el==='H'){ const left=a.lab==='OH'&&A[a.n[0][0]].x>a.x+.3; text(X(a)+(a.lab==='OH'?(left?10:-10):0),Y(a)+9,a.lab==='OH'?(left?'HO':'OH'):(a.lab||'H'),26,'',a.lab==='OH'?(left?'end':'start'):'middle'); } });
+  if(o.num) o.num.forEach((id,i)=>{const a=A[id],r=gap(A,a),z=(o.win||[]).includes(id)?36:22;text(X(a)+Math.cos(r)*z,Y(a)-Math.sin(r)*z+7,i+1,20,'#1b4f8a');});
+  let ov=''; (o.spots||[]).forEach(([id,lab,bad])=>{const a=pos(g,id);ov+=`<button class="spot${bad?' bad':''}" data-o="${id}" style="left:${n(X(a)/w*100)}%;top:${n(Y(a)/h*100)}%" title="${lab}" aria-label="${lab}${bad?', уже выбрано':''}"${bad?' disabled':''}>${bad?'✘':''}</button>`;});
+  return `<div class="pic" style="--w:${n(w)}" data-w="${n(w)}" data-h="${n(h)}"><svg viewBox="0 0 ${n(w)} ${n(h)}" ${o.alt?`role="img" aria-label="${o.alt}"`:'aria-hidden="true"'}>${s.join('')}</svg>${ov}</div>`; }
+
+/* ---------- people ---------- */
+const COAT=['#b3402e','#1c6b3a','#6a3d8f','#8a5a00'];
+function person(i){ const c=COAT[i%4]; return `<svg viewBox="0 0 46 56" aria-hidden="true"><path d="M6 56q0-22 17-22t17 22z" fill="${c}"/><circle cx="23" cy="22" r="13" fill="#f3cfa6" stroke="#14233a" stroke-width="1.500"/><path d="${['M9 17q14-14 28 0l3 2H6z','M10 20q0-14 13-14t13 14q-6-7-13-7t-13 7z','M12 12h22V3H12zM7 14h32','M9 20Q8 5 23 6t14 14l3 12-7-3q3-14-10-16-13 2-10 16l-7 3z'][i%4]}" fill="${c}" stroke="${c}" stroke-width="2"/><circle cx="18" cy="22" r="1.800"/><circle cx="28" cy="22" r="1.800"/><path d="M18 28q5 4 10 0" stroke="#14233a" stroke-width="1.800" fill="none"/></svg>`; }
+const OFFICER='<svg viewBox="0 0 46 56" aria-hidden="true"><path d="M4 56q0-22 19-22t19 22z" fill="#14233a"/><path d="M23 36l-4 6 4 12 4-12z" fill="#ffc91f"/><circle cx="23" cy="24" r="12" fill="#c98f62" stroke="#14233a" stroke-width="1.500"/><path d="M8 16q15-16 30 0l-2 4H10z" fill="#14233a"/><circle cx="23" cy="12" r="3" fill="#ffc91f"/><circle cx="18" cy="24" r="1.800"/><circle cx="28" cy="24" r="1.800"/><path d="M19 31h8" stroke="#14233a" stroke-width="2"/></svg>';
+const PLANE='<svg viewBox="0 0 150 64" aria-hidden="true"><path d="M8 12h14l16 18h70q26 0 34 12 0 6-34 6H34Q18 46 8 12z" fill="#fff" stroke="#14233a" stroke-width="2"/><path d="M62 40h28L64 62H52z" fill="#ffc91f" stroke="#14233a" stroke-width="2"/><g fill="#1b4f8a"><circle cx="52" cy="36" r="3"/><circle cx="64" cy="36" r="3"/><circle cx="76" cy="36" r="3"/><circle cx="88" cy="36" r="3"/><circle cx="100" cy="36" r="3"/><path d="M118 33q10 0 15 6h-15z"/></g></svg>';
+const HALL='<svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#bfe0f4" d="M0 0h300v210H0z"/><circle cx="250" cy="38" r="18" fill="#ffc91f"/><path d="M20 50q12-18 28-6 18-12 28 6zM120 34q10-14 22-5 14-9 22 5z" fill="#fff"/><path d="M0 160h300v50H0z" fill="#8b98a6"/><path d="M20 185h40M90 185h40M160 185h40M230 185h40" stroke="#fff" stroke-width="5"/><path d="M46 80h12v80H46z" fill="#dfe5ea"/><path d="M30 58h44l-6 24H36z" fill="#1b4f8a"/><path d="M36 64h32" stroke="#fff" stroke-width="5"/><path d="M84 130h206v30H84z" fill="#dfe5ea"/><path d="M92 137h190v12H92z" fill="#1b4f8a"/><g transform="translate(95 66) scale(1.150)">'+PLANE.replace(/<\/?svg[^>]*>/g,'')+'</g></svg>';
+
+/* ----- voice: clips are in the folder "audio" next to this file ----- */
+let queue=[], clip=null, vt=0, sound=true, V=[]; const said={}, turn={}, bank={};
+try{sound=localStorage.getItem('apt_sound')!=='off';}catch(e){}
+const cap=$('#say'), snd=$('#snd');
+function hush(){ queue=[]; clearTimeout(vt); if(clip){clip.onended=clip.onerror=null;clip.pause();clip=null;} cap.hidden=true; cap.textContent=''; }
+const load=k=>({pause(){},play:()=>({catch:f=>f()})});
+function soon(...k){ if(sound) k.flat().filter(Boolean).forEach(load); }
+const shown=k=>k.startsWith('m_')?P[k.slice(2)].names[0]:LINES[k]; // the caption of a name shows the written name
+function nextLine(){ clearTimeout(vt); const k=queue.shift(); if(!k){clip=null;cap.hidden=true;cap.textContent='';return;}
+  cap.textContent=shown(k); cap.hidden=false; const a=clip=load(k); let failed=false; if(a.currentTime) a.currentTime=0; soon(queue[0]);
+  a.onended=()=>{ if(clip===a) vt=setTimeout(nextLine,250); };
+  const fail=()=>{ if(clip===a&&!failed){failed=true;vt=setTimeout(nextLine,1200+55*LINES[k].length);} }; // no sound file: the caption stays long enough to read
+  a.onerror=fail; const p=a.play(); if(p&&p.catch) p.catch(fail); }
+// a new action always stops the old line
+function speak(...k){ hush(); if(!sound) return; queue=k.flat().filter(Boolean); nextLine(); }
+function flush(...k){ const a=V; V=[]; speak(a,k); } // V = lines of the last answer; then the next question
+const pick=(name,...k)=>k[(turn[name]=(turn[name]===undefined?-1:turn[name])+1)%k.length]; // takes turns, so lines do not repeat
+const once=k=>said[k]?'':(said[k]=k);
+const nice=()=>pick('good','good1','good2','good3','good4'), stop=()=>pick('stop','stop1','stop2','stop3');
+function showSound(){ snd.textContent='Реплики: '+(sound?'вкл.':'выкл.'); snd.setAttribute('aria-pressed',sound); }
+snd.onclick=()=>{ sound=!sound; if(!sound) hush(); try{localStorage.setItem('apt_sound',sound?'on':'off');}catch(e){} showSound(); }; showSound();
+
+/* ---------- screens ---------- */
+const read=t=>{const v=$('#live');v.textContent='';setTimeout(()=>{v.textContent=plain(t);},120);};
+const late=n=>n?`Задержка: ${n} минут`:'По расписанию';
+function head(){ $('#fno').textContent=F<0?'':`Рейс ${FLIGHTS[F].no}`; $('#late').textContent=F<0?'':late(st.delay); }
+function start(foc){ hush(); F=-1; head();
+  main.innerHTML=`<div class="hall"><div class="panel"><h2 tabindex="-1">Добро пожаловать! Сегодня вы — начальник смены.</h2><p>Ваши пассажиры — алкены. На большинстве рейсов летят изомеры: формула у них одна на всех. Помогите каждому попасть в самолёт.</p><ol><li><strong>Регистрация.</strong> Найдите атом C1 и выберите правильное название.</li><li><strong>Досмотр.</strong> Сканер показывает скрытые атомы H. Определите старшие группы и отправьте алкен к выходу E или Z.</li><li><strong>Посадка.</strong> Первым на борт проходит самый устойчивый алкен.</li></ol><p>Каждая ошибка задерживает рейс на 5 минут. Время на ответ не ограничено, так что думайте не спеша.</p></div>${HALL}</div>
+  <div class="board"><h2>ВЫЛЕТ</h2><ul role="list">${FLIGHTS.map((f,j)=>`<li><button data-f="${j}"><span>${f.no}</span><span>${f.to}</span><span>${f.f}</span><span class="new">${f.is}</span><span class="stat">${best[j]===undefined?'Идёт регистрация':best[j]?`Задержан на ${best[j]} мин`:'★ Вылетел вовремя'}</span></button></li>`).join('')}</ul></div>${Object.keys(best).length?'<div class="ctl"><button class="main" id="res">Посмотреть результаты</button></div>':''}`;
+  main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>open(+b.dataset.f)); if($('#res')) $('#res').onclick=results; if(foc) main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
+function open(j){ F=j; const f=FLIGHTS[j], S=()=>Math.random()<.5?-1:1;
+  st={i:0,delay:0,bad:[],seated:[],pass:mix(f.p).map(k=>({k,g:geo(k,S(),S()),win:[]}))}; st.cards=mix(f.p); steps(); V=[once('open1'),'f'+(j+1)]; ask(); window.scrollTo(0,0); }
+function steps(){ const p=st.pass[st.i].g.p; st.todo=[...(FLIGHTS[F].express?[]:['c1','name']),'ez',...(p.ez?['w0','w1','gate']:[])]; st.ord=null; st.bad=[]; }
+const cur=()=>st.pass[st.i], c1s=p=>p.c1||p.paths.map(x=>x[0]);
+const isRight=id=>c1s(cur().g.p).includes(id);
+function strip(n){ const e=FLIGHTS[F].express, a=e?['Досмотр']:['Регистрация','Досмотр','Посадка']; return `<ol class="strip" role="list" aria-label="Этапы">${a.map((t,j)=>`<li class="${j+(e?1:0)===n?'now':''}"${j+(e?1:0)===n?' aria-current="step"':''}>${e?'':j+1+'. '}${t}</li>`).join('')}</ol>`; }
+function ask(note,wrong){ // one question
+  if(!st.todo.length){ const n=note; if(st.i<st.pass.length-1){ st.i++; steps(); ask(n); } else if(FLIGHTS[F].express) depart(n); else board(n); return; }
+  const s=st.todo[0], c=cur(), g=c.g, p=g.p, desk=s==='c1'||s==='name', m=letters(g); let q,tip='',body='',o={},L2;
+  if(s==='c1'){ q='Какой атом углерода — C1?'; tip=p.close?'Что здесь основа названия? Выберите один из синих пунктирных кругов.':'Найдите самую длинную цепь со связью C=C. С какого конца начать нумерацию? Выберите один из синих пунктирных кругов.';
+    o={alt:words(g),spots:Object.values(g.A).sort((a,b)=>m[a.id]<m[b.id]?-1:1).map(a=>[a.id,`Атом ${m[a.id]}: ${unit(a)}`,st.bad.includes(a.id)])}; }
+  if(s==='name'){ q='Какое название напечатать в посадочном талоне?'; o={alt:words(g)+' Номера: '+c.path.map((x,i)=>`${m[x]} — номер ${i+1}`).join(', ')+'.',num:c.path}; st.ord=st.ord||mix(p.names.map((x,i)=>i));
+    body=`<ul class="opts pass" role="list">${st.ord.map(i=>{const t=i?p.names[i][0]:p.names[0],b=st.bad.includes(i);return `<li><button data-o="${i}"${b?' disabled':''}>${b?'✘ ':''}${t}</button></li>`;}).join('')}</ul>`; }
+  if(!desk) o={alt:sides(g),H:1,dark:1,win:c.win};
+  if(s==='ez'){ q='Возможны ли для этой связи C=C E- и Z-изомеры?'; const T=['Да. У каждого атома связи C=C две разные группы.','Нет. У одного атома связи C=C две одинаковые группы.','Нет. Связь C=C входит в маленькое кольцо.'];
+    body=`<ul class="opts" role="list">${T.map((t,i)=>{const b=st.bad.includes(i);return `<li><button data-o="${i}"${b?' disabled':''}>${b?'✘ ':''}${t}</button></li>`;}).join('')}</ul>`; }
+  if(s==='w0'||s==='w1'){ const e=g.ends[+s[1]]; q=`Посмотрите на ${s==='w0'?'левый':'правый'} атом связи C=C. Какая группа старше?`; tip='Сравните атомные номера. Выберите один из двух жёлтых пунктирных кругов.';
+    o.spots=groups(g,e).sort((a,b)=>pos(g,b).y-pos(g,a).y).map(x=>[x,`Группа ${plain(grp(g,x,e))}, ${pos(g,x).y>g.A[e].y?'вверху':'внизу'}`,st.bad.includes(x)]); }
+  if(s==='gate'){ q='К какому выходу?'; tip='Посмотрите на два зелёных круга. Z — группы с одной стороны, E — с разных.'; o.alt+=' Старшие группы: '+g.ends.map((e,i)=>`${plain(grp(g,c.win[i],e))} ${i?'справа':'слева'}`).join(', ')+'.';
+    body=`<ul class="opts gates" role="list">${['E','Z'].map(t=>`<li><button data-o="${t}"${st.bad.includes(t)?' disabled':''}>Выход<b>${st.bad.includes(t)?'✘ ':''}${t}</b></button></li>`).join('')}</ul>`; }
+  main.innerHTML=`<div class="set">${strip(desk?0:1)}<section class="panel desk" aria-label="Ваше решение">${note?`<p class="ok">${note}</p>`:''}<h2 tabindex="-1" id="q">${q}</h2>${tip?`<p class="tip">${tip}</p>`:''}${body}<div id="msg">${wrong?oops(wrong):''}</div></section>
+  <section class="stage${desk?'':' xray'}" aria-label="${desk?'Регистрация':'Досмотр'}"><div class="bar">${person(st.i)}<span>Пассажир ${st.i+1} из ${st.pass.length}${c.named?`: ${p.names[0]}`:''}</span></div><div class="film">${pic(g,o)}</div></section></div>`;
+  main.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(s,b.dataset.o)); head(); size(); $('#q').focus({preventScroll:true}); flush(wrong?'':once('q_'+(s==='w0'||s==='w1'?'w':s))); soon('stop1','stop2','stop3',NAMEKEY[c.k],s==='gate'&&['gateE','gateZ']);
+  if(wrong){ read('Отойдите, пожалуйста, в сторону. '+wrong); if(innerWidth<=700) $('#msg').scrollIntoView({block:'nearest'}); } else { if(note) read(note); if(innerWidth<=700) window.scrollTo(0,0); } }
+const oops=t=>`<div class="no">${OFFICER}<p><strong>Отойдите, пожалуйста, в сторону. Рейс задерживается ещё на 5 минут.</strong><br>${t}</p></div>`;
+function good(note){ st.todo.shift(); st.bad=[]; st.ord=null; ask(note); }
+function bad(v,why,kind,k){ V=[stop(),k]; st.bad.push(v); st.delay+=5; miss[kind]++; ask('',why); }
+function answer(s,v){
+  const c=cur(), g=c.g, p=g.p;
+  if(s==='c1'){ if(isRight(v)){ V=[nice()]; c.path=[...p.paths[c1s(p).indexOf(v)]]; good('<strong>Правильно!</strong> Теперь атомы углерода пронумерованы.'); } else bad(v,whyC1(g,v),'name',sayC1(g,v)); }
+  if(s==='name'){ if(v==='0'){ V=[NAMEKEY[c.k]]; c.named=true; good(`<strong>Посадочный талон напечатан: ${p.names[0]}.</strong> Теперь — на досмотр.`); } else bad(+v,p.names[v][1],'name',NW[c.k][v-1]); }
+  if(s==='ez'){ const ok=p.ez?0:p.ring?2:1; if(+v===ok){ V=[p.ez?nice():'noletter']; good(p.ez?'<strong>Правильно!</strong> В названии нужна буква E или Z.':p.ring?'<strong>Правильно!</strong> В маленьком кольце связь C=C бывает только цис, поэтому буква не нужна. Пассажира приглашают на посадку.':'<strong>Правильно!</strong> Буква не нужна. Пассажира приглашают на посадку.'); } else bad(+v,whyEZ(g,+v),'ez',p.ring?'e_ring':+v===2?'e_noring':p.ez?'e_diff':'e_same'); }
+  if(s==='w0'||s==='w1'){ const r=contest(g,g.ends[+s[1]]); if(v===r.w){ V=[nice()]; c.win.push(v); good(`<strong>Правильно!</strong> ${r.t}`); } else bad(v,r.t,'ez',/^Оба/.test(r.t)?'w_tie':'w_first'); }
+  if(s==='gate'){ if(v===p.ez){ V=['gate'+v,NAMEKEY[c.k]]; good(`<strong>Выход ${v}!</strong> Полное название: (<i>${v}</i>)-${p.names[0]}.`); } else bad(v,`Старшие группы стоят ${p.ez==='Z'?'с одной стороны. Это Z.':'с разных сторон. Это E.'}`,'ez','g_look'); }
+}
+function sayC1(g,v){ const t=whyC1(g,v); return /^С обоих/.test(t)?'c_tie':/^С этого/.test(t)?'c_end':/^Нумерацию/.test(t)?'c_mid':/^В кольце/.test(t)?'c_ring':/^(Если начать|C1 и)/.test(t)?'c_way':'c_parent'; }
+function whyC1(g,v){ const p=g.p,a=g.A[v]; if(p.why) return p.why[v]||p.why.x; if(a.n.length>1) return 'Нумерацию начинают с конца цепи, а этот атом углерода не крайний.';
+  const dist=x=>{let n=1,S=[x],seen={[x]:1};while(!S.some(z=>p.db.includes(z))){S=S.flatMap(z=>g.A[z].n.map(q=>q[0])).filter(z=>!seen[z]&&(seen[z]=1));n++;}return n;};
+  const here=dist(v), low=dist(c1s(p)[0]); return here>low?`С этого конца связь C=C начинается у C${here}, а с правильного — у C${low}. Связь C=C должна получить наименьший номер.`:`С обоих концов связь C=C начинается у C${low}. Тогда наименьший номер должен получить заместитель. С этого конца метильная группа стоит у C3, а с другого — у C2.`; }
+function whyEZ(g,v){ const p=g.p, list=e=>groups(g,e).map(x=>grp(g,x,e));
+  if(p.ring) return 'Связь C=C входит в шестичленное кольцо. Возможна только цис-форма: для транс-формы такое кольцо слишком мало.';
+  if(v===2) return 'Эта связь C=C не входит в кольцо.';
+  if(p.ez) return `Посмотрите на оба атома углерода. ${g.ends.map((e,i)=>`У ${i?'правого':'левого'}: ${list(e).join(' и ')}`).join('. ')}. У каждого атома группы разные.`;
+  const e=p.db.find(x=>new Set(list(x)).size===1); return `У одного атома связи C=C две одинаковые группы: ${list(e).join(' и ')}. Если поменять их местами, ничего не изменится.`; }
+const full=k=>(P[k].ez?`(<i>${P[k].ez}</i>)-`:'')+P[k].names[0];
+function board(note,wrong){ const f=FLIGHTS[F], n=st.seated.length;
+  main.innerHTML=`<div class="set">${strip(2)}</div><section class="panel" style="margin-top:12px" aria-label="Посадка">${note?`<p class="ok">${note}</p>`:''}<h2 tabindex="-1" id="q">${n?'Кто следующий на посадку?':'Кто первый на посадку?'} Выберите самый устойчивый алкен ${n?'из оставшихся':'из трёх'}.</h2><p class="tip">Сосчитайте алкильные заместители у двух атомов связи C=C. Если их поровну, посмотрите, где цис, а где транс.</p><ul class="row3" style="--n:3" role="list">${st.cards.map(k=>{const s=st.seated.indexOf(k);return `<li><button data-k="${k}"${s>=0||st.bad.includes(k)?' disabled':''}><span class="hold">${pic(st.pass.find(x=>x.k===k).g)}</span><strong>${st.bad.includes(k)?'✘ ':''}${full(k)}</strong>${s>=0?`<span class="seat">Место ${s+1}: ${WORD[P[k].deg]}</span>`:''}</button></li>`;}).join('')}</ul><div id="msg">${wrong?oops(wrong):''}</div></section>`;
+  main.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, y=f.p[n];
+    if(k===y){ V=[n===1?'':'welcome']; st.bad=[]; st.seated.push(k); if(n===1){ st.seated.push(f.p[2]); depart(); } else board(`<strong>Добро пожаловать на борт, ${full(k)}!</strong> У связи C=C ${WORD[P[k].deg]}${P[k].deg===2&&P[k].ez==='E'?' в транс-положении':''}.`); }
+    else { V=[stop(),P[k].deg<P[y].deg?'o_more':'o_trans']; st.delay+=5; st.bad.push(k); miss.order++; const a=P[k], z=P[y]; board('',a.deg<z.deg?`${full(k).replace(/^[а-яё]/,c=>c.toUpperCase())}: у связи C=C ${WORD[a.deg]}. У другого алкена их больше. Чем больше алкильных заместителей, тем устойчивее алкен.`:`У двух алкенов здесь по ${WORD[a.deg]} у связи C=C. Этот — цис-изомер: его группы стоят рядом и отталкиваются. Транс-изомер устойчивее.`); } });
+  head(); size(); $('#q').focus({preventScroll:true}); flush(wrong?'':n?'q_board2':'q_board'); if(wrong){ read('Отойдите, пожалуйста, в сторону. '+wrong); if(innerWidth<=700) $('#msg').scrollIntoView({block:'nearest'}); } else { read(note||''); window.scrollTo(0,0); } }
+function depart(note){ const f=FLIGHTS[F]; best[F]=Math.min(best[F]===undefined?1e9:best[F],st.delay);
+  main.innerHTML=`<div class="sky"><p>${st.delay?`Рейс ${f.no} вылетел с опозданием на ${st.delay} минут.`:`★ Рейс ${f.no} вылетел по расписанию. Безупречно!`}</p>${PLANE}</div><section class="panel" aria-label="Отчёт о рейсе"><h2 tabindex="-1">Отчёт о рейсе: ${f.to}</h2>${f.express?'':'<p class="axis">От самого устойчивого к наименее устойчивому</p>'}<ol class="row3" style="--n:${f.p.length}" role="list">${f.p.map((k,j)=>{ const c=st.pass.find(x=>x.k===k), p=P[k], g=c.g; return `<li><div class="card"><div class="hold">${pic(g,{num:c.path,win:c.win,H:!!f.express,alt:p.ez?sides(g).replace('Снимок связи C=C на сканере','Связь C=C'):words(g)})}</div><p class="nm">${full(k)}</p>${p.ez?`<p><span class="gate">Выход ${p.ez}</span></p><p>Старшие группы: ${g.ends.map((e,i)=>grp(g,c.win[i],e)).join(' и ')}, ${p.ez==='Z'?'с одной стороны':'с разных сторон'}.</p>`:`<p>Без E и Z: ${p.ring?'связь C=C входит в маленькое кольцо.':'у одного атома связи C=C две одинаковые группы.'}</p>`}${f.express?'':`<p><strong>Место ${j+1}:</strong> ${WORD[p.deg]} у связи C=C (${SUBST[p.deg]}).</p>`}</div></li>`; }).join('')}</ol><div class="ctl"><button class="main" id="nx">${F<FLIGHTS.length-1?'Следующий рейс':'Посмотреть результаты'}</button><button id="re">Повторить рейс</button><button id="all">Табло вылета</button></div></section>`;
+  $('#nx').onclick=()=>F<FLIGHTS.length-1?open(F+1):results(); $('#re').onclick=()=>open(F); $('#all').onclick=()=>start(true);
+  head(); size(); flush(st.delay?'late':'ontime'); main.querySelector('h2').focus({preventScroll:true}); read($('.sky p').textContent); window.scrollTo(0,0); }
+function results(){ F=-1; head(); const n=Object.keys(best).length, ok=Object.values(best).filter(x=>!x).length, t=Object.values(best).reduce((a,b)=>a+b,0);
+  const T={name:'<strong>Регистрация.</strong> Наименьший номер получает связь C=C. Затем наименьшие номера получают заместители, а называют их по алфавиту.',ez:'<strong>Досмотр.</strong> Рассматривайте атомы связи C=C по одному. Сравните атомные номера первых атомов. Если они одинаковые, посмотрите на следующие атомы.',order:'<strong>Посадка.</strong> Чем больше алкильных заместителей у связи C=C, тем устойчивее алкен. Если их поровну, транс-изомер устойчивее, чем цис-изомер.'}, w=Object.keys(T).sort((a,b)=>miss[b]-miss[a])[0];
+  main.innerHTML=`<div class="end panel"><h2 tabindex="-1">Ваша смена окончена</h2><p><strong>Рейсы: ${n} из ${FLIGHTS.length}. Вовремя: ${ok}. Общая задержка: ${t} минут.</strong></p><p>${miss[w]?`<strong>Что повторить:</strong> ${T[w]}`:'Ни одной ошибки. Превосходная работа!'}</p><h3>О каждом алкене спросите себя:</h3><ul><li>Где C1? К какому концу ближе связь C=C?</li><li>У каждого ли атома связи C=C две разные группы?</li><li>Старшие группы стоят с одной стороны (Z) или с разных сторон (E)?</li><li>Сколько алкильных заместителей у связи C=C? Чем их больше, тем устойчивее алкен.</li></ul><p>Вам может встретиться и запись «бут-2-ен». Это то же самое, что бутен-2. Оба названия верны.</p><button class="main" id="all">Табло вылета</button></div>`;
+  speak('day',miss[w]?'p_'+w:'p_none'); $('#all').onclick=()=>start(true); main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
+
+/* ---------- size ---------- */
+function size(){ const V=[...main.querySelectorAll('.pic')]; if(!V.length) return; const small=innerWidth<=700, set=k=>V.forEach(v=>v.style.setProperty('--k',k)), W=Math.max(...V.map(v=>+v.dataset.w)), H=Math.max(...V.map(v=>+v.dataset.h)); set(.1);
+  const film=$('.film'), box=film||$('.row3 .hold'), aw=box.clientWidth-(film?20:4); let k;
+  if(film) k=Math.min(1.5,aw/W,(small?250:film.clientHeight-20)/H);
+  else { const free=(innerHeight-main.lastElementChild.getBoundingClientRect().bottom-scrollY)/Z-14, hh=Math.min(...[...main.querySelectorAll('.hold')].map(x=>x.clientHeight)); k=Math.min(1.1,aw/W,small?170/H:Math.max(105,Math.min(320,free+hh))/H); }
+  set(k.toFixed(3)); if(film) film.style.setProperty('--d',Math.max(26,Math.min(46,Math.floor(L*k*.8)))+'px');
+  if(!film&&!small) for(let i=0;i<14&&k>.42&&document.documentElement.scrollHeight>innerHeight+1;i++){k*=.94;set(k.toFixed(3));} }
+function fit(){ const W=innerWidth,H=innerHeight; Z=1; if(W>900) Z=Math.min(W/1140,H/640); else if(W>700&&H>560) Z=Math.min(W/740,H/640); Z=W>700&&H>500?Math.max(.85,Math.min(1.7,Z)):1; $('#app').style.zoom=Z; size(); }
+window.addEventListener('resize',fit);
+start(); fit();
+}
+</script>
+</body>
+</html>
