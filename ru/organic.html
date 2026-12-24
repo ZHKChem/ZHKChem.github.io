@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игры по органической химии: ZHK_NSK</title>
+<meta name="description" content="Алкенград: четыре игры об алкенах. Арена механизмов: реакции SN2, SN1, E2 и E1 как виды спорта.">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Two folders side by side: sports for mechanisms, a city for alkenes. */
+.duo .sports{display:flex;flex-wrap:wrap;gap:12px}
+.games.duo .sports img{width:56px;height:56px;border-radius:13px}
+@media (min-width:1000px) and (min-height:600px){
+ .list .games.duo{align-content:start;grid-auto-rows:auto;margin-top:24px}
+ .list .games.duo li:nth-child(n){grid-column:span 3}
+}
+</style>
+</head>
+<body class="list">
+<a class="skip" href="#main">Перейти к играм</a>
+<header class="top"><div class="in">
+ <a class="brand" href="index.html">ZHK_NSK</a>
+ <nav aria-label="Главное меню"><a href="index.html">Главная</a><a href="introductory.html">Основы химии</a><a href="organic.html" aria-current="page">Органическая химия</a><a href="https://zhkchem.github.io/organic.html" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main class="part in" id="main">
+ <h1>Органическая химия</h1>
+ <ul class="games duo">
+  <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
+   <div><h2>Арена механизмов</h2>
+    <p>Каждый механизм — свой вид спорта: S<sub>N</sub>2 — баскетбол, S<sub>N</sub>1 — футбол, E2 — волейбол, E1 — бейсбол. Подберите субстрат и реагент, которые сработаются, и следите за изогнутыми стрелками до самого продукта. Одержите четыре победы — и откроется Олимпиада механизмов.</p>
+    <p class="sports"><img src="img/icon-sn2-basketball.svg" width="64" height="64" alt=""><img src="img/icon-sn1-soccer.svg" width="64" height="64" alt=""><img src="img/icon-e2-volleyball.svg" width="64" height="64" alt=""><img src="img/icon-e1-baseball.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Пять уровней. Замещение и отщепление. Пока только на английском.</p>
+    <p><a class="play" href="https://zhkchem.github.io/mechanism-arena/" hreflang="en">Играть на английском</a></p></div></li>
+  <li><img src="img/icon-alkene-city.svg" width="120" height="120" alt="">
+   <div><h2>Алкенград</h2>
+    <p>Четыре игры на одной улице. Проводите алкены в полёт, снимите реакцию на киностудии, помогите сыщику найти реагент-виновник и постройте маршрут синтеза в метро.</p>
+    <p class="sports"><img src="img/icon-alkene-airport.svg" width="64" height="64" alt=""><img src="img/icon-reaction-director.svg" width="64" height="64" alt=""><img src="img/icon-reagent-detective.svg" width="64" height="64" alt=""><img src="img/icon-synthesis-subway.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Четыре игры. Всё об алкенах.</p>
+    <p><a class="play" href="alkene-city/index.html">Прогуляться по Алкенграду</a></p></div></li>
+ </ul>
+</main>
+<footer><div class="in"><p>Игры создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. Данные о веществах: PubChem, NIST и USDA FoodData Central. Некоторые значения округлены.</p><p>&copy; 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.</p></div></footer>
+</body>
+</html>
