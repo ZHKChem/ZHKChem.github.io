@@ -444,38 +444,38 @@ body.fitted .back{min-height:40px}
 /* PLAY TEST 12/20/2026: the mass goes under the name when the box is narrow */
 .sub{flex-wrap:wrap;row-gap:2px}.sub span{flex:1 1 60px;min-width:0;overflow-wrap:anywhere}
 @media (max-width:1100px) and (orientation:landscape){body.fitted .bench.wide:not(.one) .side{padding-left:5px;padding-right:5px}body.fitted .bench.wide:not(.one) .side .tot{margin-left:-8px;margin-right:-8px}body.fitted .bench.wide:not(.one) .sub{padding:3px 5px;gap:2px 6px;font-size:15px}body.fitted .bench.wide:not(.one) .sub svg{flex:0 0 24px;width:24px;height:27px}}
-#stage .done .medal{justify-content:center!important;margin:8px auto!important}.lv .stub{font-size:9.5px!important;letter-spacing:0!important}</style>
+#stage .done .medal{justify-content:center!important;margin:8px auto!important}.lv .stub{font-size:9.5px!important;letter-spacing:0!important}.bin .plate{padding:1px 2px!important}@media (max-width:1220px){.bin .plate{font-size:13.5px!important}}@media (max-width:400px){.bin{padding-left:1px!important;padding-right:1px!important}.bin .plate{font-size:12px!important;border-width:1px}.sub{font-size:14.5px;gap:2px 5px}.fork .bin .plate small{display:none}}</style>
 </head>
 <body>
 <svg class="hall" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="1600" height="900" fill="#22333c"/><g transform="translate(60 150)"><rect width="200" height="250" fill="#2b4450"/><path d="M0 83H200M0 166H200M66 0V250M133 0V250" stroke="#1b2a32" stroke-width="8"/></g><g transform="translate(380 150)"><rect width="200" height="250" fill="#2b4450"/><path d="M0 83H200M0 166H200M66 0V250M133 0V250" stroke="#1b2a32" stroke-width="8"/></g><g transform="translate(700 150)"><rect width="200" height="250" fill="#2b4450"/><path d="M0 83H200M0 166H200M66 0V250M133 0V250" stroke="#1b2a32" stroke-width="8"/></g><g transform="translate(1020 150)"><rect width="200" height="250" fill="#2b4450"/><path d="M0 83H200M0 166H200M66 0V250M133 0V250" stroke="#1b2a32" stroke-width="8"/></g><g transform="translate(1340 150)"><rect width="200" height="250" fill="#2b4450"/><path d="M0 83H200M0 166H200M66 0V250M133 0V250" stroke="#1b2a32" stroke-width="8"/></g><rect y="28" width="1600" height="10" fill="#2f424c"/><rect y="88" width="1600" height="10" fill="#2f424c"/><path d="M0 34L50 92L100 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M100 34L150 92L200 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M200 34L250 92L300 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M300 34L350 92L400 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M400 34L450 92L500 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M500 34L550 92L600 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M600 34L650 92L700 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M700 34L750 92L800 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M800 34L850 92L900 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M900 34L950 92L1000 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1000 34L1050 92L1100 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1100 34L1150 92L1200 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1200 34L1250 92L1300 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1300 34L1350 92L1400 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1400 34L1450 92L1500 34" fill="none" stroke="#2f424c" stroke-width="7"/><path d="M1500 34L1550 92L1600 34" fill="none" stroke="#2f424c" stroke-width="7"/><rect y="760" width="1600" height="140" fill="#1a262c"/><rect y="756" width="1600" height="6" fill="#8a6a12"/></svg>
 <main class="wrap" id="app">
 <header>
- <h1>Разложи по полочкам<small>Завод сортировки веществ</small></h1>
+ <h1>Разложи по полочкам<small>Сортировочный завод</small></h1>
  <div class="rank" id="rankText" aria-live="polite"></div>
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
  <label><input type="checkbox" id="snd" checked> Звук</label>
- <label><input type="checkbox" id="rm"> Меньше движения</label>
+ <label><input type="checkbox" id="rm"> Меньше анимации</label>
 </div>
 
 <section id="mapView" aria-labelledby="mapH">
  <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
  <details class="how panel">
   <summary>Как играть</summary>
-  <p>Вы работаете на заводе, где сортируют вещества. По ленте едут ящики. Определите, что внутри, и отправьте каждый ящик в нужный контейнер.</p>
+  <p>Вы работаете на сортировочном заводе. По ленте едут ящики с веществами. Определите, что внутри, и отправьте каждый ящик в нужный контейнер.</p>
   <ul>
-   <li><b>Сканер</b> показывает частицы в ящике. Буквы на шариках — это символы химических элементов. Несколько больших молекул нарисованы одной деталью с названием.</li>
-   <li><b>Нажмите на контейнер</b>, чтобы отправить туда ящик. Чтобы ответить на вопрос, нажмите кнопку с ответом.</li>
-   <li>После ошибки вы получите подсказку и сможете попробовать ещё раз.</li>
-   <li>На <b>планшете</b> рядом с игрой есть правила и примеры.</li>
+   <li><b>Сканер</b> показывает, из каких частиц состоит содержимое ящика. Буквы на шариках — символы химических элементов. Несколько больших молекул нарисованы целиком, с названием.</li>
+   <li><b>Нажмите на контейнер</b>, и ящик отправится туда. На вопросы отвечайте кнопками.</li>
+   <li>Ошиблись? Прочитайте подсказку и попробуйте ещё раз.</li>
+   <li>В <b>памятке</b> рядом с игрой — правила и примеры.</li>
    <li>На уровнях 4, 5 и 6 есть <b>калькулятор</b>. Дробные числа можно вводить с запятой или с точкой.</li>
-   <li>За ящик без ошибок вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
+   <li>Ящик без единой ошибки приносит <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
    <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
   <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку.</p>
-  <p>Картинки сканера — это модели. Настоящие частицы так малы, что их нельзя увидеть, и их намного больше.</p>
+  <p>Картинки на сканере — это модели. Настоящие частицы так малы, что глазом их не увидеть, и их неизмеримо больше.</p>
  </details>
- <div class="facade"><div class="sign" aria-hidden="true"><svg viewBox="0 0 62 50" aria-hidden="true"><g transform="translate(24 25)"><g fill="#f6b90f"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g><g transform="translate(51 15) scale(.48)"><g fill="#8fa3ad"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g></svg><span>РАЗЛОЖИ ПО ПОЛОЧКАМ<i>ЗАВОД СОРТИРОВКИ ВЕЩЕСТВ</i></span><svg style="transform:scaleX(-1)" viewBox="0 0 62 50" aria-hidden="true"><g transform="translate(24 25)"><g fill="#f6b90f"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g><g transform="translate(51 15) scale(.48)"><g fill="#8fa3ad"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g></svg></div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><svg class="truck" viewBox="0 0 520 104" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g><path d="M62 88V22H112L126 58H150V88Z" fill="#e0531a" stroke="#14222a" stroke-width="3"/><path d="M72 32H105L116 58H72Z" fill="#cfe6ee" stroke="#14222a" stroke-width="2.5"/><path d="M158 10V92M158 90H206" stroke="#14222a" stroke-width="6"/><path d="M62 60H42V84H62Z" fill="#14222a"/><circle cx="80" cy="90" r="12" fill="#14222a"/><circle cx="80" cy="90" r="5.04" fill="#c9d5da"/><circle cx="134" cy="90" r="12" fill="#14222a"/><circle cx="134" cy="90" r="5.04" fill="#c9d5da"/><g transform="translate(168 56)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(168 27)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g></g><g transform="translate(232 0)"><rect x="8" y="8" width="170" height="76" rx="3" fill="#fffdf7" stroke="#14222a" stroke-width="3"/><rect x="16" y="16" width="154" height="46" fill="#33444d"/><g transform="translate(22 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(60 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(98 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><path d="M8 66H178V84H8Z" fill="#f6b90f" stroke="#14222a" stroke-width="3"/><text x="122" y="80" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="14" fill="#14222a">ВЕЩЕСТВА</text><path d="M182 26H222L246 54V84H182Z" fill="#2c6e9b" stroke="#14222a" stroke-width="3"/><path d="M192 33H219L235 54H192Z" fill="#cfe6ee" stroke="#14222a" stroke-width="2"/><rect x="238" y="62" width="10" height="9" fill="#ffd65a" stroke="#14222a" stroke-width="1.5"/><circle cx="42" cy="89" r="13" fill="#14222a"/><circle cx="42" cy="89" r="5.46" fill="#c9d5da"/><circle cx="74" cy="89" r="13" fill="#14222a"/><circle cx="74" cy="89" r="5.46" fill="#c9d5da"/><circle cx="212" cy="89" r="13" fill="#14222a"/><circle cx="212" cy="89" r="5.46" fill="#c9d5da"/></g></svg></div></div>
+ <div class="facade"><div class="sign" aria-hidden="true"><svg viewBox="0 0 62 50" aria-hidden="true"><g transform="translate(24 25)"><g fill="#f6b90f"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g><g transform="translate(51 15) scale(.48)"><g fill="#8fa3ad"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g></svg><span>РАЗЛОЖИ ПО ПОЛОЧКАМ<i>СОРТИРОВОЧНЫЙ ЗАВОД</i></span><svg style="transform:scaleX(-1)" viewBox="0 0 62 50" aria-hidden="true"><g transform="translate(24 25)"><g fill="#f6b90f"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g><g transform="translate(51 15) scale(.48)"><g fill="#8fa3ad"><rect x="-5" y="-24" width="10" height="10" transform="rotate(0)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(45)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(90)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(135)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(180)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(225)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(270)"/><rect x="-5" y="-24" width="10" height="10" transform="rotate(315)"/><circle r="17"/></g><circle r="7" fill="#101b21"/></g></svg></div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><svg class="truck" viewBox="0 0 520 104" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g><path d="M62 88V22H112L126 58H150V88Z" fill="#e0531a" stroke="#14222a" stroke-width="3"/><path d="M72 32H105L116 58H72Z" fill="#cfe6ee" stroke="#14222a" stroke-width="2.5"/><path d="M158 10V92M158 90H206" stroke="#14222a" stroke-width="6"/><path d="M62 60H42V84H62Z" fill="#14222a"/><circle cx="80" cy="90" r="12" fill="#14222a"/><circle cx="80" cy="90" r="5.04" fill="#c9d5da"/><circle cx="134" cy="90" r="12" fill="#14222a"/><circle cx="134" cy="90" r="5.04" fill="#c9d5da"/><g transform="translate(168 56)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(168 27)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g></g><g transform="translate(232 0)"><rect x="8" y="8" width="170" height="76" rx="3" fill="#fffdf7" stroke="#14222a" stroke-width="3"/><rect x="16" y="16" width="154" height="46" fill="#33444d"/><g transform="translate(22 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(60 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><g transform="translate(98 33)"><rect width="34" height="28" rx="2" fill="#d9a766" stroke="#6f451c" stroke-width="2"/><path d="M13.0 0H21.0V11.76H13.0Z" fill="#f0dcb0"/></g><path d="M8 66H178V84H8Z" fill="#f6b90f" stroke="#14222a" stroke-width="3"/><text x="122" y="80" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="14" fill="#14222a">ВЕЩЕСТВА</text><path d="M182 26H222L246 54V84H182Z" fill="#2c6e9b" stroke="#14222a" stroke-width="3"/><path d="M192 33H219L235 54H192Z" fill="#cfe6ee" stroke="#14222a" stroke-width="2"/><rect x="238" y="62" width="10" height="9" fill="#ffd65a" stroke="#14222a" stroke-width="1.5"/><circle cx="42" cy="89" r="13" fill="#14222a"/><circle cx="42" cy="89" r="5.46" fill="#c9d5da"/><circle cx="74" cy="89" r="13" fill="#14222a"/><circle cx="74" cy="89" r="5.46" fill="#c9d5da"/><circle cx="212" cy="89" r="13" fill="#14222a"/><circle cx="212" cy="89" r="5.46" fill="#c9d5da"/></g></svg></div></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
  <div id="mapEc"></div>
  <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
@@ -561,8 +561,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -595,11 +595,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -763,7 +763,7 @@ const nmP=p=>EL[p]?'атомы '+GEN[p]:MOL[p][3];
 function uniq(a){return a.filter((x,i)=>a.indexOf(x)===i);}
 function listE(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' и '+a[a.length-1];}
 function scanSay(v){const o=[];
- if(v.s)o.push(`${listE(uniq(v.s.lat||[v.s.mol]).map(nmP))}, расположены вплотную ${v.s.am?'без порядка':v.s.side?'двумя отдельными группами, рядом друг с другом':'в правильном порядке'}`);
+ if(v.s)o.push(`${listE(uniq(v.s.lat||[v.s.mol]).map(nmP))}, расположены вплотную ${v.s.am?'без порядка':v.s.side?'двумя отдельными группами, рядом друг с другом':'в строгом порядке'}`);
  if(v.l)o.push(`${listE(v.l.map(x=>nmP(x[0])))}, расположены близко, но без порядка${v.l.length>1?', равномерно перемешаны':''}`);
  if(v.top)o.push(`над ними отдельным слоем ${listE(v.top.map(x=>nmP(x[0])))}`);
  if(v.g)o.push(`${listE(v.g.map(x=>nmP(x[0])))}, расположены далеко друг от друга${v.g.length>1?', перемешаны':''}`);
@@ -791,26 +791,26 @@ const STUFF=[
  ['Кислород','e',{g:[['O2',8]]},'В каждой молекуле 2 атома, но оба — атомы кислорода.'],['Азот','e',{g:[['N2',8]]},'В каждой молекуле 2 атома, но оба — атомы азота.'],['Хлор','e',{g:[['Cl2',8]]},'В каждой молекуле 2 атома, но оба — атомы хлора.'],
  ['Чистая вода','c',{l:[['H2O',15]]},'В каждой молекуле соединены атомы водорода и кислорода.'],['Оксид углерода(IV)','c',{g:[['CO2',6]]},'В каждой молекуле соединены атомы углерода и кислорода.'],['Поваренная соль','c',{s:NACL},'Натрий и хлор соединены в постоянном соотношении 1 : 1.'],
  ['Аммиак','c',{g:[['NH3',7]]},'В каждой молекуле соединены атомы азота и водорода.'],['Метан','c',{g:[['CH4',7]]},'В каждой молекуле соединены атомы углерода и водорода.'],['Лёд','c',{s:WATER_S},'Это замёрзшая вода: в каждой молекуле соединены атомы водорода и кислорода.'],['Ржавчина (оксид железа)','c',{s:RUST},'Железо и кислород соединены в постоянном соотношении 2 : 3.'],
- ['Чистый сухой воздух','h',{g:[['N2',7],['O2',2]]},'Это в основном азот и кислород, перемешанные равномерно.'],['Солёная вода','h',{l:[['H2O',11],['Na',2],['Cl',2]]},'Соль равномерно распределена в воде.'],['Латунь','h',{s:{lat:['Cu','Cu','Zn','Cu','Cu','Zn','Cu','Cu','Cu','Cu','Cu','Zn','Zn','Cu','Cu','Cu','Cu','Cu','Cu','Zn','Cu','Cu','Zn','Cu'],cols:6}},'Атомы меди и цинка перемешаны равномерно. Их количества могут быть разными.'],
- ['Сладкая вода','h',{l:[['H2O',9],['sugar',3]]},'Сахар равномерно распределён в воде.'],['Столовый уксус','h',{l:[['H2O',10],['acid',2]]},'Уксусная кислота равномерно распределена в воде.'],['Смесь для дайвинга (гелий и кислород)','h',{g:[['He',7],['O2',2]]},'Два газа перемешаны равномерно.'],
- ['Масло и вода','x',{l:[['H2O',10]],top:[['oil',10]]},'Масло плавает на воде. Видны два слоя.'],['Песок в воде','x',{s:SAND,l:[['H2O',10]]},'Песок лежит на дне. Видны две части.'],['Железные опилки и порошок серы','x',{s:side(['Fe'],['S'],4,4)},'Видны серые и жёлтые крупинки. Они не соединены.'],
+ ['Чистый сухой воздух','h',{g:[['N2',7],['O2',2]]},'Это в основном азот и кислород, перемешанные равномерно.'],['Солёная вода','h',{l:[['H2O',11],['Na',2],['Cl',2]]},'Соль равномерно распределена в воде.'],['Латунь','h',{s:{lat:['Cu','Cu','Zn','Cu','Cu','Zn','Cu','Cu','Cu','Cu','Cu','Zn','Zn','Cu','Cu','Cu','Cu','Cu','Cu','Zn','Cu','Cu','Zn','Cu'],cols:6}},'Атомы меди и цинка перемешаны равномерно, а их соотношение может быть разным.'],
+ ['Сахарный сироп','h',{l:[['H2O',9],['sugar',3]]},'Сахар равномерно распределён в воде.'],['Столовый уксус','h',{l:[['H2O',10],['acid',2]]},'Уксусная кислота равномерно распределена в воде.'],['Газ для водолазов (гелий и кислород)','h',{g:[['He',7],['O2',2]]},'Оба газа перемешаны равномерно.'],
+ ['Масло и вода','x',{l:[['H2O',10]],top:[['oil',10]]},'Масло плавает на воде. Видны два слоя.'],['Песок в воде','x',{s:SAND,l:[['H2O',10]]},'Песок лежит на дне, его хорошо видно.'],['Железные опилки и порошок серы','x',{s:side(['Fe'],['S'],4,4)},'Видны серые и жёлтые крупинки. Железо и сера не соединены друг с другом.'],
  ['Заправка для салата (масло и уксус)','x',{l:[['H2O',8],['acid',2]],top:[['oil',10]]},'Масло и уксус образуют два слоя.'],['Поваренная соль и песок','x',{s:side(['Na','Cl'],['O','Si','O'],4,4)},'Видны кристаллы соли и песчинки.']
 ];
 /* ---------- Level 3. [text, p or c, before, after or null, right reason, two wrong reasons] ---------- */
 const CHANGES=[
- ['Лёд тает в напитке','p',{s:WATER_S},{l:[['H2O',12]]},'Это по-прежнему вода. Изменилось только агрегатное состояние.','Вода распалась на водород и кислород.','Лёд превратился в новое вещество.'],
- ['Вода кипит в кастрюле','p',{l:[['H2O',8]]},{g:[['H2O',8]]},'Это по-прежнему вода. Изменилось только агрегатное состояние.','Пузырьки — это водород и кислород.','Образовался новый газ.'],
+ ['Лёд тает в лимонаде','p',{s:WATER_S},{l:[['H2O',12]]},'Это по-прежнему вода. Изменилось только агрегатное состояние.','Вода распалась на водород и кислород.','Лёд превратился в новое вещество.'],
+ ['Вода кипит в кастрюле','p',{l:[['H2O',8]]},{g:[['H2O',8]]},'Это по-прежнему вода. Изменилось только агрегатное состояние.','Пузырьки — это водород и кислород.','Образовался какой-то новый газ.'],
  ['Сухой лёд превращается в газ','p',{s:{mol:'CO2',n:6,cols:3}},{g:[['CO2',6]]},'Это по-прежнему оксид углерода(IV). Изменилось только агрегатное состояние.','Сухой лёд превратился в водяной пар.','Углерод и кислород отделились друг от друга.'],
- ['Золото расплющили в тонкую фольгу','p',{s:lat(['Au'],4,4)},{s:lat(['Au'],8,2)},'Это по-прежнему золото. Изменилась только форма.','Золото превратилось в другой металл.','Золото вступило в реакцию с молотком.'],
- ['Сахар растворяется в чае','p',{s:{mol:'sugar',n:3,cols:3},l:[['H2O',10]]},{l:[['H2O',10],['sugar',3]]},'И сахар, и вода остались. Они только смешались.','Сахар исчез.','Сахар превратился в воду.'],
- ['Спирт испаряется с кожи','p',{l:[['alcohol',6]]},{g:[['alcohol',6]]},'Это по-прежнему спирт. Он стал газом.','Спирт сгорел.','Спирт превратился в воду.'],
- ['Железные ворота ржавеют','c',{s:lat(['Fe'],4,2),g:[['O2',6]]},{s:RUST},'Образовалось новое вещество: оксид железа.','Это по-прежнему железо. Изменился только цвет.','Железо только расплавилось.'],
- ['Природный газ горит на плите','c',{g:[['CH4',2],['O2',4]]},{g:[['CO2',2],['H2O',4]]},'Образовались новые вещества: оксид углерода(IV) и вода.','Метан только нагрелся.','У метана изменилось только агрегатное состояние.'],
- ['Водород горит в ракетном двигателе','c',{g:[['H2',4],['O2',2]]},{g:[['H2O',4]]},'Образовалось новое вещество: вода.','Водород и кислород только смешались.','Водород только стал жидким.'],
- ['Магний горит ярким белым пламенем','c',{s:lat(['Mg'],4,2),g:[['O2',4]]},{s:lat(['Mg','O'],4,4)},'Образовалось новое вещество: оксид магния.','Это по-прежнему магний. Изменился только цвет.','Магний только расплавился.'],
- ['Электрический ток разлагает воду','c',{l:[['H2O',8]]},{g:[['H2',8],['O2',4]]},'Образовались новые вещества: водород и кислород.','Вода только закипела.','Это по-прежнему вода, но в виде газа.'],
- ['Из натрия и хлора получается хлорид натрия','c',{s:lat(['Na'],4,2),g:[['Cl2',4]]},{s:lat(['Na','Cl'],4,4)},'Образовалось новое вещество: хлорид натрия.','Два вещества только смешались.','Хлор только замёрз.'],
- ['Пероксид водорода пенится на ранке','c',{l:[['H2O2',4]]},{l:[['H2O',4]],g:[['O2',2]]},'Образовались новые вещества: вода и кислород.','Пероксид водорода только закипел.','Пузырьки — это только воздух.']
+ ['Золото расплющили в тончайшую фольгу','p',{s:lat(['Au'],4,4)},{s:lat(['Au'],8,2)},'Это по-прежнему золото. Изменилась только форма.','Золото превратилось в другой металл.','Золото прореагировало с молотком.'],
+ ['Сахар растворяется в чае','p',{s:{mol:'sugar',n:3,cols:3},l:[['H2O',10]]},{l:[['H2O',10],['sugar',3]]},'И сахар, и вода никуда не делись. Они просто смешались.','Сахар исчез без следа.','Сахар превратился в воду.'],
+ ['Спирт испаряется с кожи','p',{l:[['alcohol',6]]},{g:[['alcohol',6]]},'Это по-прежнему спирт. Он просто стал газом.','Спирт сгорел.','Спирт превратился в воду.'],
+ ['Железные ворота ржавеют','c',{s:lat(['Fe'],4,2),g:[['O2',6]]},{s:RUST},'Образовалось новое вещество: оксид железа.','Это по-прежнему железо. Изменился только цвет.','Железо просто расплавилось.'],
+ ['Природный газ горит на плите','c',{g:[['CH4',2],['O2',4]]},{g:[['CO2',2],['H2O',4]]},'Образовались новые вещества: оксид углерода(IV) и вода.','Метан просто нагрелся.','У метана изменилось только агрегатное состояние.'],
+ ['Водород горит в ракетном двигателе','c',{g:[['H2',4],['O2',2]]},{g:[['H2O',4]]},'Образовалось новое вещество: вода.','Водород и кислород просто смешались.','Водород просто стал жидким.'],
+ ['Магний горит ярким белым пламенем','c',{s:lat(['Mg'],4,2),g:[['O2',4]]},{s:lat(['Mg','O'],4,4)},'Образовалось новое вещество: оксид магния.','Это по-прежнему магний. Изменился только цвет.','Магний просто расплавился.'],
+ ['Электрический ток разлагает воду','c',{l:[['H2O',8]]},{g:[['H2',8],['O2',4]]},'Образовались новые вещества: водород и кислород.','Вода просто закипела.','Это по-прежнему вода, но в виде газа.'],
+ ['Из натрия и хлора получается хлорид натрия','c',{s:lat(['Na'],4,2),g:[['Cl2',4]]},{s:lat(['Na','Cl'],4,4)},'Образовалось новое вещество: хлорид натрия.','Два вещества просто смешались.','Хлор просто замёрз.'],
+ ['Пероксид водорода шипит на ранке','c',{l:[['H2O2',4]]},{l:[['H2O',4]],g:[['O2',2]]},'Образовались новые вещества: вода и кислород.','Пероксид водорода просто закипел.','Пузырьки — это просто воздух.']
 ];
 const PROPS=[
  ['Медь проводит электрический ток','p',{s:lat(['Cu'],8,3)},'медь'],['Ртуть — жидкость при комнатной температуре','p',{l:[['Hg',24]]},'ртуть'],['Золото жёлтое и блестящее','p',{s:lat(['Au'],6,4)},'золото'],['Вода кипит при 100 °C','p',{l:[['H2O',15]]},'вода'],['У гелия низкая плотность','p',{g:[['He',9]]},'гелий'],
@@ -820,16 +820,16 @@ const PROPS=[
 const WEIGH=[
  ['Горит природный газ',[['метан',16.0],['кислород',64.0]],[['оксид углерода(IV)',44.0],['водяной пар',36.0]],'o','Пламя нагревает кухню.','c'],
  ['Горит водород',[['водород',4.0],['кислород',32.0]],[['водяной пар',36.0]],'o','Двигатель сильно нагревается.','c'],
- ['Горит магний',[['магний',48.6],['кислород',32.0]],[['оксид магния',80.6]],'o','Выделяются тепло и яркий свет.','c'],
- ['Работает грелка для рук: железо ржавеет',[['железо',223.4],['кислород',96.0]],[['оксид железа',319.4]],'o','Грелка становится горячей.','c'],
+ ['Горит магний',[['магний',48.6],['кислород',32.0]],[['оксид магния',80.6]],'o','Выделяется тепло и яркий свет.','c'],
+ ['Греет химическая грелка: железо ржавеет',[['железо',223.4],['кислород',96.0]],[['оксид железа',319.4]],'o','Грелка становится горячей.','c'],
  ['Горит спирт (этанол)',[['этанол',46.1],['кислород',96.0]],[['оксид углерода(IV)',88.0],['водяной пар',54.1]],'o','Пламя нагревает воздух вокруг.','c'],
- ['Водяной пар превращается в воду на холодном окне',[['водяной пар',60]],[['жидкая вода',40],['оставшийся пар',20]],'o','Окно становится теплее.','p'],
- ['Известняк нагревают в печи',[['карбонат кальция',100.1]],[['оксид кальция',56.1],['оксид углерода(IV)',44.0]],'i','Всё время нужен сильный нагрев.','c'],
+ ['Водяной пар оседает каплями на холодном окне',[['водяной пар',60]],[['жидкая вода',40],['оставшийся пар',20]],'o','Окно становится теплее.','p'],
+ ['Известняк нагревают в печи',[['карбонат кальция',100.1]],[['оксид кальция',56.1],['оксид углерода(IV)',44.0]],'i','Печь приходится всё время сильно топить.','c'],
  ['Пищевая сода разлагается в горячей духовке',[['гидрокарбонат натрия',168.0]],[['карбонат натрия',106.0],['водяной пар',18.0],['оксид углерода(IV)',44.0]],'i','Сода забирает тепло у духовки.','c'],
- ['Электрический ток разлагает воду',[['вода',36.0]],[['водород',4.0],['кислород',32.0]],'i','Реакция идёт, только пока батарея даёт энергию.','c'],
- ['Растение образует сахар (фотосинтез)',[['оксид углерода(IV)',264.1],['вода',108.1]],[['глюкоза',180.2],['кислород',192.0]],'i','Растению нужна энергия солнечного света.','c'],
+ ['Электрический ток разлагает воду',[['вода',36.0]],[['водород',4.0],['кислород',32.0]],'i','Всё идёт, только пока батарейка даёт энергию.','c'],
+ ['Растение запасает сахар (фотосинтез)',[['оксид углерода(IV)',264.1],['вода',108.1]],[['глюкоза',180.2],['кислород',192.0]],'i','Растению нужна энергия солнечного света.','c'],
  ['Лёд тает в закрытом стакане',[['лёд',60]],[['жидкая вода',42],['оставшийся лёд',18]],'i','Стакан становится холоднее.','p'],
- ['Работает охлаждающий пакет: нитрат аммония растворяется в воде',[['нитрат аммония',40],['вода',60]],[['раствор',100]],'i','Пакет становится холодным.','p']
+ ['Работает охлаждающий пакет: нитрат аммония растворяется в воде',[['нитрат аммония',40],['вода',60]],[['раствор',100]],'i','Пакет становится ледяным на ощупь.','p']
 ];
 /* ---------- Levels 5 and 6: specific heat capacities, J/(g·°C) ---------- */
 const HEATC=[['water',4.184,'4,184'],['copper',0.385,'0,385'],['iron',0.449,'0,449']];
@@ -843,33 +843,33 @@ function packH(n){return GASES.test(n)?'<svg viewBox="0 0 32 36" aria-hidden="tr
  :LIQS.test(n)?'<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M5 6V31Q16 37 27 31V6Z" fill="#2c6e9b" stroke="#14222a" stroke-width="2"/><ellipse cx="16" cy="6" rx="11" ry="4" fill="#8cc8ea" stroke="#14222a" stroke-width="2"/><path d="M5 15Q16 20 27 15M5 23Q16 28 27 23" fill="none" stroke="#14222a" stroke-width="1.6"/></svg>'
  :'<svg viewBox="0 0 32 36" aria-hidden="true"><path d="M9 9Q3 20 4 31Q16 37 28 31Q29 20 23 9Z" fill="#e6d3ae" stroke="#14222a" stroke-width="2"/><path d="M9 9L7 2L13 5L16 1L19 5L25 2L23 9Q16 12 9 9Z" fill="#cdb27f" stroke="#14222a" stroke-width="2" stroke-linejoin="round"/><path d="M11 20H21M11 25H21" stroke="#8a6a3a" stroke-width="2"/></svg>';}
 const NOTES={
-1:`<h3 id="nbH">Планшет</h3>
- <p><b>Вещество</b> имеет массу и занимает место. Посмотрите на частицы:</p>
- <ul class="pics"><li>${ico('s')}<b>Твёрдое (тв.):</b> частицы вплотную, на своих местах. Форма и объём постоянны.</li>
- <li>${ico('l')}<b>Жидкость (ж.):</b> частицы близко, но скользят друг мимо друга. Объём постоянный. Принимает форму сосуда.</li>
- <li>${ico('g')}<b>Газ (г.):</b> частицы далеко друг от друга, движутся свободно. Заполняет весь сосуд. Только газ можно сильно сжать.</li></ul>
- <p><b>Твёрдые вещества:</b> кристаллические — частицы стоят в порядке, который повторяется (соль). Аморфные — такого порядка нет (стекло).</p>`,
-2:`<h3 id="nbH">Планшет</h3>
+1:`<h3 id="nbH">Памятка</h3>
+ <p><b>Вещество</b> имеет массу и занимает объём. Посмотрите на частицы:</p>
+ <ul class="pics"><li>${ico('s')}<b>Твёрдое (тв.):</b> частицы вплотную, каждая на своём месте. Форма и объём постоянны.</li>
+ <li>${ico('l')}<b>Жидкость (ж.):</b> частицы рядом, но скользят друг мимо друга. Объём постоянный, а форма — как у сосуда.</li>
+ <li>${ico('g')}<b>Газ (г.):</b> частицы далеко друг от друга и движутся свободно. Газ заполняет весь сосуд. Сильно сжать можно только газ.</li></ul>
+ <p><b>Твёрдые вещества:</b> кристаллические — частицы расположены в строгом повторяющемся порядке (соль). Аморфные — такого порядка нет (стекло).</p>`,
+2:`<h3 id="nbH">Памятка</h3>
  <p><b>Первая развилка:</b> здесь одно вещество или несколько?</p>
- <ul class="pics"><li>${ico('pure')}<b>Чистое вещество:</b> только одно вещество.</li><li>${ico('mix')}<b>Смесь:</b> два вещества или больше, не соединённые друг с другом.</li></ul>
+ <ul class="pics"><li>${ico('pure')}<b>Чистое вещество:</b> только одно вещество.</li><li>${ico('mix')}<b>Смесь:</b> два вещества или больше, не соединённые друг с другом химически.</li></ul>
  <p><b>Вторая развилка</b></p>
  <ul class="pics"><li>${ico('e')}<b>Простое вещество:</b> атомы одного элемента.</li><li>${ico('c')}<b>Сложное вещество:</b> атомы разных элементов, соединённые в постоянном соотношении.</li>
- <li>${ico('h')}<b>Однородная смесь:</b> везде одинаковая.</li><li>${ico('x')}<b>Неоднородная смесь:</b> видны разные части.</li></ul>
- <p><b>Пример:</b> в молекуле O<sub>2</sub> 2 атома, но оба — кислород. Это простое вещество.</p>`,
-3:`<h3 id="nbH">Планшет</h3>
+ <li>${ico('h')}<b>Однородная смесь:</b> везде одинакова.</li><li>${ico('x')}<b>Неоднородная смесь:</b> видны разные части.</li></ul>
+ <p><b>Пример:</b> в молекуле O<sub>2</sub> два атома, но оба — атомы кислорода. Это простое вещество.</p>`,
+3:`<h3 id="nbH">Памятка</h3>
  <p>Спросите себя: <b>вещество осталось тем же?</b></p>
- <ul class="pics"><li>${ico('ph')}<b>Физическое явление:</b> да. Изменились только агрегатное состояние или форма, или вещества смешались.</li><li>${ico('ch')}<b>Химическое явление:</b> нет. Атомы соединились по-новому, и образовалось новое вещество.</li></ul>
+ <ul class="pics"><li>${ico('ph')}<b>Физическое явление:</b> да. Изменились агрегатное состояние или форма либо вещества просто смешались.</li><li>${ico('ch')}<b>Химическое явление:</b> нет. Атомы соединились по-новому, образовалось новое вещество.</li></ul>
  <p><b>Свойства</b></p>
- <ul class="pics"><li><b>Физическое свойство:</b> его можно увидеть или измерить, а вещество остаётся тем же. Примеры: цвет, плотность, температура кипения.</li><li><b>Химическое свойство:</b> оно проявляется, только когда образуется новое вещество. Пример: горючесть.</li></ul>
+ <ul class="pics"><li><b>Физическое свойство:</b> его можно увидеть или измерить, и вещество останется тем же. Примеры: цвет, плотность, температура кипения.</li><li><b>Химическое свойство:</b> проявляется, только когда вещество превращается в другое. Пример: горючесть.</li></ul>
  <p>Плавление, кипение и замерзание — всегда физические явления.</p>`,
-4:`<h3 id="nbH">Планшет</h3>
- <p><b>Закон сохранения массы:</b> вещество не появляется из ничего и не исчезает.</p>
+4:`<h3 id="nbH">Памятка</h3>
+ <p><b>Закон сохранения массы:</b> ничто не берётся ниоткуда и не пропадает бесследно.</p>
  <p><b>Общая масса до = общая масса после</b></p>
  <p><b>Пример:</b> 10,0 г + 6,0 г = 12,0 г + ?<br>16,0 − 12,0 = 4,0 г</p>
  <p><b>Энергия</b></p>
- <ul><li><b>Экзотермический процесс:</b> энергия <b>выделяется</b>. Вокруг становится теплее.</li><li><b>Эндотермический процесс:</b> энергия <b>поглощается</b>. Она берётся из окружающей среды.</li></ul>
+ <ul><li><b>Экзотермический процесс:</b> энергия <b>выделяется</b>. Вокруг становится теплее.</li><li><b>Эндотермический процесс:</b> энергия <b>поглощается</b>. Процесс забирает её из окружающей среды.</li></ul>
  <p>Как запомнить: <b>экзо</b> — наружу, <b>эндо</b> — внутрь.</p>`,
-5:`<h3 id="nbH">Планшет</h3>
+5:`<h3 id="nbH">Памятка</h3>
  <p><b>Температура</b></p>
  <ul><li>К = °C + 273,15</li><li>°C = К − 273,15</li></ul>
  <p>В кельвинах число всегда больше.</p><p><b>Единицы энергии</b></p>
@@ -877,18 +877,18 @@ const NOTES={
  <p><b>Количество теплоты:</b> Q = c · m · Δt</p>
  <ul><li>Δt = конечная − начальная температура</li><li>c — удельная теплоёмкость: теплота, которая нагревает 1 г на 1 °C</li></ul>
  <p>Чтобы найти Δt, разделите Q на (c · m).</p>`,
-6:`<h3 id="nbH">Планшет</h3>
+6:`<h3 id="nbH">Памятка</h3>
  <p><b>Масса до = масса после</b></p>
  <ul><li>К = °C + 273,15</li><li>°C = К − 273,15</li><li>1 кал = 4,184 Дж</li><li>1 ккал = 1000 кал</li><li>Q = c · m · Δt</li><li>Δt = конечная − начальная</li><li>Δt = Q : (c · m)</li></ul>
  <p>Вводите только число. Единица уже указана. Большое число можно записать так: 1,25e5 (это 1,25 · 10<sup>5</sup>).</p>`
 };
 const LEVELS=[
- {n:1,name:'Сканер состояний',desc:'Твёрдое, жидкость или газ? Посмотрите на частицы.',trips:8,pass:6},
+ {n:1,name:'Под сканером',desc:'Твёрдое, жидкость или газ? Посмотрите на частицы.',trips:8,pass:6},
  {n:2,name:'Большая развилка',desc:'Простые и сложные вещества, смеси.',trips:8,pass:6},
- {n:3,name:'То же или новое?',desc:'Физическое или химическое? Сравните до и после.',trips:8,pass:6},
- {n:4,name:'Весовая',desc:'Найдите массу. Куда идёт энергия?',trips:8,pass:6},
- {n:5,name:'Печной цех',desc:'Температура, калории, джоули и теплота.',trips:8,pass:6},
- {n:6,name:'Испытание директора',desc:'Разные задачи. Введите ответы сами.',trips:5,pass:4}
+ {n:3,name:'Было — стало',desc:'Физическое или химическое? Сравните до и после.',trips:8,pass:6},
+ {n:4,name:'Весовая',desc:'Найдите массу. Куда уходит энергия?',trips:8,pass:6},
+ {n:5,name:'Горячий цех',desc:'Температура, калории, джоули и теплота.',trips:8,pass:6},
+ {n:6,name:'Кресло директора',desc:'Задачи вперемешку. Ответы вводите сами.',trips:5,pass:4}
 ];
 
 /* ---------- sound ---------- */
@@ -939,25 +939,25 @@ function drawProf(mood,id){
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
 const RECORDED=new Set([]);
-const TEXT={open1:"Добро пожаловать на завод!",open2:"Наденьте каску! Лента уже едет.",open3:"С возвращением! Ящики ждут.",
- lv1:"Уровень первый. Твёрдое вещество, жидкость или газ? Посмотрите на частицы.",lv2:"Уровень второй. Большая развилка. Чистое вещество или смесь?",lv3:"Уровень третий. Вещество осталось тем же или появилось новое?",
- lv4:"Уровень четвёртый. Весовая. Здесь ничего не теряется.",lv5:"Уровень пятый. Печной цех. Пользуйтесь калькулятором.",lv6:"Уровень шестой. Испытание директора. Введите ответы сами.",
- trip1:"Следующий! Смотрите внимательно.",trip2:"А вот и ещё одно задание.",trip3:"Лента не останавливается!",
- step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжайте.",
- right1:"Отлично! Вам золотая звезда!",right2:"Готово! Ни одной ошибки!",right3:"Прекрасная работа! Завод работает как часы.",right4:"Так думают учёные!",
- second1:"Готово. На ошибках учатся.",second2:"Получилось! В следующий раз — на золотую звезду.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы могли бы управлять заводом!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Заглянем в планшет.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_state:"Посмотрите на расстояние между частицами.",why_cry:"Порядок повторяется?",why_press:"Есть ли пустое место между частицами?",why_big:"Могут ли частицы покинуть свои места?",
+const TEXT={open1:"Добро пожаловать на завод!",open2:"Наденьте каску! Лента уже пошла.",open3:"С возвращением! Ящики заждались.",
+ lv1:"Уровень первый. Твёрдое вещество, жидкость или газ? Посмотрите на частицы.",lv2:"Уровень второй. Большая развилка: чистое вещество или смесь?",lv3:"Уровень третий. Было — стало. Вещество то же самое или уже новое?",
+ lv4:"Уровень четвёртый. Весовая. Здесь ни грамма не пропадёт.",lv5:"Уровень пятый. Горячий цех. Калькулятор вам в помощь.",lv6:"Уровень шестой. Кресло директора. Ответы вводите сами.",
+ trip1:"Следующий! Смотрите внимательно.",trip2:"А вот и ещё одно задание.",trip3:"Лента не ждёт!",
+ step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжаем.",
+ right1:"Отлично! Вам золотая звезда!",right2:"Всё по полочкам! Ни одной ошибки!",right3:"Прекрасная работа! Завод работает как часы.",right4:"Вот так и рассуждают учёные!",
+ second1:"Готово. На ошибках учатся.",second2:"Получилось! А в следующий раз возьмём и золотую звезду.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Хоть сейчас в директора!",
+ wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Заглянем в памятку.",wrong3:"Пока нет. Попробуйте ещё раз.",
+ why_state:"Посмотрите на расстояние между частицами.",why_cry:"Повторяется ли порядок?",why_press:"Есть ли пустое место между частицами?",why_big:"Могут ли частицы сойти со своих мест?",
  why_pure:"В чистом веществе только одно вещество.",why_mix:"Разные частицы, не соединённые друг с другом, — это смесь.",why_elem:"Простое вещество состоит из атомов одного элемента.",why_comp:"В сложном веществе соединены атомы разных элементов.",
- why_homo:"Однородная — значит везде одинаковая.",why_hete:"Неоднородная — значит видны разные части.",
- why_phys:"Вещество осталось тем же, значит, явление физическое.",why_chem:"Образовалось новое вещество, значит, явление химическое.",why_atoms:"Сравните частицы до и после.",why_prop:"Нужно ли новое вещество, чтобы увидеть это свойство?",
+ why_homo:"Однородная — значит, везде одинаковая.",why_hete:"Неоднородная — значит, видны разные части.",
+ why_phys:"Вещество осталось тем же — явление физическое.",why_chem:"Образовалось новое вещество — явление химическое.",why_atoms:"Сравните частицы до и после.",why_prop:"Чтобы увидеть это свойство, нужно ли превращать вещество в другое?",
  why_mass:"Общая масса до равна общей массе после.",why_exo:"Экзотермический процесс: энергия выделяется. Экзо — наружу.",why_endo:"Эндотермический процесс: энергия поглощается. Эндо — внутрь.",
- why_eq:"Какая единица дана? Какая нужна?",why_temp:"В кельвинах число больше на 273,15. Потом посмотрите на термометр.",why_unit:"Запишите так, чтобы единицы сократились.",why_cal:"Одна калория — это 4,184 джоуля.",
+ why_eq:"Какая единица дана, а какая нужна?",why_temp:"В кельвинах число на 273,15 больше. Сверьтесь с термометром.",why_unit:"Запишите так, чтобы единицы сократились.",why_cal:"Одна калория — это 4,184 джоуля.",
  why_dt:"Конечная температура минус начальная.",why_q:"Перемножьте теплоёмкость, массу и изменение температуры.",why_dt2:"Разделите теплоту на произведение теплоёмкости и массы.",together:"Разберём ответ вместе.",
- passed:"Уровень пройден! Отличная работа!",allopen:"Вы прошли пять уровней! Испытание директора открыто!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Задания каждый раз новые.",
- perfect:"Всё без ошибок!",ecdone:"Испытание пройдено!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Повышение! У вас новая должность.",
- menu1:"Здравствуйте! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Первые пять уровней пройдены. Шестой открыт!",menu4:"Вы прошли все уровни. Вы управляете заводом!"};
+ passed:"Уровень пройден! Отличная работа!",allopen:"Первые пять уровней позади! Кресло директора ждёт вас!",notyet:"Хорошая тренировка! Сыграйте ещё раз: задания каждый раз новые.",
+ perfect:"Всё без единой ошибки!",ecdone:"Кресло директора ваше!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Повышение! У вас новая должность.",
+ menu1:"Здравствуйте! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Первые пять уровней позади. Шестой открыт!",menu4:"Все уровни пройдены. Теперь завод в ваших руках!"};
 const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
  second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
 const lastPick={};
@@ -1100,39 +1100,39 @@ const fr=(t,b)=>`<span class="frac"><span class="t">${t}</span><span class="b">$
 
 /* Level 1 */
 const BIG={s:'Сохраняет и форму, и объём.',l:'Сохраняет объём, но меняет форму.',g:'Расширяется и заполняет весь сосуд.'};
-const MOVE={s:'Колеблются на своих местах.',l:'Остаются близко, но скользят друг мимо друга.',g:'Летают свободно, далеко друг от друга.'};
+const MOVE={s:'Колеблются на своих местах.',l:'Остаются рядом, но скользят друг мимо друга.',g:'Летают свободно, далеко друг от друга.'};
 const opt3=(m,k)=>['s','l','g'].map(x=>({h:m[x],ok:x===k}));
 function makeState(it,test){
  const [n,k,v]=it,s=[{kind:'bin',id:'bin',tier:0,q:'Это твёрдое вещество, жидкость или газ? Нажмите на контейнер.',opts:['s','l','g'].map(x=>({k:x,h:cap(STN[x]),ok:x===k})),
-  tip:{s:'Частицы расположены вплотную, у каждой своё место.',l:'Частицы касаются друг друга, но не стоят ровными рядами. Они занимают нижнюю часть экрана.',g:'Между частицами много пустого места.'}[k],
-  work:()=>({s:'частицы вплотную, на своих местах',l:'частицы близко, но могут скользить',g:'частицы далеко друг от друга, движутся свободно'}[k]),right:()=>`${n}: ${STN[k]}.`,voice:'why_state'}];
+  tip:{s:'Частицы расположены вплотную, у каждой своё место.',l:'Частицы касаются друг друга, но ровных рядов нет. Они занимают нижнюю часть экрана.',g:'Между частицами много пустого места.'}[k],
+  work:()=>({s:'частицы вплотную, на своих местах',l:'частицы рядом, но могут скользить',g:'частицы далеко друг от друга, движутся свободно'}[k]),right:()=>`${n}: ${STN[k]}.`,voice:'why_state'}];
  if(test==='cry')s.push({kind:'pick',id:'cry',q:'Это твёрдое вещество <b>кристаллическое</b> или <b>аморфное</b>?',opts:[{h:'Кристаллическое: порядок повторяется',ok:!v.s.am},{h:'Аморфное: порядка нет',ok:!!v.s.am}],tip:v.s.am?'Посмотрите на ряды. Они неровные, и расстояния разные.':'Посмотрите на ряды. Они ровные, и порядок повторяется.',work:()=>v.s.am?'порядок не повторяется':'порядок повторяется',right:()=>v.s.am?'Оно аморфное: в расположении частиц нет дальнего порядка.':'Оно кристаллическое: порядок повторяется.',voice:'why_cry'});
  else if(test==='press')s.push({kind:'pick',id:'press',q:'Сожмём вещество мощным прессом. Что произойдёт?',opts:shuffle([{h:'Объём станет намного меньше.',ok:k==='g'},{h:'Объём почти не изменится.',ok:k!=='g'},{h:'Сами частицы станут меньше.',ok:false}]),tip:k==='g'?'Посмотрите на пустое место между частицами. Они могут сблизиться.':'Частицы уже касаются друг друга. Пустого места почти нет.',work:()=>k==='g'?'между частицами много пустого места':'между частицами почти нет пустого места',right:()=>k==='g'?'Газ можно сжать, потому что его частицы далеко друг от друга.':`${cap(STN[k])} почти не сжимается, потому что частицы уже касаются друг друга.`,voice:'why_press'});
  else if(test==='move')s.push({kind:'pick',id:'move',q:'Как движутся частицы?',opts:opt3(MOVE,k),tip:'Посмотрите на сканере на расстояния между частицами.',work:()=>low(MOVE[k]).replace(/\.$/,''),right:()=>MOVE[k],voice:'why_state'});
- else s.push({kind:'pick',id:'big',q:'Переместим вещество в сосуд побольше. Что произойдёт?',opts:opt3(BIG,k),tip:{s:'Частицы остаются на своих местах.',l:'Частицы могут скользить, но остаются близко друг к другу.',g:'Частицы летают свободно. Ничто не держит их вместе.'}[k],work:()=>`это ${STN[k]}`,right:()=>BIG[k],voice:'why_big'});
+ else s.push({kind:'pick',id:'big',q:'Переместим вещество в сосуд побольше. Что произойдёт?',opts:opt3(BIG,k),tip:{s:'Частицы остаются на своих местах.',l:'Частицы могут скользить, но держатся рядом.',g:'Частицы летают свободно. Ничто не держит их вместе.'}[k],work:()=>`это ${STN[k]}`,right:()=>BIG[k],voice:'why_big'});
  return {name:n,k,scan:[v],steps:s,tiers:[[['s','Твёрдое'],['l','Жидкость'],['g','Газ']]],sum:`<b>${n}</b> — это ${STN[k]}. ${BIG[k]}`};
 }
 /* Level 2 */
 function makeStuff(it){
  const [n,k,v,why]=it,pure=k==='e'||k==='c',P=uniq(parts(v)),one=P.length===1;
- const t1=pure?(one?'Все частицы на сканере одинаковые.':'Разные атомы соединены в одном правильном порядке. Это одно вещество.'):'Найдите разные частицы, которые не соединены друг с другом.';
+ const t1=pure?(one?'Все частицы на сканере одинаковые.':'Разные атомы соединены в строгом порядке. Это одно вещество.'):'Найдите разные частицы, которые не соединены друг с другом.';
  const s=[{kind:'bin',id:'bin',tier:0,q:'Первая развилка: это чистое вещество или смесь?',opts:[{k:'pure',h:'Чистое вещество',ok:pure},{k:'mix',h:'Смесь',ok:!pure}],tip:t1,work:()=>pure?'только одно вещество':'больше одного вещества',right:()=>pure?'Здесь только одно вещество.':'Здесь больше одного вещества.',voice:pure?'why_pure':'why_mix'},
-  pure?{kind:'bin',id:'bin2',tier:1,q:'Вторая развилка: это простое или сложное вещество?',opts:[{k:'e',h:'Простое',ok:k==='e'},{k:'c',h:'Сложное',ok:k==='c'}],tip:k==='e'?'Прочитайте буквы на шариках. Здесь атомы только одного элемента.':'Прочитайте буквы на шариках. Здесь атомы разных элементов, и они соединены.',work:()=>low(why).replace(/\.$/,''),right:()=>why,voice:k==='e'?'why_elem':'why_comp'}
+  pure?{kind:'bin',id:'bin2',tier:1,q:'Вторая развилка: это простое или сложное вещество?',opts:[{k:'e',h:'Простое',ok:k==='e'},{k:'c',h:'Сложное',ok:k==='c'}],tip:k==='e'?'Посмотрите на буквы на шариках. Здесь атомы только одного элемента.':'Посмотрите на буквы на шариках. Здесь атомы разных элементов, и они соединены.',work:()=>low(why).replace(/\.$/,''),right:()=>why,voice:k==='e'?'why_elem':'why_comp'}
    :{kind:'bin',id:'bin2',tier:1,q:'Вторая развилка: смесь однородная или неоднородная?',opts:[{k:'h',h:'Однородная',ok:k==='h'},{k:'x',h:'Неоднородная',ok:k==='x'}],tip:k==='h'?'Частицы перемешаны равномерно. Все части выглядят одинаково.':'Сравните части картинки. Они разные.',work:()=>low(why).replace(/\.$/,''),right:()=>why,voice:k==='h'?'why_homo':'why_hete'}];
  return {name:n,k,scan:[v],steps:s,tiers:'fork',sum:`<b>${n}</b> — это ${KINDS[k]}. ${why}`};
 }
 /* Level 3 */
 function makeChange(it){
  const [n,k,a,b,yes,w1,w2]=it,s=[{kind:'bin',id:'bin',tier:0,q:'Это физическое или химическое явление?',opts:[{k:'p',h:'Физическое явление',ok:k==='p'},{k:'c',h:'Химическое явление',ok:k==='c'}],
-  tip:k==='p'?'Сравните частицы до и после. Частицы те же самые.':'Сравните частицы до и после. Атомы соединены по-новому.',work:()=>k==='p'?'до и после — одно и то же вещество':'после явления есть новое вещество',right:()=>k==='p'?'Вещество до и после одно и то же.':'Атомы соединены по-новому.',voice:k==='p'?'why_phys':'why_chem'},
-  {kind:'pick',id:'why',q:'Как вы это узнали?',opts:shuffle([{h:yes,ok:true},{h:w1,ok:false},{h:w2,ok:false}]),tip:'Ещё раз прочитайте буквы на сканере. Какие частицы есть после явления?',work:()=>low(yes).replace(/\.$/,''),right:()=>yes,voice:'why_atoms'}];
+  tip:k==='p'?'Сравните частицы до и после. Частицы те же самые.':'Сравните частицы до и после. Атомы соединены по-новому.',work:()=>k==='p'?'до и после — одно и то же вещество':'появилось новое вещество',right:()=>k==='p'?'Вещество до и после одно и то же.':'Атомы соединены по-новому.',voice:k==='p'?'why_phys':'why_chem'},
+  {kind:'pick',id:'why',q:'По чему это видно?',opts:shuffle([{h:yes,ok:true},{h:w1,ok:false},{h:w2,ok:false}]),tip:'Ещё раз посмотрите на буквы на сканере. Какие частицы видны на картинке «После»?',work:()=>low(yes).replace(/\.$/,''),right:()=>yes,voice:'why_atoms'}];
  return {name:n,k,scan:[a,b],steps:s,tiers:[[['p','Физическое явление'],['c','Химическое явление']]],sum:`<b>${n}:</b> ${k==='p'?'физическое':'химическое'} явление. ${yes}`};
 }
 function makeProp(it){
- const [n,k,v,x]=it,A=`Его можно наблюдать, и это по-прежнему ${x}.`,B='Чтобы оно проявилось, должно образоваться новое вещество.',C='Все свойства химические, потому что всё состоит из атомов.',D='Оно проявляется только при плавлении.';
+ const [n,k,v,x]=it,A=`Его можно наблюдать, а вещество не меняется: это по-прежнему ${x}.`,B='Чтобы его увидеть, вещество нужно превратить в другое.',C='Любое свойство — химическое, ведь всё состоит из атомов.',D='Оно проявляется только при плавлении.';
  const s=[{kind:'bin',id:'bin',tier:0,q:'Это физическое или химическое свойство?',opts:[{k:'p',h:'Физическое свойство',ok:k==='p'},{k:'c',h:'Химическое свойство',ok:k==='c'}],
-  tip:'Спросите себя: чтобы увидеть это свойство, должно ли образоваться новое вещество?',work:()=>k==='p'?`это по-прежнему ${x}`:'образуется новое вещество',right:()=>k==='p'?`Это по-прежнему ${x}.`:'Образуется новое вещество.',voice:'why_prop'},
-  {kind:'pick',id:'why',q:'Как вы это узнали?',opts:shuffle([{h:A,ok:k==='p'},{h:B,ok:k==='c'},{h:k==='p'?C:D,ok:false}]),tip:`Представьте опыт, в котором видно это свойство. В конце опыта это всё ещё ${x}?`,work:()=>low(k==='p'?A:B).replace(/\.$/,''),right:()=>k==='p'?A:B,voice:'why_prop'}];
+  tip:'Спросите себя: чтобы увидеть это свойство, нужно ли превращать вещество в другое?',work:()=>k==='p'?`это по-прежнему ${x}`:'образуется новое вещество',right:()=>k==='p'?`Это по-прежнему ${x}.`:'Образуется новое вещество.',voice:'why_prop'},
+  {kind:'pick',id:'why',q:'По чему это видно?',opts:shuffle([{h:A,ok:k==='p'},{h:B,ok:k==='c'},{h:k==='p'?C:D,ok:false}]),tip:`Представьте опыт, в котором видно это свойство. В конце это всё ещё ${x}?`,work:()=>low(k==='p'?A:B).replace(/\.$/,''),right:()=>k==='p'?A:B,voice:'why_prop'}];
  return {name:n,k,scan:[v],prop:true,steps:s,tiers:[[['p','Физическое свойство'],['c','Химическое свойство']]],sum:`<b>${n}:</b> ${k==='p'?'физическое':'химическое'} свойство. ${k==='p'?A:B}`};
 }
 /* Level 4 and 6: masses are whole tenths of a gram, so the two sides are always equal */
@@ -1145,8 +1145,8 @@ function makeWeigh(it,typed){
  const [qs,qj]=rnd(cells),ans=m[qs][qj],name=it[1+qs][qj][0],known=m[qs].filter((x,j)=>j!==qj),ks=known.reduce((s,x)=>s+x,0),oth=m[1-qs],g=x=>(x/10).toFixed(1).replace('.',',');
  const T={weigh:{it,m,qs,qj},name:it[0],steps:[]},bad=[ks?tot:null,ks?tot+ks:null,oth.length>1?Math.abs(oth[0]-oth[1]):null,ks?Math.abs(tot-2*ks):null,ans+20,ans>25?ans-20:null,ans+100].filter(x=>x>0);
  const work=()=>`${oth.map(g).join(' + ')}${oth.length>1?` = ${g(tot)}`:''}${ks?`${oth.length>1?'. Затем ':' '}${oth.length>1?g(tot)+' ':''}− ${known.map(g).join(' − ')} = ${g(ans)} г`:' г'}`;
- const ms={id:'mass',calc:true,q:`Весы показывают одну и ту же общую массу до и после. Найдите массу вещества: <b>${name}</b>.`,tip:`Общая масса ${qs?'до':'после'} равна общей массе ${qs?'справа':'слева'}.${ks?' Вычтите то, что уже известно на этой стороне.':''}`,work,right:()=>`${cap(name)}: ${g(ans)} г. Ничего не потерялось.`,voice:'why_mass'};
- const en={kind:'pick',id:'en',q:`${it[4]} Это экзотермический или эндотермический процесс?`,opts:[{h:'Экзотермический: энергия выделяется',ok:it[3]==='o'},{h:'Эндотермический: энергия поглощается',ok:it[3]==='i'}],tip:'Спросите себя, кто получает энергию. Если окружающая среда, энергия выделяется. Если энергия нужна самому процессу, она поглощается.',
+ const ms={id:'mass',calc:true,q:`Весы показывают одну и ту же общую массу до и после. Найдите массу вещества: <b>${name}</b>.`,tip:`Общая масса ${qs?'до':'после'} равна общей массе ${qs?'справа':'слева'}.${ks?' Вычтите то, что уже известно на этой стороне.':''}`,work,right:()=>`${cap(name)}: ${g(ans)} г. Ни грамма не пропало.`,voice:'why_mass'};
+ const en={kind:'pick',id:'en',q:`${it[4]} Это экзотермический или эндотермический процесс?`,opts:[{h:'Экзотермический: энергия выделяется',ok:it[3]==='o'},{h:'Эндотермический: энергия поглощается',ok:it[3]==='i'}],tip:'Спросите себя, кому достаётся энергия. Если окружающей среде — энергия выделяется. Если энергию забирает сам процесс — она поглощается.',
   work:()=>it[3]==='o'?'энергию получает окружающая среда':'энергию забирает сам процесс',right:()=>it[3]==='o'?'Энергия выделяется в окружающую среду: процесс экзотермический.':'Энергия поглощается: процесс эндотермический.',voice:it[3]==='o'?'why_exo':'why_endo'};
  if(typed)T.steps.push({kind:'pick',id:'pc',q:`${it[0]}. Это физическое или химическое явление?`,opts:[{h:'Физическое явление',ok:it[5]==='p'},{h:'Химическое явление',ok:it[5]==='c'}],tip:'Сравните названия до и после. Вещество осталось тем же?',work:()=>it[5]==='p'?'вещества остаются теми же':'образуются новые вещества',right:()=>it[5]==='p'?'Вещества остаются теми же.':'Образуются новые вещества.',voice:it[5]==='p'?'why_phys':'why_chem'},Object.assign(ms,{kind:'type',ans:ans/10,tol:.051,unit:'г'}),en);
  else T.steps.push(Object.assign(ms,{kind:'pick',opts:choices(ans,bad,x=>g(x)+' г')}),en);
@@ -1164,27 +1164,27 @@ function makeTemp(t){
  const others=Object.keys(EQS).filter(k=>k!==key);
  return {temp:{c:t==='CF'||t==='CK'?x:v},name:'Датчик температуры',given:[`Датчик показывает <b>${sx} ${U[0]}</b>.`,`Выразите температуру в <b>${U[1]}</b>.`],steps:[
   {kind:'pick',id:'eq',q:`Какая формула переводит ${U[0]} в ${U[1]}?`,opts:shuffle([key].concat(others)).map(k=>({h:EQS[k],ok:k===key})),tip:`Слева должно стоять ${U[1]}. Помните: в кельвинах число всегда больше, чем в градусах Цельсия.`,work:()=>EQS[key],right:()=>`Нужная формула: ${EQS[key]}.`,voice:'why_eq'},
-  {kind:'pick',id:'num',calc:true,q:`Сколько это: ${sx} ${U[0]} в ${U[1]}?`,opts:choices(sv+' '+U[1],w.map(z=>z+' '+U[1])),tip:t==='FC'?'':t==='CF'?'':t==='CK'?'В кельвинах число всегда больше. Прибавьте 273,15.':'В градусах Цельсия число меньше. Вычтите 273,15.',work:()=>wk,right:()=>`${sx} ${U[0]} = ${sv} ${U[1]}.`,voice:'why_temp'}],
+  {kind:'pick',id:'num',calc:true,q:`Переведите: ${sx} ${U[0]} — это сколько ${U[1]}?`,opts:choices(sv+' '+U[1],w.map(z=>z+' '+U[1])),tip:t==='FC'?'':t==='CF'?'':t==='CK'?'В кельвинах число всегда больше. Прибавьте 273,15.':'В градусах Цельсия число меньше. Вычтите 273,15.',work:()=>wk,right:()=>`${sx} ${U[0]} = ${sv} ${U[1]}.`,voice:'why_temp'}],
   sum:`<b>Решение:</b> ${wk}`};
 }
 function makeTempTyped(){
  const x=ri(2780,2980)/10,c=x-273.15,o=ri(330,480)/10,k=o+273.15;
  return {temp:{c:o},name:'Датчик температуры',given:[`Утром датчик показывал <b>${f1(x)} К</b>.`,`Днём он показывает <b>${f1(o)} °C</b>.`],steps:[
-  {kind:'type',id:'num',calc:true,ans:c,tol:.16,unit:'°C',q:`Переведите утреннюю температуру ${f1(x)} К в градусы Цельсия. Округлите до десятых.`,tip:'Вычтите 273,15. В градусах Цельсия число меньше.',work:()=>`${f1(x)} − 273,15 = ${c.toFixed(2).replace('.',',')}, то есть ${f1(c)} °C`,right:()=>`${f1(x)} К = ${f1(c)} °C.`,voice:'why_temp'},
-  {kind:'type',id:'num2',calc:true,ans:k,tol:.75,unit:'К',q:`Теперь переведите дневную температуру ${f1(o)} °C в кельвины. Округлите до десятых.`,tip:'Прибавьте 273,15. В кельвинах число всегда больше.',work:()=>`${f1(o)} + 273,15 = ${k.toFixed(2).replace('.',',')}, то есть ${f1(k)} К`,right:()=>`${f1(o)} °C = ${f1(k)} К.`,voice:'why_temp'}],
+  {kind:'type',id:'num',calc:true,ans:c,tol:.16,unit:'°C',q:`Переведите утреннюю температуру ${f1(x)} К в градусы Цельсия. Округлите до десятых.`,tip:'Вычтите 273,15: в градусах Цельсия число меньше.',work:()=>`${f1(x)} − 273,15 = ${c.toFixed(2).replace('.',',')}, то есть ${f1(c)} °C`,right:()=>`${f1(x)} К = ${f1(c)} °C.`,voice:'why_temp'},
+  {kind:'type',id:'num2',calc:true,ans:k,tol:.75,unit:'К',q:`Теперь переведите дневную температуру ${f1(o)} °C в кельвины. Округлите до десятых.`,tip:'Прибавьте 273,15: в кельвинах число всегда больше.',work:()=>`${f1(o)} + 273,15 = ${k.toFixed(2).replace('.',',')}, то есть ${f1(k)} К`,right:()=>`${f1(o)} °C = ${f1(k)} К.`,voice:'why_temp'}],
   sum:`<b>Утром ${f1(x)} К = ${f1(c)} °C. Днём ${f1(o)} °C = ${f1(k)} К.</b>`};
 }
 function makeEnergy(t,typed){
  let n=t==='CalJ'?ri(105,395):ri(205,995);if(n%10===0)n++;
- if(typed)return {energy:'food',name:'Этикетка продукта',given:[`В перекусе из комнаты отдыха <b>${n} ккал</b>.`,'Выразите энергию в джоулях.'],steps:[
+ if(typed)return {energy:'food',name:'Этикетка на перекусе',given:[`В перекусе из заводской столовой <b>${n} ккал</b>.`,'Выразите энергию в джоулях.'],steps:[
   {kind:'type',id:'num',calc:true,ans:n*1000,tol:n*2,unit:'кал',q:`Сколько калорий (кал) в ${n} ккал?`,tip:'Приставка «кило» значит тысяча: 1 ккал = 1000 кал.',work:()=>`${n} · 1000 = ${com(n*1000)} кал`,right:()=>`${n} ккал = ${com(n*1000)} кал.`,voice:'why_cal'},
   {kind:'type',id:'num2',calc:true,ans:n*4184,tol:n*4184*.011,unit:'Дж',q:`Сколько джоулей в ${com(n*1000)} кал?`,tip:'1 кал = 4,184 Дж. Джоуль меньше калории, поэтому число станет больше.',work:()=>`${com(n*1000)} · 4,184 = ${com(n*4184)}, примерно ${sf3(n*4184)} Дж`,right:()=>`${com(n*1000)} кал — это примерно ${sf3(n*4184)} Дж.`,voice:'why_cal'}],
   sum:`<b>${n} ккал</b> = ${com(n*1000)} кал, примерно <b>${sf3(n*4184)} Дж</b>`};
  const A='1000 кал',B='1 ккал',J='4,184 Дж',c1='1 кал',cj=t==='CalJ',x=n+(cj?' ккал':' Дж'),X=h=>eq(x+' '+h),v=cj?n*4184:n/4.184,u=cj?' Дж':' кал';
  const set=cj?[X('· '+fr(A,B)+' · '+fr(J,c1)),X('· '+fr(B,A)+' · '+fr(J,c1)),X('· '+fr(A,B)+' · '+fr(c1,J)),X('· '+fr(J,c1))]:[X('· '+fr(c1,J)),X('· '+fr(J,c1)),X('· '+fr(A,B)),X('· '+fr(B,A)+' · '+fr(J,c1))];
  const bad=(cj?[n*4.184,n*1000/4.184,n*1000,n*4.184/1000]:[n*4.184,n/4184,n*1000/4.184]).map(z=>sf3(z)+u);
- return {energy:cj?'food':'spark',name:cj?'Этикетка продукта':'Счётчик энергии',given:[cj?`В перекусе <b>${n} ккал</b>.`:`Маленький нагреватель отдаёт <b>${n} Дж</b>.`,`Выразите энергию в <b>${cj?'джоулях (Дж)':'калориях (кал)'}</b>.`],steps:[
-  {kind:'pick',id:'set',q:'Какая запись даёт нужную единицу?',opts:shuffle(set.map((h,i)=>({h,ok:i===0}))),tip:'Лишняя единица должна стоять один раз вверху и один раз внизу. Тогда она сократится.',work:()=>set[0],right:()=>`Лишние единицы сокращаются, остаются ${cj?'джоули':'калории'}.`,voice:'why_unit'},
+ return {energy:cj?'food':'spark',name:cj?'Этикетка на перекусе':'Счётчик энергии',given:[cj?`В перекусе <b>${n} ккал</b>.`:`Маленькая плитка отдаёт <b>${n} Дж</b>.`,`Выразите энергию в <b>${cj?'джоулях (Дж)':'калориях (кал)'}</b>.`],steps:[
+  {kind:'pick',id:'set',q:'Какая запись даёт нужную единицу?',opts:shuffle(set.map((h,i)=>({h,ok:i===0}))),tip:'Лишняя единица должна стоять один раз вверху и один раз внизу. Тогда она сократится.',work:()=>set[0],right:()=>`Лишние единицы сократились, остались ${cj?'джоули':'калории'}.`,voice:'why_unit'},
   {kind:'pick',id:'num',calc:true,q:`Сколько это ${cj?'джоулей':'калорий (кал)'}? Округлите до 3 значащих цифр.`,opts:choices(sf3(v)+u,bad),tip:cj?'Умножьте на 1000 и на 4,184.':'Разделите на 4,184. Калория больше джоуля, поэтому калорий будет меньше.',work:()=>cj?`${n} · 1000 · 4,184 = ${com(n*4184)}`:`${n} : 4,184 = ${(n/4.184).toFixed(3).replace('.',',')}`,right:()=>`${x} = ${sf3(v)}${u}.`,voice:'why_cal'}],
   sum:`<b>${x} = ${sf3(v)}${u}</b>`};
 }
@@ -1193,12 +1193,12 @@ function makeHeat(find,typed){
  if(q0){
   const Tf=Math.round((Ti+dT)*10)/10,q=m*C*dT,w=`${s[2]} · ${mm} · ${f1(dT)} = ${com(q.toFixed(1))} Дж`;
   const d={id:'dt',calc:true,q:'Чему равно изменение температуры <b>Δt</b>?',tip:'Δt = конечная − начальная. Вычтите начальную температуру из конечной.',work:()=>`${f1(Tf)} − ${f1(Ti)} = ${f1(dT)} °C`,right:()=>`Δt = ${f1(dT)} °C.`,voice:'why_dt'};
-  const h={id:'num',calc:true,q:'Какое количество теплоты <b>Q</b> нужно? Округлите до 3 значащих цифр.',tip:'Q = c · m · Δt. Берите изменение температуры, а не конечную температуру.',work:()=>w,right:()=>`Q = ${sf3(q)} Дж.`,voice:'why_q'};
+  const h={id:'num',calc:true,q:'Какое количество теплоты <b>Q</b> нужно? Округлите до 3 значащих цифр.',tip:'Q = c · m · Δt. Подставляйте изменение температуры, а не конечную температуру.',work:()=>w,right:()=>`Q = ${sf3(q)} Дж.`,voice:'why_q'};
   return {heat:{s:s[0]},name:'Нагреватель',given:[`Нагрейте <b>${big}</b>.`,`m = ${mm} г`,`c = ${s[2]} Дж/(г·°C)`,`От ${f1(Ti)} °C до ${f1(Tf)} °C`],steps:typed?[Object.assign(d,{kind:'type',ans:dT,tol:.051,unit:'°C'}),Object.assign(h,{kind:'type',ans:q,tol:q*.011,unit:'Дж'})]
    :[Object.assign(d,{kind:'pick',opts:choices(f1(dT)+' °C',[Ti+Tf,Tf,dT+273.15].map(x=>f1(x)+' °C'))}),Object.assign(h,{kind:'pick',opts:choices(sf3(q)+' Дж',[m*C*Tf,m*dT,m*dT/C,m*C].map(x=>sf3(x)+' Дж'))})],sum:`<b>Q = c · m · Δt:</b> ${w}, примерно <b>${sf3(q)} Дж</b>`};
  }
  const q=Number((m*C*dT).toPrecision(3));dT=q/(m*C);const w=`${com(q)} : (${s[2]} · ${mm}) = ${sf3(dT)} °C`;
- const h={id:'num',calc:true,q:'На сколько градусов нагреется тело? Округлите до 3 значащих цифр.',tip:'Разделите Q на произведение c · m. На калькуляторе возьмите c · m в скобки.',work:()=>w,right:()=>`Δt = ${sf3(dT)} °C.`,voice:'why_dt2'};
+ const h={id:'num',calc:true,q:'На сколько градусов нагреется тело? Округлите до 3 значащих цифр.',tip:'Разделите Q на произведение c · m. На калькуляторе не забудьте взять c · m в скобки.',work:()=>w,right:()=>`Δt = ${sf3(dT)} °C.`,voice:'why_dt2'};
  const e0=eq('Δt = '+fr('Q','c · m')),form={kind:'pick',id:'form',q:'По какой формуле можно найти Δt?',opts:shuffle([e0,eq('Δt = '+fr('c · m','Q')),eq('Δt = Q · c · m'),eq('Δt = '+fr('Q · c','m'))].map((x,i)=>({h:x,ok:i===0}))),tip:'Начните с Q = c · m · Δt. Разделите обе части на c · m.',work:()=>e0,right:()=>`Нужная формула: ${e0}.`,voice:'why_dt2'};
  return {heat:{s:s[0]},name:'Нагреватель',given:[`${cap(big2)} получает <b>${com(q)} Дж</b> теплоты.`,`m = ${mm} г`,`c = ${s[2]} Дж/(г·°C)`,'Найдите Δt.'],steps:[form,typed?Object.assign(h,{kind:'type',ans:dT,tol:dT*.011,unit:'°C'}):Object.assign(h,{kind:'pick',opts:choices(sf3(dT)+' °C',[m*C/q*(q>m*C?1:1),q*C/m,q/m,q/C].map(x=>sf3(x)+' °C'))})],sum:`<b>Δt = Q : (c · m):</b> ${w}`};
 }
@@ -1252,7 +1252,7 @@ const BCOL={s:1,l:2,g:3,pure:1,mix:3,e:1,c:2,h:3,x:4,p:1};
 function binH(T,k,label,tier,sub){
  const s=T.steps[T.si],live=!T.done&&s.kind==='bin'&&s.tier===tier,i=live?s.opts.findIndex(o=>o.k===k):-1,here=T.path.includes(k),two=T.tiers!=='fork'&&T.tiers[0].length===2;
  const col='b'+(two&&k==='c'?3:BCOL[k]),pic=ico(two?k+'h':k),pl=x=>`${pic}<span class="plate">${label}${x?`<small>${x}</small>`:''}</span>`;
- if(i>=0){const bad=s.opts[i].bad;return `<button type="button" class="bin ${col}${bad?' bad':''}" data-i="${i}"${bad?' disabled':''}>${pl(bad?'Не сюда':sub)}</button>`;}
+ if(i>=0){const bad=s.opts[i].bad;return `<button type="button" class="bin ${col}${bad?' bad':''}" data-i="${i}"${bad?' disabled':''}>${pl(bad?'Не сюда!':sub)}</button>`;}
  return `<span class="bin ${col} ${here?'here':'idle'}">${here?MINI:''}${pl(sub)}${here?'<small class="sr">Ящик здесь.</small>':''}</span>`;
 }
 function sorterHTML(T){
@@ -1266,7 +1266,7 @@ function weighHTML(T){
  const W=T.weigh,it=W.it,s=T.steps[T.si],msi=T.steps.findIndex(x=>x.id==='mass'),open=!T.done&&T.si<=msi,g=x=>(x/10).toFixed(1).replace('.',','),tot=W.m[0].reduce((a,b)=>a+b,0);
  const side=i=>`<div class="side"><div class="sh">${i?'После':'До'}</div>${it[1+i].map((x,j)=>{const q=open&&i===W.qs&&j===W.qj;return `<div class="sub${q?' q':''}">${packH(x[0])}<span>${cap(x[0]).replace('углерода','угле&shy;рода').replace('Гидрокарбонат','Гидро&shy;карбонат').replace('Оставшийся','Остав&shy;шийся')}</span><b>${q?'? г':g(W.m[i][j])+' г'}</b></div>`;}).join('')}<div class="tot">${open?'Всего: одинаково с обеих сторон':`Всего: ${g(tot)} г`}</div></div>`;
  const out=it[3]==='o',pic=`<svg viewBox="0 0 92 46" aria-hidden="true"><rect x="${out?4:56}" y="8" width="32" height="30" rx="3" fill="#d3a264" stroke="#6f451c" stroke-width="2"/><path d="${out?'M42 18H66V10L86 23L66 36V28H42Z':'M4 18H28V10L48 23L28 36V28H4Z'}" fill="${out?'#e0531a':'#2f7fc1'}" stroke="#14222a" stroke-width="2"/></svg>`;
- return `<div class="weigh">${side(0)}<div class="arw">${ARROW}</div>${side(1)}<div class="ener">${T.done?pic+`<span><b>${out?'Экзотермический процесс:':'Эндотермический процесс:'}</b> энергия ${out?'выделяется в окружающую среду':'поглощается из окружающей среды'}.</span>`:`<span><b>Вы заметили:</b> ${it[4]}</span>`}</div></div>`;
+ return `<div class="weigh">${side(0)}<div class="arw">${ARROW}</div>${side(1)}<div class="ener">${T.done?pic+`<span><b>${out?'Экзотермический процесс:':'Эндотермический процесс:'}</b> энергия ${out?'выделяется в окружающую среду':'поглощается из окружающей среды'}.</span>`:`<span><b>Что заметно:</b> ${it[4]}</span>`}</div></div>`;
 }
 /* a thermometer with three scales; the red column shows the temperature only after the order is done */
 function thermo(T){
@@ -1289,7 +1289,7 @@ function benchHTML(T){
 }
 function storyHTML(T){
  if(T.scan)return T.prop?`Свойство: <b>${T.name}.</b>`:T.scan.length>1?`Явление: <b>${T.name}.</b>`:`В ящике: <b>${T.name}.</b>`;
- if(T.weigh)return `<b>${T.name}.</b> Взвешены все вещества, газы тоже.`;
+ if(T.weigh)return `<b>${T.name}.</b> Взвесили все вещества, даже газы.`;
  return T.temp?'Посмотрите на датчик и переведите единицы.':T.energy?'Переведите единицы энергии.':'Рассчитайте нагревание.';
 }
 /* ---------- show an order ---------- */
@@ -1331,7 +1331,7 @@ function missed(T,s,head){
 function pick(i){
  const T=G.trips[G.i],s=T.steps[T.si],o=s.opts&&s.opts[i];if(T.done||!o||o.bad)return;
  if(o.ok){if(o.k)T.path.push(o.k);clack();stepDone(T,s,true);return;}
- o.bad=true;missed(T,s,s.kind==='bin'?'Не тот контейнер.':'Нет, другой ответ.');showOrder('first');
+ o.bad=true;missed(T,s,s.kind==='bin'?'Не тот контейнер.':'Нет, не этот ответ.');showOrder('first');
 }
 /* 1,250 or 1.25e5 or 1.25 x 10^5, with or without the unit */
 function readNum(v){
@@ -1372,7 +1372,7 @@ function finish(){
  } else {
   h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Испытание директора пройдено!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Кресло директора ваше!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
   else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: задания каждый раз новые.</p>`;say('','ecmiss',promo);}
  }
  const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
