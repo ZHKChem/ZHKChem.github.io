@@ -96,11 +96,10 @@ header button:focus-visible{outline-color:#ffc91f;box-shadow:0 0 0 7px #14233a}
 @media (max-width:900px){h3{font-size:16.5px}.hall{grid-template-columns:minmax(0,1fr);font-size:15px;margin-bottom:8px}.hall>svg{display:none}.board{padding:5px 8px 8px}.board button{grid-template-columns:70px 1fr 60px 1.5fr 120px;gap:8px;font-size:14px}.film{min-height:340px}.strip li{font-size:14px}.desk{padding:10px}}
 @media (max-width:700px){.set{grid-template-columns:minmax(0,1fr)}.film{min-height:0}.hall{grid-template-columns:minmax(0,1fr)}.hall>svg{display:none}.row3{grid-template-columns:minmax(0,1fr)}.board button{grid-template-columns:62px minmax(0,1fr) auto;gap:4px 8px}.board .new{grid-column:1/-1}.board .stat{grid-column:1/-1}main{padding:8px}.sky{height:118px}.sky p{font-size:16px;top:8px}.sky svg{left:calc(50% - 75px);top:52px}}
 @media (max-width:620px){header>svg{display:none}h1{flex-basis:100%;font-size:17px}.strip li{padding:4px 6px;font-size:13px;text-align:center}.panel{padding:10px}}
-/* website: link back to the games, credit line */
+/* website: link back to the games */
 #home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
 #home:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
 #say{left:116px}
-.credit{margin:6px 0 0;color:#14233a;font-size:13px;line-height:1.25}
 @media (min-width:701px){.hall{margin-bottom:8px}.hall .panel{padding:8px 16px 4px}.board{padding:5px 10px 7px}.board h2{margin-bottom:3px}.board ul{gap:4px}.board button{min-height:39px;padding-top:4px;padding-bottom:4px}}
 @media (max-width:900px){header>svg{display:none}h1{font-size:15px}}
 @media (max-width:620px){#say{left:0}#home{order:1}header p,#snd{order:2}h1{flex-basis:100%;font-size:17px}header{gap:6px 7px}header p:not(:empty),#home,#snd{font-size:13px}header p:not(:empty){padding:2px 8px}}
@@ -268,7 +267,7 @@ const late=n=>n?`Delayed ${n} minutes`:'On time';
 function head(){ $('#fno').textContent=F<0?'':`Flight ${FLIGHTS[F].no}`; $('#late').textContent=F<0?'':late(st.delay); }
 function start(foc){ hush(); F=-1; head();
   main.innerHTML=`<div class="hall"><div class="panel"><h2 tabindex="-1">Welcome! You run the airport today.</h2><p>Your passengers are alkenes. On most flights, all the passengers are isomers: they have the same formula. Help each one get to the plane.</p><ol><li><strong>Check-in desk.</strong> Find carbon 1, and then choose the right name.</li><li><strong>Security scanner.</strong> The scanner shows the hidden H atoms. Choose the higher-priority groups, and send the alkene to Gate E or Gate Z.</li><li><strong>Boarding.</strong> The most stable alkene boards first.</li></ol><p>Each mistake delays the flight by 5 minutes. There is no time limit, so think first.</p></div>${HALL}</div>
-  <div class="board"><h2>DEPARTURES</h2><ul role="list">${FLIGHTS.map((f,j)=>`<li><button data-f="${j}"><span>${f.no}</span><span>${f.to}</span><span>${f.f}</span><span class="new">${f.is}</span><span class="stat">${best[j]===undefined?'Ready to check in':best[j]?`Left ${best[j]} min late`:'★ Left on time'}</span></button></li>`).join('')}</ul></div>${Object.keys(best).length?'<div class="ctl"><button class="main" id="res">See my results</button></div>':''}<p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p>`;
+  <div class="board"><h2>DEPARTURES</h2><ul role="list">${FLIGHTS.map((f,j)=>`<li><button data-f="${j}"><span>${f.no}</span><span>${f.to}</span><span>${f.f}</span><span class="new">${f.is}</span><span class="stat">${best[j]===undefined?'Ready to check in':best[j]?`Left ${best[j]} min late`:'★ Left on time'}</span></button></li>`).join('')}</ul></div>${Object.keys(best).length?'<div class="ctl"><button class="main" id="res">See my results</button></div>':''}`;
   main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>open(+b.dataset.f)); if($('#res')) $('#res').onclick=results; if(foc) main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
 function open(j){ F=j; const f=FLIGHTS[j], S=()=>Math.random()<.5?-1:1;
   st={i:0,delay:0,bad:[],seated:[],pass:mix(f.p).map(k=>({k,g:geo(k,S(),S()),win:[]}))}; st.cards=mix(f.p); steps(); V=[once('open1'),'f'+(j+1)]; ask(); window.scrollTo(0,0); }
