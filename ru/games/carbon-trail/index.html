@@ -373,34 +373,34 @@ body.fitted .ask{margin:9px 0 5px}
 <div id="scene" aria-hidden="true"></div>
 <main class="wrap" id="app">
 <header>
- <h1>Углеродная тропа<small>Найдите самую длинную тропу. Пронумеруйте её. Назовите молекулу.</small></h1>
+ <h1>Углеродная тропа<small>Найдите самую длинную тропу, пронумеруйте её и назовите молекулу.</small></h1>
  <div class="rank" id="rankText" aria-live="polite"></div>
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
  <label><input type="checkbox" id="snd" checked> Звук</label>
- <label><input type="checkbox" id="rm"> Меньше движения</label>
+ <label><input type="checkbox" id="rm"> Меньше анимации</label>
 </div>
 
 <section id="mapView" aria-labelledby="mapH">
  <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
  <details class="how panel">
   <summary>Как играть</summary>
-  <p>Органические молекулы похожи на карты троп. Атомы углерода — это столбики. Связи — это дорожки между ними.</p>
+  <p>Органическая молекула похожа на карту лесных троп: атомы углерода — столбики-указатели, а связи — дорожки между ними.</p>
   <ul>
-   <li><b>Уровень 1:</b> нажимайте на углерод, чтобы добавить атомы H. Каждому углероду нужны 4 связи.</li>
+   <li><b>Уровень 1:</b> нажимайте на атомы углерода, чтобы добавить к ним H. У каждого углерода должно быть 4 связи.</li>
    <li><b>Уровень 2:</b> сравните два рисунка. Это изомеры или одна и та же молекула?</li>
-   <li><b>Уровни 3 и 4:</b> нажмите на <b>два конца</b> самой длинной тропы. Она может поворачивать. Потом нажмите на тот конец, где будет номер 1. Потом выберите название.</li>
-   <li><b>Уровень 5:</b> нажмите на функциональную группу. Потом выберите класс вещества.</li>
-   <li>За карту без ошибок вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
-   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. Там названия нужно вводить самим. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
+   <li><b>Уровни 3 и 4:</b> нажмите на <b>два конца</b> самой длинной тропы (она может петлять), затем на тот конец, откуда начинается нумерация, и выберите название.</li>
+   <li><b>Уровень 5:</b> нажмите на функциональную группу и определите класс вещества.</li>
+   <li>Прошли карту без ошибок — получите <b>золотую звезду</b>. Чтобы пройти уровень, соберите 6 звёзд из 8.</li>
+   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. Там названия придётся вводить самим. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
-  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку. На уровне 1 клавиши «плюс» и «минус» добавляют или убирают H.</p>
+  <p>Играть можно и с клавиатуры: Tab — перейти к следующей кнопке, Enter или пробел — нажать. На уровне 1 клавиши «плюс» и «минус» добавляют или убирают H.</p>
  </details>
  <p class="lead"><span class="sign" aria-hidden="true">Углеродная тропа</span><b id="leadT">Пройдите уровни 1–5, чтобы открыть уровень 6.</b></p>
  <div class="map" id="map"></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
  <div id="mapEc"></div>
- <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать с нуля (звёзды и пройденные уровни на этом компьютере сотрутся)</button></p>
 </section>
 
 <section id="lvView" hidden aria-labelledby="lvH">
@@ -414,7 +414,7 @@ body.fitted .ask{margin:9px 0 5px}
   <div class="panel" id="stage"></div>
   <div class="sidecol">
    <div class="story">
-    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="Профессор в костюме лесника улыбается"></svg>
+    <svg class="prof" id="prof" viewBox="0 0 104 130" role="img" aria-label="Профессор в форме лесника улыбается"></svg>
     <div class="bubble" id="bubble"><span class="sr">Лесник говорит: </span><span class="spk" id="spk" aria-hidden="true" hidden>🔊</span><span id="sayText"></span></div>
    </div>
    <div class="side"><aside class="note" id="notebook" aria-labelledby="nbH"></aside></div>
@@ -483,8 +483,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -517,11 +517,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -593,13 +593,13 @@ function bestDir(m,p){const r=p.slice().reverse();return cmp(keyOf(m,p),keyOf(m,
 function chainName(m,p){return nameOf(p.length,branches(m,p),m.mo,multIn(m,p));}
 function bestNames(m){return [...new Set(parents(m).filter(p=>bestDir(m,p)).map(p=>chainName(m,p)))];}
 
-const SMALL=[['ethane','2||','Он входит в состав природного газа.'],['propane','3||','Это топливо для газовых плит и грилей.'],['butane','4||','Им заправляют зажигалки.'],['2-methylpropane','3|2m|',''],['pentane','5||',''],['2-methylbutane','4|2m|',''],['2,2-dimethylpropane','3|2m 2m|',''],
- ['ethene','2||2@1','Он ускоряет созревание плодов. Другое название — этилен.'],['propene','3||2@1','Из него делают пластик — полипропилен.'],['1-butene','4||2@1',''],['2-butene','4||2@2',''],['2-methylpropene','3|2m|2@1',''],['2-methyl-2-butene','4|2m|2@2',''],
- ['ethyne','2||3@1','Его сжигают при сварке металлов. Другое название — ацетилен.'],['propyne','3||3@1',''],['1-butyne','4||3@1',''],['2-butyne','4||3@2',''],['3-methyl-1-butyne','4|3m|3@1','']].map(hyd);
+const SMALL=[['ethane','2||','Он входит в состав природного газа.'],['propane','3||','Им заправляют баллоны для газовых плит и грилей.'],['butane','4||','Им заправляют зажигалки.'],['2-methylpropane','3|2m|',''],['pentane','5||',''],['2-methylbutane','4|2m|',''],['2,2-dimethylpropane','3|2m 2m|',''],
+ ['ethene','2||2@1','Благодаря ему созревают бананы и помидоры. Он же этилен.'],['propene','3||2@1','Из него делают полипропилен — пластик для посуды и упаковки.'],['1-butene','4||2@1',''],['2-butene','4||2@2',''],['2-methylpropene','3|2m|2@1',''],['2-methyl-2-butene','4|2m|2@2',''],
+ ['ethyne','2||3@1','Он же ацетилен: на его пламени держится газовая сварка.'],['propyne','3||3@1',''],['1-butyne','4||3@1',''],['2-butyne','4||3@2',''],['3-methyl-1-butyne','4|3m|3@1','']].map(hyd);
 const ALK=[['2-methylbutane','4|2m|'],['2-methylpentane','5|2m|'],['3-methylpentane','5|3m|'],['2-methylhexane','6|2m|'],['3-methylhexane','6|3m|'],['2-methylheptane','7|2m|'],['3-methylheptane','7|3m|'],['4-methylheptane','7|4m|'],['3-methyloctane','8|3m|'],
  ['2,3-dimethylbutane','4|2m 3m|'],['2,2-dimethylbutane','4|2m 2m|'],['2,2-dimethylpentane','5|2m 2m|'],['2,3-dimethylpentane','5|2m 3m|'],['2,4-dimethylpentane','5|2m 4m|'],['3,3-dimethylpentane','5|3m 3m|'],
  ['2,2-dimethylhexane','6|2m 2m|'],['2,3-dimethylhexane','6|2m 3m|'],['2,4-dimethylhexane','6|2m 4m|'],['2,5-dimethylhexane','6|2m 5m|'],['3,3-dimethylhexane','6|3m 3m|'],['3,4-dimethylhexane','6|3m 4m|'],['2,4-dimethylheptane','7|2m 4m|'],['2,5-dimethylheptane','7|2m 5m|'],['2,6-dimethyloctane','8|2m 6m|'],
- ['2,2,3-trimethylbutane','4|2m 2m 3m|'],['2,2,4-trimethylpentane','5|2m 2m 4m|','По нему оценивают бензин: его октановое число равно 100.'],['2,3,4-trimethylpentane','5|2m 3m 4m|'],
+ ['2,2,3-trimethylbutane','4|2m 2m 3m|'],['2,2,4-trimethylpentane','5|2m 2m 4m|','Это эталон для бензина: его октановое число принято за 100.'],['2,3,4-trimethylpentane','5|2m 3m 4m|'],
  ['3-ethylpentane','5|3e|'],['3-ethylhexane','6|3e|'],['4-ethylheptane','7|4e|'],['3-ethyl-3-methylpentane','5|3e 3m|'],['4-ethyl-2-methylhexane','6|4e 2m|'],['4-ethyl-2-methylheptane','7|4e 2m|'],['5-ethyl-2-methyloctane','8|5e 2m|']].map(hyd);
 const UNS=[['1-pentene','5||2@1'],['2-pentene','5||2@2'],['1-hexene','6||2@1'],['2-hexene','6||2@2'],['3-heptene','7||2@3'],['3-methyl-1-butene','4|3m|2@1'],['2-methyl-2-butene','4|2m|2@2'],['4-methyl-2-pentene','5|4m|2@2'],['4-methyl-1-pentene','5|4m|2@1'],['3-methyl-1-pentene','5|3m|2@1'],['2-methyl-2-pentene','5|2m|2@2'],
  ['5-methyl-2-hexene','6|5m|2@2'],['4-methyl-1-hexene','6|4m|2@1'],['2-ethyl-1-butene','4|2e|2@1'],['2-ethyl-1-pentene','5|2e|2@1'],['2,4-dimethyl-2-pentene','5|2m 4m|2@2'],['2,3-dimethyl-1-butene','4|2m 3m|2@1'],
@@ -612,18 +612,18 @@ const UNH=[['4-bromo-1-butene','4|4b|2@1'],['3-chloro-1-butene','4|3c|2@1'],['4-
  ['4-iodo-1-butyne','4|4i|3@1'],['4-chloro-1-pentyne','5|4c|3@1'],['3-fluoro-1-pentyne','5|3f|3@1'],['5-bromo-2-pentyne','5|5b|3@2'],['5-chloro-2-hexyne','6|5c|3@2'],['3-chloro-3-methyl-1-butyne','4|3c 3m|3@1'],['4-iodo-4-methyl-2-pentyne','5|4i 4m|3@2'],['4-bromo-5-methyl-2-hexyne','6|4b 5m|3@2']].map(hyd);
 /* functional groups. A molecule is a row of parts; CO = a carbon with a double bond to O (drawn above). ^OH = OH on that carbon, _CH3 = CH3 below it.
    The functional group = every part that is not a plain CH part. */
-const FG=[['этанол','спирт','CH3 CH2 OH','Этот спирт есть во многих средствах для дезинфекции рук.'],['пропанол-2','спирт','CH3 CH^OH CH3','Другое название — изопропиловый спирт. Им протирают поверхности.'],['пропанол-1','спирт','CH3 CH2 CH2 OH',''],
- ['диэтиловый эфир','простой эфир','CH3 CH2 O CH2 CH3','Раньше врачи применяли его для наркоза.'],['диметиловый эфир','простой эфир','CH3 O CH3',''],['метилэтиловый эфир','простой эфир','CH3 CH2 O CH3',''],
- ['этаналь','альдегид','CH3 CO H','Другое название — уксусный альдегид. В организме он образуется из этанола.'],['пропаналь','альдегид','CH3 CH2 CO H',''],['бутаналь','альдегид','CH3 CH2 CH2 CO H',''],
- ['ацетон','кетон','CH3 CO CH3','Он есть во многих жидкостях для снятия лака.'],['бутанон','кетон','CH3 CH2 CO CH3','Его используют как растворитель.'],['гептанон-2','кетон','CH3 CO CH2 CH2 CH2 CH2 CH3',''],
- ['уксусная кислота','карбоновая кислота','CH3 CO OH','Уксус — это её раствор в воде.'],['пропановая кислота','карбоновая кислота','CH3 CH2 CO OH',''],['бутановая кислота','карбоновая кислота','CH3 CH2 CH2 CO OH','Из-за неё неприятно пахнет старое масло.'],
- ['этилацетат','сложный эфир','CH3 CO O CH2 CH3','Это растворитель в клеях и жидкостях для снятия лака.'],['метилбутаноат','сложный эфир','CH3 CH2 CH2 CO O CH3','У него фруктовый запах.'],['этилбутаноат','сложный эфир','CH3 CH2 CH2 CO O CH2 CH3','Он пахнет ананасом.'],['изопентилацетат','сложный эфир','CH3 CO O CH2 CH2 CH_CH3 CH3','Он пахнет бананами.'],
- ['этиламин','амин','CH3 CH2 NH2',''],['диметиламин','амин','CH3 NH CH3',''],['триметиламин','амин','CH3 N_CH3 CH3','От него зависит запах рыбы.'],['диэтиламин','амин','CH3 CH2 NH CH2 CH3','']
+const FG=[['этанол','спирт','CH3 CH2 OH','На нём основаны многие антисептики для рук.'],['пропанол-2','спирт','CH3 CH^OH CH3','Он же изопропиловый спирт: им протирают экраны и контакты.'],['пропанол-1','спирт','CH3 CH2 CH2 OH',''],
+ ['диэтиловый эфир','простой эфир','CH3 CH2 O CH2 CH3','Когда-то хирурги давали его вдыхать пациентам для наркоза.'],['диметиловый эфир','простой эфир','CH3 O CH3',''],['метилэтиловый эфир','простой эфир','CH3 CH2 O CH3',''],
+ ['этаналь','альдегид','CH3 CO H','Он же уксусный альдегид. В организме он образуется из этанола.'],['пропаналь','альдегид','CH3 CH2 CO H',''],['бутаналь','альдегид','CH3 CH2 CH2 CO H',''],
+ ['ацетон','кетон','CH3 CO CH3','Знакомый запах: ацетон есть во многих жидкостях для снятия лака.'],['бутанон','кетон','CH3 CH2 CO CH3','Хороший растворитель для красок и лаков.'],['гептанон-2','кетон','CH3 CO CH2 CH2 CH2 CH2 CH3',''],
+ ['уксусная кислота','карбоновая кислота','CH3 CO OH','Столовый уксус — это её раствор в воде.'],['пропановая кислота','карбоновая кислота','CH3 CH2 CO OH',''],['бутановая кислота','карбоновая кислота','CH3 CH2 CH2 CO OH','Она же масляная: именно ею пахнет прогорклое масло.'],
+ ['этилацетат','сложный эфир','CH3 CO O CH2 CH3','Это растворитель: он есть в клеях и жидкостях для снятия лака.'],['метилбутаноат','сложный эфир','CH3 CH2 CH2 CO O CH3','Он пахнет фруктами.'],['этилбутаноат','сложный эфир','CH3 CH2 CH2 CO O CH2 CH3','Он пахнет ананасом.'],['изопентилацетат','сложный эфир','CH3 CO O CH2 CH2 CH_CH3 CH3','Он пахнет бананами, а зовут его грушевой эссенцией.'],
+ ['этиламин','амин','CH3 CH2 NH2',''],['диметиламин','амин','CH3 NH CH3',''],['триметиламин','амин','CH3 N_CH3 CH3','Это он придаёт рыбе её запах.'],['диэтиламин','амин','CH3 CH2 NH CH2 CH3','']
 ].map(r=>{const m={name:r[0],fam:r[1],use:r[3],parts:[]};r[2].split(' ').forEach((t,i)=>{const k=/^(\w+?)([\^_])(\w+)$/.exec(t);m.parts.push({t:k?k[1]:t,c:i,r:0});if(k)m.parts.push({t:k[3],c:i,r:k[2]==='^'?-1:1,side:true});});
  m.n=r[2].split(' ').length;m.ans=m.parts.map((p,i)=>/^CH?\d?$/.test(p.t)?-1:i).filter(i=>i>=0);return m;});
 const FAMS=['спирт','простой эфир','альдегид','кетон','карбоновая кислота','сложный эфир','амин'];
-const SPOT={'спирт':'группа OH у атома C, а C=O нет','простой эфир':'атом O между двумя атомами C, а C=O нет','альдегид':'C=O на конце молекулы, и у этого C есть H','кетон':'C=O в середине, с обеих сторон атомы C',
- 'карбоновая кислота':'C=O, и у этого же C есть OH','сложный эфир':'C=O, рядом атом O, а за ним ещё один C','амин':'атом N, связанный с C, а C=O нет'};
+const SPOT={'спирт':'группа OH при атоме C, но нет C=O','простой эфир':'атом O между двумя атомами C, но нет C=O','альдегид':'C=O на конце молекулы, и при этом C есть H','кетон':'C=O в середине, между двумя атомами C',
+ 'карбоновая кислота':'C=O, и при том же C — группа OH','сложный эфир':'C=O, рядом с ним атом O, а за ним ещё один C','амин':'атом N, связанный с C, но нет C=O'};
 function partTxt(t){return t==='CO'?'C=O':t.replace(/(\d)/g,'<sub>$1</sub>');}
 
 /* ---------- park pictures (decoration only, hidden from screen readers) ---------- */
@@ -772,41 +772,41 @@ function fgSVG(m,g,o){
 function fgText(m){return m.parts.filter(p=>!p.side).map(p=>{const s=m.parts.find(q=>q.side&&q.c===p.c);return (p.t==='CO'?'C с двойной связью к O':p.t)+(s?` (к нему присоединён ${s.t})`:'');}).join(', затем ');}
 
 /* ---------- notebooks ---------- */
-const STEMS='<table><caption>Корень названия цепи</caption><thead><tr><th scope="col">Число C</th><th scope="col">Корень</th><th scope="col">Число C</th><th scope="col">Корень</th></tr></thead><tbody>'+[1,2,3,4,5].map(i=>`<tr><td>${i}</td><td>${STEM[i]}-</td><td>${i+5}</td><td>${STEM[i+5]}-</td></tr>`).join('')+'</tbody></table>';
+const STEMS='<table><caption>Корни названий цепей</caption><thead><tr><th scope="col">Число C</th><th scope="col">Корень</th><th scope="col">Число C</th><th scope="col">Корень</th></tr></thead><tbody>'+[1,2,3,4,5].map(i=>`<tr><td>${i}</td><td>${STEM[i]}-</td><td>${i+5}</td><td>${STEM[i+5]}-</td></tr>`).join('')+'</tbody></table>';
 const NOTES={
 1:`<h3 id="nbH">Тетрадь лесника</h3>
- <p><b>Углерод всегда образует 4 связи.</b> Двойная связь считается за 2, тройная — за 3. Остальные связи — с атомами H.</p>
+ <p><b>Углерод всегда образует 4 связи.</b> Двойная идёт за 2, тройная — за 3. Всё остальное достаётся атомам H.</p>
  <table><caption>Классы углеводородов (в них только C и H)</caption><thead><tr><th scope="col">Класс</th><th scope="col">Связи C–C</th><th scope="col">Формула</th></tr></thead><tbody>
  <tr><td>алкан</td><td>только одинарные</td><td>C<sub>n</sub>H<sub>2n+2</sub></td></tr><tr><td>алкен</td><td>есть двойная</td><td>C<sub>n</sub>H<sub>2n</sub></td></tr><tr><td>алкин</td><td>есть тройная</td><td>C<sub>n</sub>H<sub>2n−2</sub></td></tr></tbody></table>
- <p><b>Пример:</b> в алкане с 3 атомами C будет <span style="white-space:nowrap">2 · 3 + 2 = 8</span> атомов H.</p>`,
+ <p><b>Пример:</b> в алкане с 3 атомами C должно быть <span style="white-space:nowrap">2 · 3 + 2 = 8</span> атомов H.</p>`,
 2:`<h3 id="nbH">Тетрадь лесника</h3>
- <p>У <b>изомеров</b> одинаковая молекулярная формула, но атомы соединены по-разному.</p>
- <ol><li>Посчитайте атомы C и H на обоих рисунках.</li><li>Формулы разные? Это <b>не изомеры</b>.</li><li>Формулы одинаковые? Найдите на каждом рисунке самую длинную цепь. Посмотрите, что к ней присоединено.</li><li>Цепь та же, и к ней присоединено то же самое в тех же местах? Это <b>одна и та же молекула</b>, только повёрнутая или изогнутая.</li></ol>
- <p>Цепь на рисунке может поворачивать. Молекула от этого не меняется.</p>`,
+ <p>У <b>изомеров</b> одна и та же молекулярная формула, но атомы соединены в разном порядке.</p>
+ <ol><li>Сосчитайте атомы C и H на обоих рисунках.</li><li>Формулы разные? Это <b>не изомеры</b>.</li><li>Формулы одинаковые? Найдите на каждом рисунке самую длинную цепь и посмотрите, что к ней присоединено и где.</li><li>Всё совпало? Перед вами <b>одна и та же молекула</b>, просто повёрнутая или изогнутая.</li></ol>
+ <p>Цепь на рисунке может петлять, но молекула от этого не меняется.</p>`,
 3:`<h3 id="nbH">Тетрадь лесника</h3>
- <ol><li><b>Самая длинная цепь.</b> Она может поворачивать.</li><li><b>Нумерация</b> — с того конца, к которому ближе заместитель.</li><li><b>Название:</b> заместители, потом корень + <b>ан</b>.</li></ol>
- <p><b>Заместитель</b> — то, что присоединено к цепи. CH<sub>3</sub> = метил, CH<sub>2</sub>CH<sub>3</sub> = этил, F = фтор, Cl = хлор, Br = бром, I = иод.</p><p>Два одинаковых = ди, три = три. Заместители пишут по алфавиту: бром, иод, метил, фтор, хлор, этил.</p>${STEMS}`,
+ <ol><li><b>Самая длинная цепь.</b> Она может петлять.</li><li><b>Нумерация</b> — с того конца, к которому ближе заместитель.</li><li><b>Название:</b> заместители, потом корень + суффикс <b>ан</b>.</li></ol>
+ <p><b>Заместитель</b> — всё, что ответвляется от главной цепи: CH<sub>3</sub> = метил, CH<sub>2</sub>CH<sub>3</sub> = этил, F = фтор, Cl = хлор, Br = бром, I = иод.</p><p>Два одинаковых заместителя — ди, три — три. Порядок алфавитный: бром, иод, метил, фтор, хлор, этил.</p>${STEMS}`,
 4:`<h3 id="nbH">Тетрадь лесника</h3>
- <ol><li><b>Самая длинная цепь, в которой есть двойная или тройная связь.</b></li><li><b>Нумерация</b> — с того конца, к которому ближе эта связь.</li><li><b>Название:</b> заместители по алфавиту, корень + <b>ен</b> (двойная) или <b>ин</b> (тройная), в конце номер связи.</li></ol>
+ <ol><li><b>Самая длинная цепь, в которую входит двойная или тройная связь.</b></li><li><b>Нумерация</b> — с того конца, к которому ближе эта связь.</li><li><b>Название:</b> заместители по алфавиту, корень + суффикс <b>ен</b> (двойная) или <b>ин</b> (тройная), в конце номер связи.</li></ol>
  <p>F = фтор, Cl = хлор, Br = бром, I = иод.</p>
- <p><b>Пример:</b> CH<sub>2</sub>=CH–CH<sub>2</sub>–CH<sub>3</sub> — это бутен-1. Пишут и так: бут-1-ен.</p>${STEMS}`,
+ <p><b>Пример:</b> CH<sub>2</sub>=CH–CH<sub>2</sub>–CH<sub>3</sub> — это бутен-1. Встречается и запись бут-1-ен.</p>${STEMS}`,
 5:`<h3 id="nbH">Тетрадь лесника</h3>
- <p>Функциональная группа — это часть молекулы с O или N. C=O тоже входит в неё.</p>
- <table><caption>Семь классов</caption><thead><tr><th scope="col">Класс</th><th scope="col">Что искать</th></tr></thead><tbody>
- <tr><td>спирт</td><td>C–OH, нет C=O</td></tr><tr><td>простой эфир</td><td>C–O–C, нет C=O</td></tr><tr><td>альдегид</td><td>C=O, у этого C есть H</td></tr><tr><td>кетон</td><td>C=O между двумя C</td></tr>
- <tr><td>карбоновая кислота</td><td>C=O, у этого C есть OH</td></tr><tr><td>сложный эфир</td><td>C=O, потом O, потом C</td></tr><tr><td>амин</td><td>N у атома C</td></tr></tbody></table>`,
+ <p>Функциональная группа — это та часть молекулы, где есть O или N. Связь C=O тоже входит в неё.</p>
+ <table><caption>Семь классов</caption><thead><tr><th scope="col">Класс</th><th scope="col">Приметы</th></tr></thead><tbody>
+ <tr><td>спирт</td><td>C–OH, нет C=O</td></tr><tr><td>простой эфир</td><td>C–O–C, нет C=O</td></tr><tr><td>альдегид</td><td>C=O, при этом C есть H</td></tr><tr><td>кетон</td><td>C=O между двумя C</td></tr>
+ <tr><td>карбоновая кислота</td><td>C=O, при этом C есть OH</td></tr><tr><td>сложный эфир</td><td>C=O, потом O, потом C</td></tr><tr><td>амин</td><td>N при атоме C</td></tr></tbody></table>`,
 6:`<h3 id="nbH">Тетрадь лесника</h3>
- <ol><li>Самая длинная цепь. Двойная или тройная связь должна быть в ней.</li><li>Нумерация — с того конца, к которому ближе двойная или тройная связь. Такой связи нет? Тогда — к которому ближе заместитель.</li><li>Введите название: заместители по алфавиту, потом цепь.</li></ol>
- <p><b>Как вводить название:</b></p><ul><li>между двумя номерами — запятая</li><li>между номером и словом — дефис</li><li>номер двойной или тройной связи — в конце: бутен-1</li><li>без пробелов</li></ul>
- <p>Таблиц с корнями здесь нет. Вы их уже знаете!</p>`
+ <ol><li>Самая длинная цепь. Если есть двойная или тройная связь, она должна в эту цепь входить.</li><li>Нумерация — с того конца, к которому ближе двойная или тройная связь, а если её нет, то заместитель.</li><li>Название: заместители по алфавиту, потом цепь.</li></ol>
+ <p><b>Как вводить название:</b></p><ul><li>между номерами — запятая</li><li>между номером и словом — дефис</li><li>номер двойной или тройной связи — в конце: бутен-1</li><li>никаких пробелов</li></ul>
+ <p>Таблицы с корнями остались на прошлых привалах: вы их уже знаете!</p>`
 };
 const LEVELS=[
- {n:1,name:'Четыре связи',desc:'Добавьте атомы H. Найдите класс и формулу.',trips:8,pass:6},
- {n:2,name:'Изомер или нет?',desc:'Сравните два рисунка молекул.',trips:8,pass:6},
+ {n:1,name:'На все четыре стороны',desc:'Добавьте атомы H, найдите класс и формулу.',trips:8,pass:6},
+ {n:2,name:'Изомер или двойник?',desc:'Сравните два рисунка молекул.',trips:8,pass:6},
  {n:3,name:'Самая длинная тропа',desc:'Найдите цепь, пронумеруйте её и назовите алкан.',trips:8,pass:6},
- {n:4,name:'Мосты',desc:'Назовите алкены и алкины.',trips:8,pass:6},
- {n:5,name:'Ориентиры',desc:'Найдите функциональную группу и класс.',trips:8,pass:6},
- {n:6,name:'Экзамен лесничего',desc:'Всего понемногу. Названия вводите сами.',trips:5,pass:4}
+ {n:4,name:'По мостикам',desc:'Алкены и алкины: двойные и тройные связи.',trips:8,pass:6},
+ {n:5,name:'Особые приметы',desc:'Найдите функциональную группу и класс.',trips:8,pass:6},
+ {n:6,name:'Экзамен на лесничего',desc:'Всего понемногу. Названия вводите сами.',trips:5,pass:4}
 ];
 
 /* ---------- sound ---------- */
@@ -820,7 +820,7 @@ function buzz(){tone(150,0.35,0,'sawtooth',0.08);}
 function ding(){tone(1046,0.25,0,'sine');tone(1318,0.4,0.15,'sine');}
 
 /* ---------- the professor as a park ranger ---------- */
-const PROF='Профессор в костюме лесника, в широкой коричневой шляпе,';
+const PROF='Профессор в форме лесника и широкополой коричневой шляпе';
 const SKIN='#f0c8a0',SKIN2='#d9a27c',LINE='#3b2414';
 function drawProf(mood){
  const mc=mood==='delight'?`<path class="mc" d="M41 71 Q52 85 63 71 Q52 77 41 71Z" fill="#7a2a1a" stroke="#5a2a1a" stroke-width="1.5" stroke-linejoin="round"/>`
@@ -848,7 +848,7 @@ function drawProf(mood){
   <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
  $('prof').innerHTML=art;if($('menuProf'))$('menuProf').innerHTML=art;
- $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ $('prof').setAttribute('aria-label',PROF+(mood==='delight'?' сияет от радости':mood==='think'?' задумался':' улыбается'));
  const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
 }
 
@@ -856,21 +856,21 @@ function drawProf(mood){
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
 const RECORDED=new Set();
-const TEXT={open1:"Добро пожаловать на углеродную тропу!",open2:"Обувайтесь! Нас ждут новые тропы.",open3:"С возвращением! Карты готовы.",
- lv1:"Уровень первый. У каждого углерода четыре связи. Добавьте атомы водорода.",lv2:"Уровень второй. Два рисунка. Это изомеры или одна и та же молекула?",lv3:"Уровень третий. Найдите самую длинную цепь. Она может поворачивать.",
- lv4:"Уровень четвёртый. Теперь есть двойные и тройные связи. Они должны быть в цепи.",lv5:"Уровень пятый. Найдите функциональную группу. Потом назовите класс.",lv6:"Уровень шестой. Экзамен лесничего. Теперь названия вводите сами.",
- trip1:"Новая карта! Сначала рассмотрите её.",trip2:"Следующая карта. Не торопитесь.",trip3:"А вот ещё одна тропа.",
- step1:"Верно! Следующий вопрос.",step2:"Да! Идём дальше.",step3:"Хорошо. Продолжаем.",
- right1:"Карта пройдена! Вам золотая звезда!",right2:"Отличная работа! Без ошибок.",right3:"Идеальный маршрут!",right4:"Вот так думают химики!",
- second1:"Карта пройдена. На ошибках учатся.",second2:"Дошли! В следующий раз будет золотая звезда.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы знаете этот парк!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте проверим по карте.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_fill:"Посчитайте связи у каждого углерода. Всего должно быть четыре.",why_fam:"Ищите двойную или тройную связь.",why_form:"Посчитайте все атомы углерода. Потом все атомы водорода.",
- why_iso:"Сначала сравните формулы. Потом — как соединены атомы.",why_chain:"Идите по тропе и на поворотах. Считайте каждый углерод.",why_multi:"Двойная или тройная связь должна быть в цепи.",
+const TEXT={open1:"Добро пожаловать на углеродную тропу!",open2:"Шнуруем ботинки! Нас ждут новые тропы.",open3:"С возвращением! Карты уже на столе.",
+ lv1:"Уровень первый. У каждого углерода четыре связи. Добавьте атомы водорода.",lv2:"Уровень второй. Перед вами два рисунка. Это изомеры или одна и та же молекула?",lv3:"Уровень третий. Найдите самую длинную цепь. Смотрите в оба: она может петлять.",
+ lv4:"Уровень четвёртый. Появились двойные и тройные связи. Главная цепь должна проходить через них.",lv5:"Уровень пятый. Найдите функциональную группу и определите класс.",lv6:"Уровень шестой. Экзамен на лесничего. Теперь названия вводите сами.",
+ trip1:"Новая карта! Сначала осмотритесь.",trip2:"Следующая карта. Спешить некуда.",trip3:"А вот и ещё одна тропа.",
+ step1:"Верно! Следующий вопрос.",step2:"Да! Шагаем дальше.",step3:"Хорошо. Идём дальше.",
+ right1:"Карта пройдена! Вам золотая звезда!",right2:"Отличная работа! Ни одной ошибки.",right3:"Ни разу не сбились с пути!",right4:"Вот так думают химики!",
+ second1:"Карта пройдена. А на ошибках учатся.",second2:"Дошли! В следующий раз — за золотой звездой.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы знаете этот лес как свои пять пальцев!",
+ wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Сверимся с картой.",wrong3:"Пока нет. Попробуйте ещё раз.",
+ why_fill:"Сосчитайте связи у каждого углерода. Всего должно быть четыре.",why_fam:"Поищите двойную или тройную связь.",why_form:"Сосчитайте все атомы углерода, а потом все атомы водорода.",
+ why_iso:"Сначала сравните формулы, а потом — в каком порядке соединены атомы.",why_chain:"Не сходите с тропы на поворотах и считайте каждый углерод.",why_multi:"Двойная или тройная связь должна входить в цепь.",
  why_dir:"Начните с того конца, к которому ближе заместитель.",why_dirm:"Начните с того конца, к которому ближе двойная или тройная связь.",why_name:"Сначала заместители с номерами. Потом цепь.",
- why_group:"Ищите кислород, азот и C=O.",why_kind:"Есть ли здесь C=O? Что стоит рядом?",together:"Давайте разберём вместе.",
- passed:"Уровень пройден! Молодец!",allopen:"Вы прошли пять уровней! Экзамен лесничего открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Карты каждый раз новые.",
- perfect:"Все карты без ошибок!",ecdone:"Экзамен сдан!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Поздравляю! У вас новое звание."};
+ why_group:"Ищите кислород, азот и C=O.",why_kind:"Есть ли здесь C=O? А что рядом?",together:"Давайте разберём вместе.",
+ passed:"Уровень пройден! Привал заслужен.",allopen:"Пять уровней позади! Экзамен на лесничего открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз: карты каждый раз новые.",
+ perfect:"Все карты без единой ошибки!",ecdone:"Экзамен сдан!",ecmiss:"Ещё бы чуть-чуть! Попробуйте снова.",promo1:"Поздравляю! У вас новое звание."};
 const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
  second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
 const lastPick={};
@@ -917,14 +917,14 @@ function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=n
 /* ---------- saved data ---------- */
 function load(k,d){try{const v=localStorage.getItem('ctl_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem('ctl_'+k,JSON.stringify(v));}catch(e){}}
-const RANKS=[[0,'Турист'],[10,'Проводник'],[25,'Лесник'],[40,'Главный лесничий']];
+const RANKS=[[0,'Турист'],[10,'Следопыт'],[25,'Лесник'],[40,'Главный лесничий']];
 function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
 function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
- $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до звания «${nx[1]}»`:' · выше некуда!');}
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='BQ9QXgQOA1ADClRWBgYEAgZaAAsGUwQA',k='d8d8275f390ac240';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BQICAg9cA1UFVlAOA1EHBQZXUlcNAQQF',k='d56d9e5c5e49fe77';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -968,7 +968,7 @@ function drawMap(){
   if(L.n<6){st=passed(L.n)?'<span class="ps">ПРОЙДЕН</span>':best!=null?'<span class="ps nyet">Ещё не пройден</span>':'';}
   else{const r=validRec(load('ec',null));st=r&&r.v>=EC_MIN?MEDAL.chip(MEDAL.of(r.v,4,5,5)):'';}
   const done=L.n<6&&passed(L.n),here=go&&go.n===L.n&&!locked;
-  b.innerHTML=`<span class="stub" aria-hidden="true">${levelArt(L.n)}<span class="lab">УРОВЕНЬ ${L.n}</span>${done?PUNCH:''}</span><span class="body"><span class="card">${here?`<span class="tag">${left.length===5&&best==null?'Начните здесь':'Дальше'}</span>`:''}<span class="sr">Уровень ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
+  b.innerHTML=`<span class="stub" aria-hidden="true">${levelArt(L.n)}<span class="lab">УРОВЕНЬ ${L.n}</span>${done?PUNCH:''}</span><span class="body"><span class="card">${here?`<span class="tag">${left.length===5&&best==null?'Вам сюда':'Дальше'}</span>`:''}<span class="sr">Уровень ${L.n}: </span><span class="tt">${L.name}</span><span class="dd">${L.desc}</span>`+
    (best!=null?`<span class="bb">Лучший результат: ${best} из ${L.trips} звёзд</span>`:'')+st+
    (locked?`<span class="lock">🔒 Закрыт. Чтобы открыть, пройдите ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.</span>`:L.n===6&&!st?'<span class="bb">Медали: бронзовая — 4 звезды, золотая — 5</span>':'')+'</span></span>';
   if(done)b.classList.add('passed');if(here)b.classList.add('here');
@@ -977,38 +977,38 @@ function drawMap(){
   m.appendChild(b);
  });
  const ecWon=validRec(load('ec',null)),gr=el('div','greet');   /* the ranger says what comes next */
- gr.innerHTML=`<div class="say">${ecWon?'Вы прошли всю тропу. Поздравляю!':!left.length?'Уровень 6 открыт. Удачи!':left.length===5&&load('best1',null)==null?'Добро пожаловать! Начните с уровня&nbsp;1.':`Рад вас видеть! Дальше уровень&nbsp;${left[0]}.`}</div><svg class="prof" id="menuProf" viewBox="0 0 104 130" aria-hidden="true"></svg>`;m.prepend(gr);drawProf('');
+ gr.innerHTML=`<div class="say">${ecWon?'Вы прошли всю тропу до конца. Поздравляю!':!left.length?'Уровень 6 открыт. Ни пуха ни пера!':left.length===5&&load('best1',null)==null?'Добро пожаловать! Начните с уровня&nbsp;1.':`Рад вас видеть! Впереди уровень&nbsp;${left[0]}.`}</div><svg class="prof" id="menuProf" viewBox="0 0 104 130" aria-hidden="true"></svg>`;m.prepend(gr);drawProf('');
  showRank();if(window.FIT)FIT.fresh();
 }
-$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Начинаем с нуля: звёзды стёрты, уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
 
 
 /* ---------- maps (the questions) ---------- */
 let G=null,timerId=null;
-function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/моль\/л/g,'моль/\u2060л').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
 /* the right answer + up to 3 different typical mistakes, shuffled (or in the given order when keep = true) */
 function optList(ans,wrong,keep){const o=[ans];wrong.forEach(x=>{if(x&&o.length<4&&!o.includes(x))o.push(x);});return (keep?keep.filter(x=>o.includes(x)):shuffle(o)).map(h=>({h,ok:h===ans}));}
-function fillStep(m){return {kind:'fill',id:'fill',q:'Добавьте атомы H. Каждому углероду нужны <b>4 связи</b>.',
- tip:'Посчитайте связи у каждого углерода. Двойная связь — это 2, тройная — 3, каждый H — ещё 1. Всего должно быть 4.',
- work:()=>'Слева направо, сверху вниз: '+m.order.map(i=>partTxt(chTok(m.h[i]))).join(', '),right:()=>'У каждого углерода 4 связи.',voice:'why_fill'};}
+function fillStep(m){return {kind:'fill',id:'fill',q:'Добавьте атомы H. У каждого углерода должно быть <b>4 связи</b>.',
+ tip:'Сосчитайте связи у каждого углерода. Двойная идёт за 2, тройная — за 3, каждый H — за 1. Всего должно быть 4.',
+ work:()=>'Слева направо, сверху вниз: '+m.order.map(i=>partTxt(chTok(m.h[i]))).join(', '),right:()=>'Теперь у каждого углерода 4 связи.',voice:'why_fill'};}
 const FAMWHY={'алкан':'Здесь только одинарные связи','алкен':'Здесь есть двойная связь','алкин':'Здесь есть тройная связь'};
-function famStep(m){return {kind:'pick',id:'hfam',q:'Какой это <b>класс</b> углеводородов?',opts:['алкан','алкен','алкин'].map(x=>({h:x,ok:x===m.fam})),tip:'Посмотрите на линии между атомами углерода. Одна линия — одинарная связь, две — двойная, три — тройная.',
+function famStep(m){return {kind:'pick',id:'hfam',q:'К какому <b>классу</b> относится этот углеводород?',opts:['алкан','алкен','алкин'].map(x=>({h:x,ok:x===m.fam})),tip:'Посмотрите на чёрточки между атомами углерода. Одна — одинарная связь, две — двойная, три — тройная.',
  work:()=>`${FAMWHY[m.fam]}, значит, это ${m.fam}`,right:()=>`${FAMWHY[m.fam]}, значит, это <b>${m.fam}</b>.`,voice:'why_fam'};}
-function formStep(m){const c=m.C,f=h=>h>0?fml(c,h):'';return {kind:'pick',id:'form',q:'Какая у него <b>молекулярная формула</b>?',opts:optList(m.f,shuffle([f(2*c+2),f(2*c),f(2*c-2)]).concat(fml(c+1,m.H),fml(c,m.H+4))),
- tip:`Посчитайте все C. Потом сложите все атомы H на карте.`,work:()=>`Атомов C: ${c}. Атомов H: ${m.order.map(i=>m.h[i]).join(' + ')} = ${m.H}`,right:()=>`Формула: <b>${m.f}</b>.`,voice:'why_form'};}
-function countStep(T){const [a,b]=T.two,x=a.f,y=b.f!==x?b.f:T.alt,t=(p,q)=>p===q?`обе формулы ${p}`:`А: ${p}, Б: ${q}`;
- return {kind:'pick',id:'cnt',q:'Посчитайте атомы. Какие здесь <b>формулы</b>?',opts:optList(t(a.f,b.f),[t(x,x),t(y,y),t(x,y),t(y,x)]),tip:'Посчитайте атомы C на каждом рисунке. Потом сложите атомы H.',
+function formStep(m){const c=m.C,f=h=>h>0?fml(c,h):'';return {kind:'pick',id:'form',q:'Какова его <b>молекулярная формула</b>?',opts:optList(m.f,shuffle([f(2*c+2),f(2*c),f(2*c-2)]).concat(fml(c+1,m.H),fml(c,m.H+4))),
+ tip:`Сосчитайте все атомы C, а потом сложите все H на карте.`,work:()=>`Атомов C: ${c}. Атомов H: ${m.order.map(i=>m.h[i]).join(' + ')} = ${m.H}`,right:()=>`Формула: <b>${m.f}</b>.`,voice:'why_form'};}
+function countStep(T){const [a,b]=T.two,x=a.f,y=b.f!==x?b.f:T.alt,t=(p,q)=>p===q?`А и Б: ${p}`:`А: ${p}, Б: ${q}`;
+ return {kind:'pick',id:'cnt',q:'Сосчитайте атомы. Каковы <b>формулы</b> этих молекул?',opts:optList(t(a.f,b.f),[t(x,x),t(y,y),t(x,y),t(y,x)]),tip:'Сосчитайте атомы C на каждом рисунке, а потом сложите все H.',
  work:()=>`На рисунке А ${atC(a.C)} C и ${atC(a.H)} H. На рисунке Б ${atC(b.C)} C и ${atC(b.H)} H`,right:()=>`${cap(t(a.f,b.f))}.`,voice:'why_form'};}
 const REL={same:'одна и та же молекула',iso:'изомеры',diff:'не изомеры: формулы разные'};
 function relStep(T){const [a,b]=T.two,t=x=>`в самой длинной цепи ${atC(x.len)} C${x.subs.length?', '+x.subs.map(s=>`${BR[s[1]]} у C${s[0]}`).join(' и '):', заместителей нет'}`;
- return {kind:'pick',id:'rel',q:'Что такое А и Б?',opts:['same','iso','diff'].map(k=>({h:REL[k],ok:k===T.rel})),tip:'Сначала сравните формулы. Потом найдите на каждом рисунке самую длинную цепь и заместители. Если цепь просто поворачивает, молекула остаётся той же.',
+ return {kind:'pick',id:'rel',q:'Кем А и Б приходятся друг другу?',opts:['same','iso','diff'].map(k=>({h:REL[k],ok:k===T.rel})),tip:'Сначала сравните формулы, а потом найдите на каждом рисунке самую длинную цепь и заместители. Если цепь просто петляет, молекула остаётся той же.',
  work:()=>T.rel==='diff'?`Формулы ${a.f} и ${b.f}`:`А: ${t(a)}. Б: ${t(b)}`,
- right:()=>T.rel==='same'?`На обоих рисунках <b>${a.name}</b>.`:T.rel==='iso'?`Это изомеры: А — <b>${a.name}</b>, Б — <b>${b.name}</b>. Формула одна, а соединены атомы по-разному.`:`А — <b>${a.name}</b>, Б — <b>${b.name}</b>. У изомеров формула должна быть одинаковой.`,voice:'why_iso'};}
+ right:()=>T.rel==='same'?`На обоих рисунках — <b>${a.name}</b>.`:T.rel==='iso'?`Это изомеры: А — <b>${a.name}</b>, Б — <b>${b.name}</b>. Формула одна, но атомы соединены в разном порядке.`:`А — <b>${a.name}</b>, Б — <b>${b.name}</b>. Изомеры? Нет: у изомеров формула одна и та же.`,voice:'why_iso'};}
 function bondW(m){return BOND[m.mo]+' связь';}
-function chainStep(m){const L=parents(m)[0].length;return {kind:'chain',id:'chain',q:m.mo>1?`Нажмите на <b>два конца</b> самой длинной цепи, в которой есть ${bondW(m)}.`:'Нажмите на <b>два конца</b> самой длинной цепи.',
- tip:'',work:()=>`В нужной цепи ${atC(L)} углерода`,right:()=>`В самой длинной цепи${m.mo>1?`, где есть ${bondW(m)},`:''} <b>${atC(L)} углерода</b>.`,voice:'why_chain'};}
-function dirStep(T){const m=T.m;return {kind:'dir',id:'dir',q:'Пронумеруйте цепь. Нажмите на тот конец, где будет <b>номер 1</b>.',tip:m.mo>1?`Начните с того конца, к которому ближе ${bondW(m)}.`:'Начните с того конца, к которому ближе заместитель.',
- work:()=>'Нажмите на другой конец',right:()=>(T.tie?'Здесь с обоих концов номера одинаковые. ':'')+cap(where(T)),voice:m.mo>1?'why_dirm':'why_dir'};}
+function chainStep(m){const L=parents(m)[0].length;return {kind:'chain',id:'chain',q:m.mo>1?`Нажмите на <b>два конца</b> самой длинной цепи, в которую входит ${bondW(m)}.`:'Нажмите на <b>два конца</b> самой длинной цепи.',
+ tip:'',work:()=>`В нужной цепи ${atC(L)} углерода`,right:()=>`В самой длинной цепи${m.mo>1?`, куда входит ${bondW(m)},`:''} <b>${atC(L)} углерода</b>.`,voice:'why_chain'};}
+function dirStep(T){const m=T.m;return {kind:'dir',id:'dir',q:'Пронумеруйте цепь: нажмите на тот конец, где будет <b>номер 1</b>.',tip:m.mo>1?`Начните с того конца, к которому ближе ${bondW(m)}.`:'Начните с того конца, к которому ближе заместитель.',
+ work:()=>'Нажмите на другой конец',right:()=>(T.tie?'Здесь можно начать с любого конца: номера те же. ':'')+cap(where(T)),voice:m.mo>1?'why_dirm':'why_dir'};}
 /* "methyl on C2 and C4; the double bond starts at C1" */
 function brList(b){return AZ.map(k=>{const p=b.filter(x=>x[1]===k).map(x=>'C'+x[0]);return p.length?`${BR[k]} у ${p.length>1?p.slice(0,-1).join(', ')+' и '+p[p.length-1]:p[0]}`:'';}).filter(Boolean).join('; ');}
 function where(T){const m=T.m,b=branches(m,T.path),k=multIn(m,T.path);return [k?`${bondW(m)} начинается у C${k}`:'',b.length?(b.length>1?'заместители: ':'заместитель: ')+brList(b):'заместителей нет'].filter(Boolean).join('; ')+'.';}
@@ -1024,12 +1024,12 @@ function wrongNames(m){
  if(o>1)x.push(nameOf(n,b,5-o,k));   /* ene and yne mixed up */
  return w.concat(shuffle(x)).filter(y=>y!==m.name);
 }
-function nameStep(m,typ){const s={id:'name',q:'Как <b>называется</b> эта молекула?',tip:`${m.subs.length?'Сначала заместители с номерами, по алфавиту. Потом корень':'Возьмите корень'} для числа атомов C в цепи и ${m.mo===1?'окончание -ан':m.mo===2?'-ен для двойной связи':'-ин для тройной связи'}.${m.mo>1?` В конце номер ${BONDG[m.mo]} связи.`:''}`,
+function nameStep(m,typ){const s={id:'name',q:'Как <b>называется</b> эта молекула?',tip:`${m.subs.length?'Сначала заместители с номерами, по алфавиту. Потом корень':'Возьмите корень'} для числа атомов C в цепи и суффикс ${m.mo===1?'-ан':m.mo===2?'-ен, ведь связь двойная':'-ин, ведь связь тройная'}.${m.mo>1?` В конце — номер ${BONDG[m.mo]} связи.`:''}`,
  work:()=>nameWork(m),right:()=>`Это <b>${m.name}</b>.`,voice:'why_name',ans:m.name};
  if(typ)s.kind='type';else{s.kind='pick';s.opts=optList(m.name,wrongNames(m));}return s;}
-function groupStep(m){return {kind:'group',id:'grp',q:'Нажмите на <b>все части</b> функциональной группы.',tip:'Ищите O, N и C=O. Обычные CH, CH<sub>2</sub> и CH<sub>3</sub> в неё не входят. А вот H прямо у C=O входит.',
- work:()=>'Функциональная группа здесь: '+m.ans.map(i=>partTxt(m.parts[i].t)).join(' и '),right:()=>'Вы нашли функциональную группу.',voice:'why_group'};}
-function kindStep(m){return {kind:'pick',id:'fam',q:'К какому <b>классу</b> относится это вещество?',opts:FAMS.map(x=>({h:x,ok:x===m.fam})),tip:'Есть ли здесь C=O? Если да, посмотрите, что стоит рядом. Если нет, ищите OH, O между двумя атомами C или N.',
+function groupStep(m){return {kind:'group',id:'grp',q:'Нажмите на <b>все части</b> функциональной группы.',tip:'Ищите O, N и C=O. Обычные CH, CH<sub>2</sub> и CH<sub>3</sub> в неё не входят, а вот H прямо при C=O — входит.',
+ work:()=>'Функциональная группа здесь: '+m.ans.map(i=>partTxt(m.parts[i].t)).join(' и '),right:()=>'Функциональная группа найдена!',voice:'why_group'};}
+function kindStep(m){return {kind:'pick',id:'fam',q:'К какому <b>классу</b> относится это вещество?',opts:FAMS.map(x=>({h:x,ok:x===m.fam})),tip:'Есть ли здесь C=O? Если да, посмотрите, что рядом. Если нет, ищите OH, атом O между двумя C или N.',
  work:()=>`Здесь есть ${SPOT[m.fam]}`,right:()=>`${cap(m.name)} — это <b>${m.fam}</b>: здесь есть ${SPOT[m.fam]}.`,voice:'why_kind'};}
 
 const COLS=8,ROWS=4;
@@ -1128,32 +1128,32 @@ function press(i,d){
  if(s.kind==='chain'&&m.el[i]!=='C'){fb(`${m.el[i]} — не углерод, поэтому в цепь не входит. Это заместитель.`);return;}
  T.bad=[];T.fbm=null;if($('fb').textContent)fb('');
  if(s.kind==='fill'){
-  d=d||T.mode;if(d>0&&T.h[i]>=4){fb('У одного углерода не может быть больше четырёх атомов H.');return;}if(d<0&&!T.h[i]){fb('Здесь нет H, убирать нечего.');return;}
+  d=d||T.mode;if(d>0&&T.h[i]>=4){fb('Больше четырёх атомов H углероду не удержать.');return;}if(d<0&&!T.h[i]){fb('Убирать нечего: H здесь нет.');return;}
   T.h[i]+=d;clack();drawBoard(T);$('live').textContent=`${NUMW[T.h[i]]} H`;return;
  }
  const at=T.sel.indexOf(i);
  if(at>=0)T.sel.splice(at,1);else if(s.kind==='chain'&&T.sel.length===2)T.sel=[i];else T.sel.push(i);
  clack();drawBoard(T);
  const p=s.kind==='chain'&&trail(T);$('live').textContent=p?`В отмеченной цепи ${atC(p.length)} углерода.`:at>=0?'Выбор снят.':'Выбрано.';
- if(p)fb(`На оранжевой тропе <b>${atC(p.length)} углерода</b>. Есть ли тропа длиннее? Когда будете уверены, нажмите <b>Проверить</b>.`);
+ if(p)fb(`На оранжевой тропе <b>${atC(p.length)} углерода</b>. А нет ли тропы длиннее? Если уверены, нажмите <b>Проверить</b>.`);
 }
 /* the Check button of a map question */
 function checkMap(){
  const T=G.trips[G.i],s=stepOf(T),m=T.m;
  if(s.kind==='fill'){
-  if(T.h.every(x=>!x)&&m.h.some(x=>x)){fb('Сначала нажимайте на атомы углерода. Каждое нажатие добавляет один H.');return;}
+  if(T.h.every(x=>!x)&&m.h.some(x=>x)){fb('Сначала нажмите на атомы углерода. Каждое нажатие добавляет один H.');return;}
   const bad=m.h.map((h,i)=>T.h[i]===h?-1:i).filter(i=>i>=0);if(!bad.length){T.bad=[];stepDone(T,s,true);return;}
   if((s.miss||0)>=2){T.bad=[];reveal(T,s);return;}
-  T.bad=bad;missed(T,s,`${bad.length===1?'У одного атома':'У '+bad.length+' атомов'} углерода не 4 связи.`);showOrder('chk');return;
+  T.bad=bad;missed(T,s,`${bad.length===1?'У одного атома':'У '+bad.length+' атомов'} углерода число связей пока не равно 4.`);showOrder('chk');return;
  }
  if(s.kind==='chain'){
-  if(T.sel.length<2){fb('Сначала нажмите на два атома углерода: на два конца цепи.');return;}
+  if(T.sel.length<2){fb('Сначала нажмите на два атома углерода — концы цепи.');return;}
   const p=path(m,T.sel[0],T.sel[1]),L=parents(m)[0].length,inn=m.mo===1||multIn(m,p);
   if(inn&&p.length===L){T.path=p;T.sel=[];stepDone(T,s,true);return;}
   if((s.miss||0)>=2){T.path=parents(m)[0];T.sel=[];reveal(T,s);return;}
   const dead=T.sel.every(i=>ends(m).includes(i));
-  s.tip=!inn?`В цепи должна быть ${bondW(m)}, даже если другая цепь длиннее.`:!dead?'Один из выбранных атомов — ещё не конец тропы. Идите до последнего углерода.':'Попробуйте другие концы. Самая длинная цепь может поворачивать.';s.voice=inn?'why_chain':'why_multi';
-  missed(T,s,!inn?`В этой цепи нет ${BONDG[m.mo]} связи.`:`В этой цепи ${atC(p.length)} углерода. Есть цепь длиннее.`);showOrder('chk');return;
+  s.tip=!inn?`В главную цепь обязательно входит ${bondW(m)}, даже если другая цепь длиннее.`:!dead?'Тропа здесь не кончается! Идите до последнего углерода.':'Попробуйте другие концы. Самая длинная цепь может петлять.';s.voice=inn?'why_chain':'why_multi';
+  missed(T,s,!inn?`Эта цепь проходит мимо ${BONDG[m.mo]} связи.`:`В этой цепи ${atC(p.length)} углерода. Есть цепь длиннее.`);showOrder('chk');return;
  }
  if(!T.sel.length){fb('Сначала нажмите на части функциональной группы.');return;}
  const miss=m.ans.filter(i=>!T.sel.includes(i)),extra=T.sel.filter(i=>!m.ans.includes(i));
@@ -1166,7 +1166,7 @@ function direction(i){
  T.tie=cmp(keyOf(m,p),keyOf(m,r))===0;
  if(bestDir(m,p)){T.path=p;T.walk=true;stepDone(T,s,true);T.walk=false;return;}
  const a=multIn(m,p),b=multIn(m,r),f=x=>branches(m,x).map(z=>z[0]).join(', ');
- if(a===b&&m.mo>1){s.tip=`${cap(bondW(m))} одинаково далеко от обоих концов. Тогда начните с того конца, к которому ближе заместитель.`;s.voice='why_dir';}missed(T,s,a!==b?`С этого конца ${bondW(m)} начинается у C${a}, а с другого — у C${b}.`:`С этого конца номера заместителей: ${f(p)}. С другого конца: ${f(r)}.`);showOrder('first');
+ if(a===b&&m.mo>1){s.tip=`${cap(bondW(m))} одинаково далеко от обоих концов. Тогда начните с того конца, к которому ближе заместитель.`;s.voice='why_dir';}missed(T,s,a!==b?`Если считать отсюда, ${bondW(m)} начинается у C${a}, а если с другого конца — у C${b}.`:`Если считать отсюда, номера заместителей: ${f(p)}. С другого конца: ${f(r)}.`);showOrder('first');
 }
 function reveal(T,s){T.ticket=false;G.streak=0;buzz();const r=s.right,w=s.work();s.right=()=>`<b>Вот ответ.</b> ${w}. ${r()}`;stepDone(T,s,false);say('think','together');}
 
@@ -1180,7 +1180,7 @@ function logHTML(T){   /* the panel on the right: what is known so far */
 }
 function showOrder(focus){
  const T=G.trips[G.i],m=T.m,n=G.L.trips,s=stepOf(T),map=/^(fill|chain|dir|group)$/.test(s.kind||'');
- const intro=T.done?(T.kind==='pair'?'':`Это <b>${m.name}</b>.${m.use?' '+m.use:''}`):T.kind==='pair'?'Сравните рисунки А и Б.':T.kind==='fill'?'Это атомы углерода одного углеводорода.':T.kind==='fg'?'Рассмотрите эту молекулу.':'Найдите название этой молекулы.';
+ const intro=T.done?(T.kind==='pair'?'':`Это <b>${m.name}</b>.${m.use?' '+m.use:''}`):T.kind==='pair'?'Сравните рисунки А и Б.':T.kind==='fill'?'Вот углеродный скелет одного углеводорода.':T.kind==='fg'?'Рассмотрите эту молекулу.':'Выясните, как называется эта молекула.';
  let h=`<p class="trip"><b>Карта ${G.i+1} из ${n}.</b> ${intro}</p>`;
  if(T.kind==='pair')h+='<div class="bench two">'+[0,1].map(i=>{const x=T.two[i],t=known(T,'rel')?`: ${x.name}, ${x.f}`:known(T,'cnt')?`: ${x.f}`:'';return `<div><p class="cap">${'АБ'[i]}${t}</p><div class="board${T.done?' holds':''}"><div class="pic" role="img" aria-label="Рисунок ${'АБ'[i]}. ${describe(x,T.Ps[i])}">${molSVG(x,geom(T.Ps[i],5,ROWS))}</div></div></div>`;}).join('')+'</div>';
  else{
@@ -1191,7 +1191,7 @@ function showOrder(focus){
   if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Название:</b></label><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
   else if(s.kind!=='dir')h+=`<div class="row"><button type="button" class="btn go" id="chk">Проверить</button></div>`;
- } else h+=`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующая карта →':'Посмотреть мои звёзды'}</button></div>`;
+ } else h+=`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующая карта →':'Сколько у меня звёзд?'}</button></div>`;
  h+='<div class="fb" id="fb"></div>';
  $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
  $('stage').querySelectorAll('.opts .btn').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
@@ -1237,11 +1237,11 @@ function cleanName(v){
 function typed(v){
  const T=G.trips[G.i],s=stepOf(T);if(T.done||s.kind!=='type')return;const x=cleanName(v),a=s.ans,bare=t=>t.replace(/[,-]/g,''),dg=t=>t.replace(/\D/g,''),wd=t=>t.replace(/[^а-яё]/g,'');
  T.typed=String(v);
- if(!wd(x)){fb('Введите название русскими буквами, например 2-метилбутан.','bad');return;}
+ if(!wd(x)){fb('Введите название русскими буквами, например: 2-метилбутан.','bad');return;}
  if(x===a){stepDone(T,s,true);return;}
- if(bare(x)===bare(a)){fb('Части названия верные. Исправьте только знаки: между двумя номерами запятая, между номером и словом дефис. Звезда остаётся у вас.');return;}
+ if(bare(x)===bare(a)){fb('Название верное, осталось поправить знаки: между номерами — запятая, между номером и словом — дефис. Звезда остаётся у вас.');return;}
  if((s.miss||0)>=2){reveal(T,s);return;}
- missed(T,s,`${String(v).replace(/[<>&]/g,'')} — неверно.`+(wd(x)===wd(a)?' Слова верные. Проверьте номера.':dg(x)===dg(a)?' Номера верные. Проверьте слова.':''));showOrder('first');
+ missed(T,s,`${String(v).replace(/[<>&]/g,'')} — неверно.`+(wd(x)===wd(a)?' Слова верные, проверьте номера.':dg(x)===dg(a)?' Номера верные, проверьте слова.':''));showOrder('first');
 }
 
 /* ---------- next map / end of round ---------- */
@@ -1255,7 +1255,7 @@ function finish(){
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
  const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
- let h=`<div class="done">${badgeSVG(L.n,v>=L.pass)}<h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>`;
+ let h=`<div class="done">${badgeSVG(L.n,v>=L.pass)}<h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>`;
  if(L.n<6){
   if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
    const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден! Значок ваш.</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
@@ -1264,7 +1264,7 @@ function finish(){
  } else {
   h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Экзамен лесничего сдан!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Экзамен на лесничего сдан!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Блестяще, ни одной ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
   else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: карты каждый раз новые.</p>`;say('','ecmiss',promo);}
  }
  const go=L.n<6&&passed(L.n)&&(L.n<5||!toPass().length)?L.n+1:0;   /* straight on to the next level */
