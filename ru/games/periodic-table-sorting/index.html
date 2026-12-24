@@ -457,9 +457,9 @@ function playNext(){
   var a=clip(q.shift());cur=a;a.currentTime=0;a.onended=playNext;
   var p=a.play();if(p&&p.catch)p.catch(function(){if(cur===a)playNext()}); /* blocked (no click yet): skip it */
 }
-function playSeq(list){return;stopAudio();q=list.filter(Boolean);playNext()}
+function playSeq(list){stopAudio();if(!opt.sound)return;q=list.filter(Boolean);playNext()}
 function playAfter(uri){
-  return;
+  if(!opt.sound)return;
   var list=[].concat(uri).filter(Boolean);
   if(cur&&!cur.paused&&!cur.ended){q=q.concat(list)}else playSeq(list);
 }
@@ -473,13 +473,134 @@ function movedOn(ev){
   if(cur&&old.some(function(u){return cache[u]===cur})){cur.onended=null;cur.pause();cur=null;playNext()}
 }
 ['pointerdown','click','keydown'].forEach(function(t){document.addEventListener(t,movedOn,true)});
-function nameUri(sym){return D.audio[sym]}
+function nameUri(sym){return clipOf('n_'+sym)}
 
-function P(k){return D.phr[k]}
-var OK={ok1:'Отлично!',ok2:'Да, верно!',ok3:'Превосходно!',ok4:'В яблочко!',ok5:'Так и есть!',ok6:'Чистая работа!',ok7:'Точно в цель!'};
-var SECOND={second1:'Со второй попытки — тоже хорошо!',second2:'Вот теперь верно!'};
-var lastPick=null;
-function rnd(o){var k=Object.keys(o).filter(function(x){return x!==lastPick});lastPick=k[Math.floor(Math.random()*k.length)];return lastPick} /* never the same phrase twice in a row */
+const RECORDED=new Set(["lv1_a", "lv1_b", "lv2_a", "lv2_b", "lv3_a", "lv3_b", "lv4_a", "lv4_b", "lv5_a", "lv5_b", "lv6_a", "lv6_b", "round_a", "round_b", "round_c", "miss_a", "miss_b", "miss_c", "miss_d", "miss_e", "miss_f", "hint_hydro", "hint_alkali", "hint_alkear", "hint_trans", "hint_main", "hint_halo", "hint_noble", "hint_lanth", "hint_act", "near_a", "near_b", "frame_a", "frame_b", "shown_a", "shown_b", "shown_c", "busy_a", "busy_b", "drop_a", "drop_b", "secret_a", "secret_b", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "done_hydro", "done_alkali", "done_alkear", "done_trans", "done_main", "done_halo", "done_noble", "done_lanth", "done_act", "end_a", "end_b", "perfect", "excellent", "good", "keep", "gold", "silver", "bronze", "open6", "all", "el_H", "el_He", "el_Li", "el_C", "el_N", "el_O", "el_F", "el_Ne", "el_Na", "el_Mg", "el_Al", "el_Si", "el_P", "el_S", "el_Cl", "el_Ar", "el_K", "el_Ca", "el_Ti", "el_Cr", "el_Fe", "el_Co", "el_Ni", "el_Cu", "el_Zn", "el_Ga", "el_Ge", "el_Se", "el_Br", "el_Kr", "el_Sr", "el_Tc", "el_Ru", "el_Ag", "el_Sn", "el_I", "el_W", "el_Pt", "el_Au", "el_Hg", "el_Pb", "el_Po", "el_Ra", "el_U", "el_Md", "el_Db", "el_Og", "n_H", "n_He", "n_Li", "n_Be", "n_B", "n_C", "n_N", "n_O", "n_F", "n_Ne", "n_Na", "n_Mg", "n_Al", "n_Si", "n_P", "n_S", "n_Cl", "n_Ar", "n_K", "n_Ca", "n_Sc", "n_Ti", "n_V", "n_Cr", "n_Mn", "n_Fe", "n_Co", "n_Ni", "n_Cu", "n_Zn", "n_Ga", "n_Ge", "n_As", "n_Se", "n_Br", "n_Kr", "n_Rb", "n_Sr", "n_Y", "n_Zr", "n_Nb", "n_Mo", "n_Tc", "n_Ru", "n_Rh", "n_Pd", "n_Ag", "n_Cd", "n_In", "n_Sn", "n_Sb", "n_Te", "n_I", "n_Xe", "n_Cs", "n_Ba", "n_La", "n_Ce", "n_Pr", "n_Nd", "n_Pm", "n_Sm", "n_Eu", "n_Gd", "n_Tb", "n_Dy", "n_Ho", "n_Er", "n_Tm", "n_Yb", "n_Lu", "n_Hf", "n_Ta", "n_W", "n_Re", "n_Os", "n_Ir", "n_Pt", "n_Au", "n_Hg", "n_Tl", "n_Pb", "n_Bi", "n_Po", "n_At", "n_Rn", "n_Fr", "n_Ra", "n_Ac", "n_Th", "n_Pa", "n_U", "n_Np", "n_Pu", "n_Am", "n_Cm", "n_Bk", "n_Cf", "n_Es", "n_Fm", "n_Md", "n_No", "n_Lr", "n_Rf", "n_Db", "n_Sg", "n_Bh", "n_Hs", "n_Mt", "n_Ds", "n_Rg", "n_Cn", "n_Nh", "n_Fl", "n_Mc", "n_Lv", "n_Ts", "n_Og"]);
+const TEXT={"lv1_a": "Уровень первый. Экскурсия по таблице! Экспонаты можно трогать, все сто восемнадцать.",
+ "lv1_b": "Уровень первый. Экскурсия по таблице! Не отставайте от группы. И от периода тоже.",
+ "lv2_a": "Уровень второй. Каждому своё место! Элементы ищут свои клетки, а цвет им подсказывает.",
+ "lv2_b": "Уровень второй. Каждому своё место! Поработаем новосёлами: ключи от квартир у вас.",
+ "lv3_a": "Уровень третий. Без подсказок! Номера с дверей сняли, остались только цвета.",
+ "lv3_b": "Уровень третий. Без подсказок! Память, ваш выход.",
+ "lv4_a": "Уровень четвёртый. По названию! Символ спрятался, но мы-то знаем, где он живёт.",
+ "lv4_b": "Уровень четвёртый. По названию! Осторожно: символы любят латынь.",
+ "lv5_a": "Уровень пятый. Валентные электроны! Элемент в маске, но точки его выдают.",
+ "lv5_b": "Уровень пятый. Валентные электроны! Считаем точки, как настоящие сыщики.",
+ "lv6_a": "Уровень шестой. Все сто восемнадцать на время! Глубокий вдох… Поехали!",
+ "lv6_b": "Уровень шестой. Все сто восемнадцать на время! Менделееву было проще: он знал всего шестьдесят три.",
+ "round_a": "Новый раунд! Кирпичи перемешаны, колба полна.",
+ "round_b": "Ещё раз? Вот это по-нашему!",
+ "round_c": "Таблица снова пуста. Элементы ждут новоселья!",
+ "miss_a": "Мимо! Но попытка ещё есть.",
+ "miss_b": "Не его клетка. Соседи удивились!",
+ "miss_c": "Почти! Попробуйте ещё разок.",
+ "miss_d": "Ой, ошиблись дверью. Бывает!",
+ "miss_e": "Кирпич вернулся: адрес не тот.",
+ "miss_f": "Пока нет. Подумайте, время есть.",
+ "hint_hydro": "Водород сам по себе, у него свой цвет. Ищите на самом верху слева!",
+ "hint_alkali": "Это щелочной металл. Таких бурных жильцов селят с самого края!",
+ "hint_alkear": "Это щёлочноземельный металл. Ищите клетки того же цвета, второй столбец слева!",
+ "hint_trans": "Это переходный металл. Их квартал — в самой середине таблицы!",
+ "hint_main": "Этот элемент из групп от третьей А до шестой А. Ищите правее середины, по цвету!",
+ "hint_halo": "Это галоген. Живёт по соседству с благородными газами, но характер совсем другой!",
+ "hint_noble": "Это благородный газ. Ищите у правого края, подальше от суеты!",
+ "hint_lanth": "Это лантаноид. Его ряд — под таблицей, верхний из двух!",
+ "hint_act": "Это актиноид. Его ряд — под таблицей, самый нижний!",
+ "near_a": "Уже теплее! Смотрите на пунктирную рамку.",
+ "near_b": "Круг сужается! Нужная клетка — в пунктирной рамке.",
+ "frame_a": "Показываю пальцем: клетка в толстой рамке!",
+ "frame_b": "Толстая рамка — это дверь. Осталось войти!",
+ "shown_a": "Вот его место. Запомним адрес!",
+ "shown_b": "А живёт он вот здесь. В следующий раз не спрячется!",
+ "shown_c": "Покажу сама: вот его клетка.",
+ "busy_a": "Занято! У элементов коммуналок не бывает.",
+ "busy_b": "Здесь уже есть хозяин. Поищем другую клетку!",
+ "drop_a": "Кирпич приземлился мимо таблицы. Отпускайте его над клеткой!",
+ "drop_b": "За пределами таблицы элементы не живут. Несите обратно!",
+ "secret_a": "Имя пока не скажу! Сосчитайте точки и посмотрите на номер уровня.",
+ "secret_b": "Элемент просил его не выдавать. Точки подскажут группу, а число эн — период!",
+ "right_a": "Отлично!",
+ "right_b": "Вот это да!",
+ "right_c": "Блеск!",
+ "right_d": "Чистая работа!",
+ "right_e": "В яблочко!",
+ "right_f": "Красота!",
+ "right_g": "Так держать!",
+ "done_hydro": "Водород на месте. Самый лёгкий, а стоит первым!",
+ "done_alkali": "Щелочные металлы в сборе! Только, пожалуйста, без воды.",
+ "done_alkear": "Щёлочноземельные металлы на местах! Стоят крепко, как кости с кальцием.",
+ "done_trans": "Переходные металлы в сборе! Хоть мост строй, хоть корону делай.",
+ "done_main": "Группы от третьей А до шестой А на местах! Компания пёстрая: и металлы, и неметаллы.",
+ "done_halo": "Галогены в сборе! Каждому не хватает одного электрона до полного счастья.",
+ "done_noble": "Благородные газы на местах! Ни с кем не спорят, никому не мешают.",
+ "done_lanth": "Лантаноиды в сборе! Различить их трудно даже химикам, а вы справились.",
+ "done_act": "Актиноиды на местах! Все до одного радиоактивные, так что любуемся издалека.",
+ "end_a": "Готово! Таблица собрана.",
+ "end_b": "Последний кирпич на месте. Новоселье!",
+ "perfect": "Ни одного промаха! Дмитрий Иванович снял бы шляпу.",
+ "excellent": "Великолепно! Элементы просят у вас автограф.",
+ "good": "Хорошая работа! Ещё раунд, и таблица начнёт вам сниться.",
+ "keep": "Не сдавайтесь! Менделеев тоже собрал таблицу не с первой попытки.",
+ "gold": "Золото! Быстрее пяти минут! Секундомер просит отпуск.",
+ "silver": "Серебро! А серебро, между прочим, лучше всех металлов проводит ток.",
+ "bronze": "Бронза! Медь с оловом, сплав проверенный. До финиша дошли, и это победа!",
+ "open6": "Уровень шестой открыт! Там вас ждут все сто восемнадцать.",
+ "all": "Вы познакомились со всеми элементами! Пора на второй уровень.",
+ "el_H": "Водород — номер один и в таблице, и во Вселенной. Больше всего там именно его!",
+ "el_He": "Гелий легче воздуха. Отпустите шарик, и он улетит без вас!",
+ "el_Li": "Литий — самый лёгкий из металлов. Работает в аккумуляторе вашего телефона!",
+ "el_C": "Углерод бывает и алмазом, и графитом в карандаше. Вот это артист!",
+ "el_N": "Азота в воздухе почти четыре пятых. Дышим им всю жизнь, а спасибо не говорим!",
+ "el_O": "Кислород! Без него ни костра, ни пятёрки по физкультуре.",
+ "el_F": "Фтор — самый активный неметалл. Зато его соединения в зубной пасте берегут нашу улыбку!",
+ "el_Ne": "Неон светится красно-оранжевым. Прирождённая звезда рекламы!",
+ "el_Na": "Натрий такой мягкий, что его режут ножом. А вот воды он не выносит!",
+ "el_Mg": "Магний горит ослепительно белым пламенем. Настоящая звезда бенгальских огней!",
+ "el_Al": "Алюминий когда-то ценился дороже золота. А теперь мы заворачиваем в него бутерброды!",
+ "el_Si": "Кремний есть и в песке на пляже, и в компьютере. Умеет и отдыхать, и работать!",
+ "el_P": "Фосфор по-гречески — «несущий свет». А ещё он помогает костям быть крепкими!",
+ "el_S": "Сера жёлтая и почти не пахнет. Запах тухлых яиц — проделки её соединений!",
+ "el_Cl": "Хлор ядовит. Но в бассейне его соединения охраняют нас от микробов!",
+ "el_Ar": "Аргон по-гречески — «ленивый». Ни с кем не реагирует и ничуть не стыдится!",
+ "el_K": "Калий есть в бананах. Поэтому перекус тоже немного химия!",
+ "el_Ca": "Кальций есть и в костях, и в меле. Скелету у доски самое место!",
+ "el_Ti": "Титан лёгкий, но прочный. Летает в самолётах и не хвастается!",
+ "el_Cr": "Хром получил имя от греческого слова «цвет». Соединения у него яркие, как краски!",
+ "el_Fe": "Железо есть и в рельсах, и в нашей крови. Вот откуда железный характер!",
+ "el_Co": "Кобальт назван в честь кобольда, подземного духа. Рудокопы думали, что это он портит им руду!",
+ "el_Ni": "Никель тоже назван в честь вредного горного духа. Весело жилось рудокопам!",
+ "el_Cu": "Медь прекрасно проводит ток. Лучше неё только серебро, но провода из него слишком дороги!",
+ "el_Zn": "Цинк защищает железо от ржавчины. Вёдра ему очень благодарны!",
+ "el_Ga": "Галлий плавится прямо в ладони. Ложка из него растает в горячем чае!",
+ "el_Ge": "Германий Менделеев описал за пятнадцать лет до открытия. Вот это прогноз!",
+ "el_Se": "Селен назван в честь Луны, а его сосед снизу, теллур, — в честь Земли. Космические соседи!",
+ "el_Br": "Бром — единственный неметалл, жидкий при комнатной температуре. А имя его значит «зловонный». Не повезло!",
+ "el_Kr": "Криптон значит «скрытый». К родной планете Супермена отношения не имеет!",
+ "el_Sr": "Соединения стронция окрашивают фейерверк в красный цвет. Праздничный металл!",
+ "el_Tc": "Технеций значит «искусственный». Это первый элемент, который люди получили сами!",
+ "el_Ru": "Рутений открыли в Казани и назвали в честь России!",
+ "el_Ag": "Серебро проводит ток лучше всех металлов. Но в шкатулке темнеет от скуки!",
+ "el_Sn": "Из олова отлили стойкого солдатика. Стойкий, а плавится легко!",
+ "el_I": "Иод нужен щитовидной железе. Морская капуста знает в этом толк!",
+ "el_W": "Вольфрам плавится труднее всех металлов. Поэтому он и светил в лампочках!",
+ "el_Pt": "Испанцы назвали платину «серебришком». Ох и недооценили!",
+ "el_Au": "Золото не ржавеет и не тускнеет. Пираты знали, что закапывать!",
+ "el_Hg": "Ртуть — жидкий металл, красивый, но ядовитый. Разбился градусник? Зовите взрослых!",
+ "el_Pb": "Свинец тяжёлый и ядовитый. А в карандаше его нет: там графит!",
+ "el_Po": "Полоний Мария Кюри назвала в честь родной Польши!",
+ "el_Ra": "Радий открыли Мария и Пьер Кюри. Ради щепотки переработали тонны руды!",
+ "el_U": "Уран назван в честь планеты. Её открыли всего за восемь лет до него!",
+ "el_Md": "Менделевий! Автор таблицы и сам получил в ней прописку.",
+ "el_Db": "Дубний назван в честь подмосковного города Дубны. Там открывают новые элементы!",
+ "el_Og": "Оганесон назван в честь физика Юрия Оганесяна. Он последний в таблице. Пока последний!"};
+const LINES={"lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "lv3": ["lv3_a", "lv3_b"], "lv4": ["lv4_a", "lv4_b"], "lv5": ["lv5_a", "lv5_b"], "lv6": ["lv6_a", "lv6_b"], "round": ["round_a", "round_b", "round_c"], "miss": ["miss_a", "miss_b", "miss_c", "miss_d", "miss_e", "miss_f"], "near": ["near_a", "near_b"], "frame": ["frame_a", "frame_b"], "shown": ["shown_a", "shown_b", "shown_c"], "busy": ["busy_a", "busy_b"], "drop": ["drop_a", "drop_b"], "secret": ["secret_a", "secret_b"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g"], "end": ["end_a", "end_b"]};
+const lastPick={};
+function clipOf(k){return RECORDED.has(k)?'audio/pts_'+k+'.mp3':null}
+/* L = choose a line: t = its text, u = its clip (null when it is not recorded); never the same version twice in a row */
+function L(k){var p=LINES[k],c=k;if(p){p=p.filter(function(x){return x!==lastPick[k]});c=lastPick[k]=p[Math.floor(Math.random()*p.length)]}return {t:TEXT[c],u:clipOf(c)}}
+function V(k){var l=L(k);playSeq([l.u]);return l.t} /* say it now; the text goes into the message */
+function famKey(e){return e.fam==='h'?'hydro':e.fam}
+var lastLV=-1;
 function blip(){ /* short soft chime for a right answer (sound effect, not a voice) */
   if(!opt.sound)return;
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var t=actx.currentTime;
@@ -650,16 +771,17 @@ function explore(sym){
   var e=EL[sym],all=Object.keys(S.heard).length===N;
   Object.keys(cells).forEach(function(s){cells[s].classList.remove('sel')});
   S.sel=sym;S.heard[sym]=true;cells[sym].classList.add('sel','heard');labelCell(sym);showCard();stats();
-  say(exText(e)+''+
-    (!all&&Object.keys(S.heard).length===N?' <span class="ok">Вы познакомились со всеми элементами: '+N+'!</span> Пора на уровень 2.':''));
-  playSeq([nameUri(sym)]);
+  var st=TEXT['el_'+sym],al=!all&&Object.keys(S.heard).length===N?L('all'):null;
+  say(exText(e)+(st?' '+st:'')+
+    (al?' <span class="ok">'+al.t+'</span>':''));
+  playSeq([nameUri(sym),st&&clipOf('el_'+sym),al&&al.u]);
 }
 function newExplore(){
   N=LV.els.length;S={set:LV.els,queue:[],placed:{},shown:{},heard:{},sel:'H',cur:null,done:true,dragEnd:0,times:[]};
   D.els.forEach(function(e){var b=cells[e.sym];S.placed[e.sym]=true;b.classList.remove('pop','glow','shown','sel','heard');b.classList.add('placed');
     b.querySelector('.sym').textContent=e.sym;b.tabIndex=-1;labelCell(e.sym)});
   cells.H.tabIndex=0;brick.classList.add('hide');$('showName').hidden=$('again').hidden=$('toRes').hidden=true;
-  showCard();stats();say('Нажмите на любой элемент таблицы, чтобы познакомиться с ним поближе.');
+  showCard();stats();lastLV=LVI;say(V('lv1')+' Нажмите на любой элемент таблицы, чтобы познакомиться с ним поближе.');
 }
 
 ['pointerover','focusin'].forEach(function(t){board.addEventListener(t,function(ev){
@@ -675,13 +797,13 @@ function newRound(){
   var refocus=document.activeElement===$('again');
   $('time').textContent='0:00';$('again').hidden=true;$('toRes').hidden=true;showBest();stats();
   S.focusBrick=refocus;
-  say(LV.valence?'Первый кирпич уже здесь. Сосчитайте точки (валентные электроны), посмотрите внизу на n (номер внешнего уровня) и поставьте кирпич в его клетку.':
-      LV.listen?'Первый кирпич уже здесь. Прочитайте название и найдите клетку этого элемента.'
-               :'Первый кирпич уже здесь. Найдите его место в таблице.');
+  var hello=V(lastLV===LVI?'round':'lv'+(LVI+1));lastLV=LVI;
+  say(hello+' '+(LV.valence?'Сосчитайте точки (валентные электроны), посмотрите внизу на n (номер внешнего уровня) и поставьте кирпич в его клетку.':
+      LV.listen?'Прочитайте название и найдите клетку этого элемента.'
+               :'Найдите место кирпича в таблице.'));
   
   if(/^https?:/.test(D.phr.start||'')){set.forEach(function(s){clip(nameUri(s)).preload='auto'});
     Object.keys(D.phr).forEach(function(k){clip(D.phr[k]).preload='auto'});Object.keys(D.famAudio).forEach(function(k){clip(D.famAudio[k]).preload='auto'})}
-  playSeq([P('start')]); /* "Here comes the first brick!" (the browser may block it before the first click) */
   nextBrick();
 }
 /* Lewis dot symbol of a mystery element: "?" in the middle, one dot on each side first (top, right, bottom, left), then pairs.
@@ -732,19 +854,17 @@ function tryPlace(sym,trusted){
   if(!S||S.busy||S.done||!S.cur)return;
   if(trusted===false)S.untrusted++; /* a click made by a script, not by a person (counted, never shown) */
   var e=EL[S.cur],f=FAM[e.fam];
-  if(S.placed[sym]){say('Здесь уже живёт '+EL[sym].name.toLowerCase()+'. Попробуйте другую клетку.');wobble();return}
+  if(S.placed[sym]){say(V('busy')+' Здесь '+EL[sym].name.toLowerCase()+'.');wobble();return}
   if(sym!==S.cur){
     S.tries++;S.streak=0;stats();clearHints();wobble();
     if(!LV.hints){ /* Levels 3-5: no hints; after the last try the game shows the box */
       if(S.tries<LV.maxTries){
-        var mk=Math.random()<0.5?'miss1':'miss2';
-        say('<span class="no">'+(mk==='miss1'?'Мимо! Попробуйте ещё раз.':'Почти! Ещё одна попытка.')+'</span>');
-        playSeq([P(mk)]);
+        say('<span class="no">'+V('miss')+'</span>');
         return;
       }
       S.busy=true;
-      var shownHtml=place(S.cur,true,[P('shown')]);
-      say('<span class="no">Вот его место.</span> '+(LV.valence?'Это '+e.name.toLowerCase()+' ('+e.sym+'), клетка с пунктирной рамкой ('+why(e)+').':
+      var sh=L('shown'),shownHtml=place(S.cur,true,[sh.u]);
+      say('<span class="no">'+sh.t+'</span> '+(LV.valence?'Это '+e.name.toLowerCase()+' ('+e.sym+'), клетка с пунктирной рамкой ('+why(e)+').':
           e.name+' ('+e.sym+'): '+where(e)+', клетка с пунктирной рамкой.')+' Баллов за него нет.'+shownHtml+
           (S.queue.length?' На подходе следующий кирпич.':''));
       later(nextBrick,opt.calm?600:1800);
@@ -752,17 +872,14 @@ function tryPlace(sym,trusted){
     }
     
     if(S.tries===1){
-      say('<span class="no">Мимо! Посмотрите на цвета.</span> '+(f.hint||('Семейство этого элемента: '+f.name+'. Ищите клетки такого же цвета.')));
-      playSeq([P('miss3'),D.famAudio[e.fam]]);
+      say('<span class="no">Мимо!</span> '+V('hint_'+famKey(e)));
     }else if(S.tries===2){
       var line=D.els.filter(function(x){return e.g?x.g===e.g&&x.fam!=='lanth'&&x.fam!=='act':x.r===e.r});
       line.forEach(function(x){cells[x.sym].classList.add('hcol')});
-      say('<span class="no">Почти! Попробуйте ещё раз.</span> '+(e.g?'Нужна группа '+e.ab+' — столбец в пунктирной рамке.':'Нужен ряд '+f.gen+' — он в пунктирной рамке.'));
-      playSeq([P('miss2')]);
+      say('<span class="no">'+V('near')+'</span> '+(e.g?'Нужна группа '+e.ab+' — столбец в пунктирной рамке.':'Нужен ряд '+f.gen+' — он в пунктирной рамке.'));
     }else{
       cells[e.sym].classList.add('hcell');
-      say('<span class="no">Опять мимо. Ещё раз!</span> '+e.name+' живёт в клетке с толстой рамкой: '+where(e)+(numsOn()?' (порядковый номер '+e.z+')':'')+'.');
-      playSeq([P('miss1')]);
+      say('<span class="no">'+V('frame')+'</span> '+e.name+': '+where(e)+(numsOn()?' (порядковый номер '+e.z+')':'')+'.');
     }
     return;
   }
@@ -791,9 +908,9 @@ function place(sym,shown,first){
   var html='',sounds=(LV.valence?[nameUri(sym)]:[]).concat(first||[]);
   var fam=S.set.filter(function(s){return EL[s].fam===e.fam});
   if(fam.every(function(s){return S.placed[s]})){
-    var pk=rnd(OK); /* her praise, then "The halogens are done!" */
-    html=' <strong>'+OK[pk]+' '+f.done+'</strong> '+f.fact;
-    sounds.push(P(pk),P('done_'+e.fam)||D.famAudio[e.fam]);
+    var pk=shown?null:L('right'),dn=L('done_'+famKey(e)); /* praise, then the family's line */
+    html=' <strong>'+(pk?pk.t+' ':'')+dn.t+'</strong>'+(LV.valence?'':' '+f.fact);
+    sounds.push(pk&&pk.u,dn.u);
     if(!opt.calm)fam.forEach(function(s){var c=cells[s];c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow')});
   }
   /* no new clips: what still plays (this brick's name or a hint) is about the finished brick too */
@@ -804,8 +921,8 @@ function place(sym,shown,first){
 function finish(){
   S.done=true;S.cur=null;stopClock();labelBrick();
   brick.classList.add('hide');
-  var done='<span class="ok">Готово! Раунд пройден!</span> Все элементы на местах: '+N+'. С первой попытки: '+S.first+' из '+N+'. ';
-  var endClips=[P('end_complete')];
+  var en=L('end'),op=null,done='<span class="ok">'+en.t+'</span> Все элементы на местах: '+N+'. С первой попытки: '+S.first+' из '+N+'. ';
+  var endClips=[en.u];
   
   var r={v:LV.timer?Math.round(S.active/100):LV.hints?S.first:S.score,f:S.first,d:today(),x:playFlag()},old=rec(LVI),nb=better(LVI,r,old),wasLocked=toPass().length>0;
   if(nb){r.m=recSig(LVI,r);ls('rec'+rkey(LVI),JSON.stringify(r))}
@@ -815,31 +932,30 @@ function finish(){
   if(!LV.locked){
     if(!LV.pass||r.v>=LV.pass)saved=' <strong>Уровень '+(LVI+1)+' пройден!</strong>'+saved;
     else if(!passed(LVI))saved=' Чтобы пройти уровень, наберите за один раунд не меньше '+LV.pass+' баллов.'+saved;
-    if(wasLocked&&!toPass().length)saved+=' <strong>Уровень 6 открыт!</strong>';
+    if(wasLocked&&!toPass().length){op=L('open6');saved+=' <strong>'+op.t+'</strong>'}
   }
   if(!LV.hints){
     var max=2*N,pc=S.score/max,nShown=Object.keys(S.shown).length;
     var rk=S.score===max?'end_perfect':pc>=0.9?'end_excellent':pc>=0.7?'end_good':'end_keep';
-    endClips.push(P(rk));
-    say('<span class="ok">Готово! Раунд пройден!</span> Баллы: <strong>'+S.score+' из '+max+'</strong>. С первой попытки: '+S.first+' из '+N+'.'+
+    var rl=L(rk.slice(4));endClips.push(rl.u);
+    say('<span class="ok">'+en.t+'</span> Баллы: <strong>'+S.score+' из '+max+'</strong>. С первой попытки: '+S.first+' из '+N+'.'+
         (nShown?' Подсказано клеток: '+nShown+'.':'')+' '+
-        (rk==='end_perfect'?'<strong>Ни одного промаха! Блестяще!</strong>':rk==='end_excellent'?'<strong>Отлично! Менделеев бы вами гордился!</strong>':
-         rk==='end_good'?'Хорошая работа! Сыграйте ещё раз и побейте свой результат.':
-         'Не сдавайтесь: таблицу тоже открыли не за один вечер!'+(LV.valence?' Совет: число точек подсказывает группу, а n — период.':' Совет: на уровне 2 легче запомнить, кто где стоит.'))+
-        ' В каждом новом раунде новый набор элементов.'+saved);
+        '<strong>'+rl.t+'</strong>'+(rk!=='end_keep'?'':
+         (LV.valence?' Совет: число точек подсказывает группу, а n — период.':' Совет: на уровне 2 легче запомнить, кто где стоит.'))+
+        saved);
   }else if(TIMER){
     $('time').textContent=fmtT(S.active);showBest();
-    var mk=medal5(r),beat=' '+MEDAL.chip(mk)+(mk==='Gold'?'! Вы уложились в 5 минут!':mk==='Silver'?'! Для золотой нужно меньше 5 минут.':'! Для серебряной нужно меньше 7 минут.');
+    var mk=medal5(r),ml=L(mk==='Gold'?'gold':mk==='Silver'?'silver':'bronze'),beat=' '+MEDAL.chip(mk)+'. <strong>'+ml.t+'</strong>'+(mk==='Gold'?'':mk==='Silver'?' Для золотой медали нужно меньше 5 минут.':' Для серебряной медали нужно меньше 7 минут.');endClips.push(ml.u);
     say(done+'Ваше время: <strong>'+fmtT(S.active)+'</strong>.'+beat+saved+' Сыграйте ещё раз: вдруг выйдет быстрее?');
   }else{
-    if(S.first===N)endClips.push(P('end_perfect'));
-    say(done+(S.first===N?'<strong>Ни одного промаха! Блестяще!</strong>':'Сыграйте ещё раз: пусть с первой попытки получается чаще.')+saved);
+    var pf=S.first===N?L('perfect'):null;if(pf)endClips.push(pf.u);
+    say(done+(pf?'<strong>'+pf.t+'</strong>':'Сыграйте ещё раз: пусть с первой попытки получается чаще.')+saved);
   }
   /* 1-3 stars before the closing words (decoration: the words already give the result) */
   var pct=LV.timer?(beats(r)?1:S.first/N):LV.hints?S.first/N:S.score/(2*N),ns=pct>=0.9?3:pct>=0.7?2:1;
   msg.insertAdjacentHTML('afterbegin','<span class="stars" aria-hidden="true">'+'\u2605'.repeat(ns)+'<span class="off">'+'\u2605'.repeat(3-ns)+'</span></span> ');
   msg.classList.add('won');
-  playAfter(endClips); /* after the last brick's praise finishes */
+  playAfter(endClips.concat(op?op.u:[])); /* after the last brick's praise finishes */
   if(!opt.calm)S.set.forEach(function(s){var c=cells[s];c.classList.remove('glow');setTimeout(function(){c.classList.add('glow')},EL[s].c*70)});
   $('toRes').hidden=!(TIMER&&beats(r)&&$('codesText')); 
   $('again').hidden=false;$('again').focus();
@@ -849,8 +965,8 @@ function finish(){
 var drag=null;
 brick.addEventListener('click',function(){
   if(performance.now()-S.dragEnd<400||!S.cur)return;
-  if(LV.valence){say('Имя этого элемента — тайна, пока кирпич не встанет на место. Сосчитайте точки и посмотрите на n.');return}
-  say('Перетащите кирпич в его клетку или нажмите на эту клетку в таблице.');return;
+  if(LV.valence){say(V('secret'));return}
+  say('Перетащите кирпич в его клетку или нажмите на эту клетку в таблице.');
   playSeq([nameUri(S.cur)]);
 });
 brick.addEventListener('pointerdown',function(ev){
@@ -886,7 +1002,7 @@ function endDrag(ev,drop){
   if(d.ghost)d.ghost.remove();brick.classList.remove('lifted');
   if(!drop)return;
   var t=document.elementFromPoint(ev.clientX,ev.clientY),c=t&&t.closest?t.closest('.cell'):null;
-  if(c)tryPlace(c.dataset.sym,ev.isTrusted);else{say('Отпустите кирпич над клеткой таблицы.');wobble()}
+  if(c)tryPlace(c.dataset.sym,ev.isTrusted);else{say(V('drop'));wobble()}
 }
 
 /* Level 4: text alternative to the spoken name (no points lost) */
