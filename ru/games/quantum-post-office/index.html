@@ -278,7 +278,7 @@ body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
  <label><input type="checkbox" id="snd" checked> Звук</label>
- <label><input type="checkbox" id="rm"> Меньше движения</label>
+ <label><input type="checkbox" id="rm"> Меньше анимации</label>
 </div>
 <div id="keyBox"></div>
 
@@ -286,27 +286,27 @@ body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
  <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
  <details class="how panel">
   <summary>Как играть</summary>
-  <p><b>Зачем нужны квантовые числа?</b> Электрон очень маленький и быстрый. Проследить его путь нельзя. Можно только сказать, где он, скорее всего, находится. Эта область называется <b>орбиталь</b>. Поэтому каждому электрону дают адрес из четырёх <b>квантовых чисел</b>. Адрес говорит об энергии электрона, о форме и направлении его орбитали и о его спине. В одном атоме нет двух электронов с одинаковым адресом.</p>
-  <p>В этой игре электрон — это письмо. Доставьте его по адресу:</p>
+  <p><b>Зачем нужны квантовые числа?</b> Электрон так мал и быстр, что проследить его путь нельзя. Можно лишь сказать, где его, скорее всего, удастся застать: эта область и называется <b>орбиталью</b>. Поэтому каждому электрону дают адрес из четырёх <b>квантовых чисел</b>. По нему видно, какая у электрона энергия, какой формы его орбиталь, куда она направлена и какой у него спин. Двух электронов с одинаковым адресом в атоме не бывает.</p>
+  <p>В этой игре электрон — это письмо, а вы — почтальон. Доставьте письмо по адресу:</p>
   <ul>
-   <li><b>Город = n</b>, главное квантовое число. Это энергетический уровень (1, 2, 3, 4). Чем больше n, тем больше орбиталь и тем выше её энергия.</li>
-   <li><b>Улица = l</b>, орбитальное квантовое число. Это подуровень и форма орбитали (0 = s, 1 = p, 2 = d, 3 = f). Значения l — от 0 до n − 1.</li>
-   <li><b>Дом = m<sub>l</sub></b>, магнитное квантовое число. Один дом — это одна орбиталь. Значения m<sub>l</sub> — от −l до +l.</li>
+   <li><b>Город = n</b>, главное квантовое число, то есть энергетический уровень (1, 2, 3, 4). Чем больше n, тем больше орбиталь и тем выше её энергия.</li>
+   <li><b>Улица = l</b>, орбитальное квантовое число. Оно задаёт подуровень и форму орбитали (0 = s, 1 = p, 2 = d, 3 = f) и принимает значения от 0 до n − 1.</li>
+   <li><b>Дом = m<sub>l</sub></b>, магнитное квантовое число. Один дом — одна орбиталь. Номера домов идут от −l до +l.</li>
    <li><b>Почтовый ящик = m<sub>s</sub></b>, спиновое квантовое число, или просто спин. В каждом доме два ящика: со стрелкой вверх (m<sub>s</sub> = +½) и со стрелкой вниз (m<sub>s</sub> = −½).</li>
   </ul>
   <ul>
-   <li><b>Нажмите на ящик</b>, чтобы опустить письмо. Нажмите ещё раз, чтобы достать его. Потом нажмите <b>Проверить доставку</b>.</li>
-   <li>В <b>записях почтальона</b> рядом с картой есть правила и пример. Кнопка <b>Части адреса</b> наверху открывает таблицу со всеми четырьмя числами.</li>
-   <li>За письмо, доставленное без ошибок, вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
+   <li><b>Нажмите на ящик</b>, чтобы опустить письмо. Передумали — нажмите ещё раз, и письмо вернётся к вам. Потом нажмите <b>Проверить доставку</b>.</li>
+   <li>В <b>блокноте почтальона</b> рядом с картой есть правила и пример. Кнопка <b>Ключ к адресу</b> наверху открывает таблицу со всеми четырьмя числами.</li>
+   <li>За каждое письмо, доставленное без ошибок, дают <b>золотую звезду</b>. Чтобы пройти уровень, соберите 6 звёзд из 8.</li>
    <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
-  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку.</p>
-  <p>У хрома и меди электроны заполняют орбитали по-другому, поэтому в этой игре их нет.</p>
+  <p>Играть можно и с клавиатуры: Tab — перейти к следующей кнопке, Enter или пробел — нажать.</p>
+  <p>У хрома и меди электроны заполняют орбитали не по общему правилу (это называют проскоком электрона), поэтому в этой игре их нет.</p>
  </details>
  <div class="facade"><div class="sign" aria-hidden="true"><i>✉ ✉ ✉</i>КВАНТОВАЯ ПОЧТА</div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><svg class="door" viewBox="0 0 600 84" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="-900" width="2400" y="76" height="8" fill="#5b5d6a"/><rect x="230" y="14" width="140" height="64" fill="#3b2a18"/><rect x="238" y="22" width="124" height="56" fill="#ffe08a"/><path d="M300 22V78" stroke="#5d4208" stroke-width="4"/><circle cx="292" cy="52" r="2.6" fill="#5d4208"/><circle cx="308" cy="52" r="2.6" fill="#5d4208"/><rect x="222" y="2" width="156" height="14" rx="3" fill="#1f3a66"/><text x="300" y="13" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="800" fill="#ffe9a8" letter-spacing="2">ПОЧТА</text><g transform="translate(440 30)"><rect x="0" y="12" width="40" height="34" rx="4" fill="#1f3a66"/><path d="M0 16Q20 -4 40 16" fill="#1f3a66"/><rect x="8" y="18" width="24" height="4" rx="2" fill="#0b1d36"/><rect x="16" y="46" width="8" height="8" fill="#3b3b3b"/><path d="M42 20V6H54V12H44" fill="#a3221b"/></g><g fill="#2f6b3c"><circle cx="180" cy="56" r="14"/></g><path d="M171 66H189L186 78H174Z" fill="#a86a3a"/></svg></div></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
  <div id="mapEc"></div>
- <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать с нуля (звёзды и пройденные уровни на этом компьютере сотрутся)</button></p>
 </section>
 
 <section id="lvView" hidden aria-labelledby="lvH">
@@ -315,9 +315,9 @@ body.fitted .fb{margin-top:6px;padding:5px 12px;line-height:1.4}
   <h2 id="lvH" tabindex="-1"></h2>
   <div class="tix" id="tix"></div>
   <span class="timer" id="timer" hidden></span>
-  <button type="button" class="back" id="notesBtn" aria-haspopup="dialog">Записи</button>
+  <button type="button" class="back" id="notesBtn" aria-haspopup="dialog">Блокнот</button>
  </div>
- <dialog class="fitdlg" id="notesDlg" aria-labelledby="notesH"><div class="fithead"><h2 id="notesH" tabindex="-1">Записи почтальона</h2><button type="button" class="fitbtn" id="notesX">Закрыть</button></div><div id="notesIn"></div></dialog>
+ <dialog class="fitdlg" id="notesDlg" aria-labelledby="notesH"><div class="fithead"><h2 id="notesH" tabindex="-1">Блокнот почтальона</h2><button type="button" class="fitbtn" id="notesX">Закрыть</button></div><div id="notesIn"></div></dialog>
  <div class="lay">
   <div class="panel" id="stage"></div>
   <div class="sidecol">
@@ -391,8 +391,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -416,7 +416,7 @@ var FIT = (function () {
   return { init: init, fresh: function () { if (stage) fresh(); }, open: open, close: close, px: px, active: function () { return !!stage && active(); }, info: function () { return { z: z, room: room(), tall: tall() }; } };
 })();
 
-FIT.init({store:'qpo_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'key',label:'Части адреса',nodes:['#keyBox']},{id:'how',label:'Как играть',nodes:['details.how']},{id:'ec',label:'Начать заново',title:'Начать заново',nodes:['#mapEc','#resetP']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
+FIT.init({store:'qpo_',bar:['h1','#rankText'],drop:['header'],maxW:1340,minW:940,maxZ:1.4,panels:[{id:'key',label:'Ключ к адресу',nodes:['#keyBox']},{id:'how',label:'Как играть',nodes:['details.how']},{id:'ec',label:'Начать заново',title:'Начать заново',nodes:['#mapEc','#resetP']},{id:'settings',label:'Настройки',nodes:['.bar']}]});
 
 window.MEDAL=(function(){
  var C={Gold:['#f2c14e','#8a5a00'],Silver:['#d3dae0','#56636e'],Bronze:['#d99a63','#7a4316']};
@@ -425,11 +425,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -464,7 +464,7 @@ function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
-function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/моль\/л/g,'моль/\u2060л').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
 const FORMS={street:['улица','улицы','улиц'],house:['дом','дома','домов'],letter:['письмо','письма','писем'],electron:['электрон','электрона','электронов'],orbital:['орбиталь','орбитали','орбиталей']};function pl(n,w){return n+' '+plu(n,...FORMS[w]);}const arr=s=>s==='u'?'вверх':'вниз';
 
 /* ---------- quantum numbers ---------- */
@@ -512,50 +512,50 @@ function mbSVG(s,full,mine){
 const ENV='<svg viewBox="0 0 40 28" aria-hidden="true" style="width:34px;height:24px;vertical-align:-6px"><rect x="1" y="1" width="38" height="26" rx="3" fill="#fffdf6" stroke="#1f3a66" stroke-width="2"/><path d="M1 3L20 16L39 3" fill="none" stroke="#a3221b" stroke-width="2"/></svg>';
 
 const NOTES={
-1:`<h3 id="nbH">Записи почтальона</h3>
- <p><b>Зачем адреса?</b> Проследить путь электрона нельзя. Можно только сказать, где он, скорее всего, находится: на какой он <b>орбитали</b>. Квантовые числа — это адрес орбитали.</p>
+1:`<h3 id="nbH">Блокнот почтальона</h3>
+ <p><b>Зачем адреса?</b> Проследить путь электрона нельзя. Можно лишь сказать, на какой <b>орбитали</b> его, скорее всего, удастся застать. Квантовые числа — это адрес орбитали.</p>
  <ul><li><b>n</b> = город = энергетический уровень: 1, 2, 3, 4. Чем больше n, тем больше орбиталь и её энергия.</li>
  <li><b>l</b> = улица = подуровень (форма орбитали): 0 = s, 1 = p, 2 = d, 3 = f.</li></ul>
  <p><b>Пример:</b> n = 3 и l = 2 — это подуровень <b>3d</b>: город 3, улица d.</p>
- <p>Как записать подуровень: сначала n, потом букву для l.</p>`,
-2:`<h3 id="nbH">Записи почтальона</h3>
+ <p>Как записать подуровень: сначала число n, потом букву для l.</p>`,
+2:`<h3 id="nbH">Блокнот почтальона</h3>
  <p><b>Какие значения возможны</b></p>
- <ul><li><b>l</b> — от 0 до n − 1. В городе 3 есть 3 улицы: s, p, d.</li>
+ <ul><li><b>l</b> — от 0 до n − 1. Например, в городе № 3 три улицы: s, p, d.</li>
  <li><b>${ML}</b> — от −l до +l. Каждое значение — это один дом, то есть одна орбиталь.</li>
  <li><b>${MS}</b> — это спин: +½ (вверх) или −½ (вниз).</li></ul>
  <p><b>Пример:</b> l = 1 (p): ${ML} = −1, 0, +1. Это 3 орбитали.</p>
  <p>Сколько орбиталей: s — 1, p — 3, d — 5, f — 7.</p>`,
-3:`<h3 id="nbH">Записи почтальона</h3>
+3:`<h3 id="nbH">Блокнот почтальона</h3>
  <p>Полный адрес — это четыре числа в таком порядке:</p>
  <ol><li><b>n</b>: город</li><li><b>l</b>: улица</li><li><b>${ML}</b>: дом (номер под крышей)</li><li><b>${MS}</b>: ящик, стрелка вверх (+½) или вниз (−½)</li></ol>
- <p><b>Пример:</b> n = 2, l = 1, ${ML} = −1, ${MS} = −½: город 2, улица p, дом −1, ящик со стрелкой вниз.</p>`,
-4:`<h3 id="nbH">Записи почтальона</h3>
+ <p><b>Пример:</b> n = 2, l = 1, ${ML} = −1, ${MS} = −½: город № 2, улица p, дом −1, ящик со стрелкой вниз.</p>`,
+4:`<h3 id="nbH">Блокнот почтальона</h3>
  <p><b>Принцип Паули:</b> в одном атоме нет двух электронов, у которых одинаковы все четыре квантовых числа.</p>
  <ul><li>У одной орбитали (одного дома) только 2 адреса: ${MS} = +½ и ${MS} = −½.</li>
- <li>Поэтому на орбитали не больше <b>2 электронов</b>, и спины у них противоположные.</li>
+ <li>Поэтому на одной орбитали не больше <b>2 электронов</b>, и спины у них противоположные.</li>
  <li>На подуровне помещается: s — 2, p — 6, d — 10, f — 14.</li>
  <li>На уровне n помещается 2n² электронов: 2, 8, 18, 32.</li></ul>
- <p>Вот зачем нужны все четыре числа.</p>`,
-5:`<h3 id="nbH">Записи почтальона</h3>
+ <p>Поэтому без всех четырёх чисел не обойтись.</p>`,
+5:`<h3 id="nbH">Блокнот почтальона</h3>
  <p>Электроны заполняют орбитали в таком порядке:</p>
  <p>1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p</p>
- <ul><li>На одной улице сначала каждый дом получает по 1 письму. Только потом приходят вторые (правило Хунда).</li>
- <li>У одиночных писем на одной улице стрелки направлены одинаково (вверх).</li>
- <li>У второго письма в доме стрелка направлена вниз.</li></ul>
+ <ul><li>На одной улице каждый дом сначала получает по 1 письму, и только потом приходят вторые (правило Хунда).</li>
+ <li>У одиночных писем на одной улице стрелки смотрят в одну сторону (вверх).</li>
+ <li>У второго письма в доме стрелка смотрит вниз.</li></ul>
  <p><b>Пример:</b> азот, ${fullH(7)}: в каждом доме 2p по одному письму.</p>`,
-6:`<h3 id="nbH">Записи почтальона</h3>
+6:`<h3 id="nbH">Блокнот почтальона</h3>
  <ul><li>n: 1, 2, 3, …</li><li>l: от 0 до n − 1 (s, p, d, f)</li><li>${ML}: от −l до +l</li><li>${MS}: +½ или −½</li></ul>
  <p>Орбиталей на подуровне: s — 1, p — 3, d — 5, f — 7. На каждой орбитали 2 электрона.</p>
  <p>На уровне n помещается 2n² электронов.</p>
  <p>Подуровень вводите так: 3d</p>`
 };
 const LEVELS=[
- {n:1,name:'Читаем адрес',desc:'Найдите город (n) и улицу (l).',trips:8,pass:6},
- {n:2,name:'Какие есть улицы?',desc:'Узнайте, какие бывают значения l, m<sub>l</sub> и m<sub>s</sub>.',trips:8,pass:6},
- {n:3,name:'Точный адрес',desc:'Все четыре числа: теперь ещё дом и ящик.',trips:8,pass:6},
- {n:4,name:'Двух одинаковых нет',desc:'Почему на одной орбитали только 2 электрона.',trips:8,pass:6},
- {n:5,name:'Почта целого атома',desc:'Доставьте последний электрон настоящего атома.',trips:8,pass:6},
- {n:6,name:'Экзамен начальника почты',desc:'Доставьте письма. Потом введите ответы.',trips:5,pass:4}
+ {n:1,name:'Читаем адрес',desc:'Находим город (n) и улицу (l).',trips:8,pass:6},
+ {n:2,name:'План города',desc:'Какие значения l, m<sub>l</sub> и m<sub>s</sub> бывают, а каких не бывает.',trips:8,pass:6},
+ {n:3,name:'Точный адрес',desc:'Нужны все четыре числа: к городу и улице добавились дом и ящик.',trips:8,pass:6},
+ {n:4,name:'Третий лишний',desc:'Почему на одной орбитали живут только 2 электрона.',trips:8,pass:6},
+ {n:5,name:'Последнее письмо',desc:'Настоящие атомы: доставьте на место последний электрон.',trips:8,pass:6},
+ {n:6,name:'Экзамен на почтмейстера',desc:'Разнесите письма, а ответы впишите сами.',trips:5,pass:4}
 ];
 
 /* ---------- sound ---------- */
@@ -601,7 +601,7 @@ function drawProf(mood,id){
   <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
  if(id)return;
- P.setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' сияет от радости':mood==='think'?' задумался':' улыбается'));
  const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
 }
 
@@ -609,24 +609,24 @@ function drawProf(mood,id){
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
 const RECORDED=new Set();   /* Rex voice, recorded 12/21/2026, cut by _build\cut_voice.py */
-const TEXT={open1:"Добро пожаловать на квантовую почту!",open2:"Доброе утро! Письма готовы к отправке.",open3:"С возвращением! Сумка полна писем.",
- lv1:"Уровень первый. Найдите город и улицу.",lv2:"Уровень второй. Какие бывают улицы и дома?",lv3:"Уровень третий. Теперь нужны все четыре числа.",
- lv4:"Уровень четвёртый. Двух писем с одним адресом не бывает.",lv5:"Уровень пятый. Разносим почту настоящих атомов.",lv6:"Уровень шестой. Экзамен начальника почты. Ответы вводите сами.",
- trip1:"Новое письмо! Сначала прочитайте адрес.",trip2:"Следующее письмо. Проверьте каждое число.",trip3:"А вот ещё одно письмо.",
- step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжаем.",
- right1:"Отлично! Вам золотая звезда!",right2:"Доставлено точно по адресу!",right3:"Доставка первого класса!",right4:"Вот так думает начальник почты!",
- second1:"Письмо доставлено. На ошибках учатся.",second2:"Справились! В следующий раз будет золотая звезда.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы знаете здесь каждый дом!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте перечитаем адрес.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_n:"n — это город, то есть энергетический уровень.",why_l:"l — это улица. Ноль — s, один — p, два — d, три — f.",why_name:"Сначала запишите число n. Потом букву для l.",
- why_town:"Сначала найдите город. Это число n.",why_street:"Найдите город, потом улицу.",why_house:"Третье число — номер дома. Он написан под крышей.",why_spin:"Стрелка вверх — плюс одна вторая. Вниз — минус одна вторая.",
+const TEXT={open1:"Добро пожаловать на квантовую почту!",open2:"Доброе утро! Письма разобраны, пора в путь.",open3:"С возвращением! Сумка полна писем.",
+ lv1:"Уровень первый. Найдите город и улицу.",lv2:"Уровень второй. Какие улицы и дома вообще бывают?",lv3:"Уровень третий. Теперь в ходу все четыре числа.",
+ lv4:"Уровень четвёртый. Третий лишний: одинаковых адресов не бывает.",lv5:"Уровень пятый. Разносим почту настоящих атомов.",lv6:"Уровень шестой. Экзамен на почтмейстера: вариантов нет, ответы пишете сами.",
+ trip1:"Новое письмо! Сначала прочитайте адрес.",trip2:"Следующее письмо. Сверьте каждое число.",trip3:"А вот и ещё одно письмо.",
+ step1:"Верно! Идём дальше.",step2:"Так и есть! Следующий вопрос.",step3:"Хорошо, продолжаем.",
+ right1:"Безупречно! Золотая звезда ваша!",right2:"Точно по адресу!",right3:"Доставка — первый класс!",right4:"Рассуждаете как настоящий почтмейстер!",
+ second1:"Письмо доставлено. А на ошибках учатся!",second2:"Справились! В следующий раз — на золотую звезду.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы знаете тут каждый дом!",
+ wrong1:"Не совсем так. Взгляните ещё раз.",wrong2:"Хм. Давайте перечитаем адрес.",wrong3:"Пока нет. Ещё одна попытка!",
+ why_n:"n — это город, то есть энергетический уровень.",why_l:"l — это улица. Ноль — s, один — p, два — d, три — f.",why_name:"Сначала число n, потом буква для l.",
+ why_town:"Сначала найдите город. Это число n.",why_street:"Найдите город, потом улицу.",why_house:"Третье число — номер дома, он написан под крышей.",why_spin:"Стрелка вверх — плюс одна вторая. Вниз — минус одна вторая.",
  why_lrange:"l — от нуля до n минус один.",why_mlrange:"Номера домов идут от минус l до плюс l.",why_msvals:"Спин бывает только плюс одна вторая или минус одна вторая.",
  why_meaning:"Каждое квантовое число — это одна часть адреса.",why_pauli:"В одном атоме нет двух электронов с одинаковыми четырьмя числами.",why_max:"На каждой орбитали помещаются два электрона.",
- why_fill:"Идите на следующую улицу по порядку заполнения.",why_hund:"Сначала каждому дому по одному письму. Потом вторые.",why_count:"Посчитайте подходящие письма.",
- together:"Давайте разберём ответ вместе.",
- passed:"Уровень пройден! Молодец!",allopen:"Вы прошли пять уровней! Экзамен начальника почты открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Письма каждый раз новые.",
- perfect:"Все письма без ошибок!",ecdone:"Экзамен сдан!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Поздравляю! У вас новое звание.",
- menu1:"Доброе утро! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Первые пять уровней пройдены. Шестой открыт!",menu4:"Вы прошли все уровни. Почта в надёжных руках!"};
+ why_fill:"Идите на следующую улицу по порядку заполнения.",why_hund:"Сначала каждому дому по одному письму, а вторые потом.",why_count:"Посчитайте подходящие письма.",
+ together:"Давайте разберёмся вместе.",
+ passed:"Уровень пройден! Отличная работа!",allopen:"Пять уровней позади! Экзамен на почтмейстера открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз: письма всегда новые.",
+ perfect:"Все письма — точно по адресу!",ecdone:"Экзамен сдан!",ecmiss:"Чуть-чуть не хватило! Попробуйте ещё раз.",promo1:"Поздравляю с повышением!",
+ menu1:"Доброе утро! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Пять уровней позади, шестой открыт!",menu4:"Все уровни пройдены. Почта в надёжных руках!"};
 const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
  second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
 const lastPick={};
@@ -670,10 +670,10 @@ function stopVoice(){queue=[];hush();clearTimeout(waitT);talk(false);}
 /* ---------- saved data ---------- */
 function load(k,d){try{const v=localStorage.getItem('qpo_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem('qpo_'+k,JSON.stringify(v));}catch(e){}}
-const RANKS=[[0,'Сортировщик'],[10,'Почтальон'],[25,'Старший почтальон'],[40,'Начальник почты']];
+const RANKS=[[0,'Сортировщик'],[10,'Почтальон'],[25,'Старший почтальон'],[40,'Почтмейстер']];
 function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
 function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
- $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до звания «${nx[1]}»`:' · выше некуда!');}
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: letters in Level 6 */
@@ -748,7 +748,7 @@ function drawMap(){
  });
  showRank();if(window.FIT)FIT.fresh();
 }
-$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Начинаем с нуля: звёзды стёрты, уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
 
 /* ---------- questions ---------- */
 let G=null,timerId=null;
@@ -766,16 +766,16 @@ const NEED={m:'Нажмите на ящик, чтобы опустить пис�
 
 /* concept questions: what each number means, and why we need them */
 const POOL1=[
- {q:'Что говорит об электроне число <b>n</b>?',ok:'Уровень: размер и энергию его орбитали',bad:['Форму его орбитали','Его спин: вверх или вниз','Сколько в атоме протонов'],tip:'n — это город, то есть энергетический уровень. Чем больше n, тем больше орбиталь и её энергия.'},
- {q:'Что говорит об электроне число <b>l</b>?',ok:'Форму его орбитали: s, p, d или f',bad:['Его энергетический уровень','Его спин: вверх или вниз','Его массу'],tip:'l — это улица, то есть подуровень. У каждого подуровня своя форма орбиталей.'},
- {q:'Зачем нужны квантовые числа?',ok:'Путь электрона проследить нельзя, поэтому указывают его орбиталь и спин',bad:['Они показывают точный путь электрона, как у планеты','Они показывают, сколько протонов в ядре','Они показывают массу каждого электрона'],tip:'Электрон слишком маленький и быстрый, за ним не уследить. Орбиталь — это область, где он, скорее всего, находится. Квантовые числа указывают орбиталь и спин.'},
- {q:'Электрон перешёл с n = 2 на n = 3. Какая у него теперь орбиталь?',ok:'Больше, и энергия выше',bad:['Меньше, и энергия ниже','Такая же, изменился только спин','Такого же размера и с той же энергией'],tip:'Чем больше n, тем больше орбиталь, тем дальше она от ядра и тем выше её энергия.'},
- {q:'Что такое <b>орбиталь</b>?',ok:'Область, где электрон, скорее всего, находится',bad:['Окружность, по которой летает электрон','Ядро атома','Частица в ядре'],tip:'В квантовой модели орбиталь — это область пространства, похожая на облако. Это «дом», в котором не больше 2 электронов.'}
+ {q:'Что можно узнать об электроне по числу <b>n</b>?',ok:'Уровень, то есть размер и энергию орбитали',bad:['Форму орбитали','Спин: вверх или вниз','Сколько в атоме протонов'],tip:'n — это город, то есть энергетический уровень. Чем больше n, тем больше орбиталь и её энергия.'},
+ {q:'Что можно узнать об электроне по числу <b>l</b>?',ok:'Форму орбитали: s, p, d или f',bad:['Энергетический уровень','Спин: вверх или вниз','Массу электрона'],tip:'l — это улица, то есть подуровень. У каждого подуровня своя форма орбиталей.'},
+ {q:'Зачем нужны квантовые числа?',ok:'Чтобы указать орбиталь и спин электрона: путь его проследить нельзя',bad:['Чтобы показать точный путь электрона, как у планеты','Чтобы сосчитать протоны в ядре','Чтобы записать массу каждого электрона'],tip:'Электрон слишком мал и быстр, за ним не уследить. Орбиталь — это область, где он, скорее всего, находится. Квантовые числа указывают орбиталь и спин.'},
+ {q:'Электрон перешёл с n = 2 на n = 3. Как изменилась его орбиталь?',ok:'Стала больше, и энергия выросла',bad:['Стала меньше, и энергия снизилась','Размер тот же, изменился только спин','Никак: и размер, и энергия те же'],tip:'Чем больше n, тем больше орбиталь, тем дальше она от ядра и тем выше её энергия.'},
+ {q:'Что такое <b>орбиталь</b>?',ok:'Область, где вероятнее всего найти электрон',bad:['Окружность, по которой летает электрон','Ядро атома','Частица в ядре'],tip:'В квантовой модели орбиталь — это область пространства, похожая на облако. Это «дом», в котором помещаются не больше 2 электронов.'}
 ];
 const POOL2=[
- {q:`Что показывает число <b>${ML}</b>?`,ok:'Какая это орбиталь подуровня: её направление в пространстве',bad:['Энергетический уровень','Спин электрона','Число протонов'],tip:`${ML} — это номер дома. Каждое значение — одна орбиталь, и у каждой своё направление.`},
+ {q:`Что показывает число <b>${ML}</b>?`,ok:'Какая это из орбиталей подуровня и куда она направлена',bad:['Энергетический уровень','Спин электрона','Число протонов'],tip:`${ML} — это номер дома. Каждое значение — одна орбиталь, и у каждой своё направление.`},
  {q:`Что показывает число <b>${MS}</b>?`,ok:'Спин электрона: вверх (+½) или вниз (−½)',bad:['Форму орбитали','Энергетический уровень','На какой он орбитали'],tip:`${MS} — это почтовый ящик: стрелка вверх или вниз. Это спин электрона.`},
- {q:'Сколько электронов помещается на одной орбитали?',ok:'2, с противоположными спинами',bad:['1','8','Сколько угодно'],tip:`В одном доме два ящика: ${MS} = +½ и ${MS} = −½.`},
+ {q:'Сколько электронов помещается на одной орбитали?',ok:'2, с противоположными спинами',bad:['1','8','Сколько угодно'],tip:`В каждом доме два ящика: ${MS} = +½ и ${MS} = −½.`},
  {q:'Где перечислены все возможные значения <b>l</b> при n = 3?',ok:'0, 1, 2',bad:['1, 2, 3','0, 1, 2, 3','−2, −1, 0, +1, +2'],tip:'l — от 0 до n − 1.'}
 ];
 function conceptStep(c){return {kind:'pick',id:'why',q:c.q,opts:textOpts(c.ok,c.bad),tip:c.tip,work:()=>c.ok+'.',right:()=>c.ok+'.',voice:'why_meaning'};}
@@ -787,7 +787,7 @@ function streetStep(n,l){
    if(a.n!==n)return {m:`Этот ящик в городе n = ${a.n}. А в письме <b>n = ${n}</b>.`,v:'why_town',bad:[a.n+'_'+a.l]};
    if(a.l!==l)return {m:`Это улица ${LET[a.l]} (l = ${a.l}). А в письме <b>l = ${l}</b>, это улица ${LET[l]}.`,v:'why_l',bad:[a.n+'_'+a.l]};return null;},
   solve:B=>{B.mine.clear();B.mine.add(K(n,l,-l,'u'));},
-  work:()=>`n = ${n} — город ${n}, l = ${l} — улица ${LET[l]}`,right:()=>`Письмо на улице ${nm(n,l)}: n = ${n}, l = ${l}.`,voice:'why_street'};
+  work:()=>`n = ${n} — город ${n}, l = ${l} — улица ${LET[l]}`,right:()=>`Письмо доставлено на ${nm(n,l)}: n = ${n}, l = ${l}.`,voice:'why_street'};
 }
 function exactStep(a,q){
  const k=K(a.n,a.l,a.ml,a.s);
@@ -801,7 +801,7 @@ function exactStep(a,q){
   work:()=>`город ${a.n}, улица ${LET[a.l]}, дом ${sgn(a.ml)}, ящик со стрелкой ${arr(a.s)}`,right:()=>`Доставлено: ${addrH(a)}.`,voice:'why_house'};
 }
 function toggleStep(n){
- return {kind:'board',mode:'tog',q:`Строится город n = ${n}. <b>Откройте все улицы, которые в нём есть.</b> Потом нажмите «Проверить доставку».`,
+ return {kind:'board',mode:'tog',q:`Строится город n = ${n}. <b>Откройте все улицы, которые в нём могут быть.</b> Потом нажмите «Проверить доставку».`,
   check:B=>{const miss=range(0,n-1).filter(l=>!B.open.has(l)),extra=[...B.open].filter(l=>l>=n).sort();
    if(extra.length)return {m:`В городе ${n} нет улицы ${LET[extra[0]]}: l = ${extra[0]} не меньше, чем n = ${n}.`,v:'why_lrange',bad:[]};
    if(miss.length)return {m:`В городе ${n} есть ещё улица ${LET[miss[0]]}. Значения l — от 0 до n − 1 = ${n-1}.`,v:'why_lrange',bad:[]};return null;},
@@ -813,7 +813,7 @@ function fillStep(n,l){
  return {kind:'board',mode:'many',q:`Заполните улицу <b>${nm(n,l)}</b>: опустите письмо в каждый ящик.`,
   check:B=>{const out=[...B.mine].filter(k=>!keys.includes(k)),have=keys.filter(k=>B.mine.has(k)||B.fixed.has(k)).length;
    if(out.length){const a=unK(out[0]);return {m:`Одно письмо оказалось на улице ${nm(a.n,a.l)}. Заполните только ${nm(n,l)}.`,v:'why_street',bad:[a.n+'_'+a.l]};}
-   if(have<keys.length)return {m:`На улице ${nm(n,l)} пока ${pl(have,'letter')}. А помещается ${keys.length}: ${pl(2*l+1,'house')}, в каждом 2 ящика.`,v:'why_max',bad:[n+'_'+l]};return null;},
+   if(have<keys.length)return {m:`На улице ${nm(n,l)} пока ${pl(have,'letter')}, а помещается ${keys.length}: ${pl(2*l+1,'house')}, в каждом 2 ящика.`,v:'why_max',bad:[n+'_'+l]};return null;},
   solve:B=>{keys.forEach(k=>{if(!B.fixed.has(k))B.mine.add(k);});},
   work:()=>`${pl(2*l+1,'house')} × 2 = ${pl(keys.length,'letter')}`,right:()=>`Улица ${nm(n,l)} заполнена: ${pl(keys.length,'electron')}.`,voice:'why_max'};
 }
@@ -834,12 +834,12 @@ function makeOrder(lv,kind,extra){
   s.push(streetStep(n,l));T.sum=`<b>${nm(n,l)}</b>: n = ${n} (город ${n}), l = ${l} (улица ${LET[l]}).`;
  } else if(lv===2){
   if(kind==='tog'||kind==='why'){
-   const n=ri(2,4),l=ri(1,n-1);T.B=mkBoard([n],{tog:n});T.letter=`<b>Стройка:</b><br>город <b>n = ${n}</b>`;T.story=`Почта открывает новый маршрут в городе ${n}.`;
+   const n=ri(2,4),l=ri(1,n-1);T.B=mkBoard([n],{tog:n});T.letter=`<b>Стройка:</b><br>город <b>n = ${n}</b>`;T.story=`Почта прокладывает новый маршрут в городе № ${n}.`;
    if(kind==='why')s.push(conceptStep(T.why));
-   s.push(toggleStep(n),{kind:'pick',id:'h',q:`Сколько домов (орбиталей) на улице <b>${LET[l]}</b>?`,opts:choices(2*l+1,[l+1,2*l,l,2*l+3,1],String,true),
+   s.push(toggleStep(n),{kind:'pick',id:'h',q:`Сколько домов (орбиталей) стоит на улице <b>${LET[l]}</b>?`,opts:choices(2*l+1,[l+1,2*l,l,2*l+3,1],String,true),
     tip:`${ML} — от −l до +l. Для l = ${l} посчитайте все значения от −${l} до +${l}, и 0 тоже.`,work:()=>`${ML} = ${mlList(l)}`,right:()=>`${ML} = ${mlList(l)}: всего ${pl(2*l+1,'orbital')}.`,voice:'why_mlrange'});
    if(kind==='tog')s.push({kind:'pick',id:'ml',q:`Какие значения ${ML} есть на улице <b>${LET[l]}</b> (l = ${l})?`,opts:textOpts(mlList(l),[range(0,l).join(', '),range(1,l+1).join(', '),l===1?'0, +1, +2':'−1, 0, +1']),
-    tip:'m<sub>l</sub> меняется от −l до +l, каждый раз на единицу.',work:()=>`от −${l} до +${l}`,right:()=>`${ML} = ${mlList(l)}.`,voice:'why_mlrange'});
+    tip:'Номера домов m<sub>l</sub> идут подряд от −l до +l.',work:()=>`от −${l} до +${l}`,right:()=>`${ML} = ${mlList(l)}.`,voice:'why_mlrange'});
    T.sum=`Город ${n}: l = ${range(0,n-1).join(', ')}. На улице ${LET[l]} ${pl(2*l+1,'orbital')} (${ML} = ${mlList(l)}).`;
   } else {   /* which address is not possible, and why */
    const good=[];while(good.length<3){const a=randA(1,4,.6),h=addrH(a);if(!good.some(g=>addrH(g)===h))good.push(a);}
@@ -849,13 +849,13 @@ function makeOrder(lv,kind,extra){
    else {const a=randA(2,4,.6);b=Object.assign({},a,{s:rnd(['0','+1','−1'])});}
    const why={l:'Значение l должно быть меньше n',ml:`Значение ${ML} должно быть от −l до +l`,ms:`Значение ${MS} может быть только +½ или −½`};
    const rule={l:'why_lrange',ml:'why_mlrange',ms:'why_msvals'};
-   const a=good[0];T.B=mkBoard(townsFor(a.n));T.letter='<b>Проверка адресов</b><br>Четыре письма, один адрес неверный';T.story='На почте записали четыре адреса. Одного из них не может быть.';
+   const a=good[0];T.B=mkBoard(townsFor(a.n));T.letter='<b>Проверка адресов</b><br>Четыре письма, один адрес выдуман';T.story='На почту принесли четыре письма, но один адрес выдуман: такого быть не может.';
    s.push({kind:'pick',id:'bad',q:'Какого адреса <b>не может быть</b>?',opts:shuffle([{h:addrH(b),ok:true}].concat(good.map(g=>({h:addrH(g),ok:false})))),
     tip:`Проверьте каждое число. l — от 0 до n − 1. ${ML} — от −l до +l. ${MS} — это +½ или −½.`,work:()=>`${addrH(b)}. ${why[t]}`,right:()=>`Адреса ${addrH(b)} не бывает. ${why[t]}.`,voice:rule[t]},
     {kind:'pick',id:'rule',q:`Почему такого адреса не может быть?`,opts:textOpts(why[t],[why.l,why.ml,why.ms,'Значение n должно быть не больше 4'].filter(x=>x!==why[t])),
      tip:'Найдите число, которое нарушает правило.',work:()=>why[t],right:()=>why[t]+'.',voice:rule[t]},
     streetStep(a.n,a.l));
-   s[2].q=`А вот верный адрес: n = ${a.n}, l = ${a.l}. Опустите письмо в любой ящик на этой улице.`;
+   s[2].q=`А вот этот адрес настоящий: n = ${a.n}, l = ${a.l}. Опустите письмо в любой ящик на этой улице.`;
    T.letter=`<b>n = ${a.n}</b><br><b>l = ${a.l}</b>`;T.lateLetter=true;
    T.sum=`Можно: l от 0 до n − 1, ${ML} от −l до +l, ${MS} = +½ или −½.`;
   }
@@ -863,15 +863,15 @@ function makeOrder(lv,kind,extra){
   const a=randA(2,4,.8);
   if(kind==='read'){
    let b;do{b=randA(a.n,a.n,.8);}while(K(b.n,b.l,b.ml,b.s)===K(a.n,a.l,a.ml,a.s));
-   T.B=mkBoard([a.n],{fixed:[K(a.n,a.l,a.ml,a.s)],glow:HK(a.n,a.l,a.ml)});T.story='Одно письмо уже в своём ящике, в доме со звёздочкой. Прочитайте его адрес.';
+   T.B=mkBoard([a.n],{fixed:[K(a.n,a.l,a.ml,a.s)],glow:HK(a.n,a.l,a.ml)});T.story='Одно письмо уже лежит в ящике, в доме со звёздочкой. Прочитайте его адрес.';
    const wl=a.l>0?a.l-1:1,wml=a.l?(a.ml===0?1:-a.ml):1;
    s.push({kind:'pick',id:'read',q:'Какой адрес у письма в <b>доме со звёздочкой</b>?',opts:textOpts(addrH(a),shuffle([addrH(Object.assign({},a,{ml:wml})),addrH(Object.assign({},a,{s:a.s==='u'?'d':'u'})),addrH(Object.assign({},a,{l:wl,ml:Math.abs(a.ml)>wl?0:a.ml}))])),
     tip:'Читайте от большого к малому: город (n), табличка улицы (l), номер под крышей (m<sub>l</sub>), потом ящик: стрелка вверх — это +½, вниз — это −½.',work:()=>`город ${a.n}, улица ${LET[a.l]}, дом ${sgn(a.ml)}, ящик со стрелкой ${arr(a.s)}`,right:()=>`Это ${addrH(a)}.`,voice:'why_house'},
     exactStep(b,'Теперь доставьте новое письмо в нужный ящик.'));
    T.letter=`<b>Новое письмо:</b><br>${addrH(b).replace(/, /g,'<br>')}`;T.sum=`Письмо в доме со звёздочкой: ${addrH(a)}. Новое письмо: ${addrH(b)}.`;
   } else {
-   T.B=mkBoard(townsFor(a.n));T.letter=addrH(a).replace(/, /g,'<br>');T.story='Письмо с полным адресом. Найдите улицу, дом и ящик.';
-   s.push({kind:'pick',id:'name',q:`На какой <b>подуровень</b> (улицу) идёт это письмо?`,opts:choices(nm(a.n,a.l),shuffle([nm(a.n+1,a.l),nm(a.n-1,a.l),nm(a.n,(a.l+1)%4),nm(a.n,a.l?a.l-1:2)])),
+   T.B=mkBoard(townsFor(a.n));T.letter=addrH(a).replace(/, /g,'<br>');T.story='На письме полный адрес. Найдите улицу, дом и ящик.';
+   s.push({kind:'pick',id:'name',q:`На какой <b>подуровень</b> (улицу) отправится это письмо?`,opts:choices(nm(a.n,a.l),shuffle([nm(a.n+1,a.l),nm(a.n-1,a.l),nm(a.n,(a.l+1)%4),nm(a.n,a.l?a.l-1:2)])),
     tip:'Нужны только n и l: сначала n, потом буква для l.',work:()=>`n = ${a.n}; l = ${a.l}, это буква ${LET[a.l]}`,right:()=>`n = ${a.n}, l = ${a.l}: улица <b>${nm(a.n,a.l)}</b>.`,voice:'why_name'},
     {kind:'pick',id:'box',q:`${MS} = ${half(a.s)}. Какой это ящик?`,opts:[{h:'Ящик со стрелкой вверх',ok:a.s==='u'},{h:'Ящик со стрелкой вниз',ok:a.s==='d'}],tip:`${MS} = +½ — стрелка вверх. ${MS} = −½ — стрелка вниз.`,work:()=>`${half(a.s)} — это стрелка ${arr(a.s)}`,right:()=>`${half(a.s)} — это ящик со стрелкой ${arr(a.s)}.`,voice:'why_spin'},
     exactStep(a));T.sum=`Доставлено: ${addrH(a)}.`;
@@ -881,19 +881,19 @@ function makeOrder(lv,kind,extra){
   const extra=[];for(let i=0;i<3;i++){const b=randA(n,n,.7);if(HK(b.n,b.l,b.ml)!==HK(n,l,ml))extra.push(K(b.n,b.l,b.ml,'u'));}
   if(kind==='pair'){
    T.B=mkBoard([n],{fixed:[K(n,l,ml,'u')].concat(extra),glow:HK(n,l,ml)});T.letter=`<b>Второе письмо в дом со звёздочкой:</b><br>n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}`;T.story=`В доме со звёздочкой (на этой орбитали) уже есть одно письмо с ${MS} = +½.`;
-   s.push({kind:'pick',id:'ms',q:`На орбиталь со звёздочкой приходит второй электрон. Каким должно быть его <b>${MS}</b>?`,opts:[{h:`${MS} = −½`,ok:true},{h:`${MS} = +½`,ok:false},{h:`${MS} = 0`,ok:false},{h:`${MS} = +1`,ok:false}],
+   s.push({kind:'pick',id:'ms',q:`На орбиталь со звёздочкой прибывает второй электрон. Каким должно быть его <b>${MS}</b>?`,opts:[{h:`${MS} = −½`,ok:true},{h:`${MS} = +½`,ok:false},{h:`${MS} = 0`,ok:false},{h:`${MS} = +1`,ok:false}],
     tip:`Первые три числа одинаковые, значит, ${MS} должно быть другим. У двух электронов на одной орбитали спины противоположные.`,work:()=>`n, l и ${ML} одинаковые, значит, ${MS} другое: −½`,right:()=>`${MS} = −½: спины противоположные.`,voice:'why_pauli'},
     exactStep(Object.assign({},A,{s:'d'}),'Опустите второе письмо в его ящик.'),
-    {kind:'pick',id:'third',q:'Может ли на эту орбиталь прийти <b>третий</b> электрон?',opts:textOpts('Нет: оба адреса этой орбитали заняты',[`Да, если ${MS} = 0`,`Да, если снова ${MS} = +½`,'Да, если он придёт первым']),
-     tip:`У орбитали только два адреса: ${MS} = +½ и ${MS} = −½. Все четыре числа у двух электронов не совпадают никогда.`,work:()=>'оба ящика заняты',right:()=>'Не может. На одной орбитали не больше 2 электронов.',voice:'why_pauli'});
+    {kind:'pick',id:'third',q:'Найдётся ли на этой орбитали место для <b>третьего</b> электрона?',opts:textOpts('Нет: оба адреса этой орбитали заняты',[`Да, если ${MS} = 0`,`Да, если снова ${MS} = +½`,'Да, если он придёт первым']),
+     tip:`У орбитали только два адреса: ${MS} = +½ и ${MS} = −½. Все четыре числа у двух электронов не совпадают никогда.`,work:()=>'оба ящика заняты',right:()=>'Третий лишний: на одной орбитали не больше 2 электронов.',voice:'why_pauli'});
    T.sum=`Орбиталь n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}: один электрон +½, другой −½. Мест больше нет.`;
   } else if(kind==='twin'){
-   T.B=mkBoard([n],{fixed:[K(n,l,ml,'u')].concat(extra),glow:HK(n,l,ml)});T.letter=`<b>Электрон А</b> (дом со звёздочкой):<br>${addrH(A).replace(/, /g,'<br>')}`;T.story='Электрон А живёт в доме со звёздочкой. Какой новый электрон никогда не попадёт в этот атом?';
+   T.B=mkBoard([n],{fixed:[K(n,l,ml,'u')].concat(extra),glow:HK(n,l,ml)});T.letter=`<b>Электрон А</b> (дом со звёздочкой):<br>${addrH(A).replace(/, /g,'<br>')}`;T.story='Электрон А живёт в доме со звёздочкой. Какому новому электрону никогда не найдётся места в этом атоме?';
    const nn=n+1,wml=ml===l?ml-1:ml+1;
    s.push({kind:'pick',id:'twin',q:'Какой электрон <b>не может</b> быть в одном атоме с электроном А?',opts:textOpts(addrH(A),[addrH(Object.assign({},A,{s:'d'})),addrH(Object.assign({},A,{ml:wml})),addrH(Object.assign({},A,{n:nn}))]),
-    tip:'У двух электронов некоторые числа могут совпадать. Но все четыре — никогда.',work:()=>'тот, у которого все четыре числа такие же, как у А',right:()=>`${addrH(A)} — это адрес электрона А. Второго такого быть не может.`,voice:'why_pauli'},
-    exactStep(Object.assign({},A,{s:'d'}),'Электрон Б живёт на той же орбитали, что и А. Опустите Б в его ящик.'));
-   T.sum=`А: ${addrH(A)}. Б: ${addrH(Object.assign({},A,{s:'d'}))}. Орбиталь одна, спины противоположные.`;
+    tip:'Часть чисел у двух электронов может совпасть, но все четыре — никогда.',work:()=>'тот, у которого все четыре числа такие же, как у А',right:()=>`${addrH(A)} — это адрес электрона А. Второго такого быть не может.`,voice:'why_pauli'},
+    exactStep(Object.assign({},A,{s:'d'}),'Электрон Б живёт на той же орбитали, что и А. Опустите письмо Б в нужный ящик.'));
+   T.sum=`А: ${addrH(A)}. Б: ${addrH(Object.assign({},A,{s:'d'}))}. Орбиталь одна и та же, спины противоположные.`;
   } else {
    T.B=mkBoard([n],{fixed:extra.filter(k=>unK(k).l!==l)});T.letter=`<b>Большая доставка:</b><br>вся улица ${nm(n,l)}`;T.story=`Полная сумка писем для улицы ${nm(n,l)}.`;
    const e=2*(2*l+1);
@@ -909,14 +909,14 @@ function makeOrder(lv,kind,extra){
   const allowed=new Set();
   if(c-1<r)range(-l+(c-1),l).forEach(m=>{allowed.add(K(n,l,m,'u'));if(c===1)allowed.add(K(n,l,m,'d'));});
   else range(-l,l).forEach(m=>{const k=K(n,l,m,'d');if(!fixed.includes(k))allowed.add(k);});
-  T.B=mkBoard(Object.keys(show).map(Number),{fixed,show});T.Z=Z;T.atom=true;T.story=`Все электроны ${NG} уже дома, кроме последнего.`;
+  T.B=mkBoard(Object.keys(show).map(Number),{fixed,show});T.Z=Z;T.atom=true;T.story=`Все электроны ${NG} уже дома, не хватает только последнего.`;
   s.push({kind:'board',mode:'one',q:`Доставьте <b>последний электрон</b> ${NG} в подходящий ящик.`,
    check:B=>{const a=oneOf(B);if(!a)return NEED;const k=K(a.n,a.l,a.ml,a.s);if(allowed.has(k))return null;
     if(a.n!==n||a.l!==l)return {m:`Конфигурация ${NG} заканчивается на ${cfgH([lastS])}. Последний электрон идёт на улицу <b>${sn}</b>, а не ${nm(a.n,a.l)}.`,v:'why_fill',bad:[a.n+'_'+a.l]};
-    if(c-1<r&&B.fixed.has(K(a.n,a.l,a.ml,'u')))return {m:`На ${sn} ещё есть пустой дом. <b>Сначала каждому дому по 1 письму, потом вторые.</b>`,v:'why_hund',bad:[n+'_'+l]};
-    return {m:`У одиночных писем на одной улице стрелки направлены одинаково. Выберите ящик со стрелкой <b>вверх</b>, как у остальных на ${sn}.`,v:'why_hund',bad:[n+'_'+l]};},
+    if(c-1<r&&B.fixed.has(K(a.n,a.l,a.ml,'u')))return {m:`На ${sn} ещё есть пустой дом. <b>Сначала каждому дому по 1 письму, а вторые потом.</b>`,v:'why_hund',bad:[n+'_'+l]};
+    return {m:`У одиночных писем на одной улице стрелки смотрят в одну сторону. Выберите ящик со стрелкой <b>вверх</b>, как у остальных на ${sn}.`,v:'why_hund',bad:[n+'_'+l]};},
    solve:B=>{B.mine.clear();B.mine.add([...allowed][0]);},
-   work:()=>c-1<r?`пустой дом на ${sn}${c===1?'':', ящик со стрелкой вверх'}`:`ящик со стрелкой вниз на ${sn}, в доме, где уже есть одно письмо`,right:()=>`Последний электрон ${NG} дома, на ${sn}.`,voice:'why_hund'});
+   work:()=>c-1<r?`пустой дом на ${sn}${c===1?'':', ящик со стрелкой вверх'}`:`ящик со стрелкой вниз на ${sn}, в доме, где уже есть одно письмо`,right:()=>`Вот и последний электрон ${NG} дома, на ${sn}.`,voice:'why_hund'});
   s.push({kind:'pick',id:'addr',q:'Какие четыре квантовых числа у электрона, который вы только что доставили?',prep:T=>{
     const a=oneOf(T.B),wl=a.l>0?a.l-1:1;T.lastA=a;
     return textOpts(addrH(a),shuffle([addrH(Object.assign({},a,{n:a.n+1})),addrH(Object.assign({},a,{l:wl,ml:Math.abs(a.ml)>wl?0:a.ml})),addrH(Object.assign({},a,{s:a.s==='u'?'d':'u'}))]));},
@@ -931,7 +931,7 @@ function makeOrder(lv,kind,extra){
   T.sum=`<b>${cap(N)}</b>: ${fullH(Z)}`;
  } else {
   const a=randA(2,4,.8),fx=[];for(let i=0;i<3;i++){const b=randA(a.n,a.n,.7);if(HK(b.n,b.l,b.ml)!==HK(a.n,a.l,a.ml))fx.push(K(b.n,b.l,b.ml,'u'));}
-  T.B=mkBoard(townsFor(a.n),{fixed:fx});T.letter=addrH(a).replace(/, /g,'<br>');T.story='Письмо для начальника почты: доставьте его, потом ответьте на два вопроса.';
+  T.B=mkBoard(townsFor(a.n),{fixed:fx});T.letter=addrH(a).replace(/, /g,'<br>');T.story='Заказное письмо! Доставьте его, а потом ответьте на два вопроса.';
   s.push(exactStep(a));kind.forEach(k=>s.push(typedQ(k)));T.sum=`Доставлено: ${addrH(a)}.`;
  }
  T.steps=s;return T;
@@ -944,7 +944,7 @@ function typedQ(k){
  if(k==='lev'){const n=ri(2,4);return Object.assign(N(2*n*n),{q:`Сколько электронов помещается на уровне <b>n = ${n}</b>?`,tip:'Посчитайте по формуле 2n² или сложите подуровни: s — 2, p — 6, d — 10, f — 14.',work:()=>`2 × ${n}² = 2 × ${n*n}`,right:()=>`2 × ${n}² = ${2*n*n}.`,voice:'why_max'});}
  if(k==='l'){const n=ri(2,4),l=ri(0,n-1);return Object.assign(N(l),{q:`Чему равно <b>l</b> у электрона на подуровне ${nm(n,l)}?`,tip:'s = 0, p = 1, d = 2, f = 3.',work:()=>`${LET[l]} = ${l}`,right:()=>`Буква ${LET[l]} — это l = ${l}.`,voice:'why_l'});}
  if(k==='name'){const n=ri(2,4),l=ri(0,n-1);return {kind:'type',name:nm(n,l),unit:'подуровень, например 2p',q:`Введите подуровень, у которого <b>n = ${n}, l = ${l}</b>.`,tip:'Сначала запишите n, потом букву для l (0 = s, 1 = p, 2 = d, 3 = f).',work:()=>`Цифра ${n} и буква ${LET[l]}`,right:()=>`Это ${nm(n,l)}.`,voice:'why_name'};}
- if(k==='same'){const n=ri(2,4),l=ri(1,n-1),ml=ri(-l,l);return Object.assign(N(2),{q:`У скольких электронов в одном атоме может быть <b>n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}</b>?`,tip:`Эти три числа указывают одну орбиталь. Меняться может только ${MS}.`,work:()=>`${MS} = +½ или −½`,right:()=>'У двух: у одного +½, у другого −½.',voice:'why_pauli'});}
+ if(k==='same'){const n=ri(2,4),l=ri(1,n-1),ml=ri(-l,l);return Object.assign(N(2),{q:`У скольких электронов в одном атоме может быть <b>n = ${n}, l = ${l}, ${ML} = ${sgn(ml)}</b>?`,tip:`Эти три числа задают одну орбиталь. Разным может быть только ${MS}.`,work:()=>`${MS} = +½ или −½`,right:()=>'У двух: у одного +½, у другого −½.',voice:'why_pauli'});}
  const Z=rnd(ATOMS_A.concat(ATOMS_B)),t=Math.max(...occ(Z).map(x=>+x[0][0])),kk=ri(2,t),v=countWhere(Z,a=>a===kk);
  return Object.assign(N(v),{q:`${cap(ENAME[Z])} — это ${fullH(Z)}. У скольких его электронов <b>n = ${kk}</b>?`.replace(/(Сера.*?) его /,'$1 её '),tip:`Сложите маленькие цифры вверху у всех подуровней, которые начинаются с ${kk}.`,work:()=>occ(Z).filter(x=>+x[0][0]===kk).map(x=>`${x[0]}: ${x[1]}`).join(' + '),right:()=>`${occ(Z).filter(x=>+x[0][0]===kk).map(x=>x[1]).join(' + ')} = ${v}.`,voice:'why_count'});
 }
@@ -1017,7 +1017,7 @@ function deskHTML(T){
   h+=s.mode==='tog'?`<p>Открыто улиц: <b>${T.B.open.size}</b></p>`:`<p>Опущено писем: <b>${c}</b></p>`;
   h+=`<button type="button" class="btn go" id="chk">Проверить доставку</button><button type="button" class="btn" id="clr">Сбросить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}`;
  }
- return `<div class="desk"><div class="dkh">СТОЙКА ПОЧТЫ</div>${h}</div>`;
+ return `<div class="desk"><div class="dkh">ОКОШКО № 1</div>${h}</div>`;
 }
 
 /* ---------- show a letter ---------- */
@@ -1030,7 +1030,7 @@ function showOrder(focus){
   h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>13)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${o.h}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" ${s.name?'':'inputmode="numeric"'} autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
- } else h+=`<div class="sumup"><p>${T.sum}</p></div><div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующее письмо →':'Посмотреть мои звёзды'}</button></div>`;
+ } else h+=`<div class="sumup"><p>${T.sum}</p></div><div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующее письмо →':'Сколько у меня звёзд?'}</button></div>`;
  h+='<div class="fb" id="fb"></div>';
  $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
  wireBoard(T);
@@ -1114,27 +1114,27 @@ function endPic(v,n){
  for(let i=0;i<n;i++){const x=x0+(i%w)*54,y=n>5?(i<w?92:30):60,on=i<v;
   s+=`<path d="M${x} ${y+14}L${x+21} ${y}L${x+42} ${y+14}Z" fill="#a3221b"/><rect x="${x+3}" y="${y+14}" width="36" height="34" fill="${on?'#fff3b0':'#d9d5e2'}" stroke="#6b4a2c" stroke-width="2"/>`+
    (on?`<path transform="translate(${x+9} ${y+17}) scale(.72)" d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/>`:`<rect x="${x+13}" y="${y+24}" width="16" height="12" rx="2" fill="#fff" stroke="#8a8578"/>`);}
- return `<svg class="endpic" viewBox="0 0 420 150" role="img" aria-label="Улица с домами. Золотая звезда горит на ${v} из ${n}">${s}</svg>`;
+ return `<svg class="endpic" viewBox="0 0 420 150" role="img" aria-label="Улица с домами, и над каждым — место для звезды. Горит ${v} из ${n}">${s}</svg>`;
 }
 function finish(){
  clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
  const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
- let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
  if(L.n<6){
   if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
    const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден!</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
    say('delight',perf,left.length?'passed':'allopen',promo);}
-  else{h+=`<p class="nyetmark">Пока не пройден. Нужно звёзд: ${L.pass} из ${L.trips}. Сыграйте ещё раз: письма каждый раз новые.</p>`;say('','notyet',promo);}
+  else{h+=`<p class="nyetmark">Чуть-чуть не хватило: нужно звёзд — ${L.pass} из ${L.trips}. Попробуйте ещё раз, письма будут новые.</p>`;say('','notyet',promo);}
  } else {
   h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Экзамен начальника почты сдан!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
-  else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: письма каждый раз новые.</p>`;say('','ecmiss',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Экзамен на почтмейстера сдан!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Блестяще, ни одной ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+  else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Попробуйте ещё раз, письма будут новые.</p>`;say('','ecmiss',promo);}
  }
  const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
- h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Перейти на уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">На уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
  $('stage').innerHTML=h;
  
  if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
