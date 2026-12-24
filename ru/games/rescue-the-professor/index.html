@@ -459,12 +459,149 @@ function fHTML(f) { return f.replace(/(\d+)/g, '<sub>$1</sub>'); }
 function itemText(k) { const it = D.items[k]; return it.f + ' (' + it.name + ')'; }
 
 /* ---------- sound ---------- */
+const RECORDED=new Set(["lv1_a", "lv1_b", "lv2_a", "lv2_b", "lv3_a", "lv3_b", "lv4_a", "lv4_b", "lv5_a", "lv5_b", "lv6_a", "lv6_b", "round_a", "round_b", "round_c", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h", "second_a", "second_b", "second_c", "after_a", "after_b", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "streak10", "miss_a", "miss_b", "miss_c", "miss_d", "miss_e", "miss_f", "almost_a", "almost_b", "almost_c", "miss2_a", "miss2_b", "miss2_c", "tip_nooxy", "tip_oxy", "tip_chlor", "tip_ist", "tip_root", "tip_ammonia", "tip_roman", "tip_ide", "tip_ate", "tip_anion", "tip_cation", "tip_order", "st_a_HCl", "st_a_HF", "st_a_H2S", "st_a_H2SO4", "st_a_H2CO3", "st_a_H3PO4", "st_a_HC2H3O2", "st_a_HNO3", "st_a_HClO", "st_a_HClO4", "st_a_HCN", "st_NaOH", "st_KOH", "st_Ca_OH_2", "st_Mg_OH_2", "st_NH3", "st_Fe_OH_3", "st_Cu_OH_2", "st_NaCl", "st_NaF", "st_CaCl2", "st_KI", "st_AgBr", "st_AgI", "st_CaF2", "st_CaO", "st_Al2O3", "st_Fe2O3", "st_PbS", "st_PbI2", "st_CoCl2", "st_CuCl2", "st_KNO3", "st_NH4NO3", "st_AgNO3", "st_MgSO4", "st_CuSO4", "st_CaSO4", "st_BaSO4", "st_CaCO3", "st_Na2CO3", "st_NaHCO3", "st_NaClO", "st_KMnO4", "st_NH4Cl", "st_Ca3_PO4_2", "st_K2Cr2O7", "st_NaC2H3O2", "st_Al2_SO4_3", "crash_a", "crash_b", "free_a", "free_b", "free_c", "perfect", "great", "good", "keep", "gold", "silver", "bronze", "keep6", "open6", "n_a_HF", "n_a_HCl", "n_a_HBr", "n_a_HI", "n_a_H2S", "n_a_H2SO3", "n_a_H2SO4", "n_a_HClO", "n_a_HClO2", "n_a_HClO3", "n_a_HClO4", "n_a_HNO2", "n_a_HNO3", "n_a_H3PO3", "n_a_H3PO4", "n_a_H2CO3", "n_a_HC2H3O2", "n_a_HCN", "n_a_H2CrO4", "n_NaOH", "n_KOH", "n_LiOH", "n_Ca_OH_2", "n_Ba_OH_2", "n_Sr_OH_2", "n_Mg_OH_2", "n_Al_OH_3", "n_Zn_OH_2", "n_Fe_OH_2", "n_Fe_OH_3", "n_Cu_OH_2", "n_NH3", "n_NaCl", "n_KCl", "n_LiCl", "n_NaBr", "n_KBr", "n_KI", "n_NaF", "n_CaCl2", "n_MgCl2", "n_BaCl2", "n_ZnCl2", "n_AlCl3", "n_AgCl", "n_AgBr", "n_AgI", "n_CaF2", "n_Na2S", "n_ZnS", "n_MgO", "n_CaO", "n_Al2O3", "n_FeCl2", "n_FeCl3", "n_FeO", "n_Fe2O3", "n_FeS", "n_CuCl", "n_CuCl2", "n_Cu2O", "n_CuO", "n_CuS", "n_PbCl2", "n_PbI2", "n_PbS", "n_SnCl2", "n_SnCl4", "n_CoCl2", "n_CrCl3", "n_Hg2Cl2", "n_NaNO3", "n_KNO3", "n_AgNO3", "n_Ca_NO3_2", "n_Ba_NO3_2", "n_Pb_NO3_2", "n_Cu_NO3_2", "n_NH4NO3", "n_NaC2H3O2", "n_Pb_C2H3O2_2", "n_Na2SO4", "n_K2SO4", "n_MgSO4", "n_CuSO4", "n_Al2_SO4_3", "n_NH4_2SO4", "n_CaSO4", "n_SrSO4", "n_BaSO4", "n_PbSO4", "n_Na2CO3", "n_K2CO3", "n_NH4_2CO3", "n_CaCO3", "n_BaCO3", "n_NaHCO3", "n_Na3PO4", "n_K3PO4", "n_NH4_3PO4", "n_Ca3_PO4_2", "n_NH4Cl", "n_Na2SO3", "n_NaNO2", "n_NaClO", "n_KClO3", "n_KMnO4", "n_K2CrO4", "n_K2Cr2O7", "n_NaCN"]);
+const TEXT={"lv1_a": "На помощь! Я в стакане, и вокруг одни кислоты. Настроение тоже кислое!",
+ "lv1_b": "Ау! Я здесь, за кислотной стеной! Халат держится, я тоже.",
+ "lv2_a": "Спасите! Тут одни основания, и довольно едкие. Скользко, как на катке!",
+ "lv2_b": "Это снова я! У меня есть все основания просить о помощи.",
+ "lv3_a": "Я в солонке! Вот уж не думала, что окажусь солью этой истории.",
+ "lv3_b": "Выручайте! Кругом соль, а я даже огурец не захватила.",
+ "lv4_a": "Я в ржавой трубе! Смотрите на римские цифры: они покажут заряд металла.",
+ "lv4_b": "Эй, на поверхности! Здесь ржаво, темно и всюду римские цифры, как в музее.",
+ "lv5_a": "Я в мешке с удобрениями! Ещё немного, и начну расти. Скорее!",
+ "lv5_b": "Нитраты слева, фосфаты справа! Следите за скобками, а я послежу за собой.",
+ "lv6_a": "Я на складе реактивов! Здесь есть всё, кроме выхода.",
+ "lv6_b": "Последняя стена, и самая высокая. Но я в вас верю!",
+ "round_a": "Не поверите, но я опять застряла!",
+ "round_b": "Снова здравствуйте! Стена новая, профессор прежний.",
+ "round_c": "Я всего лишь поправляла очки, и вот опять!",
+ "right_a": "Есть! Стало светлее.",
+ "right_b": "Точный удар! Точное знание!",
+ "right_c": "Браво! Я уже вижу вашу каску.",
+ "right_d": "Отлично! Кирпич был и нет.",
+ "right_e": "Так его! По формуле!",
+ "right_f": "Чистая работа! Пыль не в счёт.",
+ "right_g": "Верно! Свобода всё ближе.",
+ "right_h": "Великолепно! Аплодирую, хоть руки и крошечные.",
+ "second_a": "Получилось! Вторая попытка тоже спасает.",
+ "second_b": "Вот теперь в точку!",
+ "second_c": "Есть! Упорство крепче кирпича.",
+ "after_a": "Кирпич разбит, формулу запомним!",
+ "after_b": "Готово! В следующий раз справимся без рамки.",
+ "streak3_a": "Три подряд! Стена занервничала.",
+ "streak3_b": "Третий точный удар! Можно я буду вести счёт?",
+ "streak5_a": "Пять подряд! Кирпичи уже сами расступаются.",
+ "streak5_b": "Пять без промаха! Вам бы в химики, да поскорее.",
+ "streak10": "Десять подряд! Это уже не удача, это знания!",
+ "miss_a": "Ой, не тот! Кирпич даже обиделся.",
+ "miss_b": "Мимо! Но я никуда не тороплюсь. Честное слово!",
+ "miss_c": "Не этот. Похож, но не он!",
+ "miss_d": "Промах! Зато стена знает, что мы настроены серьёзно.",
+ "miss_e": "Нет, это сосед. Давайте прочитаем название ещё раз.",
+ "miss_f": "Не то! Без паники. Паниковать буду я.",
+ "almost_a": "Почти! Буквы те, а цифры другие.",
+ "almost_b": "Совсем рядом! Проверьте маленькие цифры внизу.",
+ "almost_c": "Элементы угаданы! Осталось сосчитать атомы.",
+ "miss2_a": "Опять мимо! Ничего, нужный кирпич уже в рамке.",
+ "miss2_b": "Крепкий орешек! Смотрите на пунктирную рамку.",
+ "miss2_c": "Не поддаётся! Прочитаем, почему формула именно такая.",
+ "tip_nooxy": "В такой кислоте кислорода нет. «Водородная» в названии — верный знак!",
+ "tip_oxy": "В названии нет слова «водородная». Значит, кислород в формуле есть!",
+ "tip_chlor": "Четыре кислоты хлора, от бедной кислородом к богатой: хлорноватистая, хлористая, хлорноватая, хлорная!",
+ "tip_ist": "Услышали в названии «ист»? Значит, кислорода на один атом меньше!",
+ "tip_root": "Начало слова подсказывает, кто стоит в формуле после водорода!",
+ "tip_ammonia": "Аммиак — это азот и три водорода. Металла в нём нет!",
+ "tip_roman": "Римская цифра — это заряд металла. Уравняем заряды, и индексы найдутся сами!",
+ "tip_ide": "«Ид» — обычно ион из одного элемента. А «ат» и «ит» прихватили с собой кислород!",
+ "tip_ate": "Элемент один и тот же, но «ат» кислородом богат, а «ит» победнее!",
+ "tip_anion": "Первое слово — отрицательный ион. Проверьте эту часть формулы!",
+ "tip_cation": "Второе слово — положительный ион. Проверьте его символ и индексы!",
+ "tip_order": "Формула обычно перевёрнута: первое слово названия стоит в ней вторым!",
+ "st_a_HCl": "Соляная кислота работает у нас в желудке. Поэтому обед и исчезает!",
+ "st_a_HF": "Плавиковая кислота разъедает даже стекло. В пробирке её не удержишь!",
+ "st_a_H2S": "Сероводород пахнет тухлыми яйцами. Простите, я зажала нос!",
+ "st_a_H2SO4": "Серная кислота трудится в автомобильных аккумуляторах. Заводной характер!",
+ "st_a_H2CO3": "Угольная кислота живёт в газировке. Пшик — и её уже нет!",
+ "st_a_H3PO4": "Фосфорная кислота есть в коле. Вот откуда кислинка!",
+ "st_a_HC2H3O2": "Уксусная кислота! С ней знаком каждый маринованный огурец.",
+ "st_a_HNO3": "Азотная кислота растворяет серебро. А перед золотом пасует!",
+ "st_a_HClO": "Хлорноватистая кислота следит за чистотой в бассейне. Без свистка!",
+ "st_a_HClO4": "Хлорная кислота — одна из самых сильных. Но вы сильнее!",
+ "st_a_HCN": "Синильная кислота очень ядовита. Хорошо, что здесь только её формула!",
+ "st_NaOH": "Гидроксид натрия — это едкий натр. С ним варят твёрдое мыло!",
+ "st_KOH": "С гидроксидом калия мыло получается жидким. То-то здесь так скользко!",
+ "st_Ca_OH_2": "Гидроксид кальция — это гашёная известь. Ею весной белят деревья!",
+ "st_Mg_OH_2": "Гидроксид магния помогает от изжоги: усмиряет лишнюю кислоту!",
+ "st_NH3": "Раствор аммиака — это нашатырный спирт. Ух, я сразу взбодрилась!",
+ "st_Fe_OH_3": "Этот гидроксид бурый, как медведь. Сразу видно: железо!",
+ "st_Cu_OH_2": "Гидроксид меди голубой, как летнее небо. Соскучилась я по небу!",
+ "st_NaCl": "Хлорид натрия — поваренная соль. Без неё и суп не суп!",
+ "st_NaF": "Фторид натрия добавляют в зубную пасту. Улыбаемся!",
+ "st_CaCl2": "Хлоридом кальция зимой посыпают дороги, чтобы не было льда.",
+ "st_KI": "Щепотка иодида калия — и обычная соль становится иодированной!",
+ "st_AgBr": "Бромид серебра темнеет на свету. На нём держалась вся плёночная фотография!",
+ "st_AgI": "Иодидом серебра засевают облака, чтобы пошёл дождь. А я без зонта!",
+ "st_CaF2": "Фторид кальция — это минерал флюорит. Он подарил нам слово «флуоресценция»!",
+ "st_CaO": "Оксид кальция — негашёная известь. От воды она сильно горячится!",
+ "st_Al2O3": "Оксид алюминия с капелькой хрома — это рубин. Стена-то драгоценная!",
+ "st_Fe2O3": "Этот оксид — главная часть ржавчины. То-то труба такая рыжая!",
+ "st_PbS": "Сульфид свинца — это минерал галенит. Блестит, как серебро, а сам свинцовый!",
+ "st_PbI2": "Иодид свинца жёлтый, как золото. Опыт с ним так и зовут: «золотой дождь»!",
+ "st_CoCl2": "Хлорид кобальта от влаги из голубого становится розовым. Им писали невидимые письма!",
+ "st_CuCl2": "Соли меди окрашивают пламя в зелёный цвет. Просто новогодний огонёк!",
+ "st_KNO3": "Нитрат калия — это калийная селитра. Помидоры на даче её обожают!",
+ "st_NH4NO3": "Нитрат аммония, растворяясь, охлаждает воду. Поэтому он есть в охлаждающих пакетах!",
+ "st_AgNO3": "Нитрат серебра оставляет на коже тёмные пятна. Без перчаток не трогаем!",
+ "st_MgSO4": "Сульфат магния — это английская соль. Чаю к ней, увы, не подают!",
+ "st_CuSO4": "Из сульфата меди растут синие кристаллы. Это знаменитый медный купорос!",
+ "st_CaSO4": "Сульфат кальция — это гипс. Из него и статуи, и повязка на сломанную руку!",
+ "st_BaSO4": "Сульфат бария пьют перед рентгеном. Он почти не растворяется, поэтому не опасен!",
+ "st_CaCO3": "Карбонат кальция — это и мел, и мрамор, и ракушки. Вот это карьера!",
+ "st_Na2CO3": "Карбонат натрия — это стиральная сода. Моему халату она бы пригодилась!",
+ "st_NaHCO3": "Гидрокарбонат натрия — это пищевая сода. С уксусом получается вулкан!",
+ "st_NaClO": "Гипохлорит натрия отбеливает бельё. Но с другими средствами его смешивать нельзя!",
+ "st_KMnO4": "Перманганат калия — это марганцовка. Крупинка окрашивает целый стакан воды!",
+ "st_NH4Cl": "Хлорид аммония — это нашатырь. Его уважают все паяльщики!",
+ "st_Ca3_PO4_2": "Фосфат кальция делает кости крепкими. Мои, кажется, целы!",
+ "st_K2Cr2O7": "Дихромат калия оранжевый, как апельсин. Но он ядовит, так что любуемся издали!",
+ "st_NaC2H3O2": "Ацетат натрия греет руки в солевых грелках. Щёлк — и тепло!",
+ "st_Al2_SO4_3": "Сульфат алюминия помогает очищать питьевую воду. Вся муть оседает на дно!",
+ "crash_a": "Стена падает! Берегитесь!",
+ "crash_b": "Последний! Сейчас рухнет!",
+ "free_a": "Свобода! Спасибо, вы меня спасли!",
+ "free_b": "Ура, я на воле! Осталось снова вырасти.",
+ "free_c": "Спасена! С меня чай. Правда, пока из напёрстка.",
+ "perfect": "Ни одного промаха! Впишу вас в историю химии. Мелким почерком, другого у меня пока нет.",
+ "great": "Отличная работа! Беру вас в личные спасатели.",
+ "good": "Хорошая работа! Ещё раунд, и промахов не останется.",
+ "keep": "Я на свободе, но несколько формул ещё сопротивляются. Повторим?",
+ "gold": "Ни одного промаха во всей стене! Вот это проба, чистое золото!",
+ "silver": "Серебро! До золота не хватило всего чуть-чуть.",
+ "bronze": "Бронза! Последняя стена пала, а вы устояли.",
+ "keep6": "Стена упала, а медаль пока держится. Попробуем ещё раз?",
+ "open6": "Шестой уровень открыт! Там самая высокая стена."};
+const LINES={"lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "lv3": ["lv3_a", "lv3_b"], "lv4": ["lv4_a", "lv4_b"], "lv5": ["lv5_a", "lv5_b"], "lv6": ["lv6_a", "lv6_b"], "round": ["round_a", "round_b", "round_c"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h"], "second": ["second_a", "second_b", "second_c"], "after": ["after_a", "after_b"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "miss": ["miss_a", "miss_b", "miss_c", "miss_d", "miss_e", "miss_f"], "almost": ["almost_a", "almost_b", "almost_c"], "miss2": ["miss2_a", "miss2_b", "miss2_c"], "crash": ["crash_a", "crash_b"], "free": ["free_a", "free_b", "free_c"]};
+const lastPick={};
+function clipOf(k) { return RECORDED.has(k) ? 'audio/rtp_' + k + '.mp3' : null; }
+/* Ln = choose a line: t = its text, u = its clip (null when it is not recorded); never the same version twice in a row */
+function Ln(k) { let p = LINES[k], c = k; if (p) { p = p.filter(x => x !== lastPick[k]); c = lastPick[k] = p[Math.floor(Math.random() * p.length)]; } return { t: TEXT[c], u: clipOf(c) }; }
+let tipU = null, lastLV = -1, list = []; const told = new Set();
+function tipLine(k) { tipU = clipOf('tip_' + k); return TEXT['tip_' + k]; }
+/* what she says after a right hit: the last brick, a run without misses, a story about the substance (once per visit), or a short praise */
+function rightLine(k) {
+  if (R.i + 1 >= R.order.length) return Ln('crash');
+  if (R.miss) return Ln(R.miss === 1 ? 'second' : 'after');
+  if ([3, 5, 10].includes(R.run)) return Ln('streak' + R.run);
+  if (TEXT['st_' + k] && !told.has(k)) { told.add(k); return Ln('st_' + k); }
+  return Ln('right');
+}
+function playAfter(a) { if (cur) list.push(...a.filter(Boolean)); else playSeq(a); }
 let actx = null, cur = null, seqId = 0;
 function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
 function stopAudio() { seqId++; if (cur) { cur.pause(); cur = null; } }
 function playSeq(srcs, done) {
   stopAudio(); const id = seqId;
-  if (done) done(); return; /* no Russian voice */
+  srcs = list = srcs.filter(Boolean); if (!S.sound) return;
   let i = 0;
   const next = () => {
     if (id !== seqId) return;
@@ -519,7 +656,7 @@ function passNote() {
   const was = passed(S.lv), need = passMin(S.lv);
   if (R.score < need) return was ? '' : ' Чтобы пройти уровень, наберите за один раунд не меньше ' + need + ' баллов из ' + 2 * R.order.length + '.';
   const locked = toPass().length > 0; store.set('pass' + S.lv, passSig(S.lv));
-  return ' Уровень ' + (S.lv + 1) + ' пройден!' + (locked && !toPass().length ? ' Уровень ' + (LAST + 1) + ' открыт!' : '');
+  return ' Уровень ' + (S.lv + 1) + ' пройден!' + (locked && !toPass().length ? ' ' + (R.op = Ln('open6')).t : '');
 }
 
 function medalMin() { const m = 2 * D.levels[LAST].n; return [Math.ceil(0.75 * m), Math.ceil(0.9 * m), m]; }
@@ -646,7 +783,8 @@ function start() {
   R.busy = false;
   tick = setInterval(showStats, 100);
   $('find').innerHTML = '<b>Скорее! Ищите нужный кирпич!</b>';
-  playSeq([D.phr.help], () => ask());
+  const hl = Ln(lastLV === S.lv ? 'round' : 'lv' + (S.lv + 1)); lastLV = S.lv; R.cap = hl.t; playSeq([hl.u]);
+  ask();
   const first = $('wall').querySelector('.bk.f'); if (first) first.focus();
 }
 function say(text, ms) {
@@ -659,9 +797,9 @@ function ask() {
   R.miss = 0;
   $('find').innerHTML = 'Найдите: <b>' + it.name + '</b>';
   $('again').disabled = false;
-  live('Найдите: ' + it.name + '.');
+  live((R.cap ? R.cap + ' ' : '') + 'Найдите: ' + it.name + '.');   // her last words stay on the screen
   clockStart();   // from the moment the name appears: the same for everyone, sound on or off
-  playSeq([it.a]);
+  playAfter([clipOf('n_' + k)]);   // the name of the substance
 }
 function live(t) { const m = $('msg'); if (!m.dataset.keep) m.textContent = t; }
 function hit(el, trusted) {
@@ -672,9 +810,10 @@ function hit(el, trusted) {
   if (k === want) {
     clockStop(); R.busy = true; R.streak = 0;
     R.times.push(R.time - R.lastT); R.lastT = R.time;
-    const pts = R.miss === 0 ? 2 : R.miss === 1 ? 1 : 0; R.score += pts; if (R.miss === 0) R.firsts++;
+    const pts = R.miss === 0 ? 2 : R.miss === 1 ? 1 : 0; R.score += pts; if (R.miss === 0) { R.firsts++; R.run = (R.run || 0) + 1; }
+    const rl = rightLine(k); R.cap = rl.t; playSeq([rl.u]);
     sfx.crack(); if (pts) pop(el, '+' + pts); breakBrick(el);
-    $('msg').innerHTML = '<span class="ok">Верно.</span> ' + fHTML(D.items[k].f) + ' — это ' + D.items[k].name + '.' + (pts ? ' +' + pts : '');
+    $('msg').innerHTML = '<span class="ok">Верно.</span> ' + fHTML(D.items[k].f) + ' — это ' + D.items[k].name + '.' + (pts ? ' +' + pts : '') + ' ' + rl.t;
     R.i++; showStats();
     const nextFocus = nearest(el);
     setTimeout(() => {
@@ -685,23 +824,23 @@ function hit(el, trusted) {
       ask();
     }, S.calm ? 250 : 550);
   } else {
-    R.miss++; sfx.thud(); el.classList.add('cracked');
+    R.miss++; R.run = 0; sfx.thud(); el.classList.add('cracked');
     if (!R.missed.includes(want)) R.missed.push(want);
     el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob');
     const t = D.items[want], h = D.items[k];
-    let m = '<span class="no">Мимо!</span> ' + fHTML(h.f) + ' — это ' + h.name + '. А нужен другой: <b>' + t.name + '</b>. ' + tip(t, h);
-    const sub = t.f.replace(/\d/g, '') === h.f.replace(/\d/g, '');
+    const sub = t.f.replace(/\d/g, '') === h.f.replace(/\d/g, ''), ml = Ln(R.miss >= 2 ? 'miss2' : sub ? 'almost' : 'miss');
+    let m = '<span class="no">' + ml.t + '</span> ' + fHTML(h.f) + ' — это ' + h.name + '. А нужен другой: <b>' + t.name + '</b>. ' + tip(t, h);
     if (R.miss >= 2) {
       const right = $('wall').querySelector('.bk.f[data-k="' + want + '"]'); right.classList.add('hint');
       right.setAttribute('aria-label', t.f + ', ' + t.say + ', нужный кирпич');
-      m = '<span class="no">Опять мимо!</span> ' + fHTML(h.f) + ' — это ' + h.name + '. Нужный кирпич (<b>' + t.name + '</b>) уже в пунктирной рамке.<br><b>Почему ' + fHTML(t.f) + '?</b> <span class="why">' + t.why + '</span>';
+      m = '<span class="no">' + ml.t + '</span> ' + fHTML(h.f) + ' — это ' + h.name + '. Нужный кирпич (<b>' + t.name + '</b>) уже в пунктирной рамке.<br><b>Почему ' + fHTML(t.f) + '?</b> <span class="why">' + t.why + '</span>';
     }
 
     // does not pay. The clock stops during the wait; the name plays again meanwhile. Not a time limit (WCAG 2.2.1).
     R.streak = (R.streak || 0) + 1; const w = Math.min(1 + R.streak, 4);
     clockStop(); R.busy = true; $('wall').classList.add('waiting');
     $('msg').innerHTML = m + '<br><span class="wait" id="waitNote">Подождите ' + w + ' секунды и перечитайте название.</span>';
-    playSeq([sub ? D.phr.almost : D.phr.try_again, t.a]);
+    playSeq([ml.u, R.miss < 2 && tipU, clipOf('n_' + want)]);
     clearTimeout(R.waitT);
     R.waitT = setTimeout(() => {
       if (R.done) return;
@@ -713,21 +852,21 @@ function hit(el, trusted) {
 function tip(t, h) {
   if (t.kind === 'acid' && h.kind === 'acid') {
     const th = t.hyd, hh = h.hyd;
-    if (th && !hh) return 'Подсказка: в «…водородной» кислоте нет кислорода.';
-    if (!th && hh) return 'Подсказка: в названии нет «…водородная», значит, кислород в этой кислоте есть.';
-    if (!th && !hh) return /^HClO/.test(t.f) ? 'Подсказка: у хлора четыре кислоты с кислородом. От меньшего числа атомов O к большему: хлорноватистая, хлористая, хлорноватая, хлорная.' : 'Подсказка: суффикс «-ист-» (сернистая, азотистая, фосфористая) значит, что атомов O на один меньше, чем в серной, азотной или фосфорной кислоте.';
-    return 'Подсказка: начало слова перед «-водородная» говорит, что стоит в формуле после H.';
+    if (th && !hh) return tipLine('nooxy');
+    if (!th && hh) return tipLine('oxy');
+    if (!th && !hh) return /^HClO/.test(t.f) ? tipLine('chlor') : tipLine('ist');
+    return tipLine('root');
   }
-  if (t.f === 'NH3' || h.f === 'NH3') return 'Подсказка: аммиак — это NH<sub>3</sub>. В нём нет ни металла, ни группы OH.';
-  if (t.cat === h.cat && t.rom) return 'Подсказка: римская цифра — это заряд иона металла. Зная его, уравняйте заряды и найдёте индексы.';
+  if (t.f === 'NH3' || h.f === 'NH3') return tipLine('ammonia');
+  if (t.cat === h.cat && t.rom) return tipLine('roman');
   if (t.cat === h.cat) {
     if (/ide$/.test(t.an) && /(ate|ite)$/.test(h.an) || /(ate|ite)$/.test(t.an) && /ide$/.test(h.an))
-      return 'Подсказка: «-ид» — обычно ион из одного элемента (Cl, S, O…). В ионах на «-ат» и «-ит» есть кислород, и в ионе на «-ат» его больше.';
-    if (/ate$/.test(t.an) && /ite$/.test(h.an) || /ite$/.test(t.an) && /ate$/.test(h.an)) return 'Подсказка: в ионе на «-ат» больше атомов O, чем в ионе на «-ит» с тем же элементом.';
-    return 'Подсказка: первое слово называет отрицательный ион. Проверьте эту часть формулы.';
+      return tipLine('ide');
+    if (/ate$/.test(t.an) && /ite$/.test(h.an) || /ite$/.test(t.an) && /ate$/.test(h.an)) return tipLine('ate');
+    return tipLine('anion');
   }
-  if (t.an === h.an) return 'Подсказка: второе слово называет металл (или аммоний). Проверьте его символ и индексы.';
-  return 'Подсказка: читайте название по частям. Первое слово — отрицательный ион, второе — положительный. В формуле обычно всё наоборот: впереди положительный.';
+  if (t.an === h.an) return tipLine('cation');
+  return tipLine('order');
 }
 function strike(el) {
   if (S.calm) return;
@@ -797,12 +936,11 @@ function win() {
   }
   setTimeout(() => {
     rest.forEach(b => b.classList.add('gone'));
-    $('prof').classList.add('jump', 'happy'); sfx.win(); say('Свобода! Спасибо, вы меня спасли!'); sparkles();
+    $('prof').classList.add('jump', 'happy'); sfx.win(); const fr = Ln('free'); say(fr.t); sparkles();
     $('prof').setAttribute('aria-label', 'Профессор на свободе, улыбается и машет руками');
     showReview();
-    playSeq([D.phr.saved]);
     const L = R.L, max = 2 * R.order.length, pct = R.score / max;
-    const rating = pct === 1 ? 'Спасение без единого промаха!' : pct >= 0.9 ? 'Отличная работа!' : pct >= 0.7 ? 'Хорошая работа! Сыграете ещё раз, уже без ошибок?' : 'Ещё немного тренировки — и всё получится. Сыграйте этот уровень ещё раз.';
+    const el = Ln(L.ec ? (pct === 1 ? 'gold' : pct >= 0.9 ? 'silver' : R.score >= ecMin() ? 'bronze' : 'keep6') : pct === 1 ? 'perfect' : pct >= 0.9 ? 'great' : pct >= 0.7 ? 'good' : 'keep'), rating = el.t;
     const best = store.get('best' + S.lv, null), t = Math.round(R.time);
     const nb = { score: Math.max(best ? best.score : 0, R.score), max, time: best && best.time != null ? Math.min(best.time, t) : t };
     store.set('best' + S.lv, nb);
@@ -817,12 +955,12 @@ function win() {
         if (!nb6) ecNote = ' Ваш лучший раунд на уровне 6 сохранён!';   // passed again, not a new best
       }
     }
-    buildLevels(); showRecords();
+    buildLevels(); showRecords(); playAfter([fr.u, el.u, R.op && R.op.u]);
     const tt = L.clock ? ' Время: ' + fmt(t) + '.' : '';
     const msg = 'Вы спасли профессора! Баллы: ' + R.score + ' из ' + max + ' (с первой попытки: ' + R.firsts + ' из ' + R.order.length + ').' + tt + ' ' + rating + ecNote + (mBig ? mBig.replace(/<svg.*?<\/svg>/, '').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ') : '');
     $('msg').textContent = msg; $('msg').classList.add('won');
     setTimeout(() => {
-      cover('<p class="big">' + stars(pct) + 'Вы спасли профессора!</p><p>Баллы: <strong>' + R.score + ' из ' + max + '</strong>.' + (L.clock ? ' Время: <strong>' + fmt(t) + '</strong>.' : '') + '</p>' + (mBig || '<p>' + rating + pNote + '</p>') + (L.ec && $('codesText') ? '<p><strong>' + ecNote.trim() + '</strong></p>' : '') + (R.missed.length ? '<p>Все промахи — в разделе «Повторите» вверху.</p>' : '') +
+      cover('<p class="big">' + stars(pct) + 'Вы спасли профессора!</p><p>Баллы: <strong>' + R.score + ' из ' + max + '</strong>.' + (L.clock ? ' Время: <strong>' + fmt(t) + '</strong>.' : '') + '</p>' + (mBig ? mBig + '<p>' + rating + '</p>' : '<p>' + rating + pNote + '</p>') + (L.ec && $('codesText') ? '<p><strong>' + ecNote.trim() + '</strong></p>' : '') + (R.missed.length ? '<p>Все промахи — в разделе «Повторите» вверху.</p>' : '') +
         '<p><button class="btn" type="button" id="re">Сыграть ещё раз</button>' + (L.ec && $('codesText') && R.score >= ecMin() ? ' <button class="btn alt" type="button" id="toRes" aria-haspopup="dialog">Мои результаты</button>' : '') + (S.lv + 1 < D.levels.length && !isLocked(S.lv + 1) ? ' <button class="btn alt" type="button" id="nx">Следующий уровень</button>' : '') + '</p>', true);
       $('re').onclick = () => { newRound(); start(); };
   if ($('toRes')) $('toRes').onclick = () => FIT.open('results');
@@ -848,7 +986,8 @@ function showReview() {
   }
   box.hidden = false;
 }
-$('again').onclick =() => { if (R && !R.done) playSeq([D.items[R.order[R.i]].a]); };
+$('again').onclick =() => { if (R && !R.done) playSeq([clipOf('n_' + R.order[R.i])]); };
+if ([...RECORDED].some(k => k.startsWith('n_'))) $('again').style.setProperty('display', 'inline-block', 'important');   // the button that repeats the name
 
 /* keyboard: arrows move between formula bricks */
 $('wall').addEventListener('keydown', e => {
