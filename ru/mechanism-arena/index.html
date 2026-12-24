@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Арена механизмов: SN2, SN1, E2 и E1 как виды спорта</title>
+<meta name="description" content="Механизмы органических реакций как виды спорта: SN2, SN1, E2 и E1.">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+ /* Looks and icons come from the main site (style.css, img/icon-*.svg). Only the extras of this page are here. */
+ .st{font-weight:600}.st.ok{color:#1d6b2c}
+ .list .know{margin-top:0}
+ .know dl.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+ @media (max-width:999px),(max-height:599px){.list .know{margin-top:40px}.know dl.four{grid-template-columns:minmax(0,1fr)}}
+ @media (min-width:1000px) and (min-height:600px){
+  .list .know .in{padding-top:8px;padding-bottom:8px}
+  .list .know h2{font-size:20px}
+  .list .know dl{gap:0 28px;margin-top:3px;font-size:13.5px;line-height:1.35}
+  .list .know dd{margin-top:0}
+  .list .games li,.list .games li:nth-child(n){padding-top:clamp(4px,calc(4vh - 22px),22px);padding-bottom:clamp(4px,calc(4vh - 22px),22px)}
+  .list .games img{width:clamp(56px,calc(14vh - 36px),110px);height:clamp(56px,calc(14vh - 36px),110px)}
+ }
+</style>
+</head>
+<body class="list">
+<a class="skip" href="#main">Перейти к играм</a>
+<header class="top"><div class="in">
+ <a class="brand" href="../index.html">ZHK_NSK</a>
+ <nav aria-label="Главное меню"><a href="../index.html">Главная</a><a href="../introductory.html">Основы химии</a><a href="../organic.html">Органическая химия</a><a href="https://zhkchem.github.io/mechanism-arena/" lang="en" hreflang="en">English</a></nav>
+</div></header>
+<main class="part in" id="main">
+ <h1>Арена механизмов</h1>
+ <p>Подберите субстрат и реагент, которые действительно реагируют по этому механизму, и следите за изогнутыми стрелками до самого продукта.</p>
+ <ul class="games">
+  <li><img src="../img/icon-sn2-basketball.svg" width="120" height="120" alt="">
+   <div><h2>Площадка S<sub>N</sub>2: баскетбол</h2>
+    <p>Одна стадия: сильный нуклеофил атакует с тыла, пока уходит уходящая группа.</p>
+    <p class="facts">Уровень 1. <span class="st" id="st-SN2"></span></p>
+    <p><a class="play" href="sn2-basketball.html">На площадку S<sub>N</sub>2</a></p></div></li>
+  <li><img src="../img/icon-sn1-soccer.svg" width="120" height="120" alt="">
+   <div><h2>Поле S<sub>N</sub>1: футбол</h2>
+    <p>Сначала уходит уходящая группа и образуется карбокатион. Затем присоединяется слабый нуклеофил.</p>
+    <p class="facts">Уровень 2. <span class="st" id="st-SN1"></span></p>
+    <p><a class="play" href="sn1-soccer.html">На поле S<sub>N</sub>1</a></p></div></li>
+  <li><img src="../img/icon-e2-volleyball.svg" width="120" height="120" alt="">
+   <div><h2>Площадка E2: волейбол</h2>
+    <p>Одна стадия: сильное основание отрывает β-H, образуется связь C=C и уходит уходящая группа.</p>
+    <p class="facts">Уровень 3. <span class="st" id="st-E2"></span></p>
+    <p><a class="play" href="e2-volleyball.html">На площадку E2</a></p></div></li>
+  <li><img src="../img/icon-e1-baseball.svg" width="120" height="120" alt="">
+   <div><h2>Поле E1: бейсбол</h2>
+    <p>Сначала образуется карбокатион. Затем уходит β-H и появляется связь C=C.</p>
+    <p class="facts">Уровень 4. <span class="st" id="st-E1"></span></p>
+    <p><a class="play" href="e1-baseball.html">На поле E1</a></p></div></li>
+  <li><img src="../img/icon-olympiad.svg" width="120" height="120" alt="">
+   <div><h2>Олимпиада механизмов: все четыре вида спорта</h2>
+    <p>Вы судья. Назовите механизм-победитель и побочный путь. На кону медаль.</p>
+    <p class="facts">Уровень 5. <span class="st" id="st-Olympiad"></span></p>
+    <p><a class="play" href="olympiad.html">На Олимпиаду</a></p></div></li>
+ </ul>
+</main>
+<section class="know" aria-labelledby="knowH"><div class="in">
+ <h2 id="knowH">Полезно знать</h2>
+ <dl class="four">
+  <div><dt>Как пройти</dt><dd>Шесть удачных первых попыток из восьми — и площадка пройдена. Пройдите все четыре, и откроется Олимпиада.</dd></div>
+  <div><dt>Ваши результаты</dt><dd>Они хранятся в этом браузере, на этом устройстве. В другом браузере придётся начать с нуля.</dd></div>
+  <div><dt>Звук и движение</dt><dd>Реплики — на экране. Звук и анимацию можно отключить вверху каждой игры.</dd></div>
+  <div><dt>Клавиатура</dt><dd>Играть можно клавишами Tab, Enter и пробел, в том числе с программой экранного доступа.</dd></div>
+ </dl>
+</div></section>
+<script>
+(function(){
+  const get=k=>{ try{ return localStorage.getItem('mechArena.pass.'+k)==='1'; }catch(e){ return false; } };
+  const courts=['SN2','SN1','E2','E1'];
+  for(const k of courts){ const p=document.getElementById('st-'+k); const ok=get(k);
+    p.className='st'+(ok?' ok':''); p.textContent=ok?'✓ Пройдено':'Ещё не пройдено'; }
+  const o=document.getElementById('st-Olympiad'), open=courts.every(get), won=get('Olympiad');
+  o.className='st'+(won?' ok':open?'':' lock');
+  o.textContent=won?'✓ Медаль завоёвана':open?'Открыта: вы прошли все четыре площадки':'Закрыта, пока не пройдены все четыре площадки (пройдено: '+courts.filter(get).length+' из 4)';
+})();
+</script>
+</body>
+</html>
