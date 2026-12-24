@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic chemistry games: ZHK_NSK</title>
-<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Alkene City: four games about alkenes.">
+<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Alkene City: four games about alkenes. Triple Peaks: six games about alkynes.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Two folders side by side: sports for mechanisms, a city for alkenes. */
+/* Three folders side by side: sports for mechanisms, a city for alkenes, mountains for alkynes. */
 .duo .sports{display:flex;flex-wrap:wrap;gap:12px}
 .games.duo .sports img{width:56px;height:56px;border-radius:13px}
 @media (min-width:1000px) and (min-height:600px){
  .list .games.duo{align-content:start;grid-auto-rows:auto;margin-top:24px}
  .list .games.duo li:nth-child(n){grid-column:span 3}
+}
+@media (min-width:1000px) and (min-height:600px){
+ .list .games.duo.trio li:nth-child(n){grid-column:span 2;padding:clamp(10px,2vh,24px) clamp(12px,1.2vw,22px)}
+ .list .games.trio>li>img{width:clamp(64px,10vh,108px);height:clamp(64px,10vh,108px)}
+ .games.trio .sports{gap:9px}.games.trio .sports img{width:44px;height:44px;border-radius:11px}
 }
 </style>
 </head>
@@ -26,7 +31,7 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Organic chemistry</h1>
- <ul class="games duo">
+ <ul class="games duo trio">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
    <div><h2>Mechanism Arena</h2>
     <p>Each reaction mechanism is a sport: S<sub>N</sub>2 basketball, S<sub>N</sub>1 soccer, E2 volleyball, and E1 baseball. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. Pass all four to open the Mechanism Olympiad.</p>
@@ -39,6 +44,12 @@
     <p class="sports"><img src="img/icon-alkene-airport.svg" width="64" height="64" alt=""><img src="img/icon-reaction-director.svg" width="64" height="64" alt=""><img src="img/icon-reagent-detective.svg" width="64" height="64" alt=""><img src="img/icon-synthesis-subway.svg" width="64" height="64" alt=""><img src="img/icon-alkene-championship.svg" width="64" height="64" alt=""></p>
     <p class="facts">Five games. All about alkenes.</p>
     <p><a class="play" href="alkene-city/index.html">Visit Alkene City</a></p></div></li>
+  <li><img src="img/icon-triple-peaks.svg" width="120" height="120" alt="">
+   <div><h2>Triple Peaks</h2>
+    <p>Six games in the mountains. Name alkynes on the trails, choose a base at the camp, direct reactions at the theater, pick reagents on the ski runs, and plan a synthesis on the express. Then climb to the summit for a medal.</p>
+    <p class="sports"><img src="img/icon-trailhead.svg" width="64" height="64" alt=""><img src="img/icon-base-camp.svg" width="64" height="64" alt=""><img src="img/icon-lodge-theater.svg" width="64" height="64" alt=""><img src="img/icon-ski-runs.svg" width="64" height="64" alt=""><img src="img/icon-summit-express.svg" width="64" height="64" alt=""><img src="img/icon-summit.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Six games. All about alkynes.</p>
+    <p><a class="play" href="triple-peaks/index.html">Visit Triple Peaks</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Periodic table colors: this product includes color specifications and designs developed by Cynthia Brewer (<a href="https://colorbrewer.org/">colorbrewer.org</a>). Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></footer>
