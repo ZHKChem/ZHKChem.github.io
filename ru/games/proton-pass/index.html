@@ -1001,7 +1001,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
-const SALT=(function(){const s='VV0KAVUGUFwCU1gACwcCAFNSCABXBlEE',k='7e8eac3ec19a855c';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='WwwKXABTVgxSB1FUAwQOUF0DCF0CU1dU',k='948846553e050693';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1039,10 +1039,10 @@ const STAR='M17 2 L21.4 11.6 L32 12.8 L24.1 19.9 L26.3 30.3 L17 25 L7.7 30.3 L9.
 /* the team: four simple players, two men and two women (order man, woman, woman, man so pairs mix).
    s skin, d darker skin, h hair color, k hair style (short = man, pony = woman), w body width */
 const TEAM=[
- {s:'#f2c59b',d:'#d69b6d',h:'#5a3418',k:'short',w:1.04},
- {s:'#b47a4c',d:'#8f5b32',h:'#1b1210',k:'pony',w:.92},
- {s:'#f2c59b',d:'#d69b6d',h:'#3a2414',k:'pony',w:.92},
- {s:'#b47a4c',d:'#8f5b32',h:'#1b1210',k:'short',w:1.04}];
+ {s:'#f2c59b',d:'#d69b6d',h:'#6b4526',k:'short',w:1.04},
+ {s:'#f9dcc2',d:'#e0aa84',h:'#b98a45',k:'pony',w:.92},
+ {s:'#eec096',d:'#cf9564',h:'#1f1613',k:'pony',w:.92},
+ {s:'#f6d3b3',d:'#dba27a',h:'#2b1d16',k:'short',w:1.04}];
 function playerSVG(c,n,pose){
  const P=TEAM[n%TEAM.length],{s,d,h,k}=P,hj=k==='hijab',arm=hj?h:s,A={idle:['M62 88Q40 112 50 140','M138 88Q160 112 150 140',50,140,150,140],throw:['M62 88Q38 104 46 130','M138 88Q160 86 184 70',46,130,184,70],catch:['M62 88Q36 78 36 46','M138 88Q160 92 178 76',36,46,178,76]}[pose];
  const back={afro:`<path d="M100 1Q122 -1 131 12Q142 22 138 38Q139 54 126 62H76Q61 54 63 38Q58 22 70 12Q79 -1 100 1Z" fill="${h}"/>`,pony:`<path d="M86 12Q50 10 50 46Q50 70 60 80Q72 58 84 36Z" fill="${h}"/><path d="M69 20L78 32" stroke="${c}" stroke-width="5"/>`,locs:`<path d="M78 22Q68 46 70 78M86 18Q78 50 80 80M122 22Q133 46 130 78M116 20Q122 50 121 80" stroke="${h}" stroke-width="8" stroke-linecap="round" fill="none"/>`,bun:`<circle cx="82" cy="13" r="12" fill="${h}"/>`,long:`<path d="M71 30Q70 4 100 4Q133 4 131 34L134 84Q118 90 112 70H88Q82 92 66 84Z" fill="${h}"/>`}[k]||'';
@@ -1050,12 +1050,13 @@ function playerSVG(c,n,pose){
  const front={short:`<path d="M74 34Q68 4 100 5Q132 4 127 30Q112 24 108 16Q98 26 80 26Z" fill="${h}"/>`,afro:`<path d="M75 32Q78 12 101 12Q124 12 127 31Q101 16 75 32Z" fill="${h}"/>`,pony:cap,locs:cap,bun:cap,long:cap,turban:`<path d="M72 33Q64 2 100 1Q136 2 130 31Q102 16 72 33Z" fill="#fff" stroke="${c}" stroke-width="2.500"/><path d="M76 21Q96 6 122 7M84 9Q108 10 129 24" stroke="${c}" stroke-width="2.500" fill="none"/>`}[k]||'';
  const beard=P.beard?`<path d="M76 42Q76 67 102 68Q127 67 126 42Q121 50 112 48Q104 45 96 48Q84 52 76 42Z" fill="${h}"/>`:'',lip=P.lt||P.beard?'#ffe9dc':'#5a2a1a';
  const sh='M66 226H88L90 241H56Q56 232 66 226ZM114 226H137Q150 231 151 241H113Z';
- const legs=P.chair?`<g fill="none" stroke="#0a1526"><ellipse cx="46" cy="190" rx="13" ry="49" stroke-width="7" transform="rotate(7 46 190)"/><ellipse cx="154" cy="190" rx="13" ry="49" stroke-width="7" transform="rotate(-7 154 190)"/></g><path d="M48 190H152M60 168H140M76 200V232H124V200" stroke="#8d99a8" stroke-width="6" fill="none"/><path d="M84 186L82 222M116 186L118 222" stroke="${s}" stroke-width="17" stroke-linecap="round"/><path d="M82 210V224M118 210V224" stroke="#fff" stroke-width="18"/><path d="M68 222H94V235H64ZM106 222H132L136 235H106Z" fill="#0a1526"/><path d="M58 150H142L144 190Q122 202 102 190H98Q78 202 56 190Z" fill="${c}" stroke="#0a1526" stroke-width="2"/>`
-  :`<path d="M83 180L78 226" stroke="${arm}" stroke-width="17" stroke-linecap="round"/><path d="M117 180L${P.leg?'119 202':'125 226'}" stroke="${arm}" stroke-width="17" stroke-linecap="round"/><path d="M79 210L78 228${P.leg?'':'M122 210L125 228'}" stroke="#fff" stroke-width="18"/>${P.leg?'<path d="M110 200H130L127 212H114Z" fill="#33425a"/><path d="M121 210L125 228" stroke="#9aa7b6" stroke-width="7"/>':''}<path d="${sh}" fill="#0a1526"/><path d="M56 239H90M113 239H151" stroke="#fff" stroke-width="3.500"/><g transform="translate(${(100-100*P.w).toFixed(1)} 0) scale(${P.w} 1)"><path d="M60 150H140L149 200H107L100 180L93 200H51Z" fill="${c}" stroke="#0a1526" stroke-width="2"/><path d="M60 152L54 199M140 152L146 199" stroke="#fff" stroke-width="4"/></g>`;
+ const wide=`<g transform="translate(${(100-100*P.w).toFixed(1)} 0) scale(${P.w} 1)">`,shoes=`<path d="${sh}" fill="#0a1526"/><path d="M56 239H90M113 239H151" stroke="#fff" stroke-width="3.500"/>`;
+ const legs=`<path d="M84 180L79 226M116 180L124 226" stroke="${s}" stroke-width="16" stroke-linecap="round"/><path d="M80 212L78 228M121 212L125 228" stroke="#fff" stroke-width="17"/>${shoes}${wide}<path d="M59 150H141L148 198H107L100 176L93 198H52Z" fill="${c}" stroke="#0a1526" stroke-width="2" stroke-linejoin="round"/><path d="M64 154L58 196M136 154L142 196" stroke="#fff" stroke-width="4"/></g>`;
  const head=hj?`<path d="M100 3Q67 3 69 40Q69 62 66 74Q100 92 134 74Q131 60 131 38Q133 3 100 3Z" fill="${h}"/><ellipse cx="104" cy="39" rx="20.500" ry="23" fill="${s}"/><path d="M84 32Q86 13 105 13Q122 14 124 32" stroke="#fff" stroke-width="3" fill="none"/>`
   :`<circle cx="76" cy="40" r="6" fill="${d}"/><path d="M76 34Q76 12 101 12Q126 12 126 36Q126 64 102 64Q78 64 76 40Z" fill="${s}"/>${beard}${front}`;
  return `<svg viewBox="0 0 200 250" aria-hidden="true"><ellipse cx="100" cy="241" rx="62" ry="7" fill="#00000045"/>${legs}
   <path d="${A[0]}" stroke="${arm}" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="${A[2]}" cy="${A[3]}" r="10" fill="${s}"/><path d="${A[1]}" stroke="${arm}" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="${A[4]}" cy="${A[5]}" r="10" fill="${s}"/>
+  <path d="${A[0]}" stroke="${c}" stroke-width="20" fill="none" stroke-dasharray="25 400"/><path d="${A[1]}" stroke="${c}" stroke-width="20" fill="none" stroke-dasharray="25 400"/>
   ${back}<g transform="translate(${(100-100*P.w).toFixed(1)} 0) scale(${P.w} 1)"><path d="M70 72L86 67H114L130 72Q140 76 143 92Q136 100 141 112L143 158H57L59 112Q64 100 57 92Q60 76 70 72Z" fill="${c}" stroke="#0a1526" stroke-width="2"/><path d="M70 72Q64 84 66 98M130 72Q136 84 134 98" stroke="#fff" stroke-width="3.500" fill="none"/><path d="M62 118V156M138 118V156" stroke="#fff" stroke-width="4"/></g>
   <path d="M90 56H110V70Q100 80 90 70Z" fill="${d}"/><path d="M84 68Q100 86 116 68" stroke="#fff" stroke-width="4" fill="none"/>${head}
   ${P.band?`<path d="M75 31Q101 18 127 30V23Q101 10 75 23Z" fill="#fff" stroke="${c}" stroke-width="2"/>`:''}
@@ -1065,7 +1066,7 @@ function playerSVG(c,n,pose){
 const PG=(x,y,z,c,n,p)=>`<g transform="translate(${x} ${y}) scale(${z})">${playerSVG(c,n,p).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
 /* the arena: crowd, light beams, a board with lights, the floor, two hoops. k = height of the floor line */
 function crowdG(rows,w){
- const C=['#2c4878','#38568a','#263d66','#454a86','#5a4670','#7a4a3a'],K=['#e0b18a','#a87250','#c99468','#80553a'];let h='';
+ const C=['#2c4878','#38568a','#263d66','#454a86','#5a4670','#7a4a3a'],K=['#f6d3b3','#f2c59b','#f9dcc2','#eec096'];let h='';
  for(let r=0;r<rows;r++)for(let x=(r%2)*15-8;x<w+20;x+=30){const i=(x*7+r*31)%97,y=24+r*27;h+=`<path d="M${x-13} ${y+30}V${y+14}Q${x-12} ${y+7} ${x} ${y+7}Q${x+12} ${y+7} ${x+13} ${y+14}V${y+30}Z" fill="${C[i%6]}"/><circle cx="${x}" cy="${y}" r="7.500" fill="${K[i%4]}"/>`;}
  return `<g>${h}</g><rect width="${w}" height="${rows*27+20}" fill="#0b1830" opacity=".5"/>`;
 }
@@ -1507,7 +1508,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();if(!sn.checked)stopVoice();});
 applyRM();$('menuBg').innerHTML=courtBG(400,250,9);$('menuPass').innerHTML=menuPass();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
 
 })();
