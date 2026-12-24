@@ -734,7 +734,7 @@ const C1=[ // [number, exponent, unit, evidence]
  ["0.004050","","g","A tiny sample of salt on the balance."],["1.0080","","g","A small brass weight from the balance drawer."],
  ["507","","mL","Water in a large beaker."],["6.02","23","","A famous number in chemistry. You will meet it later!"],
  ["45.8","","mL","Juice in a measuring cup."],["0.0035","","g","One grain of sand."],["20.06","","g","A spoonful of sugar."],
- ["3.200","","m","The length of a lab bench."],["0.00109","","L","A raindrop, in liters."],["10.0","","°C","Cold water from the tap."],
+ ["3.200","","m","The length of a lab bench."],["0.00109","","L","About 20 drops of water, in liters."],["10.0","","°C","Cold water from the tap."],
  ["2.00","−3","m","The thickness of a coin, in meters."],["0.0450","","kg","A pack of gum."],["100.5","","°C","Boiling salt water."],
  ["8.050","","g","A stack of three coins."],["0.700","","L","A bottle of water."]];
 const C2=[["3.4567",3],["12.743",3],["0.0045283",2],["156.85",4],["7.0349",3],["0.83750",2],["25.351",3],["9.8124",2],["1.0062",3],["0.40619",3],["48.96",2],["0.06149",2]];
@@ -744,9 +744,9 @@ const C3=[
  {q:"Mass of ethanol",f:"mass = density × volume",a:["0.789","g/mL","density"],b:["12.75","mL","volume"],op:"×",calc:"10.05975",unit:"g"},
  {q:"Average speed of a car",f:"speed = distance ÷ time",a:["152.6","km","distance"],b:["2.25","h","time"],op:"÷",calc:"67.82222222",unit:"km/h"},
  {q:"Mass of a gold flake",f:"mass = volume × density",a:["0.0450","cm³","volume"],b:["19.28","g/cm³","density"],op:"×",calc:"0.8676",unit:"g"},
- {q:"Salt dissolved in water",f:"concentration = mass ÷ volume",a:["8.47","g","mass of salt"],b:["0.35","L","volume of water"],op:"÷",calc:"24.2",unit:"g/L"},
+ {q:"Salt dissolved in water",f:"concentration = mass of salt ÷ volume of solution",a:["8.47","g","mass of salt"],b:["0.35","L","volume of solution"],op:"÷",calc:"24.2",unit:"g/L"},
  {q:"Density of a metal block",f:"density = mass ÷ volume",a:["46.89","g","mass"],b:["7.5","cm³","volume"],op:"÷",calc:"6.252",unit:"g/cm³"},
- {q:"Area of a paper strip",f:"area = length × width",a:["0.0632","m","length"],b:["1.4","m","width"],op:"×",calc:"0.08848",unit:"m²"}];
+ {q:"Area of a paper strip",f:"area = width × length",a:["0.0632","m","width"],b:["1.4","m","length"],op:"×",calc:"0.08848",unit:"m²"}];
 const C4=[
  {q:"Total mass of three samples",parts:["12.52","349.0","8.24"],ops:["+","+"],calc:"369.76",unit:"g"},
  {q:"Mass left after pouring out some liquid",parts:["102.1","3.257"],ops:["−"],calc:"98.843",unit:"g"},
@@ -755,7 +755,7 @@ const C4=[
  {q:"Total length of three boards",parts:["3.025","11.1","0.45"],ops:["+","+"],calc:"14.575",unit:"m"},
  {q:"Total length of two pieces of string",parts:["7.84","13"],ops:["+"],calc:"20.84",unit:"cm"},
  {q:"Mass after adding a pinch of salt",parts:["6.12","0.032"],ops:["+"],calc:"6.152",unit:"g"},
- {q:"Total volume of two liquids",parts:["9.6","14.23"],ops:["+"],calc:"23.83",unit:"mL"},
+ {q:"Total volume of two samples of water",parts:["9.6","14.23"],ops:["+"],calc:"23.83",unit:"mL"},
  {q:"Volume left in the cylinder",parts:["150.25","48.6"],ops:["−"],calc:"101.65",unit:"mL"}];
 const METALS=[{n:"magnesium",d:1.74},{n:"aluminum",d:2.70},{n:"titanium",d:4.50},{n:"zinc",d:7.13},{n:"iron",d:7.87},{n:"copper",d:8.93},{n:"lead",d:11.34},{n:"gold",d:19.28}];
 /*ENDCORE*/
@@ -877,7 +877,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='AAVRBl0ADwQGBVZWUlUDUgcGUVFaCQ4G',k='d0ad886600d5470d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BwNTBwNbD1BQUAFVVVoLUgAAU1AEUg5S',k='c6cefc6bfe36388d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1177,7 +1177,7 @@ const SAYS={leading:"I'm a zero in front. I only hold the place, so I don't coun
 function runCount(c){
  const info=sigInfo(c.m);let guess=null,tries=0,isDone=false;
  ex(`Evidence: ${c.ex}`);
- task('<b>Step 1:</b> Look at the number. How many digits count? Pick your guess.',G.i>0);
+ task('<b>Step 1:</b> Look at the number. How many digits count? Pick your guess.');
  const st=$('stage');
  const gw=el('div','guess');gw.setAttribute('role','group');gw.setAttribute('aria-label','Your guess: how many digits count?');
  gw.append(el('span','q','How many digits count?'));
@@ -1237,7 +1237,7 @@ function runCount(c){
 function runRound(c){
  const info=sigInfo(c.s),keepK=keepForSig(c.s,c.sf),R=roundAt(c.s,keepK);
  ex('A calculator gave this number. The detective needs it shorter.');
- task(`<b>Step 1:</b> Round <b>${c.s}</b> to <b>${c.sf}</b> significant figures. Tap the <b>last digit you keep</b>.`,G.i>0);
+ task(`<b>Step 1:</b> Round <b>${c.s}</b> to <b>${c.sf}</b> significant figures. Tap the <b>last digit you keep</b>.`);
  const {row,btns}=digitRow(c.s,{label:`The number ${c.s}, one button per digit`});
  $('stage').append(row);
  note(`Count significant digits from the first nonzero digit. You need ${c.sf}.`);
@@ -1252,7 +1252,7 @@ function runRound(c){
 function runCalc(c){
  const na=sigCount(c.a[0]),nb=sigCount(c.b[0]),n=Math.min(na,nb),weak=na<nb?0:1;
  ex(`<b>${c.q}.</b> ${c.f}`);
- task('<b>Step 1:</b> Which measurement has the <b>fewest significant figures</b>? It decides how exact the answer can be.',G.i>0);
+ task('<b>Step 1:</b> Which measurement has the <b>fewest significant figures</b>? It decides how exact the answer can be.');
  const st=$('stage');
  const C=cards([{label:c.a[2],v:c.a[0],u:c.a[1]},{label:c.b[2],v:c.b[0],u:c.b[1]}],(i,bs)=>{
   if(K.step!==0)return;
@@ -1281,7 +1281,7 @@ function runCalc(c){
 function runAdd(c){
  const dps=c.parts.map(decPlaces),minDp=Math.min(...dps),weak=dps.indexOf(minDp);
  ex(`<b>${c.q}</b>`);
- task('<b>Step 1:</b> Adding or subtracting? Look at <b>decimal places</b>. Which measurement has the <b>fewest decimal places</b>?',G.i>0);
+ task('<b>Step 1:</b> Adding or subtracting? Look at <b>decimal places</b>. Which measurement has the <b>fewest decimal places</b>?');
  const st=$('stage');
  const C=cards(c.parts.map((p,i)=>({label:i===0?'first':i===1?'second':'third',v:p,u:c.unit})),(i,bs)=>{
   if(K.step!==0)return;
