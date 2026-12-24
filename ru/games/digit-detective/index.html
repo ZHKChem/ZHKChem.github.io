@@ -771,39 +771,97 @@ document.body.classList.toggle('calm',$('calm').checked);
 
 /* ---------- voice: her clips audio/dd_<clip>.mp3; every line is also shown in the speech bubble ---------- */
 const AUDIO_DIR='audio/';
-const RECORDED=new Set();void(['open1','open2','open3','case1','case2','case3','right1','right2','right3','right4','right5','second1','second2','streak3','streak5',
- 'wrong1','wrong2','wrong3','why_zero','why_leading','why_between','why_trailing','why_nonzero','why_scinot','why_count','why_first','why_up','why_down',
- 'why_weak','why_exact','hint','together','snip','roll','closed','perfect','goodwork','nextcase',
- // set 2, recorded 12/17/2026 (cut_phrases_2.py)
- 'case4','case5','case6','why_add','why_fewdp','why_read','why_meniscus','why_table','promo1','promo2']);
-const TEXT={open1:"Доброе утро, коллега! У нас новое дело.",open2:"Берите лупу — и за улики!",
- open3:"С возвращением, детектив! Цифры уже дают показания.",case1:"Дело первое. Кто тут значащий? Выясним, каким цифрам можно верить.",
- case2:"Дело второе. Горка округления. Куда покатится шарик?",case3:"Дело третье. Калькулятор болтает лишнее. Наведём порядок.",
- case4:"Дело четвёртое. Запятая под запятой. У сложения и вычитания своё правило.",
- case5:"Дело пятое. Снимаем показания приборов. Последнюю цифру всегда оценивают на глаз.",
- case6:"Дело шестое. Металлы инкогнито. Чтобы их опознать, пригодится всё, чему вы научились.",
- right1:"Дело раскрыто! Отличная работа.",right2:"Совершенно верно! От вас ничего не ускользнуло.",right3:"Элементарно, коллега!",
- right4:"Глаз-алмаз! Всё правильно.",right5:"Да! Улики это подтверждают.",second1:"Вот теперь сошлось!",
- second2:"Хорошо! Ошибка — тоже улика.",streak3:"Три подряд! У вас нюх сыщика!",streak5:"Пять подряд! Мимо вас и запятая не проскочит!",
- wrong1:"Хм, что-то не сходится.",wrong2:"Не торопитесь с выводами. Взгляните ещё раз.",wrong3:"Почти! Проверьте ещё раз.",
- why_zero:"Присмотритесь к этому нулю: он что-то скрывает.",why_leading:"Нули впереди числа никогда не значащие. Они только показывают разряд.",why_between:"Ноль между другими цифрами всегда значащий.",
- why_trailing:"Ноль в конце числа значащий, если в числе есть десятичная запятая.",why_nonzero:"Все цифры, кроме нуля, всегда значащие.",
- why_scinot:"Если число записано в стандартном виде, считайте только цифры до знака умножения.",why_count:"Пересчитайте. Начинать нужно с первой цифры, не равной нулю.",
- why_first:"Смотрите только на первую отбрасываемую цифру.",why_up:"Пять или больше? Прибавляем единицу.",why_down:"Четыре или меньше? Цифра остаётся как есть.",
- why_weak:"Найдите слабое звено — измерение, в котором меньше всего значащих цифр.",
- why_exact:"Ответ не бывает точнее самого грубого измерения.",
- why_add:"При сложении и вычитании смотрите на знаки после запятой, а не на значащие цифры.",
- why_fewdp:"Найдите измерение, в котором меньше всего знаков после запятой.",
- why_read:"Запишите цифры, в которых уверены, и ещё одну оцените на глаз.",
- why_meniscus:"Уровень воды отсчитывают по нижнему краю мениска.",
- why_table:"Что это за металл? Сверьте плотность с таблицей.",
- hint:"Вот подсказка. Ответ — в пунктирной рамке.",together:"Разберём ответ вместе.",snip:"Чик! И никаких лишних цифр.",
- roll:"И шарик покатился с горки!",closed:"Дело закрыто!",perfect:"Чистая работа! Все улики разобраны без ошибок!",
- goodwork:"Хорошая работа! Разберитесь с трудными уликами и возвращайтесь за новым делом.",nextcase:"Готовы к следующему делу? Папка уже на столе.",
- promo1:"Повышение! У вас новое звание.",promo2:"Ого, новое звание! Так держать!"};
-// right3 ('Two points') and second1 ('One point') are not used: this game has badges, not points.
-const LINES={open:['open1','open2','open3'],right:['right1','right2','right4','right5'],second:['second2'],
- wrong:['wrong1','wrong2','wrong3'],promo:['promo1','promo2']};
+const RECORDED=new Set(["open_a", "open_b", "open_c", "open_d", "case1_a", "case1_b", "case2_a", "case2_b", "case3_a", "case3_b", "case4_a", "case4_b", "case5_a", "case5_b", "case6_a", "case6_b", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h", "second_a", "second_b", "second_c", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f", "why_leading_a", "why_leading_b", "why_between_a", "why_between_b", "why_trailing_a", "why_trailing_b", "why_nonzero_a", "why_nonzero_b", "why_count_a", "why_count_b", "why_first", "why_up", "why_down", "why_weak", "why_exact", "why_toofew", "why_add", "why_fewdp", "why_scale", "why_moredig", "why_lessdig", "why_meniscus", "why_look", "why_table", "why_metal", "hint", "together", "snip_a", "snip_b", "roll", "metal_mg", "metal_al", "metal_ti", "metal_zn", "metal_fe", "metal_cu", "metal_pb", "metal_au", "promo1", "promo2", "promo3", "closed", "perfect_a", "perfect_b", "goodwork_a", "goodwork_b", "fact1", "fact2", "fact3", "fact4", "fact5", "fact6"]);
+const TEXT={"open_a": "Доброе утро, коллега! Пока вы спали, цифры опять что-то натворили.",
+ "open_b": "Лупу взяли? Голову тоже? Отлично, за работу!",
+ "open_c": "С возвращением! Подозреваемых сегодня десять: от нуля до девяти.",
+ "open_d": "Чай потом, коллега. Сначала улики!",
+ "case1_a": "Дело первое. Кто тут значащий? Главные подозреваемые — нули: одни работают, другие только занимают место.",
+ "case1_b": "Дело первое. Кто тут значащий? Проверим документы у каждой цифры. У нулей — дважды.",
+ "case2_a": "Дело второе. Горка округления. Куда покатится шарик, решает одна-единственная цифра.",
+ "case2_b": "Дело второе. Горка округления. Санки не понадобятся, а вот внимание — очень.",
+ "case3_a": "Дело третье. Умножаем и делим. Калькулятор не врёт, но лишнего наговорит!",
+ "case3_b": "Дело третье. Калькулятор разболтался. Дадим ему слово, а потом сократим.",
+ "case4_a": "Дело четвёртое. Складываем и вычитаем. Равняйсь! Запятая под запятой!",
+ "case4_b": "Дело четвёртое. Помните «казнить нельзя помиловать»? В числах запятая тоже решает всё.",
+ "case5_a": "Дело пятое. Показания приборов. Редкий случай, когда «на глаз» — это по-научному.",
+ "case5_b": "Дело пятое. Допросим приборы. Последнюю цифру они не скажут: её оцениваете вы.",
+ "case6_a": "Дело шестое. Восемь металлов скрывают свои имена. Но плотность не подделаешь!",
+ "case6_b": "Дело шестое. Металлы инкогнито. Паспортов у них нет, зато плотность у каждого своя.",
+ "right_a": "Есть! Цифры хотели запутать следы, да не вышло.",
+ "right_b": "Глаз-алмаз! А алмаз, между прочим, — чистый углерод.",
+ "right_c": "Точно! Шерлок Холмс снимает перед вами кепку.",
+ "right_d": "Комар носа не подточит! И лишнего нуля не припишет.",
+ "right_e": "Верно! Точность — вежливость не только королей, но и химиков.",
+ "right_f": "Браво! Калькулятор так не умеет.",
+ "right_g": "В яблочко! Ньютон бы оценил.",
+ "right_h": "Так и запишем: ответ верный, улики в порядке.",
+ "second_a": "Вот теперь сошлось! Ошибка сама привела нас к ответу.",
+ "second_b": "Есть! Хороший сыщик не боится проверить версию ещё раз.",
+ "second_c": "Верно! За одного битого двух небитых дают.",
+ "streak3_a": "Три подряд! Цифры уже переходят на другую сторону улицы.",
+ "streak3_b": "Три улики — и ни одной ошибки. Это уже почерк мастера!",
+ "streak5_a": "Пять подряд! Вот она, пятёрка, да ещё с плюсом!",
+ "streak5_b": "Пять подряд! Мимо вас и запятая не проскочит!",
+ "wrong_a": "Хм, не сходится. Но версия интересная!",
+ "wrong_b": "Стоп! Кто-то здесь водит нас за нос.",
+ "wrong_c": "Почти! Взгляните ещё раз.",
+ "wrong_d": "Ложный след. С лучшими сыщиками бывает!",
+ "wrong_e": "Не спешите: цифры никуда не убегут.",
+ "wrong_f": "Семь раз проверь, один раз ответь.",
+ "why_leading_a": "Нули впереди числа — нули без палочки: разряд показывают, а значащими не считаются.",
+ "why_leading_b": "Ноль впереди только занимает место. Значащие цифры начинаются после него.",
+ "why_between_a": "Ноль между цифрами попал в окружение. Он точно значащий!",
+ "why_between_b": "У этого нуля соседи с обеих сторон. Значит, он значащий.",
+ "why_trailing_a": "В числе есть запятая? Тогда ноль в конце стоит не для красоты: он значащий.",
+ "why_trailing_b": "Три метра и три целых ноль десятых метра — не одно и то же. Второе измерили точнее, и ноль там значащий!",
+ "why_nonzero_a": "Это же не ноль! Цифры от единицы до девяти значащие всегда.",
+ "why_nonzero_b": "От единицы до девяти — все значащие. Без справок и пропусков.",
+ "why_count_a": "Нули впереди пропускайте, как рекламу. Счёт начинается с первой цифры, которая не ноль.",
+ "why_count_b": "Пересчитаем вместе. Первая цифра, которая не ноль, — это раз…",
+ "why_first": "Всё решает первая отброшенная цифра. Остальные могут не шуметь.",
+ "why_up": "Пять или больше — катимся к большему числу. Даже если стоим ровно на вершине!",
+ "why_down": "Четыре или меньше? До вершины не дотянули — катимся обратно, к меньшему числу.",
+ "why_weak": "Где тонко, там и рвётся! Ищите измерение, в котором меньше всего значащих цифр.",
+ "why_exact": "Лишние цифры — фантазии калькулятора. Точнее самого грубого измерения ответ не станет.",
+ "why_toofew": "Слишком сурово! Вы отрезали цифру, которую честно измерили.",
+ "why_add": "Складываем или вычитаем? Значащие цифры отдыхают, считаем знаки после запятой.",
+ "why_fewdp": "Командует измерение, в котором знаков после запятой меньше всего. Найдите его!",
+ "why_scale": "Возьмите два соседних числа на шкале и разделите разницу на число делений. Вот и цена деления!",
+ "why_moredig": "Показание неполное. Добавьте ещё одну цифру на глаз. Это не жульничество, а правило!",
+ "why_lessdig": "На глаз оценивают только одну цифру. Вторая — уже гадание на кофейной гуще.",
+ "why_meniscus": "Вода у стенок приподнимается, не верьте ей! Смотрите на нижний край мениска.",
+ "why_look": "Смотрите на шкалу прямо, а не сбоку. Сбоку и честный прибор обманет.",
+ "why_table": "Плотность — это паспорт металла. Сверьте её с таблицей!",
+ "why_metal": "Обознались! Сравните плотности ещё раз и найдите самую близкую.",
+ "hint": "Так и быть, шепну: ответ — в пунктирной рамке.",
+ "together": "Дело хитрое. Разберём его вместе.",
+ "snip_a": "Чик! И лишних цифр как не бывало.",
+ "snip_b": "Из песни слова не выкинешь, а из ответа лишние цифры — запросто!",
+ "roll": "Как говорил Гагарин: «Поехали!»",
+ "metal_mg": "Это магний! Горит так ярко, что когда-то служил фотографам вспышкой.",
+ "metal_al": "Это алюминий! Когда-то ценился наравне с золотом, а теперь в него заворачивают бутерброды.",
+ "metal_ti": "Это титан! Прочный, лёгкий и назван в честь титанов. Скромностью не страдает.",
+ "metal_zn": "Это цинк! Закрывает собой железо от ржавчины. Настоящий телохранитель!",
+ "metal_fe": "Железное доказательство: это железо! Вытрите его насухо, а то заржавеет.",
+ "metal_cu": "Это медь! Со временем зеленеет, но не от зависти, а от воздуха и влаги.",
+ "metal_pb": "Это свинец, по-латыни «плюмбум». Отсюда и слово «пломба»!",
+ "metal_au": "Не всё то золото, что блестит. Но плотность не обманешь: это золото!",
+ "promo1": "Повышение! Вы больше не стажёр, а сыщик. Лупу можно не возвращать!",
+ "promo2": "Повышение! Вы инспектор. Теперь нули встают, когда вы входите.",
+ "promo3": "Вы — комиссар! Выше только таблица Менделеева.",
+ "closed": "Дело закрыто! Папку — в архив.",
+ "perfect_a": "Ни одной ошибки! Придётся выделить вам отдельный кабинет.",
+ "perfect_b": "Ни одной ошибки! Калькулятор просится к вам в ученики.",
+ "goodwork_a": "Хорошая работа! Трудные улики запомните: они ещё встретятся.",
+ "goodwork_b": "Неплохой улов! Возвращайтесь за остальными жетонами: они вас ждут.",
+ "fact1": "А знаете, у римлян нуля в записи чисел не было вовсе. Вот кому не пришлось бы вести наше дело!",
+ "fact2": "Четыре целых пять десятых за четверть округляем до пяти. Всё честно, коллега, по правилам!",
+ "fact3": "Калькулятор не знает, чем вы измеряли: точными весами или старым безменом. Поэтому последнее слово за вами!",
+ "fact4": "Думаете, запятая — мелочь? Сдвиньте её на один знак, и число изменится в десять раз!",
+ "fact5": "«Мениск» по-гречески — «маленькая луна», полумесяц. Взгляните на воду в цилиндре: похоже!",
+ "fact6": "По легенде, Архимед с помощью воды проверил, чистое ли золото в царской короне. И закричал: «Эврика!»"};
+const LINES={"open": ["open_a", "open_b", "open_c", "open_d"], "case1": ["case1_a", "case1_b"], "case2": ["case2_a", "case2_b"], "case3": ["case3_a", "case3_b"], "case4": ["case4_a", "case4_b"], "case5": ["case5_a", "case5_b"], "case6": ["case6_a", "case6_b"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h"], "second": ["second_a", "second_b", "second_c"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "wrong": ["wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f"], "why_leading": ["why_leading_a", "why_leading_b"], "why_between": ["why_between_a", "why_between_b"], "why_trailing": ["why_trailing_a", "why_trailing_b"], "why_nonzero": ["why_nonzero_a", "why_nonzero_b"], "why_count": ["why_count_a", "why_count_b"], "snip": ["snip_a", "snip_b"], "perfect": ["perfect_a", "perfect_b"], "goodwork": ["goodwork_a", "goodwork_b"]};
 const lastPick={};
 function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
 let queue=[],playing=null,waitT=null,nowKey=null;
@@ -829,7 +887,7 @@ function skipPraise(){
  $('sayText').textContent='';playNext();
 }
 
-const isOver=c=>isPraise(c)||/^(together|snip|roll)/.test(c||'');
+const isOver=c=>isPraise(c)||/^(together|snip|roll|metal)/.test(c||'');
 function movedOn(e){
  const b=e.target.closest&&e.target.closest('button,input');
  if(!b||!($('stage').contains(b)||b===$('next')))return;
@@ -862,7 +920,7 @@ function setProf(m){
  const p=$('prof');p.classList.remove('delight','think','hop');
  if(m) p.classList.add(m);
  if(m==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
- p.setAttribute('aria-label',PROF+(m==='delight'?' широко улыбается':m==='think'?' задумался и поднял одну бровь':' улыбается'));
+ p.setAttribute('aria-label',PROF+(m==='delight'?' широко улыбается':m==='think'?' задумалась и подняла одну бровь':' улыбается'));
 }
 /* ---------- rank and saved badges ---------- */
 const RANKS=[[0,'Стажёр'],[8,'Сыщик'],[20,'Инспектор'],[35,'Комиссар']];
@@ -1050,7 +1108,7 @@ function solveClue(summary,answer,opt){
  const praise=perfect?'right':'second';
  const pre=opt.pre||[];
  if(opt.gaveUp) say('together',last?'closed':null);
- else if(promo) say(...pre,'promo');
+ else if(promo) say(...pre,'promo'+RANKS.indexOf(rankOf(load('total',0))));
  else if(last) say(...pre,praise,'closed');
  else if(G.streak===5) say(...pre,'streak5'); else if(G.streak===3) say(...pre,'streak3'); else say(...pre,praise);
  $('next').textContent=last?'Закрыть дело →':'Следующая улика →';$('next').hidden=false;$('next').focus();
@@ -1085,7 +1143,7 @@ function closeCase(){
  
  box.append(row);s.append(box);
  note(G.missedAny?'Хорошая работа! Опыт — лучший напарник.':'Мимо вас и запятая не проскочит!');
- say('closed',G.missedAny?'goodwork':'perfect',n<6?'nextcase':null);
+ say('closed',G.missedAny?'goodwork':'perfect','fact'+n);
 }
 
 /* ---------- shared pieces ---------- */
@@ -1389,7 +1447,7 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
  const bs=I.marks.map((m,i)=>{const b=el('button','choice',m);b.type='button';ch.append(b);b.addEventListener('click',()=>{
   typeKey();
   if(i===I.right){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();askReading();}
-  else miss(`Сосчитайте деления между двумя числами. ${i<I.right?'Это слишком много.':'Это слишком мало: таких частых штрихов на приборе нет.'}`,['why_read'],()=>hintOn(bs[I.right]));});return b;});
+  else miss(`Сосчитайте деления между двумя числами. ${i<I.right?'Это слишком много.':'Это слишком мало: таких частых штрихов на приборе нет.'}`,['why_scale'],()=>hintOn(bs[I.right]));});return b;});
  function askReading(){
   const md=I.mark<1?2:I.mark===1?1:0;
   task(`<b>Шаг ${stepB}:</b> Введите показание. Запишите цифры, в которых уверены, и <b>оцените на глаз ещё одну</b>.`);
@@ -1404,9 +1462,9 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
    let s=inp.value.trim().replace(',','.').replace(/[^\d.]|\.$/g,'');
    if(!/^\d+(\.\d+)?$/.test(s)){note('Введите число, например <b>'+(I.dec?'12.3':'45')+'</b>.');inp.focus();return;}
    const dp=decPlaces(s),x=parseFloat(s);
-   if(dp<I.dec) miss(`Добавьте ещё одну цифру, на глаз: ${I.dec===1?'нужен':'нужно'} <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Не бойтесь ошибиться чуть-чуть!`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
-   else if(dp>I.dec) miss(`Слишком много цифр. На глаз можно оценить только <b>одну</b> цифру между штрихами. ${I.dec===0?'Нужно целое число':(I.dec===1?'Нужен ':'Нужно ')+dpN(I.dec)}.`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
-   else if(Math.abs(x-v)>I.tol) miss(`Посмотрите ещё раз. ${describe(I,v)}`,I===INST.cyl?['why_meniscus']:[],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   if(dp<I.dec) miss(`Добавьте ещё одну цифру, на глаз: ${I.dec===1?'нужен':'нужно'} <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Не бойтесь ошибиться чуть-чуть!`,['why_moredig'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   else if(dp>I.dec) miss(`Слишком много цифр. На глаз можно оценить только <b>одну</b> цифру между штрихами. ${I.dec===0?'Нужно целое число':(I.dec===1?'Нужен ':'Нужно ')+dpN(I.dec)}.`,['why_lessdig'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   else if(Math.abs(x-v)>I.tol) miss(`Посмотрите ещё раз. ${describe(I,v)}`,I===INST.cyl?['why_meniscus']:['why_look'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else{inp.disabled=true;go.disabled=true;done(s,expert);}
   }
  }
@@ -1509,7 +1567,7 @@ function runMetal(c){
    if(o===c.dens){bs.forEach(x=>{x.disabled=true;x.classList.remove('hint');});b.classList.add('right');nextStep();step5();}
    else{const k=sigCount(o);
     const why=k>c.n?`Слишком много цифр. Оставьте ${sfA(c.n)}, как в наименее точном измерении.`:k<c.n?`Слишком мало цифр. Оставьте ${sfA(c.n)}.`:'Проверьте округление: посмотрите на первую отбрасываемую цифру.';
-    miss(why,[k>c.n?'why_exact':k<c.n?'why_weak':'why_first'],()=>hintOn(bs[opts.indexOf(c.dens)]));}});return b;});
+    miss(why,[k>c.n?'why_exact':k<c.n?'why_toofew':'why_first'],()=>hintOn(bs[opts.indexOf(c.dens)]));}});return b;});
  }
  function step5(){
   cal.remove();const p5=el('div');p5.append(el('h3','','Шаг 5: что это за металл'));st.append(p5);p5.scrollIntoView({block:'nearest'});
@@ -1522,8 +1580,8 @@ function runMetal(c){
   const bs=METALS.map(x=>{const b=el('button','choice',x.n[0].toUpperCase()+x.n.slice(1));b.type='button';ch.append(b);b.addEventListener('click',()=>{
    typeKey();
    if(x===c.m){bs.forEach(y=>{y.disabled=true;y.classList.remove('hint');});b.classList.add('right');
-    solveClue(`Плотность = <b>${c.dens} г/мл</b>. Металл опознан: это <b>${x.n}</b> (${x.d.toFixed(2)} г/мл)!`,`${c.dens} г/мл: ${x.n}`);}
-   else miss(`${x.n[0].toUpperCase()+x.n.slice(1)} — это ${x.d.toFixed(2)} г/мл, а у неизвестного ${c.dens} г/мл. Чья плотность ближе всего?`,[],()=>hintOn(bs[METALS.indexOf(c.m)]));});return b;});
+    solveClue(`Плотность = <b>${c.dens} г/мл</b>. Металл опознан: это <b>${x.n}</b> (${x.d.toFixed(2)} г/мл)!`,`${c.dens} г/мл: ${x.n}`,{pre:['metal_'+['mg','al','ti','zn','fe','cu','pb','au'][METALS.indexOf(x)]]});}
+   else miss(`${x.n[0].toUpperCase()+x.n.slice(1)} — это ${x.d.toFixed(2)} г/мл, а у неизвестного ${c.dens} г/мл. Чья плотность ближе всего?`,['why_metal'],()=>hintOn(bs[METALS.indexOf(c.m)]));});return b;});
  }
 }
 
