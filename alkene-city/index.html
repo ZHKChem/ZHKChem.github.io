@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alkene City: organic chemistry games, ZHK_NSK</title>
+<meta name="description" content="Alkene City: four free games about alkenes. Names and stability, mechanisms, reagents, and synthesis.">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* one street, four buildings; the double line on the road is a C=C bond */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.city{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 2px rgba(22,36,46,.1),0 10px 26px rgba(22,36,46,.12)}
+.city li{position:relative;display:flex;flex-direction:column}
+.art{background:linear-gradient(#16293a 0,#2c5068 48%,#d99a5b 100%);position:relative;padding:12px 0 26px;overflow:hidden}
+.art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:repeating-linear-gradient(90deg,#f2c14e 0 26px,transparent 26px 44px) 0 9px/100% 3px no-repeat,repeating-linear-gradient(90deg,#f2c14e 0 26px,transparent 26px 44px) 0 15px/100% 3px no-repeat,#1b2832}
+.art svg{display:block;width:100%;height:clamp(170px,33vh,340px)}
+.art text{font-family:var(--sans)}
+.txt{padding:14px 18px 18px;flex:1;background:#fff}
+.city li+li .txt{border-left:1px solid var(--line)}
+.city h2{font-size:clamp(20px,3.1vh,27px);display:flex;align-items:center;gap:10px}
+.no{flex:none;width:1.5em;height:1.5em;border-radius:50%;background:var(--teal);color:#fff;font:700 .72em/1.5em var(--sans);line-height:1.5em;width:1.5em;text-align:center}
+.city h2 a::after{content:"";position:absolute;inset:0;z-index:1}
+.city h2 a:focus-visible{outline:0}.city h2 a:focus-visible::after{outline:4px solid #b45f06;outline-offset:-4px;border-radius:4px}
+.city p{margin:6px 0 0}.city .facts{font-weight:600;font-size:inherit}
+@media (prefers-reduced-motion:no-preference){.art svg{transition:transform .25s;transform-origin:50% 100%}.city li:hover .art svg{transform:scale(1.04)}}
+.city li:hover .txt{background:var(--wash)}
+@media (max-width:999px){.city{grid-template-columns:repeat(2,minmax(0,1fr))}.city li:nth-child(3) .txt{border-left:0}.art svg{height:200px}}
+@media (max-width:560px){.city{grid-template-columns:minmax(0,1fr)}.city li+li .txt{border-left:0}.art svg{height:180px}}
+@media (min-width:1000px) and (min-height:600px){.list .city{margin-top:clamp(6px,1.6vh,22px)}.list .city p{font-size:clamp(15px,2.1vh,19px)}.list .txt{padding:clamp(8px,1.7vh,18px) clamp(12px,1.2vw,22px) clamp(10px,2vh,22px)}}
+</style>
+</head>
+<body class="list">
+<a class="skip" href="#main">Skip to the games</a>
+<header class="top"><div class="in">
+ <a class="brand" href="../index.html">ZHK_NSK</a>
+ <nav aria-label="Main"><a href="../index.html">Home</a><a href="../introductory.html">Introductory chemistry</a><a href="../organic.html" aria-current="true">Organic chemistry</a></nav>
+</div></header>
+<main class="part in" id="main">
+ <h1>Alkene City</h1>
+ <p>Four games about alkenes on one street. New to alkenes? Visit the places in order, from 1 to 4.</p>
+ <ol class="city" role="list">
+  <li><div class="art" aria-hidden="true"><svg viewBox="0 0 260 176"><path d="M20 34l14-9 14 9 14-9" fill="none" stroke="#8fb0c8" stroke-width="1.200" stroke-linecap="round"/><path d="M0 176V120h30V100h26v76zM232 176V112h28v64z" fill="#2a4760"/><path d="M150 24l52-10q9-1 10 4-1 4-9 7l-20 6-26 22-9 1 13-20-20 5-8 8-6 1 3-12-8-8 6-1z" fill="#fff"/><path d="M152 30l40-8" stroke="#2f7fc0" stroke-width="2.500" stroke-dasharray="3 4"/><path d="M36 176V88h20v88z" fill="#c9d8e4"/><path d="M24 62h44l-6 26H30z" fill="#fff"/><path d="M29 67h34l-3 14H32z" fill="#2f7fc0"/><path d="M46 62V46" stroke="#fff" stroke-width="3"/><circle cx="46" cy="44" r="3.500" fill="#ffc91f"/><path d="M72 176v-52q82-42 164 0v52z" fill="#fff"/><path d="M80 176v-36q74-30 148 0v36z" fill="#8fc3e8"/><path d="M104 176v-45M129 176v-51M179 176v-51M204 176v-45" stroke="#fff" stroke-width="4"/><rect x="84" y="143" width="34" height="33" rx="3" fill="#14233a"/><text x="101" y="167" font-size="22" font-weight="700" text-anchor="middle" fill="#ffc91f">E</text><rect x="190" y="143" width="34" height="33" rx="3" fill="#14233a"/><text x="207" y="167" font-size="22" font-weight="700" text-anchor="middle" fill="#ffc91f">Z</text><path d="M140 176v-26h28v26z" fill="#1b4f8a"/><path d="M154 176v-26" stroke="#fff" stroke-width="2"/></svg></div>
+   <div class="txt"><h2><span class="no">1<span class="sr">. </span></span><a href="../games/alkene-airport/index.html">Alkene Airport</a></h2>
+    <p class="facts">Names, E and Z, and stability. Six flights.</p>
+    <p>Name each alkene, send it to Gate E or Gate Z, and board the most stable one first.</p></div></li>
+  <li><div class="art" aria-hidden="true"><svg viewBox="0 0 260 176"><path d="M14 26l13 9 13-9M27 31l10-7" fill="none" stroke="#8fb0c8" stroke-width="1.200" stroke-linecap="round"/><path d="M0 176V106h34v70zM222 176V92h38v84z" fill="#2a4760"/><path d="M42 176V72h176v104z" fill="#8a1f45"/><path d="M42 72h176v10H42z" fill="#5c1430"/><g transform="rotate(-7 130 44)"><rect x="98" y="36" width="64" height="38" rx="3" fill="#fff"/><path d="M98 34V22h64v12z" fill="#f2c14e"/><path d="M106 22l8 12M124 22l8 12M142 22l8 12" stroke="#5c1430" stroke-width="5"/><path d="M110 62l12-8 12 8 12-8" fill="none" stroke="#22384a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 67l11-7" stroke="#22384a" stroke-width="3" stroke-linecap="round"/></g><path d="M30 92h200v30H30z" fill="#17080f"/><path d="M34 96h192v22H34z" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray=".1 7" stroke-linecap="round"/><text x="130" y="113" font-size="16" font-weight="700" text-anchor="middle" fill="#ffe08a">PREMIERE</text><path d="M104 176v-44h52v44z" fill="#ffe9b8"/><path d="M104 132h52v6h-52z" fill="#c23a62"/><path d="M104 132q3 28-0 44h12q4-24 0-44zM156 132q-3 28 0 44h-12q-4-24 0-44z" fill="#c23a62"/><rect x="56" y="134" width="32" height="34" rx="2" fill="#ffe08a"/><path d="M64 160l8-14 8 14z" fill="#8a1f45"/><rect x="172" y="134" width="32" height="34" rx="2" fill="#ffe08a"/><circle cx="188" cy="151" r="8" fill="#0b5c60"/></svg></div>
+   <div class="txt"><h2><span class="no">2<span class="sr">. </span></span><a href="../games/reaction-director/index.html">Reaction Director</a></h2>
+    <p class="facts">Mechanisms and products. Ten movies.</p>
+    <p>Direct each reaction as a movie. Draw the first curved arrow, choose what forms, and count the products.</p></div></li>
+  <li><div class="art" aria-hidden="true"><svg viewBox="0 0 260 176"><path d="M226 22l12 8 12-8" fill="none" stroke="#8fb0c8" stroke-width="1.200" stroke-linecap="round"/><path d="M0 176V94h40v82zM214 176V118h46v58z" fill="#2a4760"/><path d="M56 176V48h148v128z" fill="#a8623c"/><path d="M48 40h164v12H48z" fill="#6f3b20"/><path d="M118 40V22h22v18z" fill="#6f3b20"/><rect x="70" y="62" width="20" height="24" rx="1.500" fill="#ffe08a"/><rect x="104" y="62" width="20" height="24" rx="1.500" fill="#ffe08a"/><rect x="138" y="62" width="20" height="24" rx="1.500" fill="#4b6a82"/><rect x="172" y="62" width="20" height="24" rx="1.500" fill="#ffe08a"/><path d="M62 96h136v26H62z" fill="#22384a"/><text x="130" y="114" font-size="16" font-weight="700" text-anchor="middle" fill="#ffe08a">DETECTIVE</text><path d="M112 176v-46h36v46z" fill="#22384a"/><circle cx="141" cy="155" r="2.500" fill="#f2c14e"/><path d="M118 136h24v14h-24z" fill="#ffe08a"/><rect x="72" y="132" width="26" height="28" rx="1.500" fill="#ffe08a"/><path d="M85 158l-7 0q-3 0-2-4l5-9v-5h8v5l5 9q1 4-2 4z" fill="#22384a"/><path d="M74 141q11-5 22 0l-3 0q-1-7-8-6-7-1-8 6z" fill="#5b3a1a"/><circle cx="176" cy="142" r="13" fill="#dfeaf4" stroke="#f2c14e" stroke-width="4"/><path d="M185 152l12 13" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/><path d="M169 146l14-8M168 141l14-8" stroke="#22384a" stroke-width="2.500" stroke-linecap="round"/><path d="M32 176v-66" stroke="#111a22" stroke-width="4"/><circle cx="32" cy="106" r="17" fill="#ffe08a" opacity=".3"/><circle cx="32" cy="106" r="8" fill="#ffe08a"/></svg></div>
+   <div class="txt"><h2><span class="no">3<span class="sr">. </span></span><a href="../games/reagent-detective/index.html">Reagent Detective</a></h2>
+    <p class="facts">Reagents. 21 cases.</p>
+    <p>An alkene has been changed. Read the clues, and find the reagent that did it.</p></div></li>
+  <li><div class="art" aria-hidden="true"><svg viewBox="0 0 260 176"><path d="M14 40l13-9 13 9M192 22l12-8 12 8 12-8" fill="none" stroke="#8fb0c8" stroke-width="1.200" stroke-linecap="round"/><path d="M0 176V84h32v92zM226 176V100h34v76z" fill="#2a4760"/><path d="M44 176V60h172v116z" fill="#3f5a70"/><path d="M44 60h172v10H44z" fill="#22384a"/><rect x="58" y="78" width="16" height="16" rx="1.500" fill="#ffe08a"/><rect x="83" y="78" width="16" height="16" rx="1.500" fill="#4b6a82"/><rect x="108" y="78" width="16" height="16" rx="1.500" fill="#ffe08a"/><rect x="133" y="78" width="16" height="16" rx="1.500" fill="#ffe08a"/><rect x="158" y="78" width="16" height="16" rx="1.500" fill="#4b6a82"/><rect x="183" y="78" width="16" height="16" rx="1.500" fill="#ffe08a"/><path d="M130 60V44" stroke="#111a22" stroke-width="5"/><circle cx="130" cy="30" r="21" fill="#f2c230" stroke="#fff" stroke-width="3"/><path d="M119 34l11-7 11 7M119.500 39.500l9.500-6" fill="none" stroke="#111a22" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 100h152v19H54z" fill="#111a22"/><text x="130" y="115" font-size="15" font-weight="700" text-anchor="middle" fill="#f2c230" textLength="74" lengthAdjust="spacingAndGlyphs">SUBWAY</text><path d="M60 176v-51h140v51z" fill="#111a22"/><path d="M84 176v-34q0-13 13-13h66q13 0 13 13v34z" fill="#f2c230"/><path d="M94 137h32v18H94zM134 137h32v18h-32z" fill="#cfe6f5"/><circle cx="99" cy="166" r="4.500" fill="#fff"/><circle cx="161" cy="166" r="4.500" fill="#fff"/><path d="M112 166h36" stroke="#111a22" stroke-width="3"/></svg></div>
+   <div class="txt"><h2><span class="no">4<span class="sr">. </span></span><a href="../games/synthesis-subway/index.html">Synthesis Subway</a></h2>
+    <p class="facts">Synthesis. Ten routes.</p>
+    <p>Plan a trip from one molecule to another. Choose the best reagent line for each ride.</p></div></li>
+ </ol>
+</main>
+<footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Periodic table colors: this product includes color specifications and designs developed by Cynthia Brewer (<a href="https://colorbrewer.org/">colorbrewer.org</a>). Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></footer>
+</body>
+</html>
