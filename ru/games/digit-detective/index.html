@@ -445,16 +445,14 @@ body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
   <p id="say" aria-hidden="true"><span class="who">Детектив говорит</span><span id="sayText"></span></p>
   <svg id="prof" viewBox="0 0 120 185" role="img" aria-label="Профессор в роли детектива">
    <!-- legs and shoes -->
-   <rect x="45" y="140" width="11" height="34" rx="3" fill="#3d3128" stroke="#1f1812" stroke-width="1.2"/>
-   <rect x="64" y="140" width="11" height="34" rx="3" fill="#3d3128" stroke="#1f1812" stroke-width="1.2"/>
-   <path d="M38 180 Q38 172 47 172 L56 172 L57 180 Z" fill="#1f1812"/><path d="M63 180 L64 172 L73 172 Q82 172 82 180 Z" fill="#1f1812"/>
+   <path d="M47 140 V175 M73 140 V175" stroke="#6b5148" stroke-width="8"/><path d="M36 140 H84 L87 157 Q60 161 33 157 Z" fill="#7a2f45" stroke="#4a1a29" stroke-width="1.5" stroke-linejoin="round"/><path d="M37 180 q0 -6 6 -7 h8 v7 z M69 173 h8 q6 1 6 7 h-14 z" fill="#4a1a29"/>
    <!-- arms -->
    <g><path d="M43 92 Q30 104 27 122" fill="none" stroke="#4a3216" stroke-width="14" stroke-linecap="round"/><path d="M43 92 Q30 104 27 122" fill="none" stroke="#c49a5c" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="27" cy="126" r="6.5" fill="#d9a074" stroke="#5a3a22" stroke-width="1.6"/></g>
+    <circle cx="27" cy="126" r="6.5" fill="#eab98f" stroke="#5a3a22" stroke-width="1.6"/></g>
    <g><path d="M77 92 Q89 82 96 62" fill="none" stroke="#4a3216" stroke-width="14" stroke-linecap="round"/><path d="M77 92 Q89 82 96 62" fill="none" stroke="#c49a5c" stroke-width="10" stroke-linecap="round"/>
     <path d="M98 55 L104 43" stroke="#3b2a1a" stroke-width="4.5" stroke-linecap="round"/>
     <circle cx="109" cy="33" r="10.5" fill="#cfe8f7bb" stroke="#3b2a1a" stroke-width="3.2"/><path d="M104 29 q3 -4 8 -3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="97" cy="57" r="6.5" fill="#d9a074" stroke="#5a3a22" stroke-width="1.6"/></g>
+    <circle cx="97" cy="57" r="6.5" fill="#eab98f" stroke="#5a3a22" stroke-width="1.6"/></g>
    <path d="M60 21 C35 21 29 38 31 56 C32 70 29 79 34 86 L47 86 Q44 75 42 63 L78 63 Q76 75 73 86 L86 86 C91 79 88 70 89 56 C91 38 85 21 60 21 Z" fill="#7a4a24" stroke="#4a2c14" stroke-width="1.6" stroke-linejoin="round"/>
    <!-- trench coat -->
    <path d="M40 86 Q60 77 80 86 L87 146 L33 146 Z" fill="#c49a5c" stroke="#4a3216" stroke-width="2" stroke-linejoin="round"/>
@@ -464,8 +462,8 @@ body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
    <rect x="35.5" y="116" width="49" height="6" fill="#7a5426" stroke="#4a3216" stroke-width="1"/><rect x="56" y="114.5" width="9" height="9" fill="none" stroke="#e8d08a" stroke-width="1.8"/>
    <g fill="#6b4a20"><circle cx="55" cy="109" r="1.8"/><circle cx="65" cy="109" r="1.8"/><circle cx="55" cy="132" r="1.8"/><circle cx="65" cy="132" r="1.8"/></g>
    <path d="M36 62 Q35 74 38 82 M84 62 Q85 74 82 82" fill="none" stroke="#4a2c14" stroke-width="1.2" stroke-linecap="round"/>
-   <rect x="55" y="70" width="10" height="12" fill="#c98e62"/>
-   <circle cx="60" cy="50" r="23" fill="#e0a87c" stroke="#5a3a22" stroke-width="2"/>
+   <rect x="55" y="70" width="10" height="12" fill="#dba67c"/>
+   <circle cx="60" cy="50" r="23" fill="#f2c9a5" stroke="#5a3a22" stroke-width="2"/>
    <path d="M37 50 Q34 23 60 23 Q86 23 83 50 Q79 34 67 32 Q61 39 47 37 Q41 41 37 50 Z" fill="#7a4a24" stroke="#4a2c14" stroke-width="1.6" stroke-linejoin="round"/>
    <ellipse cx="60" cy="29" rx="31" ry="5.5" fill="#3d3128" stroke="#1f1812" stroke-width="1.4"/>
    <path d="M43 29 C42 15 47 8 60 8 C73 8 78 15 77 29 Z" fill="#4f4034" stroke="#1f1812" stroke-width="1.4" stroke-linejoin="round"/>
@@ -935,7 +933,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='BwNTBwNbD1BQUAFVVVoLUgAAU1AEUg5S',k='c6cefc6bfe36388d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AFNTUQYOCwEEUQZRUFoAAQdQUwYBBwoD',k='dfc3c6232d426837';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
