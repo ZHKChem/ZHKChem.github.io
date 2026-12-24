@@ -924,7 +924,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='BQ9QXgQOA1ADClRWBgYEAgZaAAsGUwQA',k='d8d8275f390ac240';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BQICAg9cA1UFVlAOA1EHBQZXUlcNAQQF',k='d56d9e5c5e49fe77';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1166,7 +1166,7 @@ function direction(i){
  T.tie=cmp(keyOf(m,p),keyOf(m,r))===0;
  if(bestDir(m,p)){T.path=p;T.walk=true;stepDone(T,s,true);T.walk=false;return;}
  const a=multIn(m,p),b=multIn(m,r),f=x=>branches(m,x).map(z=>z[0]).join(', ');
- missed(T,s,a!==b?`From this end, the ${bondW(m)} starts at C${a}. From the other end, it starts at C${b}.`:`From this end, the branches are on ${f(p)}. From the other end, they are on ${f(r)}.`);showOrder('first');
+ if(a===b&&m.mo>1){s.tip=`The ${bondW(m)} is the same distance from both ends. Then start at the end nearest a branch.`;s.voice='why_dir';}missed(T,s,a!==b?`From this end, the ${bondW(m)} starts at C${a}. From the other end, it starts at C${b}.`:`From this end, the branches are on ${f(p)}. From the other end, they are on ${f(r)}.`);showOrder('first');
 }
 function reveal(T,s){T.ticket=false;G.streak=0;buzz();const r=s.right,w=s.work();s.right=()=>`<b>Here is the answer.</b> ${w}. ${r()}`;stepDone(T,s,false);say('think','together');}
 
