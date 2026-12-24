@@ -1322,7 +1322,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);if(!sn.checked)stopVoice();});
 applyRM();drawProf('');drawMap();
 
 })();
