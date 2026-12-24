@@ -639,7 +639,7 @@ const NOTES={
  <p><b>Transition metals:</b> the 4s electrons leave first, before 3d. Zn is ${shortH(30)}, so ${ionH(30,2)} is ${cfgH([['3d',10]],18)}.</p>`,
 6:`<h3 id="nbH">Guest book</h3>
  <ol><li>Use the last noble gas before the element.</li><li>Fill the next floors in order.</li><li>Type the short form. Small raised numbers are not needed: type [Ne] 3s2 3p4.</li></ol>
- <p><b>Order:</b> 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p</p>
+ <p><b>Order:</b> 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p, 5s, 4d, 5p, 6s</p>
  <p><b>Full floors:</b> s 2, p 6, d 10</p>
  <p><b>Valence electrons:</b> all electrons in the highest level.</p>
  <p><b>Transition metal ions:</b> 4s electrons leave first.</p>`
@@ -777,7 +777,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='BQFRAVlXBVEEDVwDAg4EDQIHBQBRBFZV',k='6126a1fb25823964';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AAYHUw9RAgUBCVcIBlIBDQcAU1IHAlEB',k='36dd77a671397e34';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
