@@ -879,6 +879,7 @@ function say(...keys){
 }
 
 const isPraise=c=>/^(right|second|streak|promo)/.test(c||'');
+$('snd').addEventListener('change',()=>{if($('snd').checked)return;queue=[];clearTimeout(waitT);if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}nowKey=null;});
 function skipPraise(){
  queue=queue.filter(c=>!isPraise(c));
  if(!isPraise(nowKey))return;
@@ -1106,9 +1107,9 @@ function solveClue(summary,answer,opt){
  const last=G.i>=G.clues.length-1;
  const praise=perfect?'right':'second';
  const pre=opt.pre||[];
- if(opt.gaveUp) say('together',last?'closed':null);
+ if(opt.gaveUp) say('together');
  else if(promo) say(...pre,'promo'+RANKS.indexOf(rankOf(load('total',0))));
- else if(last) say(...pre,praise,'closed');
+ else if(last) say(...pre,praise);
  else if(G.streak===5) say(...pre,'streak5'); else if(G.streak===3) say(...pre,'streak3'); else say(...pre,praise);
  $('next').textContent=last?'Закрыть дело →':'Следующая улика →';$('next').hidden=false;$('next').focus();
 }
@@ -1178,7 +1179,7 @@ function tapKeep(row,btns,keepK,why,onOk){
     setTag(x,i<=keepK?'НУЖНА':'ПРОЧЬ',i<=keepK?'keep':'drop');});
    const cut=el('span','cut','✂');cut.setAttribute('aria-hidden','true');btns[keepK].after(cut);
    onOk();
-  } else miss(why(k),['why_count'],()=>hintOn(btns[keepK]));
+  } else miss(why(k),[G.c.n===4?'why_add':'why_count'],()=>hintOn(btns[keepK]));
  }));
 }
 /* the rounding hill */
