@@ -733,7 +733,7 @@ const NOTES={
  <p><b>Center atom:</b> the least electronegative atom (the smallest number). <b>H is never in the center:</b> it makes only one bond.</p>`,
 2:`<h3 id="nbH">Builder’s notebook</h3>
  <ol><li>Count all the valence electrons.</li><li>Join the atoms with single bonds. Each bond uses 2 electrons.</li><li>Give the outer atoms lone pairs until each has 8 (H: only 2).</li><li>Put what is left on the center atom.</li></ol>
- <p><b>How to count for one atom:</b> a lone pair = 2, and every bond = 2.</p>${GROUPS}`,
+ <p><b>How to count for one atom:</b> a lone pair = 2, and every single bond = 2.</p>${GROUPS}`,
 3:`<h3 id="nbH">Builder’s notebook</h3>
  <ol><li>Count. Join the atoms with single bonds.</li><li>Fill the outer atoms first.</li><li>Center short of 8 and the box is empty? Take a lone pair back from an <b>outer</b> atom. Make it one more bond.</li></ol>
  <p>Double bond = 4 electrons. Triple bond = 6.</p>
@@ -877,7 +877,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='UQAKAFZZWwcOXlMKAAcGVFQAXQ0GWVFW',k='b398bab078d2901f';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='A1FVWVZdXFFdAAEAAVIFAgZRAlQGXVYA',k='0bfabeefdf688e20';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
