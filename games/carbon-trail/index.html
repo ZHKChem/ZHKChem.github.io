@@ -923,7 +923,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='BQICAg9cA1UFVlAOA1EHBQZXUlcNAQQF',k='d56d9e5c5e49fe77';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='A1EFAwcBV1MFAAdTUQEHBwAEVVYFXFAD',k='bf1e18ae53cd4575';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1279,7 +1279,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);if(!sn.checked)stopVoice();});
 applyRM();$('scene').innerHTML=sceneSVG();drawProf('');drawMap();
 
 })();

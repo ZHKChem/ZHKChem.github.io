@@ -1013,7 +1013,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: tasks in Level 6 */
-const SALT=(function(){const s='VQsCBlIDXQNQAVAHUVIBAlYCVAJXV1sB',k='32d33185d32e00cf';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='BQ5UVARXVAcMB1VbUlJQVAYHAlABA1IF',k='c72aee1185793020';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1387,7 +1387,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();if(!sn.checked)stopVoice();});
 applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
 
 })();

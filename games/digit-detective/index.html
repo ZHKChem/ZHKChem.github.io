@@ -821,6 +821,7 @@ function say(...keys){
 }
 
 const isPraise=c=>/^(right|second|streak|promo)/.test(c||'');
+$('snd').addEventListener('change',()=>{if($('snd').checked)return;queue=[];clearTimeout(waitT);if(playing){playing.onended=null;playing.onerror=null;playing.pause();playing=null;}nowKey=null;});
 function skipPraise(){
  queue=queue.filter(c=>!isPraise(c));
  if(!isPraise(nowKey))return;
@@ -876,7 +877,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='BwNTBwNbD1BQUAFVVVoLUgAAU1AEUg5S',k='c6cefc6bfe36388d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='AFNTUQYOCwEEUQZRUFoAAQdQUwYBBwoD',k='dfc3c6232d426837';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1048,9 +1049,9 @@ function solveClue(summary,answer,opt){
  const last=G.i>=G.clues.length-1;
  const praise=perfect?'right':'second';
  const pre=opt.pre||[];
- if(opt.gaveUp) say('together',last?'closed':null);
+ if(opt.gaveUp) say('together');
  else if(promo) say(...pre,'promo');
- else if(last) say(...pre,praise,'closed');
+ else if(last) say(...pre,praise);
  else if(G.streak===5) say(...pre,'streak5'); else if(G.streak===3) say(...pre,'streak3'); else say(...pre,praise);
  $('next').textContent=last?'Close the case →':'Next clue →';$('next').hidden=false;$('next').focus();
 }
@@ -1120,7 +1121,7 @@ function tapKeep(row,btns,keepK,why,onOk){
     setTag(x,i<=keepK?'KEEP':'DROP',i<=keepK?'keep':'drop');});
    const cut=el('span','cut','✂');cut.setAttribute('aria-hidden','true');btns[keepK].after(cut);
    onOk();
-  } else miss(why(k),['why_count'],()=>hintOn(btns[keepK]));
+  } else miss(why(k),[G.c.n===4?'why_add':'why_count'],()=>hintOn(btns[keepK]));
  }));
 }
 /* the rounding hill */

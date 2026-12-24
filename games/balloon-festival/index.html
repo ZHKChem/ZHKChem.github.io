@@ -184,13 +184,13 @@ body.fit .fitdlg{border:0;border-top:12px solid #b3341f;background:#fffaf0}
 body.fit .fitdlg .fithead{background:#fffaf0}
 body.fit .fitdlg .fitbtn{border-color:#17375e}
 /* menu: every balloon carries its own banner; a passed level takes off */
-.map,body.fitted .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px 20px;padding:6px 0 0}
+.map,body.fitted .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px 20px;padding:6px 0 0}
 .lv{display:grid;grid-template-columns:128px 1fr;align-items:center;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;border-radius:16px}
 .lv .bal{width:138px;height:176px;position:relative;z-index:1;filter:drop-shadow(0 8px 6px #0e244455);animation:bob 5s ease-in-out infinite alternate}
 .lv:nth-child(2n) .bal{animation-delay:-2.2s}.lv:nth-child(3n) .bal{animation-delay:-3.6s}
 @keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
 .reduce .lv .bal{animation:none}
-.lv .body{position:relative;display:block;background:var(--cream);border:2px solid #17375e;border-top:9px solid var(--h,#b3341f);border-radius:5px 5px 14px 14px;padding:9px 12px 11px 22px;margin-left:-6px;min-height:118px;box-shadow:0 8px 14px #0e244455}
+.lv .body{min-width:0;overflow-wrap:break-word;position:relative;display:block;background:var(--cream);border:2px solid #17375e;border-top:9px solid var(--h,#b3341f);border-radius:5px 5px 14px 14px;padding:9px 12px 11px 22px;margin-left:-6px;min-height:118px;box-shadow:0 8px 14px #0e244455}
 .lv:hover .body,.lv:focus-visible .body{background:#fff1c9}
 .lv:hover .bal{filter:drop-shadow(0 12px 8px #0e244477) brightness(1.06)}
 .lv .tt{display:block;font-size:19px;font-weight:800;line-height:1.2;margin:0 0 3px}
@@ -916,7 +916,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: jobs in Level 6 */
-const SALT=(function(){const s='XAIAU1MEU10HCQgPVg9dBVtXCAIBVwQF',k='960d2a6dd9883680';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VlECVVBRBw5WUQkCUApWDFEECgQCAlBW',k='3e2b14b75a955339';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
