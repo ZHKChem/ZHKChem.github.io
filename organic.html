@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic chemistry games: ZHK_NSK</title>
-<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Reagent Detective: find the reagent that changed the alkene. Reaction Director: direct ten alkene reactions as movies.">
+<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Reagent Detective: find the reagent that changed the alkene. Reaction Director: direct ten alkene reactions as movies. Alkene Airport: alkene names, E and Z, and stability.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Three cards side by side. */
-.trio .sports{display:flex;flex-wrap:wrap;gap:10px}
-.games.trio .sports img{width:48px;height:48px;border-radius:12px}
+/* Four cards, two by two. */
+.quad .sports{display:flex;flex-wrap:wrap;gap:10px}
+.games.quad .sports img{width:40px;height:40px;border-radius:10px}
 @media (min-width:1000px) and (min-height:600px){
- .list .games.trio{align-content:start;grid-auto-rows:auto;margin-top:24px}
- .list .games.trio li>img{width:84px;height:84px}
-}
-</style>
+ .list .games.quad{align-content:start;grid-auto-rows:auto;margin-top:clamp(8px,2vh,24px);gap:clamp(8px,2vh,20px) 20px}
+ .list .games.quad li,.list .games.quad li:nth-child(n){grid-column:span 3;padding:clamp(8px,1.8vh,22px) clamp(14px,1.5vw,24px)}
+ .list .games.quad li>img{width:clamp(60px,10vh,92px);height:clamp(60px,10vh,92px)}
+ .list .games.quad p:not(.facts){font-size:clamp(15px,2vh,18px);margin-top:clamp(4px,1vh,12px)}
+}</style>
 </head>
 <body class="list">
 <a class="skip" href="#main">Skip to the games</a>
@@ -26,7 +27,7 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Organic chemistry</h1>
- <ul class="games trio">
+ <ul class="games quad">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
    <div><h2>Mechanism Arena</h2>
     <p>Each reaction mechanism is a sport: S<sub>N</sub>2 basketball, S<sub>N</sub>1 soccer, E2 volleyball, and E1 baseball. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. Pass all four to open the Mechanism Olympiad.</p>
@@ -43,6 +44,11 @@
     <p>Each alkene reaction is a movie, and you are the director. Draw the first curved arrow, choose what forms, decide where the new group joins, and count the products. A wrong choice makes a funny blooper.</p>
     <p class="facts">Ten movies. Additions to alkenes.</p>
     <p><a class="play" href="games/reaction-director/index.html">Play Reaction Director</a></p></div></li>
+  <li><img src="img/icon-alkene-airport.svg" width="120" height="120" alt="">
+   <div><h2>Alkene Airport</h2>
+    <p>Alkenes are the passengers, and you run the airport. Name each one, send it to Gate E or Gate Z, and board the most stable alkene first. Each mistake makes the flight late.</p>
+    <p class="facts">Six flights. Names, E and Z, and stability.</p>
+    <p><a class="play" href="games/alkene-airport/index.html">Play Alkene Airport</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Periodic table colors: this product includes color specifications and designs developed by Cynthia Brewer (<a href="https://colorbrewer.org/">colorbrewer.org</a>). Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></footer>
