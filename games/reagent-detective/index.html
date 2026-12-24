@@ -117,11 +117,10 @@ header{position:relative}
 @media (max-width:620px){#cap{position:fixed;right:0;bottom:auto;min-height:42px;font-size:13px;pointer-events:none;border-bottom:2px solid #d9a521}#snd{margin-left:auto}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:620px){html{scroll-padding-top:50px}}
-/* website: link back to the games, credit line */
+/* website: link back to the games */
 #home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
 #home:focus-visible{outline:3px solid #ffce2e;outline-offset:2px}
 #cap{left:116px}
-.credit{grid-column:1/-1;margin:0;color:#fff;font-size:13px;line-height:1.35}
 @media (max-width:900px){header>svg{display:none}h1{font-size:15px}}
 @media (max-width:620px){#cap{left:0}#home{order:1}header p,#snd{order:2}h1{flex-basis:100%;font-size:17px}header{gap:6px 7px}header p:not(:empty),#home,#snd{font-size:13px}header p:not(:empty){padding:2px 8px}}
 </style>
@@ -610,7 +609,7 @@ function startScreen(){
   <ol><li>Compare the two drawings.</li><li>Read the first clue.</li><li>Cross out the suspects that do not fit.</li><li>Accuse one suspect, or ask for another clue.</li></ol>
   <p><strong>Points:</strong> the fewer clues you need, the more points you earn: 1 clue = 5 points, 2 clues = 3, 3 clues = 2, 4 clues = 1. A wrong answer takes 1 point off that case.</p>
   <p>There is no timer. This is practice, not a grade.</p></div>
-  <div class="folders">${FOLD.map((f,j)=>`<button id="${f}">${nightPic(j)}<span class="nm"><span class="num">${j+1}</span> <span>${NIGHT[j]}</span></span>${best[j]===undefined?'':` <span class="best">Best: ${best[j]} points</span>`}</button>`).join('')}<p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p></div></div></div>`;
+  <div class="folders">${FOLD.map((f,j)=>`<button id="${f}">${nightPic(j)}<span class="nm"><span class="num">${j+1}</span> <span>${NIGHT[j]}</span></span>${best[j]===undefined?'':` <span class="best">Best: ${best[j]} points</span>`}</button>`).join('')}</div></div></div>`;
   $('#go').onclick=()=>part(0); $('#go2').onclick=()=>part(SET); $('#go3').onclick=()=>part(2*SET); $('#go4').onclick=()=>part(3*SET);
 }
 // a new try: another order, and the version that was not used the last time
