@@ -83,11 +83,10 @@ header{position:relative}
 @media (max-width:700px){header>svg{display:none}h1{flex-basis:100%;font-size:17px}.desk{grid-template-columns:minmax(0,1fr)}.routes{grid-template-columns:1fr 1fr}.why{grid-template-columns:1fr}
  .stops{display:block}.stops li{padding:0}.st{min-height:0}.stp,.train{display:none}.seg{position:static;width:0;height:22px;border-top:0;border-left:8px dashed #7c8790}.seg.on{border-top:0;border-left:10px solid var(--c)}.lab{position:static;width:100%;height:auto;padding:3px 0}.lab:empty{display:none}.opts button{font-size:14px}}
 @media (max-width:400px){.opts{grid-template-columns:1fr}.opts.three{grid-template-columns:1fr}}
-/* website: link back to the games, credit line */
+/* website: link back to the games */
 #home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
 #home:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
 #say{left:116px}
-.credit{margin:5px 0 0;color:#16222e;background:#d9e0e4;font-size:13px;line-height:1.25}
 @media (min-width:701px){main:has(.routes){padding-top:6px;padding-bottom:4px}.intro{padding-top:6px;padding-bottom:4px;margin-bottom:7px}.intro p,.intro ol{margin-bottom:3px}.routes{gap:7px}.routes button{padding:5px 6px}}
 @media (max-width:900px){header>svg{display:none}h1{font-size:15px}}
 @media (max-width:700px){#say{left:0}#home{order:1}header p,#snd{order:2}h1{flex-basis:100%;font-size:17px}header{gap:6px 7px}header p:not(:empty),#home,#snd{font-size:13px}header p:not(:empty){padding:2px 8px}}
@@ -133,7 +132,7 @@ function head(){ $('#rno').textContent=i<0?'':`Route ${i+1} of ${ROUTES.length}`
 function show(html,foc){ main.innerHTML=html; head(); size(); const f=$(foc); if(f) f.focus({preventScroll:true}); }
 
 function startScreen(foc){ i=-1; hush(); if(foc) speak(once('open2')); show(`<section class="card intro"><h2 tabindex="-1">Plan a route from one molecule to another.</h2><p>Each station is a molecule. Each subway line is a reagent (some lines have two steps). A wrong line takes you to a wrong stop, and you see why.</p><ol><li><strong>Plan backward.</strong> Look at the destination and choose the stop just before it.</li><li><strong>Ride forward.</strong> Choose the line that takes you to the next stop.</li></ol><p>Each choice is worth 3 points on the first try, 2 on the second, and 1 after that. Finish a route with no wrong choice to win the Gold Pass.</p></section>
-  <ul class="routes" role="list">${ROUTES.map((r,j)=>`<li><button data-r="${j}"><span class="no">Route ${j+1}</span><strong>${r.t}</strong><span class="art"><span class="sr">from ${MOL[r.from].n} to ${MOL[r.end].n}, </span>${mol(r.from)}<svg class="ar" width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1v11" stroke="#16222e" stroke-width="3"/><path d="M9 19L2 10h14z" fill="#16222e"/></svg>${mol(r.end)}</span><small>${r.rides.length} rides</small>${best[j]!==undefined?`<small class="aw"><strong>${best[j]===maxOf(r)?'★ Gold Pass: ':'Best: '}${best[j]} of ${maxOf(r)}</strong></small>`:''}</button></li>`).join('')}</ul><p class="credit">Game built by Claude, an AI model from Anthropic. Voices generated with Grok (xAI). © 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material.</p>`,foc?'h2':null);
+  <ul class="routes" role="list">${ROUTES.map((r,j)=>`<li><button data-r="${j}"><span class="no">Route ${j+1}</span><strong>${r.t}</strong><span class="art"><span class="sr">from ${MOL[r.from].n} to ${MOL[r.end].n}, </span>${mol(r.from)}<svg class="ar" width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1v11" stroke="#16222e" stroke-width="3"/><path d="M9 19L2 10h14z" fill="#16222e"/></svg>${mol(r.end)}</span><small>${r.rides.length} rides</small>${best[j]!==undefined?`<small class="aw"><strong>${best[j]===maxOf(r)?'★ Gold Pass: ':'Best: '}${best[j]} of ${maxOf(r)}</strong></small>`:''}</button></li>`).join('')}</ul>`,foc?'h2':null);
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>open(+b.dataset.r)); fit(); }
 function open(n){ i=n; st={at:0,planned:false,miss:0,bad:[],ord:null,pts:[],last:null}; ask(); speak(once('open1'),'t'+(n+1),pick('plan','plan1','plan2')); scrollTo(0,0); }
 
