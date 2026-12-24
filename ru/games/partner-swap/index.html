@@ -426,12 +426,12 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gCat" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffb184"/><stop offset=".55" stop-color="#e0622c"/><stop offset="1" stop-color="#a83d10"/></radialGradient><radialGradient id="gAn" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#9cc9ff"/><stop offset=".55" stop-color="#3f7fd6"/><stop offset="1" stop-color="#1d4e9c"/></radialGradient><radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4bfe8"/><stop offset="1" stop-color="#5c62a6"/></radialGradient></defs></svg>
 <main class="wrap" id="app">
 <header>
- <h1>Танец ионов<small>Реакции ионного обмена в воде.</small></h1>
+ <h1>Танец ионов<small>Реакции ионного обмена: меняемся парами!</small></h1>
  <div class="rank" id="rankText" aria-live="polite"></div>
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
  <label><input type="checkbox" id="snd" checked> Звук</label>
- <label><input type="checkbox" id="rm"> Меньше движения</label>
+ <label><input type="checkbox" id="rm"> Меньше анимации</label>
 </div>
 <div id="rulesBox"></div>
 
@@ -439,18 +439,18 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
  <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
  <details class="how panel">
   <summary>Как играть</summary>
-  <p>Ионы танцуют парами: положительный ион (катион) с отрицательным ионом (анионом). Когда два раствора смешивают, ионы могут <b>поменяться парами</b>. Вы решаете, что будет дальше.</p>
+  <p>На нашем танцполе ионы танцуют парами: положительный (катион) с отрицательным (анионом). Стоит смешать два раствора — и ионы могут <b>поменяться парами</b>. А что будет дальше, решать вам.</p>
   <ul>
-   <li><b>Составьте пару:</b> нажмите кнопку иона, и он выйдет на танцпол. Нажмите на танцора, и он уйдёт.</li>
-   <li>Некоторым ионам нужно несколько партнёров. В правильной паре положительные и отрицательные заряды <b>в сумме дают ноль</b>.</li>
-   <li>Потом решите, что образуется: осадок, вода, газ или ничего нового.</li>
-   <li>Кнопка <b>«Растворимость»</b> вверху показывает, какие вещества растворяются в воде. Её можно открыть в любой момент.</li>
-   <li>В <b>бальной книжке</b> рядом с танцполом есть план действий и пример.</li>
-   <li>За танец без ошибок вы получаете <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
+   <li><b>Составьте пару:</b> нажмите кнопку иона, и он выйдет на танцпол. Нажмёте на танцора — он уйдёт.</li>
+   <li>Некоторым ионам одного партнёра мало. В правильной паре положительные и отрицательные заряды <b>в сумме дают ноль</b>.</li>
+   <li>Потом решите, чем закончится танец: осадком, водой, газом или ничем.</li>
+   <li>Кнопка <b>«Растворимость»</b> вверху показывает, какие вещества растворяются в воде. Подглядывать можно в любой момент.</li>
+   <li>В <b>бальной книжке</b> рядом с танцполом записаны план действий и пример.</li>
+   <li>За танец без ошибок дают <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
    <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
-  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку. Формулы вводите латинскими буквами. Русские С, О, Н, К тоже подойдут: они выглядят так же.</p>
-  <p><b>Стрелки после формулы:</b> ↓ — осадок, ↑ — газ. Если стрелки нет, вещество растворено в воде или это сама вода.</p>
+  <p>Играть можно и с клавиатуры: Tab — перейти к следующей кнопке, Enter или пробел — нажать. Формулы вводите латинскими буквами. Русские С, О, Н, К тоже подойдут: они выглядят так же.</p>
+  <p><b>Стрелки после формулы:</b> ↓ — осадок, ↑ — газ. Нет стрелки — вещество растворено в воде или это сама вода.</p>
  </details>
  <div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div>
   <div class="sign" aria-hidden="true"><b>ТАНЕЦ ИОНОВ</b><i>МЕНЯЕМСЯ ПАРАМИ</i></div>
@@ -458,7 +458,7 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
  <div class="map" id="map"></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
  <div id="mapEc"></div>
- <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать с нуля (звёзды и пройденные уровни на этом компьютере сотрутся)</button></p>
 </section>
 
 <section id="lvView" hidden aria-labelledby="lvH">
@@ -541,8 +541,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -575,11 +575,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -646,7 +646,7 @@ const RULES=[
  {id:'no3',on:(c,a)=>a==='NO3'||a==='Ac',ok:(c,a)=>!(a==='Ac'&&c==='Fe'),ions:['NO3','Ac'],sol:true,ex:'CH<sub>3</sub>COOAg малорастворим',t:'Нитраты и ацетаты растворимы.'},
  {id:'hal',on:(c,a)=>['Cl','Br','I'].includes(a),ok:c=>!['Ag','Pb'].includes(c),ions:['Cl','Br','I'],sol:true,ex:'Нерастворимы с Ag<sup>+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup> (Br<sup>−</sup> и I<sup>−</sup> ещё и с Hg<sup>2+</sup>)',t:'Хлориды, бромиды и иодиды растворимы, кроме солей Ag<sup>+</sup>, Pb<sup>2+</sup> и Hg<sub>2</sub><sup>2+</sup>.'},
  {id:'so4',on:(c,a)=>a==='SO4',ok:c=>!['Ca','Sr','Ba','Pb','Ag'].includes(c),ions:['SO4'],sol:true,ex:'Нерастворимы с Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup>, Ag<sup>+</sup>',t:'Сульфаты растворимы, кроме солей Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Pb<sup>2+</sup> и Ag<sup>+</sup>.'},
- {id:'oh',on:(c,a)=>a==='OH'||a==='S',ok:c=>G1.includes(c),ions:['OH','S'],sol:false,tx:'с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Растворимы с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>. OH<sup>−</sup> с Sr<sup>2+</sup> и Ba<sup>2+</sup> частично растворим. S<sup>2−</sup> с Mg<sup>2+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Al<sup>3+</sup> разлагается водой',t:'Гидроксиды и сульфиды нерастворимы, но есть исключения.'},
+ {id:'oh',on:(c,a)=>a==='OH'||a==='S',ok:c=>G1.includes(c),ions:['OH','S'],sol:false,tx:'с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Растворимы с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>. Гидроксиды Sr<sup>2+</sup> и Ba<sup>2+</sup> растворяются частично. Сульфиды Mg<sup>2+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup>, Al<sup>3+</sup> разлагаются водой',t:'Гидроксиды и сульфиды нерастворимы, но есть исключения.'},
  {id:'co3',on:(c,a)=>a==='CO3'||a==='PO4',ok:c=>G1.includes(c),ions:['CO3','PO4'],sol:false,tx:'с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>',ex:'Растворимы с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup> (но Li<sub>3</sub>PO<sub>4</sub> нерастворим)',t:'Карбонаты и фосфаты нерастворимы, но есть исключения.'}];
 function ruleFor(c,a){return RULES.find(r=>r.on(c,a));}
 function soluble(c,a){if(c==='H')return true;const r=ruleFor(c,a);return r?r.ok(c,a):true;}
@@ -654,9 +654,9 @@ function soluble(c,a){if(c==='H')return true;const r=ruleFor(c,a);return r?r.ok(
 const SKIP=new Set(['Ag-Ac','Ag-SO4','Ag-OH','Ca-OH','Sr-OH','Ba-OH','Ca-S','Sr-S','Ba-S','Mg-S','Al-S','Fe-S','Al-CO3','Fe-CO3','Cu-CO3','Fe-I','Cu-I','Al-Ac','Fe-Ac','Li-PO4','Li-CO3','NH4-OH']);
 const okC=(c,a)=>!SKIP.has(c+'-'+a);
 /* colors of solids and of ions in water; everything else is white or colorless */
-const COLOR={'Ag-Br':['#f3ecc6','кремовый'],'Ag-I':['#f1e58a','бледно-жёлтый'],'Pb-I':['#f5c518','жёлтый'],'Cu-OH':['#5fa8dd','голубой'],'Fe-OH':['#a4511f','бурый'],'Ni-OH':['#8fcf8f','зелёный'],
+const COLOR={'Ag-Br':['#f3ecc6','светло-жёлтый'],'Ag-I':['#f1e58a','бледно-жёлтый'],'Pb-I':['#f5c518','жёлтый'],'Cu-OH':['#5fa8dd','голубой'],'Fe-OH':['#a4511f','бурый'],'Ni-OH':['#8fcf8f','зелёный'],
  'Ag-S':['#26262b','чёрный'],'Pb-S':['#26262b','чёрный'],'Cu-S':['#26262b','чёрный'],'Ni-S':['#26262b','чёрный'],'Cu-PO4':['#7cc4d8','сине-зелёный'],'Ni-PO4':['#9bd49b','зелёный'],'Ni-CO3':['#9bd49b','зелёный'],
- 'Ag-CO3':['#efe7a4','бледно-жёлтый'],'Ag-PO4':['#f0d94a','жёлтый'],'Fe-PO4':['#efe9d2','светлый'],'Zn-S':['#ffffff','белый']};
+ 'Ag-CO3':['#efe7a4','бледно-жёлтый'],'Ag-PO4':['#f0d94a','жёлтый'],'Fe-PO4':['#efe9d2','желтовато-белый'],'Zn-S':['#ffffff','белый']};
 const TINT={Cu:'#a9d6f5',Ni:'#c3ebc6',Fe:'#f6dfa0'};
 function solidColor(c,a){return COLOR[c+'-'+a]||['#ffffff','белый'];}
 
@@ -751,40 +751,40 @@ function rxBeaker(R){
 const RT=s=>`<table><caption>Растворяется в воде?</caption><thead><tr><th scope="col">Ион</th><th scope="col">Обычно</th></tr></thead><tbody><tr><td>${['Li','Na','K','NH4'].map(ionH).join(', ')}</td><td><b>Да</b></td></tr><tr><td>${ionH('NO3')}, ${ionH('Ac')}</td><td><b>Да</b></td></tr><tr><td>${ionH('Cl')}, ${ionH('Br')}, ${ionH('I')}</td><td><b>Да</b>, но не с ${ionH('Ag')}, ${ionH('Pb')}</td></tr><tr><td>${ionH('SO4')}</td><td><b>Да</b>, но не с ${ionH('Ca')}, ${ionH('Sr')}, ${ionH('Ba')}, ${ionH('Pb')}, ${ionH('Ag')}</td></tr><tr><td>${ionH('OH')}, ${ionH('S')}, ${ionH('CO3')}, ${ionH('PO4')}</td><td><b>Нет</b>, но да с ${['Li','Na','K','NH4'].map(ionH).join(', ')}</td></tr></tbody></table>`;
 const NOTES={
 1:`<h3 id="nbH">Бальная книжка</h3>
- <p><b>Растворимое</b> вещество растворяется в воде. Его ионы расходятся.</p>
- <p><b>Нерастворимое</b> вещество остаётся твёрдым. Это осадок, мы пишем ↓.</p>${RT()}
- <p><b>Пример:</b> AgCl. Хлориды растворимы, но не с ${ionH('Ag')}. Значит, AgCl — осадок: AgCl↓.</p>`,
+ <p><b>Растворимое</b> вещество в воде диссоциирует на ионы, и они расходятся по всему раствору.</p>
+ <p><b>Нерастворимое</b> вещество остаётся твёрдым. Это осадок, его отмечают стрелкой ↓.</p>${RT()}
+ <p><b>Пример:</b> AgCl. Хлориды растворимы, но с ${ionH('Ag')} — исключение. Значит, это осадок: AgCl↓.</p>`,
 2:`<h3 id="nbH">Бальная книжка</h3>
- <ol><li>Найдите ионы в каждом веществе.</li><li><b>Поменяйте пары:</b> каждый положительный ион берёт <b>другой</b> отрицательный ион.</li><li>Добавляйте ионы, пока сумма зарядов не станет равна нулю.</li><li>Напишите формулу. Положительный ион пишут первым. Только в ацетатах он второй: CH<sub>3</sub>COONa.</li></ol>
- <p><b>Пример:</b> ${ionH('Pb')} и ${ionH('I')}. Одному иону 2+ нужны два иона 1−, поэтому формула — PbI<sub>2</sub>.</p>
- <p>Если групп атомов, таких как ${ionH('NO3')}, две или больше, нужны <b>скобки</b>: Pb(NO<sub>3</sub>)<sub>2</sub>.</p>`,
+ <ol><li>Найдите ионы в каждом веществе.</li><li><b>Поменяйте пары:</b> каждому катиону — <b>другой</b> анион.</li><li>Добавляйте ионы, пока сумма зарядов не станет равна нулю.</li><li>Запишите формулу. Катион пишут первым, и только в ацетатах он второй: CH<sub>3</sub>COONa.</li></ol>
+ <p><b>Пример:</b> ${ionH('Pb')} и ${ionH('I')}. Одному иону с зарядом 2+ нужны два иона с зарядом 1−, поэтому формула — PbI<sub>2</sub>.</p>
+ <p>Если группа атомов, например ${ionH('NO3')}, входит в формулу два раза или больше, её берут в <b>скобки</b>: Pb(NO<sub>3</sub>)<sub>2</sub>.</p>`,
 3:`<h3 id="nbH">Бальная книжка</h3>
  <p>После обмена проверьте обе новые пары.</p>
  <ul><li>Одна пара нерастворима: выпадает <b>осадок</b> (↓).</li><li>Обе пары растворимы: <b>реакция не идёт</b>.</li></ul>${RT()}`,
 4:`<h3 id="nbH">Бальная книжка</h3>
  <p><b>Кислота + основание:</b> ${ionH('H')} и ${ionH('OH')} дают воду.</p>
- <p><b>Газ:</b> некоторые новые пары распадаются, и выделяется газ (↑).</p>
+ <p><b>Газ:</b> некоторые новые пары неустойчивы. Они сразу разлагаются, и выделяется газ (↑).</p>
  <table><caption>Новые пары, которые дают газ</caption><thead><tr><th scope="col">Новая пара</th><th scope="col">Что получается</th></tr></thead><tbody>
  <tr><td>H<sub>2</sub>CO<sub>3</sub></td><td>H<sub>2</sub>O + CO<sub>2</sub>↑</td></tr><tr><td>H<sub>2</sub>SO<sub>3</sub></td><td>H<sub>2</sub>O + SO<sub>2</sub>↑</td></tr><tr><td>NH<sub>4</sub>OH</td><td>H<sub>2</sub>O + NH<sub>3</sub>↑</td></tr><tr><td>H<sub>2</sub>S</td><td>H<sub>2</sub>S↑</td></tr></tbody></table>
- <p><b>Пример:</b> уксус и пищевая сода дают пузырьки CO<sub>2</sub>.</p>`,
+ <p><b>Пример:</b> погасите соду уксусом — зашипит CO<sub>2</sub>.</p>`,
 5:`<h3 id="nbH">Бальная книжка</h3>
- <p><b>Полное ионное уравнение</b> показывает все растворённые ионы.</p>
- <p>Некоторые ионы одинаковы слева и справа. Они <b>не участвуют в реакции</b>, а только смотрят. Зачеркните их с <b>обеих</b> сторон.</p>
- <p>То, что осталось, — это <b>сокращённое ионное уравнение</b>.</p>
+ <p>В <b>полном ионном уравнении</b> записаны все растворённые ионы.</p>
+ <p>Некоторые ионы одинаковы слева и справа: они <b>не участвуют в реакции</b>. Это ионы-наблюдатели, на танцах такие подпирают стенку. Зачеркните их с <b>обеих</b> сторон.</p>
+ <p>Останется <b>сокращённое ионное уравнение</b>.</p>
  <p><b>Пример:</b><br>${ionH('Ag')} + ${ionH('NO3')} + ${ionH('Na')} + ${ionH('Cl')} → AgCl↓ + ${ionH('Na')} + ${ionH('NO3')}</p>
  <p>${ionH('Na')} и ${ionH('NO3')} не участвуют в реакции. Сокращённое ионное уравнение:<br><b>${ionH('Ag')} + ${ionH('Cl')} → AgCl↓</b></p>`,
 6:`<h3 id="nbH">Бальная книжка</h3>
- <ol><li>Поменяйте пары. Сумма зарядов в каждой паре — ноль.</li><li>Формулы вводите обычными цифрами: Pb(NO3)2. Заглавные буквы — как в таблице Менделеева.</li><li>Решите: осадок, вода, газ или реакция не идёт.</li><li>Расставьте коэффициенты: атомов каждого вида слева и справа поровну. Числа — самые маленькие целые. Если коэффициента нет, введите 1.</li></ol>
+ <ol><li>Поменяйте пары. Сумма зарядов в каждой — ноль.</li><li>Индексы вводите обычными цифрами: Pb(NO3)2. Заглавные буквы — как в таблице Менделеева.</li><li>Решите: осадок, вода, газ или реакция не идёт.</li><li>Расставьте коэффициенты: атомов каждого элемента слева и справа должно быть поровну. Берите наименьшие целые числа. Если коэффициента нет, введите 1.</li></ol>
  <p><b>Дают газ:</b> H<sub>2</sub>CO<sub>3</sub>, H<sub>2</sub>SO<sub>3</sub>, H<sub>2</sub>S, NH<sub>4</sub>OH</p>
- <p>Правила — вверху, кнопка <b>«Растворимость»</b>.</p>`
+ <p>Все правила — за кнопкой <b>«Растворимость»</b> вверху.</p>`
 };
 const LEVELS=[
- {n:1,name:'Растворится или нет?',desc:'Пользуемся правилами растворимости.',trips:8,pass:6},
+ {n:1,name:'Растворится или нет?',desc:'Осваиваем правила растворимости.',trips:8,pass:6},
  {n:2,name:'Меняемся парами',desc:'Составьте новые пары и найдите их формулы.',trips:8,pass:6},
- {n:3,name:'Осадок или ничего',desc:'Выпадет осадок или реакция не пойдёт?',trips:8,pass:6},
- {n:4,name:'Вода и пузырьки',desc:'Кислоты, основания и газы.',trips:8,pass:6},
- {n:5,name:'Кто только смотрит?',desc:'От полного ионного уравнения к сокращённому.',trips:8,pass:6},
- {n:6,name:'Испытание мастера',desc:'Новые пары, формулы и коэффициенты. Ответы вводите сами.',trips:5,pass:4}
+ {n:3,name:'Выпасть в осадок',desc:'Выпадет осадок или реакция не пойдёт?',trips:8,pass:6},
+ {n:4,name:'Пускаем пузыри',desc:'Кислоты, основания, вода и газы.',trips:8,pass:6},
+ {n:5,name:'Кто подпирает стенку?',desc:'От полного ионного уравнения к сокращённому.',trips:8,pass:6},
+ {n:6,name:'Гран-при танцпола',desc:'Новые пары, формулы и коэффициенты. Ответы вводите сами.',trips:5,pass:4}
 ];
 
 /* ---------- decorations ---------- */
@@ -829,7 +829,7 @@ function drawProf(mood,id){
   <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
   <path d="M2 110H102L98 130H6Z" fill="#12082b" stroke="#f3c63f" stroke-width="2"/><ellipse cx="28" cy="111" rx="20" ry="5.500" fill="#2c2738" stroke="#63e6ee" stroke-width="1.500"/><ellipse cx="28" cy="111" rx="6" ry="1.800" fill="#ff5fc4"/><ellipse cx="76" cy="111" rx="20" ry="5.500" fill="#2c2738" stroke="#63e6ee" stroke-width="1.500"/><ellipse cx="76" cy="111" rx="6" ry="1.800" fill="#f3c63f"/><path d="M20 127V121M27 127V118M34 127V123M41 127V119M48 127V122M55 127V117M62 127V121M69 127V119M76 127V123M83 127V120" stroke="#ff5fc4" stroke-width="3"/>${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
  if(id)return;
- P.setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' сияет от радости':mood==='think'?' задумался':' улыбается'));
  const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
 }
 
@@ -837,22 +837,22 @@ function drawProf(mood,id){
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
 const RECORDED=new Set();
-const TEXT={open1:"Добро пожаловать на танец ионов!",open2:"Музыка играет. Танцуем!",open3:"С возвращением! Ионы уже ждут.",
- lv1:"Уровень первый. Растворится вещество в воде или останется твёрдым?",lv2:"Уровень второй. Каждый ион находит нового партнёра.",lv3:"Уровень третий. Ищите осадок.",
- lv4:"Уровень четвёртый. Следите за водой и пузырьками.",lv5:"Уровень пятый. Некоторые ионы только смотрят. Найдите их.",lv6:"Уровень шестой. Испытание мастера. Вводите ответы сами.",
- trip1:"Пришли новые танцоры!",trip2:"Следующий танец. Сначала посмотрите на ионы.",trip3:"А вот и ещё одна группа.",
- step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжаем.",
- right1:"Отлично! Вам золотая звезда!",right2:"Красивый танец. Без ошибок!",right3:"Вот это обмен! Золотая звезда!",right4:"Вот так думает химик!",
- second1:"Танец закончен. На ошибках учатся.",second2:"Справились! В следующий раз будет золотая звезда.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Танцпол ваш!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте заглянем в бальную книжку.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_ions:"Сначала найдите положительный ион. Потом отрицательный.",why_rule:"Посмотрите на отрицательный ион. Обычно он подсказывает правило.",why_sol:"Проверьте и исключения.",
- why_like:"Два положительных иона отталкиваются. Два отрицательных тоже.",why_old:"Каждому иону нужен новый партнёр.",why_charge:"Добавляйте ионы, пока сумма зарядов не станет равна нулю.",why_small:"Возьмите самое маленькое число ионов.",
- why_formula:"Маленькая цифра показывает, сколько таких ионов.",why_ppt:"Для реакции достаточно одного осадка.",why_gas:"Посмотрите на новую пару. Она распадается с выделением газа?",why_eq:"Сосчитайте атомы слева и справа.",
- why_spec:"Если ион одинаков слева и справа, он только смотрит.",why_net:"Оставьте только то, что меняется.",together:"Давайте посмотрим на ответ вместе.",
- passed:"Уровень пройден! Отличная работа.",allopen:"Вы прошли уровни с первого по пятый! Испытание мастера открыто!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Танцы каждый раз новые.",
- perfect:"Все танцы без ошибок!",ecdone:"Испытание пройдено!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"Повышение! У вас новое звание.",
- menu1:"Добро пожаловать! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Уровни с первого по пятый пройдены. Шестой открыт!",menu4:"Все уровни пройдены. Вы мастер танца!"};
+const TEXT={open1:"Добро пожаловать на танец ионов!",open2:"Музыка играет, танцпол открыт!",open3:"С возвращением! Ионы уже притопывают.",
+ lv1:"Уровень первый. Растворится вещество в воде или останется на дне?",lv2:"Уровень второй. Меняемся парами: каждому иону — новый партнёр!",lv3:"Уровень третий. Смотрим, кто выпадет в осадок.",
+ lv4:"Уровень четвёртый. Следите за водой и пузырьками.",lv5:"Уровень пятый. Кто-то танцует, а кто-то подпирает стенку. Найдите таких.",lv6:"Уровень шестой. Гран-при танцпола! Ответы вводите сами.",
+ trip1:"На танцполе новенькие!",trip2:"Следующий танец. Сначала присмотритесь к ионам.",trip3:"А вот и ещё одна компания.",
+ step1:"Верно! Следующий вопрос.",step2:"Точно! Танцуем дальше.",step3:"Хорошо. Продолжаем.",
+ right1:"Отлично! Золотая звезда ваша!",right2:"Какой танец! И ни одной ошибки!",right3:"Вот это обмен! Золотая звезда!",right4:"Вот что значит мыслить как химик!",
+ second1:"Танец окончен. На ошибках учатся.",second2:"Готово! А в следующий раз — на золотую звезду.",
+ streak3:"Три золотые звезды подряд! Зал аплодирует!",streak5:"Пять подряд! Танцпол ваш!",
+ wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Заглянем в бальную книжку.",wrong3:"Пока нет. Попробуйте ещё раз.",
+ why_ions:"Сначала найдите положительный ион, потом отрицательный.",why_rule:"Посмотрите на отрицательный ион: обычно правило подсказывает он.",why_sol:"И про исключения не забудьте.",
+ why_like:"Одноимённые заряды отталкиваются: плюс с плюсом не танцует.",why_old:"Со старым партнёром уже натанцевались. Каждому иону нужен новый.",why_charge:"Добавляйте ионы, пока сумма зарядов не станет равна нулю.",why_small:"Обойдитесь наименьшим числом ионов.",
+ why_formula:"Индекс — маленькая цифра внизу — показывает, сколько таких ионов.",why_ppt:"Одного осадка достаточно, чтобы реакция пошла.",why_gas:"Посмотрите на новую пару. Не разлагается ли она с выделением газа?",why_eq:"Сосчитайте атомы слева и справа.",
+ why_spec:"Ион одинаков слева и справа? Значит, он подпирает стенку.",why_net:"Оставьте только то, что меняется.",together:"Давайте разберёмся вместе.",
+ passed:"Уровень пройден! Отличная работа.",allopen:"Пять уровней позади! Впереди гран-при танцпола!",notyet:"Хорошая тренировка! Сыграйте ещё раз: танцы каждый раз новые.",
+ perfect:"Все танцы — без единой ошибки!",ecdone:"Гран-при ваш!",ecmiss:"Чуть-чуть не хватило! Попробуйте ещё раз.",promo1:"Повышение! У вас новое звание.",
+ menu1:"Добро пожаловать! Начнём с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Пять уровней пройдены. Шестой открыт!",menu4:"Все уровни пройдены. Вы звезда танцпола!"};
 const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
  second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
 const lastPick={};
@@ -905,10 +905,10 @@ function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=n
 /* ---------- saved data ---------- */
 function load(k,d){try{const v=localStorage.getItem('psw_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem('psw_'+k,JSON.stringify(v));}catch(e){}}
-const RANKS=[[0,'Новичок'],[10,'Танцор'],[25,'Солист'],[40,'Мастер танца']];
+const RANKS=[[0,'Новичок'],[10,'Танцор'],[25,'Солист'],[40,'Звезда танцпола']];
 function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
 function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
- $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до звания «${nx[1]}»`:' · выше некуда!');}
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
@@ -981,11 +981,11 @@ function drawMap(){
  });
  showRank();if(window.FIT)FIT.fresh();
 }
-$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Начинаем с нуля: звёзды стёрты, уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
 
 /* ---------- dances ---------- */
 let G=null,timerId=null;
-function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
+function cap(s){return s[0]==='<'?s:s[0].toUpperCase()+s.slice(1);}const ru=x=>String(x).replace('.',',').replace('-','−'),plu=(n,a,b,c)=>n%1?b:n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,tidy=h=>h.replace(/ст\.(<\/b>)?\.(?=\s|<|$)/g,'ст.$1').replace(/(\d) (?=(?:г|мл|л|моль|атм|кПа|торр|мм|К|°C|лож\S*)(?![а-яё]))/g,'$1\u00a0').replace(/моль\/л/g,'моль/\u2060л').replace(/мм рт\. ст/g,'мм\u00a0рт.\u00a0ст').replace(/н\. у\./g,'н.\u00a0у.').replace(/PV = nRT/g,'PV\u00a0=\u00a0nRT').replace(/ ([·:]) (?=\S)/g,' $1\u00a0');
 function pl(n,w){return n+' '+w+(n===1?'':'s');}
 /* the right answer + up to 3 different wrong ones */
 function choices(right,wrong,show,max){
@@ -996,18 +996,18 @@ function choices(right,wrong,show,max){
 function wrongF(c,a){const r=ratio(c,a),R=formula(c,a),n=r[0],m=r[1],W=[];
  if(ION[a][3]&&m>1)W.push(a==='Ac'?ION[a][0]+m+unit(c,n):build(c,n,a,1)+m);if(ION[c][3]&&n>1)W.push(ION[c][0]+n+unit(a,m));
  W.push(build(c,m,a,n),build(c,1,a,1),build(c,n,a,m+1),build(c,n+1,a,m),build(c,2,a,2));return W.filter(x=>x!==R);}
-const ST={aq:'Растворится: ионы останутся в воде',s:'Не растворится: это осадок ↓'};
+const ST={aq:'Растворится: ионы разойдутся по раствору',s:'Не растворится: это осадок ↓'};
 function stateStep(c,a,id,what){const ok=soluble(c,a),r=ruleFor(c,a);
- return {kind:'pick',id,q:what,opts:choices(ok?'aq':'s',[ok?'s':'aq'],x=>ST[x]),tip:`Вот нужное правило: ${r.t}${r.sol?'':` Растворимы соединения ${r.tx}.`}`,
+ return {kind:'pick',id,q:what,opts:choices(ok?'aq':'s',[ok?'s':'aq'],x=>ST[x]),tip:`Здесь поможет правило: ${r.t}${r.sol?'':` Растворимы соединения ${r.tx}.`}`,
   work:()=>`В ${fH(formula(c,a))} есть ${ionH(c)} и ${ionH(a)}, значит, вещество ${ok?'растворимо':'нерастворимо'}.`,right:()=>`${fH(formula(c,a))} — ${ok?'растворимое вещество':'нерастворимое вещество, осадок ↓'}.`,voice:'why_sol'};}
-function pairStep(R){return {kind:'pair',id:'pair',q:'Поменяйте партнёров. Составьте обе новые пары.',right:()=>`Новые пары: ${ionH(R.c1)} и ${ionH(R.a2)}, ${ionH(R.c2)} и ${ionH(R.a1)}.`,
+function pairStep(R){return {kind:'pair',id:'pair',q:'Поменяйте партнёров: составьте обе новые пары.',right:()=>`Новые пары: ${ionH(R.c1)} и ${ionH(R.a2)}, ${ionH(R.c2)} и ${ionH(R.a1)}.`,
  work:()=>[[R.c1,R.a2],[R.c2,R.a1]].map(p=>{const r=ratio(p[0],p[1]);return `${r[0]} ${ionH(p[0])} и ${r[1]} ${ionH(p[1])}`;}).join('; ')+'.'};}
 function ratioSay(c,a){const r=ratio(c,a);return `${r[0]} · (${q(c)}+) и ${r[1]} · (${-q(a)}−) в сумме дают ноль`;}
-function fStep(c,a,typed){const s={id:'f'+c,q:`${typed?'Введите формулу новой пары':'Какая формула у новой пары'} ${ionH(c)} и ${ionH(a)}${typed?'.':'?'}`,tip:(a==='Ac'?'В ацетатах первым пишут CH<sub>3</sub>COO, а потом металл.':'Положительный ион пишут первым.')+' Маленькая цифра показывает, сколько таких ионов. Если групп атомов две или больше, нужны скобки.',
+function fStep(c,a,typed){const s={id:'f'+c,q:`${typed?'Введите формулу новой пары':'Какая формула у новой пары'} ${ionH(c)} и ${ionH(a)}${typed?'.':'?'}`,tip:(a==='Ac'?'В ацетатах первым пишут CH<sub>3</sub>COO, а потом металл.':'Катион пишут первым.')+' Индекс (маленькая цифра) показывает, сколько таких ионов. Если групп атомов две или больше, нужны скобки.',
   work:()=>ratioSay(c,a)+'.',right:()=>`${fH(formula(c,a))}: ${ratioSay(c,a)}.`,voice:'why_formula'};
  return Object.assign(s,typed?{kind:'type',ans:formula(c,a)}:{kind:'pick',opts:choices(formula(c,a),wrongF(c,a),fH)});}
 const SEE={ppt:'Выпадает осадок',acid:'Образуется вода, газа нет',gas:'Выделяется газ',none:'Реакция не идёт'};
-function whyR(R){const g=R.gas;return R.kind==='ppt'?`${fH(R.main.f)} — нерастворимое вещество, оно выпадает в осадок.`:R.kind==='acid'?`${ionH('H')} и ${ionH('OH')} дают воду.`:R.kind==='gas'?(g.w?`${fH(g.mid)} распадается на H<sub>2</sub>O и газ ${fH(g.f)}.`:`${fH(g.f)} — это газ.`):'Обе новые пары растворимы. Все ионы остаются в воде.';}
+function whyR(R){const g=R.gas;return R.kind==='ppt'?`${fH(R.main.f)} — нерастворимое вещество, оно и выпадает в осадок.`:R.kind==='acid'?`${ionH('H')} и ${ionH('OH')} дают воду.`:R.kind==='gas'?(g.w?`${fH(g.mid)} разлагается на H<sub>2</sub>O и газ ${fH(g.f)}.`:`${fH(g.f)} — это газ.`):'Обе новые пары растворимы, и все ионы остаются в растворе.';}
 /* complete ionic equation */
 function ionic(R){
  const open=t=>{if(t.s!=='aq')return [{h:term(t),t}];const r=ratio(t.c,t.a);return [[t.c,r[0]*t.k],[t.a,r[1]*t.k]].map(x=>({k:x[0],n:x[1],h:(x[1]>1?x[1]+'&nbsp;':'')+ionH(x[0])+''}));};
@@ -1024,7 +1024,7 @@ function netStep(R,I){
  W.push(sp.map(x=>ionH(x.k)+'').join(' + ')+` → ${fH(R.salt.f)}↓`);
  W.push(side(R.L)+' → '+netH(p,1));
  W.push(netH(p,g)+' → '+netH(l,g));
- return {kind:'pick',id:'net',wide:true,q:'Какое <b>сокращённое ионное уравнение</b> верное?',opts:choices(right,W),tip:'Оставьте только то, что вы <b>не</b> зачеркнули. Проверьте коэффициенты, заряды и стрелки.',work:()=>`Слева: ${netH(l,g)}. Справа: ${netH(p,g)}.`,right:()=>`Сокращённое ионное уравнение: ${right}.`,voice:'why_net'};
+ return {kind:'pick',id:'net',wide:true,q:'Какое <b>сокращённое ионное уравнение</b> верное?',opts:choices(right,W),tip:'Оставьте только то, что <b>не</b> зачеркнули. Проверьте коэффициенты, заряды и стрелки.',work:()=>`Слева: ${netH(l,g)}. Справа: ${netH(p,g)}.`,right:()=>`Сокращённое ионное уравнение: ${right}.`,voice:'why_net'};
 }
 /* wrong equations for Level 4 */
 function eqStep(R){
@@ -1035,37 +1035,37 @@ function eqStep(R){
  if(bad)W.push(eqH(R.L,R.R.map(t=>t===R.salt?Object.assign({},t,{f:bad}):t)));
  if(R.kind==='gas')W.push(eqH(R.L,R.gas.w?R.R.filter(t=>t.s!=='g'):[{f:'H2O',s:'l',k:R.k[2]},R.salt]));
  W.push(eqH(R.L,R.R.map(t=>t===R.salt?Object.assign({},t,{s:'s'}):t)));
- return {kind:'pick',id:'eq',wide:true,q:'Какое уравнение верное, с правильными <b>коэффициентами</b>?',opts:choices(right,W),tip:'Сначала проверьте формулы и стрелки. Потом сосчитайте атомы каждого вида слева и справа.',work:()=>`${whyR(R)} Соль — ${fH(R.salt.f)}${sg(R.salt.s)}, она остаётся в растворе.`,right:()=>'Атомов каждого вида слева и справа поровну.',voice:'why_eq'};
+ return {kind:'pick',id:'eq',wide:true,q:'В каком уравнении верны и формулы, и <b>коэффициенты</b>?',opts:choices(right,W),tip:'Сначала проверьте формулы и стрелки. Потом сосчитайте атомы каждого элемента слева и справа.',work:()=>`${whyR(R)} Соль — ${fH(R.salt.f)}${sg(R.salt.s)}, она остаётся в растворе.`,right:()=>'Атомов каждого элемента слева и справа поровну.',voice:'why_eq'};
 }
-function coefStep(R){return {kind:'coef',id:'coef',q:'Расставьте коэффициенты. Введите число в каждую клетку.',work:()=>`Коэффициенты: ${R.L.concat(R.R).map(t=>t.k).join(', ')}.`,right:()=>'Коэффициенты расставлены.',voice:'why_eq'};}
+function coefStep(R){return {kind:'coef',id:'coef',q:'Расставьте коэффициенты: впишите число в каждую клетку.',work:()=>`Коэффициенты: ${R.L.concat(R.R).map(t=>t.k).join(', ')}.`,right:()=>'Коэффициенты расставлены.',voice:'why_eq'};}
 function makeOrder(lv,x){
  const T={lv,si:0,ticket:true,done:false};let s;
  if(lv===1){
   const c=T.c=x[0],a=T.a=x[1],Q=q(c),A=q(a),r=ruleFor(c,a);
   const show=p=>`${ionF(ION[c][0],p[0])} и ${ionF(ION[a][0],p[1])}`;
   const R=[Q,A],alt=[[Q===1?2:Q-1,A],[Q,A===-1?-2:A+1],[-Q,-A]];
-  s=[{kind:'pick',id:'ions',q:`Какие ионы входят в ${fH(formula(c,a))}?`,opts:choices(R,alt,show),tip:`${a==='Ac'?'В ацетатах положительный ион стоит вторым':'Положительный ион стоит первым'}. Заряды в формуле в сумме дают ноль.`,work:()=>`${fH(formula(c,a))}: ${ratioSay(c,a)}.`,right:()=>`Это ионы ${ionH(c)} и ${ionH(a)}.`,voice:'why_ions'},
-   {kind:'pick',id:'rule',wide:true,q:'Какое правило вам нужно?',opts:choices(r,shuffle(RULES.filter(y=>!y.on(c,a))),y=>y.t),tip:`Найдите в правилах ${ionH(c)} или ${ionH(a)}.`,work:()=>`Нужное правило — про соединения с ${ionH(G1.includes(c)?c:a)}.`,right:()=>r.t,voice:'why_rule'},
-   stateStep(c,a,'state',`Что будет с ${fH(formula(c,a))} в воде?`)];
+  s=[{kind:'pick',id:'ions',q:`Из каких ионов состоит ${fH(formula(c,a))}?`,opts:choices(R,alt,show),tip:`${a==='Ac'?'В ацетатах положительный ион стоит вторым':'Положительный ион стоит первым'}. А заряды в сумме дают ноль.`,work:()=>`${fH(formula(c,a))}: ${ratioSay(c,a)}.`,right:()=>`Это ионы ${ionH(c)} и ${ionH(a)}.`,voice:'why_ions'},
+   {kind:'pick',id:'rule',wide:true,q:'Какое правило здесь поможет?',opts:choices(r,shuffle(RULES.filter(y=>!y.on(c,a))),y=>y.t),tip:`Найдите в правилах ${ionH(c)} или ${ionH(a)}.`,work:()=>`Нужное правило — про соединения с ${ionH(G1.includes(c)?c:a)}.`,right:()=>r.t,voice:'why_rule'},
+   stateStep(c,a,'state',`Так что же будет с ${fH(formula(c,a))} в воде?`)];
  } else {
   const R=T.R=x;
   if(lv===3){
    const A=formula(R.c1,R.a2),B=formula(R.c2,R.a1),right=R.kind==='ppt'?A:'none',two=shuffle([[R.c1,R.a2],[R.c2,R.a1]]);T.two=two;
    s=two.map((p,i)=>stateStep(p[0],p[1],'st'+i,`Растворится ли ${fH(formula(p[0],p[1]))} в воде?`));
-   s.push({kind:'pick',id:'see',q:'Что вы увидите, когда смешаете два раствора?',opts:choices(right,[A,B,'none','both'],y=>y==='none'?'Реакция не идёт: ничего нового нет':y==='both'?'Выпадут два осадка':`Выпадет осадок ${fH(y)}`),
-    tip:'Осадок даёт только нерастворимая пара. Если обе пары растворимы, ничего нового не образуется.',work:()=>`${fH(A)} — ${R.R[0].s==='s'?'нерастворимое':'растворимое'} вещество, ${fH(B)} — ${R.R[1].s==='s'?'нерастворимое':'растворимое'}.`,right:()=>whyR(R),voice:'why_ppt'});
+   s.push({kind:'pick',id:'see',q:'Два раствора смешали. Что вы увидите?',opts:choices(right,[A,B,'none','both'],y=>y==='none'?'Ничего: реакция не идёт':y==='both'?'Выпадут два осадка':`Выпадет осадок ${fH(y)}`),
+    tip:'В осадок выпадает только нерастворимая пара. Если обе пары растворимы, ничего нового не образуется.',work:()=>`${fH(A)} — ${R.R[0].s==='s'?'нерастворимое':'растворимое'} вещество, ${fH(B)} — ${R.R[1].s==='s'?'нерастворимое':'растворимое'}.`,right:()=>whyR(R),voice:'why_ppt'});
   } else if(lv===2)s=[pairStep(R)].concat(shuffle([[R.c1,R.a2],[R.c2,R.a1]]).map(p=>fStep(p[0],p[1])));
   else if(lv===4){
    const g=R.kind==='gas'?R.gas.f:'H2O',say=y=>y==='H2O'?'Образуется вода. Газа нет.':`Выделяется газ ${fH(y)}.`;
-   s=[pairStep(R),{kind:'pick',id:'see',q:`Посмотрите на пару ${ionH(R.c1)} и ${ionH(R.a2)}. Что произойдёт?`,opts:choices(g,['H2O'].concat(shuffle(['CO2','SO2','NH3','H2S'])),say),tip:'Найдите эту пару в бальной книжке. H<sup>+</sup> и OH<sup>−</sup> — это вода. Другие пары могут дать газ.',
+   s=[pairStep(R),{kind:'pick',id:'see',q:`Посмотрите на пару ${ionH(R.c1)} и ${ionH(R.a2)}. Что произойдёт?`,opts:choices(g,['H2O'].concat(shuffle(['CO2','SO2','NH3','H2S'])),say),tip:'Найдите эту пару в бальной книжке. H<sup>+</sup> и OH<sup>−</sup> дают воду, а некоторые другие пары — газ.',
     work:()=>whyR(R),right:()=>whyR(R),voice:'why_gas'},eqStep(R)];
   } else if(lv===5){
    const I=T.I=ionic(R);
    s=[{kind:'spec',id:'spec',q:'Зачеркните все ионы, которые <b>не участвуют в реакции</b>, слева и справа. Потом нажмите «Проверить».',work:()=>`Не участвуют в реакции ${I.L.filter(y=>y.sp).map(y=>ionH(y.k)).join(' и ')}.`,right:()=>`${I.L.filter(y=>y.sp).map(y=>ionH(y.k)).join(' и ')} не участвуют в реакции.`,voice:'why_spec'},netStep(R,I)];
   } else {
    const sum=p=>{const r=ratio(p[0],p[1]);return r[0]+r[1];},a=[R.c1,R.a2],b=[R.c2,R.a1],p=R.kind==='acid'||R.kind==='gas'?b:sum(a)>=sum(b)?a:b;
-   s=[pairStep(R),fStep(p[0],p[1],true),{kind:'pick',id:'see',q:'Что произойдёт, когда растворы смешают?',opts:Object.keys(SEE).map(y=>({h:SEE[y],ok:y===R.kind})),tip:'Проверьте каждую новую пару. Это вода? Она даёт газ? Она нерастворима? Если ничего из этого нет, реакция не идёт.',work:()=>whyR(R),right:()=>whyR(R),voice:R.kind==='gas'?'why_gas':'why_ppt'}];
-   s.push(R.kind==='none'?{kind:'pick',id:'why',wide:true,q:'Почему реакция не идёт?',opts:shuffle(['Обе новые пары растворимы, поэтому все ионы остаются в воде.','Обе новые пары — осадки.','Сумма зарядов не равна нулю.','Ионы не встретились в воде.'].map((h,i)=>({h,ok:i===0}))),tip:'Для реакции нужно что-то новое: осадок, вода или газ.',work:()=>whyR(R),right:()=>'Ничего нового не образуется, поэтому реакция не идёт.',voice:'why_ppt'}:coefStep(R));
+   s=[pairStep(R),fStep(p[0],p[1],true),{kind:'pick',id:'see',q:'Растворы смешали. Что произойдёт?',opts:Object.keys(SEE).map(y=>({h:SEE[y],ok:y===R.kind})),tip:'Проверьте каждую новую пару. Это вода? Она даёт газ? Она нерастворима? Если трижды «нет», реакция не идёт.',work:()=>whyR(R),right:()=>whyR(R),voice:R.kind==='gas'?'why_gas':'why_ppt'}];
+   s.push(R.kind==='none'?{kind:'pick',id:'why',wide:true,q:'Почему реакция не идёт?',opts:shuffle(['Обе новые пары растворимы, поэтому все ионы остаются в растворе.','Обе новые пары выпадают в осадок.','Сумма зарядов не равна нулю.','Ионы не встретились в воде.'].map((h,i)=>({h,ok:i===0}))),tip:'Реакция идёт, если образуется что-то новое: осадок, вода или газ.',work:()=>whyR(R),right:()=>'Ничего нового не образуется, поэтому реакция не идёт.',voice:'why_ppt'}:coefStep(R));
   }
   if(s[0].kind==='pair')T.P=[{},{}];
  }
@@ -1117,7 +1117,7 @@ function spotHTML(T,i){
  const g=T.P[i],R=T.R,b=(T.bad||[]).includes(i);let n=0,h='';
  keysOf(R).forEach(k=>{for(let j=0;j<(g[k]||0);j++)h+=dancer(k,n++,`data-rem="${k}" data-s="${i}"`,`, ${ionW(k)}. Убрать из новой пары ${i+1}`);});
  const c=chargeH(g),d=c[0]-c[1],ok=h&&d===0&&T.lv<6&&!b;
- return `<div class="spot${b?' bad':ok?' ok':''}" role="group" aria-label="Новая пара ${i+1}"><p class="bh">Новая пара ${i+1}${b?' (смотрите сюда)':''}</p><div class="cpl">${h||'<span class="empty">Нажмите ионы ниже</span>'}</div>`+
+ return `<div class="spot${b?' bad':ok?' ok':''}" role="group" aria-label="Новая пара ${i+1}"><p class="bh">Новая пара ${i+1}${b?' (смотрите сюда)':''}</p><div class="cpl">${h||'<span class="empty">Выберите ионы ниже</span>'}</div>`+
   (T.lv<6?`<p class="chg">${h?`Заряды: ${c[0]}${c[0]?'+':''} и ${c[1]}${c[1]?'−':''}. Сумма: <b>${d===0?'0':Math.abs(d)+(d>0?'+':'−')}</b>`:''}</p>`:'')+
   `<div class="adds">${keysOf(R).map(k=>`<button type="button" class="add ${q(k)>0?'cat':'ani'}" data-add="${k}" data-s="${i}" aria-label="+ ${ionT(k)}: добавить ${ionW(k)}, в новую пару ${i+1}">+ ${ionH(k)}</button>`).join('')}</div></div>`;
 }
@@ -1125,7 +1125,7 @@ function benchHTML(T){
  const s=T.steps[T.si],d=T.done;
  if(T.lv===1){const c=T.c,a=T.a,ok=soluble(c,a),r=ratio(c,a),w=solidColor(c,a);
   return `<div class="hall solo${d&&T.ticket?' party':''}">${MB}${d&&T.ticket?confetti():''}<div class="box card"><p class="bh">Вещество</p><div class="f">${fH(formula(c,a))}</div><div class="nm">${nameOf(c,a)}</div>${T.si>0||d?`<div class="cpl">${couple(c,a)}</div>`:''}</div><div class="box bar"><p class="bh">В воде</p>`+
-   (d?beaker(ok?{ions:[[c,r[0]*2],[a,r[1]*2]],tint:TINT[c],alt:`Стакан: ${nameOf(c,a)} растворился. Его ионы распределились по всей воде.`}:{solid:[formula(c,a),w[0],w[1]],alt:`Стакан: ${nameOf(c,a)} — ${w[1]} осадок на дне.`}):beaker({ask:1,alt:'Стакан с водой и вопросительным знаком'}))+'<div class="bar2"></div></div></div>';}
+   (d?beaker(ok?{ions:[[c,r[0]*2],[a,r[1]*2]],tint:TINT[c],alt:`Стакан: ${nameOf(c,a)} в воде растворяется, ионы разошлись по всему раствору.`}:{solid:[formula(c,a),w[0],w[1]],alt:`Стакан: ${nameOf(c,a)} — ${w[1]} осадок на дне.`}):beaker({ask:1,alt:'Стакан с водой и вопросительным знаком'}))+'<div class="bar2"></div></div></div>';}
  const R=T.R,came=`<div class="box came"><p class="bh">Пришли парами</p><div class="prow">${R.L.map(t=>`<div><div class="cpl">${couple(t.c,t.a)}</div><div class="cname">${fH(t.f)}</div></div>`).join('')}</div></div>`,bk=`<div class="box bar"><p class="bh">В стакане</p>${d?rxBeaker(R):''}<div class="bar2"></div></div>`;
  const live=!d&&s.kind==='pair';
  let left='?',right='?';
@@ -1150,7 +1150,7 @@ function benchHTML(T){
 function storyHTML(T){
  if(T.lv===1)return `Растворится ли <b>${nameOf(T.c,T.a)}</b> в воде?`;
  const R=T.R,n=R.L.map(t=>`<b>${nameOf(t.c,t.a)}</b>`);
- return `<b>${cap(nameOf(R.L[0].c,R.L[0].a))}</b> и ${n[1]} встречаются в воде.`;
+ return `<b>${cap(nameOf(R.L[0].c,R.L[0].a))}</b> и ${n[1]} встретились в одном стакане.`;
 }
 function sumHTML(T){
  if(T.lv===1){const r=ruleFor(T.c,T.a);return `<div class="sumup"><p>${r.t} ${fH(formula(T.c,T.a))} — <b>${soluble(T.c,T.a)?'растворимое':'нерастворимое'}</b> вещество.</p></div>`;}
@@ -1170,7 +1170,7 @@ function showOrder(focus){
   if(s.kind==='pick')h+=`<div class="opts${s.id==='eq'||s.id==='net'?' eqo':''}${s.wide?' wide':s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>16)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+='<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (формула):</label><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div><p class="prev" id="prev"></p>';
   else if(s.kind==='coef'){const t=T.R.L.concat(T.R.R),l=T.R.L.length;h+=`<div class="coef"><div class="coefq oneline">${t.map((x,i)=>`${i===l?'<span>→</span>':i?'<span>+</span>':''}<span><input inputmode="numeric" maxlength="2" autocomplete="off" id="co${i}" aria-label="Коэффициент перед ${x.f}" value="${(T.co||[])[i]||''}">${fH(x.f)}${sg(x.s)}</span>`).join('')}</div> <button type="button" class="btn go" id="coBtn">Проверить</button></div>`;}
- } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий танец →':'Посмотреть мои звёзды'}</button></div>`;
+ } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий танец →':'Сколько у меня звёзд?'}</button></div>`;
  h+='<div class="fb" id="fb"></div>';
  $('stage').innerHTML=h;if(T.fbm)fb(T.fbm[0],T.fbm[1]);
  wireBench(T);
@@ -1208,7 +1208,7 @@ function wireBench(T){
  $('clr').addEventListener('click',()=>{if(T.P&&s.kind==='pair')T.P=[{},{}];if(s.kind==='spec')T.I.L.concat(T.I.P).forEach(x=>{x.off=false;});redraw(T,'#clr');});
  if($('showB'))$('showB').addEventListener('click',()=>{T.ticket=false;G.streak=0;solve(T);stepDone(T,s,false);say('think','together');});
  if(s.kind==='pair'){
-  B.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{const g=T.P[+b.dataset.s],k=b.dataset.add;if(Object.values(g).reduce((a,x)=>a+x,0)>=6){fb('Для одной пары ионов уже достаточно. Нажмите на танцора, и он уйдёт.');return;}g[k]=(g[k]||0)+1;clack();redraw(T,`.add[data-add="${k}"][data-s="${b.dataset.s}"]`,`.dan[data-rem="${k}"][data-s="${b.dataset.s}"]`);}));
+  B.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{const g=T.P[+b.dataset.s],k=b.dataset.add;if(Object.values(g).reduce((a,x)=>a+x,0)>=6){fb('Этой паре ионов уже хватит. Нажмите на танцора, и он уйдёт.');return;}g[k]=(g[k]||0)+1;clack();redraw(T,`.add[data-add="${k}"][data-s="${b.dataset.s}"]`,`.dan[data-rem="${k}"][data-s="${b.dataset.s}"]`);}));
   B.querySelectorAll('[data-rem]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.rem,i=b.dataset.s;T.P[+i][k]--;clack();redraw(T,`.add[data-add="${k}"][data-s="${i}"]`);}));
   $('chk').addEventListener('click',()=>boardCheck(T,s,inspect(T)));
  } else {
@@ -1227,18 +1227,18 @@ function fb(t,cls){const f=$('fb');if(!f)return;announce(t);f.className='fb'+(cl
 function inspect(T){
  const R=T.R,P=T.P,old=[[R.c1,R.a1],[R.c2,R.a2]],ks=P.map(g=>keysOf(R).filter(k=>g[k]>0));
  for(let i=0;i<2;i++){const k=ks[i],g=P[i];
-  if(!k.length)return {v:'why_charge',bad:[i],m:`Новая пара ${i+1} пока пустая.`};
+  if(!k.length)return {v:'why_charge',bad:[i],m:`Новая пара ${i+1} ещё не вышла на танцпол.`};
   const c=k.filter(x=>q(x)>0),a=k.filter(x=>q(x)<0);
-  if(!c.length||!a.length)return {v:'why_like',bad:[i],m:`В новой паре ${i+1} только ${c.length?'положительные':'отрицательные'} ионы. ${k.length>1?'Ионы с зарядами одного знака отталкиваются. ':''}Нужны и положительный, <b>и</b> отрицательный ион.`};
-  if(k.length>2)return {v:'why_old',bad:[i],m:`В новой паре ${i+1} слишком много разных ионов. Возьмите положительные ионы одного вида и отрицательные ионы одного вида.`};
-  if(old.some(o=>o[0]===c[0]&&o[1]===a[0]))return {v:'why_old',bad:[i],m:`${ionH(c[0])} и ${ionH(a[0])} пришли вместе. <b>Поменяйте пары:</b> найдите им новых партнёров.`};
+  if(!c.length||!a.length)return {v:'why_like',bad:[i],m:`В новой паре ${i+1} только ${c.length?'положительные':'отрицательные'} ионы. ${k.length>1?'Одноимённые заряды отталкиваются. ':''}Нужны и положительный, <b>и</b> отрицательный ион.`};
+  if(k.length>2)return {v:'why_old',bad:[i],m:`В новой паре ${i+1} слишком пёстрая компания. Возьмите положительные ионы одного вида и отрицательные ионы одного вида.`};
+  if(old.some(o=>o[0]===c[0]&&o[1]===a[0]))return {v:'why_old',bad:[i],m:`${ionH(c[0])} и ${ionH(a[0])} пришли вместе. <b>Поменяйте пары:</b> найдите каждому нового партнёра.`};
   const z=chargeH(g);if(z[0]!==z[1])return {v:'why_charge',bad:[i],m:`В новой паре ${i+1} заряды ${z[0]}+ и ${z[1]}−. В сумме должен быть ноль. Добавьте ${z[0]>z[1]?'отрицательные':'положительные'} ионы или уберите лишние ${z[0]>z[1]?'положительные':'отрицательные'}.`};
-  if(gcd(g[c[0]],g[a[0]])>1)return {v:'why_small',bad:[i],m:`В новой паре ${i+1} сумма зарядов равна нулю, но хватит и меньшего числа ионов. Возьмите самые маленькие числа.`};}
- if(ks[0].join()===ks[1].join())return {v:'why_old',bad:[0,1],m:'Обе новые пары одинаковые. Другие два иона тоже хотят танцевать.'};
+  if(gcd(g[c[0]],g[a[0]])>1)return {v:'why_small',bad:[i],m:`В новой паре ${i+1} сумма зарядов равна нулю, но хватит и меньшего числа ионов. Подберите наименьшие числа.`};}
+ if(ks[0].join()===ks[1].join())return {v:'why_old',bad:[0,1],m:'Обе новые пары одинаковые, а два других иона остались без танца.'};
  return null;
 }
 function inspectSpec(T){const all=T.I.L.concat(T.I.P),w=all.find(x=>x.off&&!x.sp),m=all.filter(x=>x.sp&&!x.off);
- if(w)return {v:'why_spec',m:`${ionH(w.k)} участвует в реакции: с одной стороны этот ион свободен, а с другой — уже нет. Оставьте его.`};
+ if(w)return {v:'why_spec',m:`${ionH(w.k)} участвует в реакции: с одной стороны этот ион свободен, а с другой уже связан. Не зачёркивайте его.`};
  if(m.length===4)return {v:'why_spec',m:'Найдите ионы, которые одинаковы слева и справа, и нажмите на них.'};
  if(m.length){const k=m[0].k,o=all.find(x=>x.k===k&&x.off);return {v:'why_spec',m:o?`Вы зачеркнули ${ionH(k)} с одной стороны. Зачеркните и с другой.`:'Есть ещё один ион, который одинаков слева и справа.'};}
  return null;}
@@ -1275,17 +1275,17 @@ function typed(v){
  const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;const r=readF(v);
  if(!/^[A-Za-z0-9()]+$/.test(r)){fb('Введите формулу из латинских букв и цифр, например Pb(NO3)2. Заряды вводить не нужно.','bad');return;}
  if(r===s.ans){stepDone(T,s,true);return;}
- if(r.toLowerCase()===s.ans.toLowerCase()){fb('Почти. Проверьте <b>заглавные буквы</b>: первая буква символа элемента заглавная, а вторая — маленькая.');return;}
+ if(r.toLowerCase()===s.ans.toLowerCase()){fb('Почти. Проверьте <b>заглавные буквы</b>: символ элемента начинается с заглавной буквы, а вторая буква — строчная.');return;}
  if((s.miss||0)>=2){reveal(T,s);return;}
  const one=s.ans.replace(/[()]/g,'')===r.replace(/[()]/g,'');
- missed(T,s,`${fH(r)} — неверно.`,one?'Проверьте скобки. Они нужны, только если групп атомов две или больше.':'');showOrder('first');
+ missed(T,s,`${fH(r)} — неверно.`,one?'Проверьте скобки. Они нужны, только если одинаковых групп атомов две или больше.':'');showOrder('first');
 }
 function coefs(T){
  const s=T.steps[T.si],t=T.R.L.concat(T.R.R),l=T.R.L.length,v=t.map((x,i)=>$('co'+i).value.trim());if(T.done)return;T.co=v.map(x=>x.replace(/[^0-9]/g,''));
- if(v.some(x=>!/^[1-9]\d?$/.test(x))){fb('Введите целое число в каждую клетку. Если коэффициента нет, введите 1.','bad');return;}
+ if(v.some(x=>!/^[1-9]\d?$/.test(x))){fb('Впишите целое число в каждую клетку. Если коэффициента нет, введите 1.','bad');return;}
  const n=v.map(Number),k=n[0]/t[0].k;
  if(n.every((x,i)=>x===t[i].k)){stepDone(T,s,true);return;}
- if(n.every((x,i)=>x===t[i].k*k)){fb('Атомов поровну. Теперь разделите, чтобы получить <b>самые маленькие</b> целые числа.');return;}
+ if(n.every((x,i)=>x===t[i].k*k)){fb('Атомов поровну. А теперь сократите коэффициенты до <b>наименьших</b> целых чисел.');return;}
  if((s.miss||0)>=2){reveal(T,s);return;}
  const c=[{},{}];t.forEach((x,i)=>{const a=atoms(x.f);for(const e in a)c[i<l?0:1][e]=(c[i<l?0:1][e]||0)+a[e]*n[i];});
  const e=Object.keys(c[0]).find(y=>c[0][y]!==c[1][y]);
@@ -1293,8 +1293,8 @@ function coefs(T){
 }
 
 /* ---------- solubility rules (opens from the top bar) ---------- */
-$('rulesBox').innerHTML='<table class="ruletab"><caption>Найдите один из ионов вашего вещества. Прочитайте правило. Потом проверьте исключения.</caption><thead><tr><th scope="col">Соединения с</th><th scope="col">Обычно</th><th scope="col">Исключения</th></tr></thead><tbody>'+
- RULES.map(r=>`<tr><th scope="row">${r.ions.map(ionH).join(', ')}</th><td class="${r.sol?'sol':'ins'}">${r.sol?'Растворимы':'Нерастворимы'}</td><td>${r.ex}</td></tr>`).join('')+'</tbody></table><p>Если подходят две строки, смотрите на верхнюю. Соединения с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup> и NH<sub>4</sub><sup>+</sup> растворяются (кроме Li<sub>3</sub>PO<sub>4</sub>).</p><p>В таблице растворимости некоторые вещества отмечены буквой М (малорастворимые), например CaSO<sub>4</sub> и PbCl<sub>2</sub>. В этой игре они считаются осадком.</p>';
+$('rulesBox').innerHTML='<table class="ruletab"><caption>Найдите в таблице один из ионов вашего вещества и прочитайте правило. Потом загляните в исключения.</caption><thead><tr><th scope="col">Соединения с</th><th scope="col">Обычно</th><th scope="col">Исключения</th></tr></thead><tbody>'+
+ RULES.map(r=>`<tr><th scope="row">${r.ions.map(ionH).join(', ')}</th><td class="${r.sol?'sol':'ins'}">${r.sol?'Растворимы':'Нерастворимы'}</td><td>${r.ex}</td></tr>`).join('')+'</tbody></table><p>Подходят сразу две строки? Верьте верхней. Соединения с Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup> и NH<sub>4</sub><sup>+</sup> растворяются (кроме Li<sub>3</sub>PO<sub>4</sub>).</p><p>В таблице растворимости вы встретите и букву М — малорастворимые вещества, например CaSO<sub>4</sub> и PbCl<sub>2</sub>. В этой игре они выпадают в осадок.</p>';
 
 /* ---------- next dance / end of round ---------- */
 function next(){
@@ -1314,7 +1314,7 @@ function finish(){
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
  const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
- let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
  if(L.n<6){
   if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
    const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден!</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
@@ -1323,11 +1323,11 @@ function finish(){
  } else {
   h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Испытание мастера пройдено!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Гран-при танцпола ваш!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Блестяще, ни одной ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
   else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: танцы каждый раз новые.</p>`;say('','ecmiss',promo);}
  }
  const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
- h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Перейти на уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">На уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
  $('stage').innerHTML=h;
  
  if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
