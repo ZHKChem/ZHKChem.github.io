@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Пас протоном: кислоты, основания, pH и титрование</title>
+<title>Лови протон! Кислоты, основания, pH и титрование</title>
 <style>
 :root{--paper:#fbf7ec;--paper2:#f1e8d2;--ink:#1d1a16;--soft:#4b4338;--red:#a8261c;--green:#1d6b32;--wrong:#8a1426;--gold:#c9a227;--navy:#1f3550;--rail:#5b4a3a}
 *{box-sizing:border-box}
@@ -510,7 +510,7 @@ body.fitted .kc .keys button{min-height:37px}
 .led,.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
 .oneline{display:block}
 @media (max-width:360px){.led,.oneline{white-space:normal;overflow-x:visible}}
-#stage .done .medal{justify-content:center!important;margin:8px auto!important}.neon{font-size:clamp(18px,2.5vw,26px);letter-spacing:.1em;white-space:nowrap}.lv .stub{letter-spacing:0;font-size:12.5px}</style>
+#stage .done .medal{justify-content:center!important;margin:8px auto!important}.neon{font-size:clamp(18px,2.5vw,26px);letter-spacing:.1em;white-space:nowrap}.lv .stub{letter-spacing:0;font-size:12.5px}@media (max-width:380px){.lv{grid-template-columns:62px minmax(0,1fr) 62px!important}.lv .tt{font-size:17px!important}.lv .dd{font-size:15px}.lv .first{font-size:13px;padding:2px 8px}.ends{gap:2px;font-size:11px}.ends span{padding:1px 4px}}</style>
 </head>
 <body>
 <svg class="defs" aria-hidden="true"><defs>
@@ -524,35 +524,35 @@ body.fitted .kc .keys button{min-height:37px}
 </defs></svg>
 <main class="wrap" id="app">
 <header>
- <h1>Пас протоном<small>Кислоты бросают H⁺. Основания ловят.</small></h1>
+ <h1>Лови протон!<small>Кислоты пасуют H⁺, основания ловят.</small></h1>
  <div class="rank" id="rankText" aria-live="polite"></div>
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
  <label><input type="checkbox" id="snd" checked> Звук</label>
- <label><input type="checkbox" id="rm"> Меньше движения</label>
+ <label><input type="checkbox" id="rm"> Меньше анимации</label>
 </div>
 
 <section id="mapView" aria-labelledby="mapH">
  <h2 id="mapH" class="sr">Меню: выберите уровень</h2>
  <details class="how panel">
   <summary>Как играть</summary>
-  <p>Мяч — это ион водорода, H<sup>+</sup>. Его ещё называют <b>протоном</b>. <b>Кислота</b> отдаёт мяч. <b>Основание</b> его ловит.</p>
+  <p>Мяч — это ион водорода H<sup>+</sup>, или просто <b>протон</b>. <b>Кислота</b> отдаёт мяч, <b>основание</b> его ловит.</p>
   <ul>
-   <li>В каждом раунде несколько вопросов. Нажмите на ответ или на рисунок, если об этом просят в вопросе.</li>
-   <li>Если вы ошибётесь, появится подсказка. Потом можно попробовать ещё раз.</li>
-   <li>За раунд без ошибок вы получаете <b>золотую звезду</b>.</li>
-   <li>Чтобы пройти уровни 1, 2 и 3, нужно 6 звёзд из 8. Для уровней 4 и 5 нужны 4 звезды из 5.</li>
-   <li>В <b>плане игры</b> рядом с площадкой есть правила и пример.</li>
+   <li>В каждом раунде несколько вопросов. Выбирайте ответ, а если просят — нажимайте прямо на рисунок.</li>
+   <li>Ошиблись? Прочитайте подсказку и попробуйте ещё раз.</li>
+   <li>Раунд без единой ошибки приносит <b>золотую звезду</b>.</li>
+   <li>Чтобы пройти уровни 1, 2 и 3, наберите 6 звёзд из 8, а на уровнях 4 и 5 — 4 звезды из 5.</li>
+   <li>На <b>планшете тренера</b> рядом с площадкой — правила и пример.</li>
    <li>На уровнях 4, 5 и 6 есть <b>калькулятор</b> с клавишей lg.</li>
    <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
-  <p>Можно играть с клавиатуры: клавиша Tab переходит от кнопки к кнопке, а Enter или пробел нажимает кнопку. Дробные числа можно вводить с запятой или с точкой.</p>
+  <p>Играть можно и с клавиатуры: Tab — перейти к следующей кнопке, Enter или пробел — нажать. Дробные числа вводите хоть с запятой, хоть с точкой.</p>
   <p>Во всех заданиях температура 25 °C.</p>
  </details>
- <div class="arena"><svg class="bg" id="menuBg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="neon" aria-hidden="true"><span>КИСЛОТЫ H⁺</span>ПАС ПРОТОНОМ<span>ОСНОВАНИЯ OH⁻</span></div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><svg class="hoops" id="menuPass" viewBox="0 0 520 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"></svg></div></div>
+ <div class="arena"><svg class="bg" id="menuBg" viewBox="0 0 900 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="neon" aria-hidden="true"><span>КИСЛОТЫ H⁺</span>ЛОВИ ПРОТОН!<span>ОСНОВАНИЯ OH⁻</span></div><div class="map" id="map"></div><div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div><svg class="hoops" id="menuPass" viewBox="0 0 520 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"></svg></div></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
  <div id="mapEc"></div>
- <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать заново (стереть мои звёзды и пройденные уровни на этом компьютере)</button></p>
+ <p id="resetP"><button type="button" class="linkbtn" id="resetAll">Начать с нуля (звёзды и пройденные уровни на этом компьютере сотрутся)</button></p>
 </section>
 
 <section id="lvView" hidden aria-labelledby="lvH">
@@ -636,8 +636,8 @@ var FIT = (function () {
     bar = document.createElement('div'); bar.className = 'fitbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Меню игры');
     c.bar.forEach(function (s) { var n = q(s); if (n) bar.append(n); });
     var lab = document.createElement('label'), cb = document.createElement('input'), nt = document.createElement('p');
-    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Подогнать игру под экран'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
-    nt.textContent = 'Выключите, если нужен более крупный текст. Тогда страница будет прокручиваться.';
+    cb.type = 'checkbox'; cb.checked = on; cb.id = 'optFit'; lab.append(cb, ' Уместить игру на экране'); nt.className = 'fitnote'; nt.id = 'fitNote'; cb.setAttribute('aria-describedby', 'fitNote');
+    nt.textContent = 'Выключите, если хотите текст покрупнее: тогда страницу можно будет прокручивать.';
     cb.onchange = function () { on = cb.checked; try { localStorage.setItem(c.store + 'fit', on ? '1' : '0'); } catch (e) {} fresh(); };
     q('.bar').append(lab, nt);
     c.panels.forEach(function (p) { if (p.id === 'settings' && c.after) c.after.forEach(function (s) { bar.append(q(s)); }); panel(p); });
@@ -670,11 +670,11 @@ window.MEDAL=(function(){
   return '<svg viewBox="0 0 48 58" aria-hidden="true" focusable="false"><path d="M9 1h12l8 19-9 4z" fill="#0b5c60"/><path d="M39 1H27l-8 19 9 4z" fill="#3b8f93"/><circle cx="24" cy="39" r="17" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2.5"/><polygon points="'+a+'" fill="'+c[1]+'"/></svg>'}
  var N={Gold:'Золотая',Silver:'Серебряная',Bronze:'Бронзовая'};return {of:function(v,b,s,g){return v>=g?'Gold':v>=s?'Silver':v>=b?'Bronze':''},
   chip:function(k){return k?'<span class="mchip">'+svg(k)+N[k]+' медаль</span>':''},
-  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Медали пока нет.</strong> '+note+'</p>'},
-  next:function(k,b,s,g,u){return k==='Gold'?'Отличный результат, без единой ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
+  big:function(k,note){return k?'<div class="medal">'+svg(k)+'<p><span class="mn">'+N[k]+' медаль!</span><br>'+note+'</p></div>':'<p><strong>Пока без медали.</strong> '+note+'</p>'},
+  next:function(k,b,s,g,u){return k==='Gold'?'Блестяще, ни одной ошибки!':k==='Silver'?'Для золотой нужно: '+g+' '+u+'.':k==='Bronze'?'Для серебряной нужно: '+s+' '+u+'. Для золотой: '+g+'.':'Для бронзовой нужно: '+b+' '+u+'.'}}
 })();
 
-(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../index.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
+(function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 Все игры';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 (function(){var p=document.createElement('p');p.id='copyNote';p.style.marginTop='1em';p.textContent='Игру создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. \u00a9 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.';document.getElementById('fit_how').append(p)})();
 /*END-FIT-JS*/</script>
 <script>
@@ -832,54 +832,54 @@ function f3(v){return ru(v>=1000?+v.toPrecision(3):v.toPrecision(3));}
 const BH='<span class="nb">[H<sup>+</sup>]</span>',BO='<span class="nb">[OH<sup>−</sup>]</span>';
 
 const NOTES={
-1:`<h3 id="nbH">План игры</h3>
+1:`<h3 id="nbH">Планшет тренера</h3>
  <p>Мяч — это ${HP}, <b>протон</b>.</p>
  <ul><li><b>Кислота отдаёт</b> ${HP}.</li><li><b>Основание принимает</b> ${HP}.</li></ul>
- <p><b>Как узнать:</b> формулы многих кислот начинаются с H. В ${sp('Ac',1)} уходит последний H. ${OHM}, ${sp('N',3)} и многие отрицательные ионы — основания.</p>
- <p><b>Вода умеет и то и другое.</b> У кислоты она берёт ${HP}. Основанию она отдаёт ${HP}.</p>
+ <p><b>Как отличить:</b> формулы многих кислот начинаются с H. Из ${sp('Ac',1)} уходит последний H. ${OHM}, ${sp('N',3)} и многие отрицательные ионы — основания.</p>
+ <p><b>Вода умеет и то и другое:</b> у кислоты она забирает ${HP}, а основанию отдаёт.</p>
  <p><b>После паса:</b></p>
- <ul><li>У кислоты на 1 H меньше. Её заряд <b>уменьшается</b> на 1.</li><li>У основания на 1 H больше. Его заряд <b>увеличивается</b> на 1.</li></ul>
+ <ul><li>У кислоты стало на 1 H меньше, и её заряд <b>уменьшился</b> на 1.</li><li>У основания стало на 1 H больше, и его заряд <b>увеличился</b> на 1.</li></ul>
  <p><b>Пример:</b> ${sp('CN',1)} + ${WATER} ⇌ ${sp('CN',0)} + ${H3O}</p>`,
-2:`<h3 id="nbH">План игры</h3>
- <p><b>Сильные</b> распадаются на ионы полностью.</p>
- <p><b>Слабые</b>: ионы образуют только немногие частицы.</p>
+2:`<h3 id="nbH">Планшет тренера</h3>
+ <p><b>Сильные</b> диссоциируют на ионы полностью.</p>
+ <p><b>Слабые</b> образуют ионы лишь отчасти: ионов мало.</p>
  <p><b>Сильные кислоты:</b> ${STRONG_A.map(a=>sp(a[0],a[1])).join(', ')}</p>
- <p>Остальные кислоты здесь <b>слабые</b>. ${sp('PO4',3)} часто называют кислотой средней силы, но в игре она тоже слабая.</p>
+ <p>Остальные кислоты здесь <b>слабые</b>. ${sp('PO4',3)} часто относят к кислотам средней силы, но в игре она среди слабых.</p>
  <p><b>Сильные основания (щёлочи):</b> ${STRONG_B.map(baseF).join(', ')}</p>
  <p><b>Слабое основание:</b> аммиак, ${sp('N',3)}</p>
- <p><b>Сильная кислота и концентрированная — не одно и то же.</b> «Концентрированная» значит, что её в воде много.</p>
- <p>Ионы проводят ток. Если ионов много, лампочка горит ярко.</p>`,
-3:`<h3 id="nbH">План игры</h3>
+ <p><b>Сильная — не значит концентрированная.</b> Концентрированная кислота — это когда её в растворе много.</p>
+ <p>Ток в растворе проводят ионы. Много ионов — лампочка горит ярко.</p>`,
+3:`<h3 id="nbH">Планшет тренера</h3>
  <p><b>Нейтрализация:</b> кислота + основание → соль + вода</p>
- <p>Каждый ${HP} соединяется с одним ${OHM}: ${HP} + ${OHM} → ${WATER}</p>
- <ol><li>Посчитайте ${HP}: посмотрите на H в начале формулы. ${sp('Ac',1)} отдаёт только один.</li><li>Посчитайте ${OHM}: посмотрите на число после (OH).</li><li>Сделайте их <b>поровну</b>. Берите самые маленькие числа.</li></ol>
- <p><b>Соль</b> — это то, что осталось: ион металла и отрицательный ион. Сумма зарядов равна нулю.</p>
+ <p>Каждый ${HP} забирает один ${OHM}: ${HP} + ${OHM} → ${WATER}</p>
+ <ol><li>Посчитайте ${HP}: посмотрите на H в начале формулы. ${sp('Ac',1)} отдаёт только один.</li><li>Посчитайте ${OHM}: посмотрите на число после (OH).</li><li>Добейтесь, чтобы их было <b>поровну</b>, и возьмите самые маленькие числа.</li></ol>
+ <p><b>Соль</b> — это то, что осталось: ион металла и отрицательный ион. Вместе их заряды дают ноль.</p>
  <p><b>Пример:</b> 2 ${sp('Br',1)} + ${baseF('Ca')} → ${saltF('Ca','Br',1,2)} + 2 ${WATER}</p>`,
-4:`<h3 id="nbH">План игры</h3>
+4:`<h3 id="nbH">Планшет тренера</h3>
  <p><b>pH = ${MI}lg ${BH}</b></p>
  <p><b>${BH} = 10<sup>${MI}pH</sup></b></p>
  <p><b>${BH} · ${BO} = 1,0 · 10<sup>${MI}14</sup></b></p>
  <ul><li>pH меньше 7: среда кислая</li><li>pH = 7: нейтральная</li><li>pH больше 7: щелочная</li></ul>
- <p>Чем больше ${HP}, тем <b>ниже</b> pH. В воде ${HP} соединён с молекулой воды: ${H3O}. Пишут короче: ${HP}.</p>
- <p>Одна единица pH — это <b>в 10 раз</b> больше или меньше ${HP}.</p>
+ <p>Чем больше ${HP}, тем <b>ниже</b> pH. В воде ${HP} соединён с молекулой воды: ${H3O}. Для краткости пишут ${HP}.</p>
+ <p>Сдвиг на одну единицу pH — это <b>в 10 раз</b> больше или меньше ${HP}.</p>
  <p><b>Пример:</b> ${BH} = 2,0 · 10<sup>${MI}5</sup> моль/л. pH = ${MI}lg(2,0 · 10<sup>${MI}5</sup>) = 4,70</p>`,
-5:`<h3 id="nbH">План игры</h3>
- <p><b>Титрование:</b> к кислоте неизвестной концентрации добавляют щёлочь известной концентрации, пока кислота не закончится.</p>
- <p>Индикатор — <b>фенолфталеин</b>. В кислоте он бесцветный, в щёлочи розовый или малиновый. Остановитесь, когда <b>бледно-розовый цвет не исчезает</b>.</p>
+5:`<h3 id="nbH">Планшет тренера</h3>
+ <p><b>Титрование:</b> к кислоте неизвестной концентрации приливают щёлочь известной концентрации, пока вся кислота не прореагирует. Это <b>точка эквивалентности</b>.</p>
+ <p>Индикатор — <b>фенолфталеин</b>: в кислоте бесцветный, в щёлочи розовый или малиновый. Остановитесь, когда <b>бледно-розовая окраска перестанет исчезать</b>.</p>
  <ol><li>V щёлочи: мл : 1000 = л</li><li>c · V = <b>n щёлочи</b> (моль)</li><li>По уравнению найдите <b>n кислоты</b></li><li>n кислоты : V кислоты (л) = <b>c кислоты</b> (моль/л)</li></ol>
- <p><b>Пример:</b> 20,0 мл щёлочи (0,100 моль/л) и 10,0 мл кислоты, отношение 1 : 1. Тогда 0,00200 моль : 0,0100 л = 0,200 моль/л</p>`,
-6:`<h3 id="nbH">План игры</h3>
+ <p><b>Пример:</b> 20,0 мл щёлочи (0,100 моль/л) и 10,0 мл кислоты, соотношение 1 : 1. Тогда 0,00200 моль : 0,0100 л = 0,200 моль/л</p>`,
+6:`<h3 id="nbH">Планшет тренера</h3>
  <ul><li>Кислота отдаёт ${HP}. Основание принимает ${HP}.</li><li>На каждый ${HP} нужен один ${OHM}.</li><li>pH = ${MI}lg ${BH}</li><li>${BH} · ${BO} = 1,0 · 10<sup>${MI}14</sup></li><li>n = c · V (объём в литрах)</li><li>c = n : V</li></ul>
  <p>pH записывайте с 2 знаками после запятой.</p>
  <p>Концентрацию записывайте с 3 значащими цифрами.</p>`
 };
 const LEVELS=[
- {n:1,name:'Передача протона',desc:'Кто отдаёт H⁺? Что останется после паса?',trips:8,pass:6},
- {n:2,name:'Сильные и слабые',desc:'Какие кислоты и основания распадаются полностью?',trips:8,pass:6},
- {n:3,name:'Идеальная пара',desc:'Каждому H⁺ — свой OH⁻. Получаем воду и соль.',trips:8,pass:6},
- {n:4,name:'Табло pH',desc:'Найдите pH. Среда кислая или щелочная?',trips:5,pass:4},
- {n:5,name:'Титрование',desc:'Добавляйте щёлочь до розового цвета. Потом считайте.',trips:5,pass:4},
- {n:6,name:'Чемпионат',desc:'Всего понемногу. Ответы вводите сами.',trips:5,pass:4}
+ {n:1,name:'Первый пас',desc:'Кто отдаёт H⁺? Что останется после паса?',trips:8,pass:6},
+ {n:2,name:'Сильные и слабые',desc:'Какие кислоты и основания диссоциируют полностью?',trips:8,pass:6},
+ {n:3,name:'Личная опека',desc:'К каждому H⁺ — свой OH⁻. Получаем воду и соль.',trips:8,pass:6},
+ {n:4,name:'Табло pH',desc:'Чему равен pH? Среда кислая или щелочная?',trips:5,pass:4},
+ {n:5,name:'До последней капли',desc:'Титруем кислоту щёлочью. Потом считаем.',trips:5,pass:4},
+ {n:6,name:'Большой финал',desc:'Всего понемногу. Ответы вводите сами.',trips:5,pass:4}
 ];
 
 /* ---------- sound ---------- */
@@ -921,7 +921,7 @@ function drawProf(mood,id){
   <path d="M52 60 Q54.5 65 51.5 66" stroke="${SKIN2}" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${brow}${mc}<g class="mo"><ellipse cx="52" cy="74.5" rx="6" ry="4.8" fill="#7a2a1a"/><ellipse cx="52" cy="77" rx="3.6" ry="1.8" fill="#e07a7a"/></g>`;
  if(id)return;
- P.setAttribute('aria-label',PROF+(mood==='delight'?' широко улыбается':mood==='think'?' задумался':' улыбается'));
+ P.setAttribute('aria-label',PROF+(mood==='delight'?' сияет от радости':mood==='think'?' задумался':' улыбается'));
  const p=$('prof');p.classList.remove('hop');if(mood==='delight'){void p.getBoundingClientRect();p.classList.add('hop');}
 }
 
@@ -929,23 +929,23 @@ function drawProf(mood,id){
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
 const RECORDED=new Set();
-const TEXT={open1:"Добро пожаловать на площадку!",open2:"Команды готовы. Играем!",open3:"С возвращением! Площадка ваша.",
- lv1:"Уровень первый. Кислота отдаёт протон. Основание его ловит.",lv2:"Уровень второй. Сильные распадаются полностью. Слабые — нет.",lv3:"Уровень третий. Найдите пару для каждого H⁺.",
- lv4:"Уровень четвёртый. Посмотрите на табло. Чему равен pH?",lv5:"Уровень пятый. Добавляйте щёлочь медленно. Следите за цветом.",lv6:"Уровень шестой. Чемпионат! Ответы вводите сами.",
- trip1:"Новый раунд! Сначала посмотрите на площадку.",trip2:"Следующий раунд. Не торопитесь.",trip3:"А вот и следующий.",
- step1:"Верно! Следующий вопрос.",step2:"Да! Дальше.",step3:"Хорошо. Продолжаем.",
- right1:"Отлично! Вам золотая звезда!",right2:"Красивая игра! Без ошибок!",right3:"Вот это пас! Золотая звезда!",right4:"Вы отлично видите площадку!",
- second1:"Раунд закончен. На ошибках учатся.",second2:"Справились! В следующий раз будет золотая звезда.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вас не остановить!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Давайте заглянем в план игры.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_acid:"Кислота — это тот, кто отдаёт H⁺.",why_lose:"Уберите один H. Заряд станет на один меньше.",why_gain:"Добавьте один H. Заряд станет на один больше.",
- why_list:"Посмотрите на список сильных кислот и оснований.",why_break:"У сильных распадаются все. У слабых — только немногие.",why_mostly:"Посмотрите на воду. Чего в ней больше всего?",why_bulb:"Чем больше ионов, тем ярче лампочка.",
- why_match:"Посчитайте H⁺. Посчитайте OH⁻. Их должно быть поровну.",why_small:"Всё поровну. Теперь возьмите самые маленькие числа.",why_water:"Один H⁺ и один OH⁻ дают одну молекулу воды.",why_salt:"Сумма зарядов в соли равна нулю.",
- why_zone:"Меньше семи — среда кислая. Больше семи — щелочная.",why_slot:"Посмотрите на степень числа десять.",why_log:"Нажмите минус, потом lg, потом концентрацию.",why_kw:"Разделите 10⁻¹⁴ на число, которое вы знаете.",why_ten:"Возведите десять в степень минус pH.",why_times:"Одна единица pH — это в десять раз больше или меньше.",
- why_early:"Розовый цвет не должен исчезать. Добавьте ещё щёлочи.",why_over:"Слишком много щёлочи! В конце добавляйте по каплям.",why_moles:"Умножьте концентрацию на объём. Сначала переведите миллилитры в литры.",why_ratio:"Посмотрите на коэффициенты в уравнении.",why_molar:"Разделите количество кислоты на её объём в литрах.",together:"Давайте посмотрим на ответ вместе.",
- passed:"Уровень пройден! Отличная работа.",allopen:"Вы прошли уровни с первого по пятый! Чемпионат открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз. Раунды каждый раз новые.",
- perfect:"Все раунды без ошибок!",ecdone:"Вы победили в чемпионате!",ecmiss:"Почти получилось! Попробуйте ещё раз.",promo1:"У вас новое звание!",
- menu1:"Добро пожаловать! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Уровни с первого по пятый пройдены. Чемпионат открыт!",menu4:"Все уровни пройдены. Вы чемпион!"};
+const TEXT={open1:"Добро пожаловать на площадку!",open2:"Команды в сборе. Играем!",open3:"С возвращением! Площадка вас ждёт.",
+ lv1:"Уровень первый. Кислота отдаёт протон, основание его ловит.",lv2:"Уровень второй. Сильные диссоциируют полностью, слабые — лишь отчасти.",lv3:"Уровень третий. Личная опека: приставьте к каждому H⁺ свой OH⁻.",
+ lv4:"Уровень четвёртый. Взгляните на табло. Чему равен pH?",lv5:"Уровень пятый. Приливайте щёлочь не спеша и следите за цветом.",lv6:"Уровень шестой. Большой финал! Ответы вводите сами.",
+ trip1:"Новый раунд! Сначала осмотритесь на площадке.",trip2:"Следующий раунд. Не торопитесь.",trip3:"Мяч снова в игре!",
+ step1:"Верно! Следующий вопрос.",step2:"Есть! Дальше.",step3:"Хорошо. Держим темп.",
+ right1:"Точный бросок! Вам золотая звезда!",right2:"Красиво сыграно, и ни одного фола!",right3:"Вот это пас! Золотая звезда!",right4:"Вы отлично видите площадку!",
+ second1:"Раунд сыгран. На ошибках учатся.",second2:"Справились! А в следующий раз возьмём и звезду.",
+ streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы сегодня в ударе!",
+ wrong1:"Мимо кольца. Посмотрите ещё раз.",wrong2:"Хм. Заглянем в планшет тренера.",wrong3:"Пока нет. Ещё одна попытка!",
+ why_acid:"Кислота — это та, что отдаёт H⁺.",why_lose:"Уберите один H. Заряд станет на один меньше.",why_gain:"Добавьте один H. Заряд станет на один больше.",
+ why_list:"Посмотрите на список сильных кислот и оснований.",why_break:"У сильных на ионы диссоциируют все частицы, у слабых — лишь немногие.",why_mostly:"Посмотрите на воду. Чего в ней больше всего?",why_bulb:"Чем больше ионов, тем ярче лампочка.",
+ why_match:"Посчитайте H⁺. Посчитайте OH⁻. Их должно быть поровну.",why_small:"Поровну! Теперь возьмите самые маленькие числа.",why_water:"Один H⁺ и один OH⁻ дают одну молекулу воды.",why_salt:"В соли заряды вместе дают ноль.",
+ why_zone:"Меньше семи — среда кислая. Больше семи — щелочная.",why_slot:"Посмотрите на показатель степени.",why_log:"Нажмите минус, потом lg, потом концентрацию.",why_kw:"Разделите 10⁻¹⁴ на известную концентрацию.",why_ten:"Возведите десять в степень минус pH.",why_times:"Сдвиг на единицу pH — это в десять раз больше или меньше.",
+ why_early:"Окраска не должна исчезать. Прилейте ещё щёлочи.",why_over:"Перелили! Под конец добавляйте щёлочь по каплям.",why_moles:"Умножьте концентрацию на объём. Но сначала переведите миллилитры в литры.",why_ratio:"Посмотрите на коэффициенты в уравнении.",why_molar:"Разделите количество кислоты на её объём в литрах.",together:"Давайте разберём ответ вместе.",
+ passed:"Уровень пройден! Отличная игра.",allopen:"Первые пять уровней позади. Вы в финале!",notyet:"Хорошая разминка! Сыграйте ещё раз: раунды каждый раз новые.",
+ perfect:"Все раунды без единой ошибки!",ecdone:"Победа! Кубок ваш!",ecmiss:"Чуть-чуть не хватило! Попробуйте ещё раз.",promo1:"У вас новое звание!",
+ menu1:"Добро пожаловать! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Первые пять уровней позади. Впереди большой финал!",menu4:"Все уровни пройдены. Чемпион — это вы!"};
 const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
  second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
 const lastPick={};
@@ -995,10 +995,10 @@ function stopVoice(){queue=[];if(playing){playing.onended=null;playing.onerror=n
 /* ---------- saved data ---------- */
 function load(k,d){try{const v=localStorage.getItem('ppl_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem('ppl_'+k,JSON.stringify(v));}catch(e){}}
-const RANKS=[[0,'Новичок'],[10,'Игрок основы'],[22,'Капитан'],[35,'Чемпион']];
+const RANKS=[[0,'Новичок'],[10,'Разыгрывающий'],[22,'Капитан'],[35,'Чемпион']];
 function rankOf(n){let r=RANKS[0];RANKS.forEach(x=>{if(n>=x[0])r=x;});return r;}
 function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n);
- $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до «${nx[1]}»`:' · выше некуда!');}
+ $('rankText').innerHTML=`Звание: <b>${r[1]}</b> · ${n} ${plu(n,'звезда','звезды','звёзд')}`+(nx?` · ещё ${nx[0]-n} до звания «${nx[1]}»`:' · выше некуда!');}
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: rounds in Level 6 */
@@ -1073,7 +1073,7 @@ function crowdG(rows,w){
 function hoopG(x,y,f){return `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-26 150V34L4 20" stroke="#33425a" stroke-width="9" fill="none"/><path d="M2 -22L10 -26V46L2 50Z" fill="#fff" stroke="#33425a" stroke-width="3"/><path d="M8 30H52" stroke="#e0560c" stroke-width="5" stroke-linecap="round"/><path d="M13 32L20 60H42L50 32M22 32L38 60M40 32L24 60M16 45H46" stroke="#fff" stroke-width="2.200" fill="none"/></g>`;}
 function courtBG(H,k,rows){
  let p='';for(let i=-14;i<=14;i++)p+=`M${450+i*34} ${k}L${450+i*88} ${H}`;
- return `<rect width="900" height="${H}" fill="#0e1d38"/>${crowdG(rows,900)}<path d="M150 0L60 ${H}H330ZM750 0L570 ${H}H840Z" fill="url(#gBeam)"/><rect y="${k-24}" width="900" height="24" fill="#0a1424"/><g font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" fill="#ffc27a" letter-spacing="2"><text x="450" y="${k-7}" text-anchor="middle">★ ПАС ПРОТОНОМ ★</text></g>
+ return `<rect width="900" height="${H}" fill="#0e1d38"/>${crowdG(rows,900)}<path d="M150 0L60 ${H}H330ZM750 0L570 ${H}H840Z" fill="url(#gBeam)"/><rect y="${k-24}" width="900" height="24" fill="#0a1424"/><g font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="800" fill="#ffc27a" letter-spacing="2"><text x="450" y="${k-7}" text-anchor="middle">★ ЛОВИ ПРОТОН! ★</text></g>
   <rect y="${k}" width="900" height="${H-k}" fill="url(#gWood)"/><path d="${p}" stroke="#7a4a1e" stroke-width="1.500" opacity=".3"/><g fill="none" stroke="#fffaf0" stroke-width="4"><path d="M-20 ${k+12}H920M450 ${k+12}V${H}"/><ellipse cx="450" cy="${(H+k)/2+20}" rx="128" ry="${(H-k)/3.4}" fill="#c9500c40"/></g>${hoopG(38,k-44,1)}${hoopG(862,k-44,-1)}`;
 }
 function menuPass(){
@@ -1129,7 +1129,7 @@ function drawMap(){
  });
  showRank();if(window.FIT)FIT.fresh();
 }
-$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Звёзды и пройденные уровни стёрты. Уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
+$('resetAll').addEventListener('click',()=>{save('total',0);LEVELS.forEach(L=>{save('best'+L.n,null);save('pass'+L.n,null);});drawMap();$('boardMsg').textContent='Начинаем с нуля: звёзды стёрты, уровень 6 снова закрыт.';if(window.FIT)FIT.close('ec');});
 
 /* ---------- rounds ---------- */
 let G=null,timerId=null;
@@ -1147,13 +1147,13 @@ function conj(T,r){
  Object.assign(T,{A,B,cb,ca,arrow:one?'→':'⇌'});
  T.sides=shuffle([{acid:true,h:A},{acid:false,h:B}]);
  T.steps=[
-  {kind:'pick',scene:true,id:'acid',q:`${HP} переходит от одного игрока к другому. Нажмите на <b>кислоту</b>: она отдаёт ${HP}.`,opts:T.sides.map(x=>({h:x.h,ok:x.acid})),
-   tip:af==='O'?`Вода может и отдать, и принять ${HP}. ${B} — основание, оно принимает ${HP}.`:`Найдите H, который может уйти. ${bf==='O'&&bh===2?`Здесь ${HP} принимает вода.`:`${B} — основание: оно принимает ${HP}.`}`,work:()=>`${A} отдаёт ${HP}, а ${B} принимает.`,
-   right:()=>`${A} отдаёт ${HP}, значит, это кислота. ${B} принимает ${HP}, значит, это основание.`,voice:'why_acid'},
+  {kind:'pick',scene:true,id:'acid',q:`${HP} переходит от одного игрока к другому. Нажмите на <b>кислоту</b> — на того, кто отдаёт ${HP}.`,opts:T.sides.map(x=>({h:x.h,ok:x.acid})),
+   tip:af==='O'?`Вода может и отдать ${HP}, и принять. Но ${B} — основание, оно принимает ${HP}.`:`Найдите H, который может уйти. ${bf==='O'&&bh===2?`Здесь ${HP} принимает вода.`:`${B} — основание, оно ${HP} принимает.`}`,work:()=>`${A} отдаёт ${HP}, а ${B} принимает.`,
+   right:()=>`${A} отдаёт ${HP} — это кислота. ${B} принимает ${HP} — это основание.`,voice:'why_acid'},
   {kind:'pick',id:'cb',q:`Кислота ${A} отдала ${HP}. Что от неё осталось?`,opts:choices(cb,shuffle([sp(af,ah-1,qa),sp(af,ah+1),sp(af,ah-1,qa+1)]).concat(ah>1?sp(af,ah-2):null)),
-   tip:`Уберите <b>один H</b>. Вместе с ${HP} уходит заряд +1, поэтому заряд становится <b>на 1 меньше</b>.`,work:()=>`${A} без ${HP} — это ${cb}`,right:()=>`${A} → ${cb}. Это <b>сопряжённое основание</b>.`,voice:'why_lose'},
-  {kind:'pick',id:'ca',q:`Основание ${B} поймало ${HP}. Что получилось?`,opts:choices(ca,shuffle([sp(bf,bh+1,qb),sp(bf,bh+2),bh>0?sp(bf,bh-1):sp(bf,bh+1,qb-1)]).concat(sp(bf,bh+1,qb-1))),
-   tip:`Добавьте <b>один H</b>. ${HP} приносит заряд +1, поэтому заряд становится <b>на 1 больше</b>.`,work:()=>`${B} и ещё один ${HP} — это ${ca}`,right:()=>`${B} → ${ca}. Это <b>сопряжённая кислота</b>.`,voice:'why_gain'}];
+   tip:`Уберите <b>один H</b>. Вместе с ${HP} уходит и заряд +1, поэтому заряд станет <b>на 1 меньше</b>.`,work:()=>`${A} без ${HP} — это ${cb}`,right:()=>`${A} → ${cb}. Это <b>сопряжённое основание</b>.`,voice:'why_lose'},
+  {kind:'pick',id:'ca',q:`Основание ${B} поймало ${HP}. Во что оно превратилось?`,opts:choices(ca,shuffle([sp(bf,bh+1,qb),sp(bf,bh+2),bh>0?sp(bf,bh-1):sp(bf,bh+1,qb-1)]).concat(sp(bf,bh+1,qb-1))),
+   tip:`Добавьте <b>один H</b>. Вместе с ${HP} приходит и заряд +1, поэтому заряд станет <b>на 1 больше</b>.`,work:()=>`${B} плюс ещё один ${HP} — это ${ca}`,right:()=>`${B} → ${ca}. Это <b>сопряжённая кислота</b>.`,voice:'why_gain'}];
 }
 /* Level 2 */
 function strong(T,k,bulb){   /* k = ['a',family,H] or ['b',metal] or ['n'] (ammonia) */
@@ -1161,34 +1161,34 @@ function strong(T,k,bulb){   /* k = ['a',family,H] or ['b',metal] or ['n'] (ammo
  const f=acid?sp(k[1],k[2]):am?sp('N',3):baseF(k[1]),n=acid?NAME[k[1]+k[2]]:am?'аммиак':'гидроксид '+CAT[k[1]][0],q=!acid&&!am?CAT[k[1]][1]:1;
  const pos=acid?H3O:am?sp('N',4):catI(k[1]),neg=acid?sp(k[1],k[2]-1):OHM,w=acid||am?'молекула':'частица',W=w.slice(0,-1),ty=(st?'сильн':'слаб')+(acid?'ая кислота':'ое основание');
  Object.assign(T,{f,n,pos,neg,q,w,st,acid,ty,u:Array(10).fill(false)});
- const last=bulb?{kind:'pick',id:'bulb',q:`Проверим раствор лампочкой. Что вы увидите?`,opts:['Яркий свет','Тусклый свет','Света не будет'].map((h,i)=>({h,ok:i===(st?0:1)})),
-   tip:`Ток проводят ионы. Посчитайте, сколько ${W} образовало ионы.`,work:()=>st?'все 10 образовали ионы, значит, ионов много':'ионы образовали только немногие, значит, ионов мало',right:()=>st?'Ионов много, поэтому свет яркий.':'Ионов мало, поэтому свет тусклый.',voice:'why_bulb'}
-  :{kind:'pick',id:'most',q:`Что теперь <b>в основном</b> находится в воде?`,opts:shuffle([{h:`${W}ы ${f}`,ok:!st},{h:`ионы ${pos} и ${neg}`,ok:st},{h:`поровну: ${f} и ионы`,ok:false}]),
-   tip:`Посмотрите на рисунок. Чего больше всего?`,work:()=>st?`все 10 распались на ионы`:`из 10 большинство осталось в виде ${f}`,right:()=>st?`${f} почти не осталось. В воде ионы ${pos} и ${neg}.`:`Больше всего по-прежнему ${f}. Это и значит «${ty}».`,voice:'why_mostly'};
+ const last=bulb?{kind:'pick',id:'bulb',q:`Опустим в раствор электроды с лампочкой. Как она загорится?`,opts:['Ярко','Тускло','Не загорится'].map((h,i)=>({h,ok:i===(st?0:1)})),
+   tip:`Ток проводят ионы. Посчитайте, сколько ${W} из 10 дали ионы.`,work:()=>st?'ионы дали все 10, значит, ионов много':'ионы дали лишь немногие, значит, ионов мало',right:()=>st?'Ионов много, поэтому лампочка горит ярко.':'Ионов мало, поэтому лампочка горит тускло.',voice:'why_bulb'}
+  :{kind:'pick',id:'most',q:`Чего теперь в растворе <b>больше всего</b>, не считая воды?`,opts:shuffle([{h:`${W}ы ${f}`,ok:!st},{h:`ионы ${pos} и ${neg}`,ok:st},{h:`поровну ${f} и ионов`,ok:false}]),
+   tip:`Посмотрите на рисунок. Какие частицы встречаются чаще всего?`,work:()=>st?`все 10 распались на ионы`:`большинство из 10 так и осталось в виде ${f}`,right:()=>st?`${f} почти не осталось. В растворе ионы ${pos} и ${neg}.`:`Больше всего по-прежнему ${f}. Вот что такое «${ty}».`,voice:'why_mostly'};
  T.steps=[{kind:'pick',id:'type',q:`Что такое ${f} (${n})?`,opts:['сильная кислота','слабая кислота','сильное основание','слабое основание'].map(h=>({h,ok:h===ty})),
-   tip:acid?'Это кислота: она отдаёт H<sup>+</sup>. Поищите её в списке <b>сильных кислот</b>.':am?`Аммиак отнимает ${HP} у воды, значит, это основание. Загляните в план игры.`:`В формуле есть ${OHM}, значит, это основание. Поищите его в списке <b>сильных оснований</b>.`,
+   tip:acid?'Это кислота: она отдаёт H<sup>+</sup>. Поищите её в списке <b>сильных кислот</b>.':am?`Аммиак отнимает ${HP} у воды, значит, это основание. Загляните в планшет тренера.`:`В формуле есть ${OHM}, значит, это основание. Поищите его в списке <b>сильных оснований</b>.`,
    work:()=>`${f} ${st?'есть':'нет'} в списке сильных ${acid?'кислот':'оснований'}`,right:()=>`${cap(n)} — ${ty}.`,voice:'why_list'},
-  {kind:'board',id:'tank',q:`В воду попали 10 ${W} ${f}. Нажмите на те, которые ${am?`отнимут ${HP} у воды и образуют`:'распадутся на'} ионы.`,work:()=>st?'Сильные распадаются полностью: все 10.':'Слабые дают мало ионов: только 1 или 2 из 10.',
-   right:()=>st?`Все 10 образовали ионы.`:`Ионы образовали только немногие. На самом деле их часто ещё меньше, чем 1 из 10.`},last];
+  {kind:'board',id:'tank',q:`В воду попали 10 ${W} ${f}. Нажмите на те, что ${am?`отнимут ${HP} у воды и образуют`:'диссоциируют на'} ионы.`,work:()=>st?'Сильные диссоциируют полностью: все 10.':'Слабые дают мало ионов: лишь 1 или 2 из 10.',
+   right:()=>st?`Ионы дали все 10.`:`Ионы дали лишь немногие. В жизни их обычно ещё меньше, чем 1 из 10.`},last];
 }
 /* Level 3 */
 function neut(T,f,c,typed){
  const r=ratio(f,c),A=sp(f,r.h),B=baseF(c),S=saltF(c,f,r.nb,r.na);Object.assign(T,{f,c,r,A,B,S,a:0,b:0});
  const ws=[[r.na,r.nb],[1,1],[1,2],[2,1],[2,2]].filter(x=>!(x[0]===r.nb&&x[1]===r.na)&&x[0]*CAT[c][1]!==x[1]*r.h).map(x=>saltF(c,f,x[0],x[1]));
  const wat={id:'wat',q:`Сколько молекул ${WATER} получится?`,tip:`Один ${HP} и один ${OHM} дают одну молекулу ${WATER}. Посчитайте пары.`,work:()=>`${r.w} ${HP} + ${r.w} ${OHM} → ${r.w} ${WATER}`,right:()=>`${r.w} ${plu(r.w,'пара даёт','пары дают','пар дают')} ${r.w} ${WATER}.`,voice:'why_water'};
- T.steps=[{kind:'board',id:'teams',q:`Сколько частиц кислоты и основания взять, чтобы каждому ${HP} достался один ${OHM}?`,work:()=>`${r.na} ${A} и ${r.nb} ${B}: ${r.w} ${HP} и ${r.w} ${OHM}`,right:()=>`${r.w} ${HP} и ${r.w} ${OHM}: у каждого есть пара.`},
+ T.steps=[{kind:'board',id:'teams',q:`Сколько частиц кислоты и основания взять, чтобы каждому ${HP} достался свой ${OHM}?`,work:()=>`${r.na} ${A} и ${r.nb} ${B}: ${r.w} ${HP} и ${r.w} ${OHM}`,right:()=>`${r.w} ${HP} и ${r.w} ${OHM}: все разобраны по парам.`},
   typed?Object.assign(wat,{kind:'type',ans:r.w,tol:0,unit:'целое число'}):Object.assign(wat,{kind:'pick',opts:choices(r.w,[r.na+r.nb,r.na,r.nb,r.w+1,r.w*2,r.w+2],String,true)}),
-  {kind:'pick',id:'salt',q:`Какая формула у <b>соли</b>?`,opts:choices(S,shuffle(ws).concat(`${c}H`,`${c}OH`)),tip:`Соль состоит из ${catI(c)} и ${sp(f,0)}. Сумма зарядов должна быть равна нулю.`,work:()=>`${r.nb} ${catI(c)} и ${r.na} ${sp(f,0)}`,right:()=>`Формула соли: ${S}.`,voice:'why_salt'}];
+  {kind:'pick',id:'salt',q:`Какова формула <b>соли</b>?`,opts:choices(S,shuffle(ws).concat(`${c}H`,`${c}OH`)),tip:`Соль состоит из ${catI(c)} и ${sp(f,0)}. Вместе заряды должны дать ноль.`,work:()=>`${r.nb} ${catI(c)} и ${r.na} ${sp(f,0)}`,right:()=>`Формула соли: ${S}.`,voice:'why_salt'}];
 }
 /* Levels 4 and 6: pH */
 function slotStep(h,p){
  const lo=Math.floor(p),e=x=>`1 · 10<sup>${MI}${x}</sup>`;
- return {kind:'pick',scene:true,id:'slot',q:`Сначала прикиньте: нажмите на то место шкалы, где должен быть pH.`,opts:Array.from({length:14},(x,i)=>({h:`${i} и ${i+1}`,ok:i===lo})),
-  tip:`Посмотрите на степень числа 10. Если ${BH} ровно 1 · 10<sup>${MI}4</sup> моль/л, то pH = 4. Если ${HP} <b>больше</b>, pH немного <b>ниже</b>.`,work:()=>`${sciH(h)} находится между ${e(lo+1)} и ${e(lo)}, значит, pH между ${lo} и ${lo+1}`,right:()=>`pH находится между ${lo} и ${lo+1}.`,voice:'why_slot'};
+ return {kind:'pick',scene:true,id:'slot',q:`Прикиньте на глаз: между какими числами лежит pH? Нажмите на этот отрезок шкалы.`,opts:Array.from({length:14},(x,i)=>({h:`${i} и ${i+1}`,ok:i===lo})),
+  tip:`Посмотрите на показатель степени. Если ${BH} ровно 1 · 10<sup>${MI}4</sup> моль/л, то pH = 4. Если ${HP} <b>больше</b>, pH чуть <b>ниже</b>.`,work:()=>`${sciH(h)} лежит между ${e(lo+1)} и ${e(lo)}, значит, pH — между ${lo} и ${lo+1}`,right:()=>`pH лежит между ${lo} и ${lo+1}.`,voice:'why_slot'};
 }
 function zoneStep(p){
  const o=['кислая','нейтральная','щелочная'],a=p<7?0:2;
- return {kind:'pick',id:'zone',q:'Какая среда в этом растворе?',opts:o.map((h,i)=>({h,ok:i===a})),tip:`В нейтральной среде pH = 7. Тогда ${BH} и ${BO} одинаковые: 1,0 · 10<sup>${MI}7</sup> моль/л.`,work:()=>`pH ${a?'больше':'меньше'} 7`,right:()=>`Среда ${o[a]}.`,voice:'why_zone'};
+ return {kind:'pick',id:'zone',q:'Какая среда у этого раствора?',opts:o.map((h,i)=>({h,ok:i===a})),tip:`В нейтральной среде pH = 7, а ${BH} и ${BO} одинаковы: 1,0 · 10<sup>${MI}7</sup> моль/л.`,work:()=>`pH ${a?'больше':'меньше'} 7`,right:()=>`Среда ${o[a]}.`,voice:'why_zone'};
 }
 function phRound(T,k,typed){
  let c,n,x,p;do{c=ri(12,95)/10;n=ri(2,12);x=c*Math.pow(10,-n);p=k==='oh'?14+Math.log10(x):-Math.log10(x);}while(p>6.2&&p<7.8||p<1||p>13);
@@ -1196,10 +1196,10 @@ function phRound(T,k,typed){
  if(k==='h'){T.hh=x;T.given=`${BH} = ${mH(x)}`;}
  if(k==='oh'){T.oh=x;T.hh=1e-14/x;T.given=`${BO} = ${mH(x)}`;}
  if(k==='ph'){T.hh=Math.pow(10,-T.p);T.given=`pH = ${phH(T.p)}`;}
- const pv=T.p,P={id:'ph',calc:true,q:'Чему равен <b>pH</b>?',tip:`Формула: pH = ${MI}lg ${BH}. Нажмите ${MI}, потом lg, потом число${k==='oh'?`. Нужна ${BH}, а не ${BO}`:''}.`,
+ const pv=T.p,P={id:'ph',calc:true,q:'Чему равен <b>pH</b>?',tip:`По формуле pH = ${MI}lg ${BH}. Нажмите ${MI}, потом lg, потом число${k==='oh'?`. Нужна ${BH}, а не ${BO}`:''}.`,
    work:()=>`pH = ${MI}lg(${sciH(T.hh)}) = ${phH(pv)}`,right:()=>`pH = ${phH(pv)}.`,voice:'why_log'};
  const wr=[14-pv,-pv,pv+1,pv-1,pv*2.303];if(k==='h'&&Math.random()<.5)wr.reverse();
- if(typed)Object.assign(P,{kind:'type',ans:pv,tol:.025,unit:'2 знака после запятой',trap:v=>Math.abs(v+pv)<.03?`Число верное, но проверьте знак. pH = <b>${MI}</b>lg ${BH}.`:Math.abs(v-14+pv)<.03?`Это ${MI}lg ${BO}. Возьмите ${BH}.`:''});
+ if(typed)Object.assign(P,{kind:'type',ans:pv,tol:.025,unit:'2 знака после запятой',trap:v=>Math.abs(v+pv)<.03?`Число верное, а знак — нет. pH = <b>${MI}</b>lg ${BH}.`:Math.abs(v-14+pv)<.03?`Это ${MI}lg ${BO}. А нужна ${BH}.`:''});
  else Object.assign(P,{kind:'pick',opts:choices(pv,wr,phH)});
  const hs={kind:'pick',id:'hh',calc:true,q:`Чему равна ${BH}?`,opts:[]};
  if(k==='h')T.steps=typed?[zoneStep(pv),P]:[zoneStep(pv),slotStep(T.hh,pv),P];
@@ -1207,10 +1207,10 @@ function phRound(T,k,typed){
   Object.assign(hs,{opts:choices(T.hh,shuffle([x*1e-14,x/1e-14,1e-7,T.hh*10]),mH),tip:`Формула: ${BH} · ${BO} = 1,0 · 10<sup>${MI}14</sup>. <b>Разделите</b> 1,0 · 10<sup>${MI}14</sup> на ${BO}.`,work:()=>`(1,0 · 10<sup>${MI}14</sup>) : (${sciH(x)}) = ${mH(T.hh)}`,right:()=>`${BH} = ${mH(T.hh)}.`,voice:'why_kw'});
   T.steps=typed?[zoneStep(pv),P]:[hs,P,zoneStep(pv)];
  } else {
-  Object.assign(hs,{opts:choices(T.hh,shuffle([Math.pow(10,pv-14),T.hh*10,T.hh/10]),mH),tip:`Формула: ${BH} = 10<sup>${MI}pH</sup>. На калькуляторе: 1 0, потом x<sup>y</sup>, потом ${MI}, потом pH.`,work:()=>`10<sup>${MI}${phH(pv)}</sup> = ${mH(T.hh)}`,right:()=>`${BH} = ${mH(T.hh)}.`,voice:'why_ten'});
+  Object.assign(hs,{opts:choices(T.hh,shuffle([Math.pow(10,pv-14),T.hh*10,T.hh/10]),mH),tip:`По формуле ${BH} = 10<sup>${MI}pH</sup>. На калькуляторе: 1 0, потом x<sup>y</sup>, потом ${MI}, потом pH.`,work:()=>`10<sup>${MI}${phH(pv)}</sup> = ${mH(T.hh)}`,right:()=>`${BH} = ${mH(T.hh)}.`,voice:'why_ten'});
   const d=ri(1,3),R=Math.pow(10,d);
-  T.steps=[zoneStep(pv),hs,{kind:'pick',id:'times',q:`В другом растворе pH <b>на ${d} ${plu(d,'единицу','единицы','единиц')} ниже</b>. Во сколько раз в нём больше ${HP}?`,opts:choices(R,[d>1?d:2,R*10,d>1?d*10:5],v=>'в '+big(v)+' '+plu(v,'раз','раза','раз'),true),
-   tip:`Каждая единица pH — это в 10 раз.${d>1?' Умножайте, а не складывайте.':''}`,work:()=>d>1?Array(d).fill('10').join(' · ')+` = ${big(R)}`:'1 единица pH — это в 10 раз',right:()=>`pH ниже на ${d} ${plu(d,'единицу','единицы','единиц')}: ${HP} больше в ${big(R)} раз.`,voice:'why_times'}];
+  T.steps=[zoneStep(pv),hs,{kind:'pick',id:'times',q:`В другом растворе pH <b>на ${d} ${plu(d,'единицу','единицы','единиц')} ниже</b>. Во сколько раз в нём выше концентрация ${HP}?`,opts:choices(R,[d>1?d:2,R*10,d>1?d*10:5],v=>'в '+big(v)+' '+plu(v,'раз','раза','раз'),true),
+   tip:`Каждая единица pH меняет концентрацию в 10 раз.${d>1?' Умножайте, а не складывайте.':''}`,work:()=>d>1?Array(d).fill('10').join(' · ')+` = ${big(R)}`:'1 единица pH — разница в 10 раз',right:()=>`pH ниже на ${d} ${plu(d,'единицу','единицы','единиц')}, значит, концентрация ${HP} выше в ${big(R)} раз.`,voice:'why_times'}];
  }
 }
 /* Levels 5 and 6: titration. Volumes of base are counted in tenths of a mL, so they stay exact */
@@ -1218,14 +1218,14 @@ function titr(T,f,c,typed){
  const r=ratio(f,c),A=sp(f,r.h),B=baseF(c),cb=ri(20,50)*5/1000,va=rnd([10,15,20,25]),ve=ri(60,170)*2;   /* 12.0 to 34.0 mL */
  const V=ve/10,mb=cb*V/1000,k=r.nb/r.na,ma=mb/k,M=ma/(va/1000);
  Object.assign(T,{f,c,r,A,B,cb,va,ve,v:0,M,mb,ma});const mol=x=>`${f3(x)} моль`,Mm=x=>`${f3(x)} моль/л`,VL=f3(V/1000),AL=ru((va/1000).toFixed(4));
- const bd={kind:'board',id:'buret',q:`Добавляйте щёлочь, пока бледно-розовый цвет <b>не перестанет исчезать</b>. Потом нажмите «Снять показание».`,work:()=>'',right:()=>`Ушло ${ru(V.toFixed(1))} мл щёлочи.`};
- const wm={id:'M',calc:true,q:`Чему равна <b>молярная концентрация</b> ${A}?`,tip:`Разделите количество кислоты (моль) на <b>объём кислоты в литрах</b>. В колбе было ${ru(va.toFixed(1))} мл кислоты.`,right:()=>`Концентрация кислоты: ${Mm(M)}.`,voice:'why_molar'};
- if(typed){T.steps=[bd,Object.assign(wm,{kind:'type',ans:M,tol:M*.015,unit:'моль/л, 3 значащие цифры',tip:`Сначала найдите количество щёлочи: n = c · V. Потом посмотрите на уравнение. Потом разделите на объём кислоты в литрах (это ${ru(va.toFixed(1))} мл).`,
-   work:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)} щёлочи. ${k>1?`Разделите на ${k}: ${mol(ma)} кислоты. `:`Кислоты столько же: ${mol(ma)}. `}${mol(ma)} : ${AL} л = ${Mm(M)}`,
-   trap:v=>k>1&&Math.abs(v-M*k)<M*k*.015?`Посмотрите на уравнение: на 1 ${A} нужно ${k} ${B}.`:Math.abs(v-ma)<ma*.015?'Это количество вещества в молях. Разделите его на объём кислоты в литрах.':Math.abs(v-M/1000)<M*.00002||Math.abs(v-M*1000)<M*15?'Проверьте: миллилитры или литры?':''})];return;}
+ const bd={kind:'board',id:'buret',q:`Приливайте щёлочь, пока бледно-розовая окраска <b>не перестанет исчезать</b>. Потом нажмите «Снять показания».`,work:()=>'',right:()=>`На титрование ушло ${ru(V.toFixed(1))} мл щёлочи.`};
+ const wm={id:'M',calc:true,q:`Чему равна <b>молярная концентрация</b> раствора ${A}?`,tip:`Разделите количество кислоты (моль) на <b>объём кислоты в литрах</b>. В колбе было ${ru(va.toFixed(1))} мл кислоты.`,right:()=>`Концентрация кислоты: ${Mm(M)}.`,voice:'why_molar'};
+ if(typed){T.steps=[bd,Object.assign(wm,{kind:'type',ans:M,tol:M*.015,unit:'моль/л, 3 значащие цифры',tip:`Сначала найдите количество щёлочи: n = c · V. Затем по уравнению — количество кислоты. Осталось разделить его на объём кислоты в литрах (её было ${ru(va.toFixed(1))} мл).`,
+   work:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)} щёлочи. ${k>1?`Делим на ${k}: ${mol(ma)} кислоты. `:`Кислоты столько же: ${mol(ma)}. `}${mol(ma)} : ${AL} л = ${Mm(M)}`,
+   trap:v=>k>1&&Math.abs(v-M*k)<M*k*.015?`Посмотрите на уравнение: на 1 ${A} нужно ${k} ${B}.`:Math.abs(v-ma)<ma*.015?'Это количество вещества в молях. Осталось разделить его на объём кислоты в литрах.':Math.abs(v-M/1000)<M*.00002||Math.abs(v-M*1000)<M*15?'Проверьте: точно ли объём в литрах, а не в миллилитрах?':''})];return;}
  T.steps=[bd,
-  {kind:'pick',id:'mb',calc:true,q:`В бюретке раствор ${B}, ${f3(cb)} моль/л. Сколько <b>моль ${B}</b> вы добавили?`,opts:choices(mb,shuffle([mb*1000,cb*va/1000,cb/(V/1000),mb*10]),mol),tip:`Формула: n = c · V. Сначала переведите ${ru(V.toFixed(1))} мл в литры: разделите на 1000.`,work:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)}`,right:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)} ${B}.`,voice:'why_moles'},
-  {kind:'pick',id:'ma',calc:true,q:`Сколько <b>моль ${A}</b> было в колбе?`,opts:choices(ma,shuffle([mb*2,mb/2,mb,mb*4]),mol),tip:`Посмотрите на уравнение: ${k>1?`на 1 ${A} нужно ${k} ${B}`:`какие коэффициенты стоят перед ${A} и ${B}`}.`,work:()=>k>1?`${mol(mb)} : ${k} = ${mol(ma)}`:`отношение 1 : 1, поэтому столько же: ${mol(ma)}`,right:()=>`В колбе было ${mol(ma)} ${A}.`,voice:'why_ratio'},
+  {kind:'pick',id:'mb',calc:true,q:`В бюретке раствор ${B} с концентрацией ${f3(cb)} моль/л. Сколько <b>моль ${B}</b> вы прилили?`,opts:choices(mb,shuffle([mb*1000,cb*va/1000,cb/(V/1000),mb*10]),mol),tip:`По формуле n = c · V. Сначала переведите ${ru(V.toFixed(1))} мл в литры: разделите на 1000.`,work:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)}`,right:()=>`${f3(cb)} моль/л · ${VL} л = ${mol(mb)} ${B}.`,voice:'why_moles'},
+  {kind:'pick',id:'ma',calc:true,q:`Сколько <b>моль ${A}</b> было в колбе?`,opts:choices(ma,shuffle([mb*2,mb/2,mb,mb*4]),mol),tip:`Посмотрите на уравнение: ${k>1?`на 1 ${A} нужно ${k} ${B}`:`какие коэффициенты стоят перед ${A} и ${B}`}.`,work:()=>k>1?`${mol(mb)} : ${k} = ${mol(ma)}`:`соотношение 1 : 1, поэтому столько же: ${mol(ma)}`,right:()=>`В колбе было ${mol(ma)} ${A}.`,voice:'why_ratio'},
   Object.assign(wm,{kind:'pick',opts:choices(M,shuffle([cb*va/V/k,ma/(V/1000),M*k,M/k,M*10,M/10]).concat(ma),Mm),work:()=>`${mol(ma)} : ${AL} л = ${Mm(M)}`})];
 }
 function makeRound(lv,d){
@@ -1284,8 +1284,8 @@ conj(T){
 str(T){
  const live=liveBoard(T),n=T.u.filter(Boolean).length,b=done(T,'tank'),lit=done(T,'bulb')&&T.steps[2].id==='bulb',neg=(T.q>1?T.q+' ':'')+T.neg;
  const cells=T.u.map((on,i)=>{const am=!T.acid&&T.w==='молекула',bl=T.acid||am&&on?`<svg class="pb${T.acid&&on?' out':''}" viewBox="-29 -29 58 58" aria-hidden="true">${ballG(0,0,28)}</svg>`:'',c=BUST(on?'#1d6b32':T.acid?'#9c3a08':'#1b4fa0',i+G.i*3,on?'catch':'idle')+bl+`<span class="plate">`+(on?`<span class="ion pos">${T.pos}</span><span class="ion neg">${neg}</span>`:`<b>${T.f}</b>`)+'</span>';return live?`<button type="button" class="unit quick${on?' on':''}" data-u="${i}" aria-pressed="${on}"><span class="sr">${cap(T.w)} ${i+1}: ${on?'образовала ионы ':''}</span>${c}</button>`:`<div class="unit${on?' on':''}">${c}</div>`;}).join('');
- const R=live?`<p>Дали ионы: <b>${n} из 10</b></p><button type="button" class="btn quick" id="all">${n===10?'Вернуть все':'Нажать все 10'}</button><button type="button" class="btn go" id="chk">Проверить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}`
-  :lit?`<div class="lamp l${T.st?2:1}">${bulbSVG(T.st?2:1)}<p>${T.st?'Ярко: ионов много':'Тускло: ионов мало'}</p></div>`:b&&T.steps[2].id==='bulb'?`<div class="lamp">${bulbSVG(0)}<p>Лампочка готова.</p></div>`:`<p><b>${cap(T.n)}</b></p><p>${b?`Дали ионы: ${n} из 10`:'10 '+T.w.slice(0,-1)+' в воде'}</p>`;
+ const R=live?`<p>Ионы дали: <b>${n} из 10</b></p><button type="button" class="btn quick" id="all">${n===10?'Вернуть все':'Нажать все 10'}</button><button type="button" class="btn go" id="chk">Проверить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}`
+  :lit?`<div class="lamp l${T.st?2:1}">${bulbSVG(T.st?2:1)}<p>${T.st?'Ярко: ионов много':'Тускло: ионов мало'}</p></div>`:b&&T.steps[2].id==='bulb'?`<div class="lamp">${bulbSVG(0)}<p>Лампочка ждёт раствора.</p></div>`:`<p><b>${cap(T.n)}</b></p><p>${b?`Ионы дали: ${n} из 10`:'10 '+T.w.slice(0,-1)+' в воде'}</p>`;
  return `<div class="led">${T.f}${done(T,'type')?`: <span class="nw">${T.ty}</span>`:' в воде'}</div><div class="two-col"><div class="tank" role="group" aria-label="Вода, в ней 10 ${T.w.slice(0,-1)} в виде игроков">${cells}</div><div class="desk">${R}</div></div>`;
 },
 neut(T){
@@ -1293,24 +1293,24 @@ neut(T){
  const tm=(k,f,n,g,w,e)=>`<div class="team ${k}"><p class="hd">${w}: <b>${f}</b></p><div class="ct">${live?`<button type="button" class="btn quick" data-t="${k}" data-d="-1" aria-label="Убрать: ${w.toLowerCase()}"${n?'':' disabled'}>−</button>`:''}<span class="cn">${n}</span>${live?`<button type="button" class="btn quick" data-t="${k}" data-d="1" aria-label="Добавить: ${w.toLowerCase()}"${n<4?'':' disabled'}>+</button>`:''}</div><div class="mini" aria-hidden="true">${Array.from({length:n},(x,i)=>BUST(k==='a'?'#9c3a08':'#1b4fa0',G.i*3+i+(k==='a'?0:5),k==='a'?'throw':'catch')).join('')}</div><p class="gv">В каждой частице ${g} ${e}</p></div>`;
  let p=done(T,'wat')?`<span class="sr">Молекул воды: ${T.r.w}</span>`+DROP.repeat(H):'';if(!p)for(let i=0;i<Math.max(H,O);i++)p+=`<span class="pr${i<H&&i<O?'':' free'}${i===Math.min(H,O)-1&&live?' new2':''}" aria-hidden="true">${HOOP(i<H,i<O)}</span>`;
  const eq=done(T,'teams')?`${co(T.r.na)}${T.A} + ${co(T.r.nb)}${T.B} → ${done(T,'salt')?T.S:un} + ${done(T,'wat')?co(T.r.w):un+' '}${WATER}`:`${un} ${T.A} + ${un} ${T.B} → соль + вода`;
- return `<div class="led">${eq}</div><div class="two-col"><div><div class="teams">${tm('a',T.A,T.a,T.r.h,'Кислота',HP)}${tm('b',T.B,T.b,T.r.o,'Основание',OHM)}</div><div class="pairs">${p||'<span>Нажимайте +, чтобы вызвать игроков.</span>'}</div></div><div class="desk"><p id="cntT">${HP}: <b>${H}</b><br>${OHM}: <b>${O}</b></p>${live?`<button type="button" class="btn go" id="chk">Проверить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}`:'<p><b>Все в парах</b></p>'}</div></div>`;
+ return `<div class="led">${eq}</div><div class="two-col"><div><div class="teams">${tm('a',T.A,T.a,T.r.h,'Кислота',HP)}${tm('b',T.B,T.b,T.r.o,'Основание',OHM)}</div><div class="pairs">${p||'<span>Выводите игроков на площадку кнопкой «+».</span>'}</div></div><div class="desk"><p id="cntT">${HP}: <b>${H}</b><br>${OHM}: <b>${O}</b></p>${live?`<button type="button" class="btn go" id="chk">Проверить</button>${T.bmiss>=2?'<button type="button" class="btn" id="showB">Показать ответ</button>':''}`:'<p><b>Все по парам</b></p>'}</div></div>`;
 },
 ph(T){
  const s=T.steps[T.si],ask=!T.done&&s.id==='slot',k=T.k==='ph'||done(T,'ph');
  const sl=PHC.map((c,i)=>{const o=ask&&s.opts[i],t=`<span aria-hidden="true">${i}–${i+1}</span><span class="sr">pH от ${i} до ${i+1}</span>`;return ask?`<button type="button" class="sl" data-i="${i}" style="background:${c}"${o.bad?' aria-disabled="true"':''}>${t}</button>`:`<span class="sl" style="background:${c}">${t}</span>`;}).join('');
  const cell=(l,v)=>`<div class="cell"><small>${l}</small>${v}</div>`,fresh=T.k!=='ph'&&k&&!T.landed;if(k)T.landed=true;const sx=!k||Math.abs(T.p-7)>2.6?50:T.p<7?74:26;
  let g=T.k==='oh'?cell(BO,mH(T.oh)):'';g+=T.k==='oh'&&!T.steps.some(x=>x.id==='hh')?'':cell(BH,T.k==='h'||done(T,'hh')?mH(T.hh):un);g+=cell('pH',k?phH(T.p):un);
- return `<div class="jumbo">${g}</div><div class="scale"><svg class="bg" viewBox="0 0 900 280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${courtBG(280,112,3).replace(/<text.*?<\/text>/g,'')}</svg><div class="shooter"${k?` style="left:${sx}%"`:''} aria-hidden="true">${playerSVG('#12355b',G.i*3+8,k?'throw':'idle')}<b>${k?'pH':'pH ?'}</b>${k?'':`<svg class="sb" style="left:55px;top:108px;width:40px;height:40px" viewBox="-29 -29 58 58">${ballG(0,0,28)}</svg>`}</div><div class="strip">${k?`<span class="mark${fresh?' fresh':''}" style="left:${T.p/14*100}%;--dx:${(sx-T.p/14*100).toFixed(1)}"><b>pH ${phH(T.p)}</b><svg viewBox="0 0 84 100" aria-hidden="true"><rect x="14" y="2" width="56" height="36" rx="4" fill="#fff" stroke="#12355b" stroke-width="3"/><rect x="31" y="14" width="22" height="16" fill="none" stroke="#c9500c" stroke-width="2.500"/><g class="bl">${ballG(42,58,16)}</g><path d="M25 45L32 80H52L59 45M35 47L50 78M49 47L34 78" stroke="#fff" stroke-width="2.200" fill="none"/><path d="M21 44H63" stroke="#e0560c" stroke-width="5" stroke-linecap="round"/><path d="M42 98L33 86H51Z" fill="#0a1526"/></svg></span>`:''}${sl}</div><div class="ends"><span>← более кислая</span><span>7 — нейтральная</span><span>более щелочная →</span></div></div>`;
+ return `<div class="jumbo">${g}</div><div class="scale"><svg class="bg" viewBox="0 0 900 280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${courtBG(280,112,3).replace(/<text.*?<\/text>/g,'')}</svg><div class="shooter"${k?` style="left:${sx}%"`:''} aria-hidden="true">${playerSVG('#12355b',G.i*3+8,k?'throw':'idle')}<b>${k?'pH':'pH ?'}</b>${k?'':`<svg class="sb" style="left:55px;top:108px;width:40px;height:40px" viewBox="-29 -29 58 58">${ballG(0,0,28)}</svg>`}</div><div class="strip">${k?`<span class="mark${fresh?' fresh':''}" style="left:${T.p/14*100}%;--dx:${(sx-T.p/14*100).toFixed(1)}"><b>pH ${phH(T.p)}</b><svg viewBox="0 0 84 100" aria-hidden="true"><rect x="14" y="2" width="56" height="36" rx="4" fill="#fff" stroke="#12355b" stroke-width="3"/><rect x="31" y="14" width="22" height="16" fill="none" stroke="#c9500c" stroke-width="2.500"/><g class="bl">${ballG(42,58,16)}</g><path d="M25 45L32 80H52L59 45M35 47L50 78M49 47L34 78" stroke="#fff" stroke-width="2.200" fill="none"/><path d="M21 44H63" stroke="#e0560c" stroke-width="5" stroke-linecap="round"/><path d="M42 98L33 86H51Z" fill="#0a1526"/></svg></span>`:''}${sl}</div><div class="ends"><span>← кислее</span><span>7 — нейтральная</span><span>щелочнее →</span></div></div>`;
 },
 titr(T){
  const live=liveBoard(T),left=T.ve-T.v,r=T.r;
- const R=live?`<p class="read" id="cntT">Добавлено: ${ru((T.v/10).toFixed(1))} мл</p>`+(left<0?'':`<div class="pour">${[[50,'Добавить 5 мл'],[10,'Добавить 1 мл'],[2,'4 капли (0,2 мл)']].map(x=>`<button type="button" class="btn quick" data-add="${x[0]}">${x[1]}</button>`).join('')}</div><button type="button" class="btn go" id="chk">Снять показание</button>`)+`<p class="stat" id="stat">${flaskText(T)}</p>`+(left<0?'<button type="button" class="btn go" id="again">Новая колба</button>':'')
+ const R=live?`<p class="read" id="cntT">Добавлено: ${ru((T.v/10).toFixed(1))} мл</p>`+(left<0?'':`<div class="pour">${[[50,'Добавить 5 мл'],[10,'Добавить 1 мл'],[2,'4 капли (0,2 мл)']].map(x=>`<button type="button" class="btn quick" data-add="${x[0]}">${x[1]}</button>`).join('')}</div><button type="button" class="btn go" id="chk">Снять показания</button>`)+`<p class="stat" id="stat">${flaskText(T)}</p>`+(left<0?'<button type="button" class="btn go" id="again">Новая колба</button>':'')
   :`<p><b>Щёлочь в бюретке</b><br>${T.B}, ${f3(T.cb)} моль/л<br>ушло ${ru((T.ve/10).toFixed(1))} мл</p><p><b>Кислота в колбе</b><br>${T.A}, ${ru(T.va.toFixed(1))} мл<br>${done(T,'M')?f3(T.M)+' моль/л':'? моль/л'}</p>`;
  return `<div class="led">${neutEq(T.f,T.c)}</div><div class="two-col">${labSVG(T)}<div class="desk">${R}</div></div>`;
 }};
 function flaskText(T){
- const left=T.ve-T.v;if(left<0)return '<b>Цвет малиновый: щёлочи слишком много.</b>';if(left===0)return '<b>Бледно-розовый цвет не исчезает.</b>';if(!T.v)return 'Раствор в колбе бесцветный.';
- return left>50?'Розовый цвет сразу исчезает.':left>10?'Розовый цвет исчезает медленно. Уже близко: <b>по 1 мл.</b>':'Цвет исчезает очень медленно. <b>Теперь по каплям.</b>';
+ const left=T.ve-T.v;if(left<0)return '<b>Малиновый цвет: щёлочи слишком много.</b>';if(left===0)return '<b>Бледно-розовая окраска не исчезает.</b>';if(!T.v)return 'Раствор в колбе бесцветный.';
+ return left>50?'Розовая окраска тут же исчезает.':left>10?'Окраска исчезает медленно. Цель близка: <b>по 1 мл.</b>':'Окраска держится всё дольше. <b>Теперь по каплям.</b>';
 }
 function bulbSVG(l){return `<svg class="bulb" viewBox="0 0 84 96" aria-hidden="true">${l===2?'<g stroke="#fff3b8" stroke-width="4" stroke-linecap="round"><path d="M42 2V8M10 14L15 19M74 14L69 19M2 42H8M82 42H76"/></g>':''}<path d="M42 14A26 26 0 0 0 28 62V70H56V62A26 26 0 0 0 42 14Z" fill="${['#e9ecef','#fff0b0','#ffd52e'][l]}" stroke="#dfe6ee" stroke-width="2.500"/><path d="M34 60L38 42L42 50L46 42L50 60" fill="none" stroke="#5c3a03" stroke-width="2"/><path d="M30 76H54M32 83H52M37 90H47" stroke="#c3cedb" stroke-width="5" stroke-linecap="round"/></svg>`;}
 function labSVG(T){
@@ -1320,46 +1320,46 @@ function labSVG(T){
  const L='M138 250H190L213 270Q216 277 209 277H119Q112 277 115 270Z';
  return `<div class="labw"><svg class="bg" viewBox="0 0 900 530" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${courtBG(530,330,12).replace(/<text.*?<\/text>/g,'')}</svg><svg class="lab" viewBox="0 0 520 320" role="img" aria-label="Бюретка со щёлочью над колбой с кислотой. Лупа показывает уровень в бюретке: ${ru(val.toFixed(1))} мл. Раствор в колбе ${left>0?'бесцветный':left===0?'бледно-розовый':'малиновый'}.">
   <defs><clipPath id="mgc"><circle cx="400" cy="108" r="76"/></clipPath></defs>
-  <path d="M6 280H514L504 320H16Z" fill="#12355b"/><rect x="0" y="278" width="520" height="9" rx="3" fill="#8a5a2e" stroke="#4b2a0a"/>${TEXTS(260,308,'★ ЛАБОРАТОРИЯ В ПЕРЕРЫВЕ ★',17,'#ffc27a')}<rect x="92" y="2" width="224" height="162" rx="8" fill="#fff" stroke="#12355b" stroke-width="5"/><rect x="206" y="72" width="92" height="72" fill="none" stroke="#c9500c" stroke-width="5"/><rect x="44" y="270" width="216" height="10" rx="5" fill="#2b394d"/><rect x="68" y="4" width="11" height="268" rx="3" fill="url(#gMet)"/><path d="M73 74H162" stroke="#7e8c9d" stroke-width="8"/><circle cx="73" cy="74" r="9" fill="#33425a"/><path d="M156 66H190V82H156Z" fill="#33425a"/>
+  <path d="M6 280H514L504 320H16Z" fill="#12355b"/><rect x="0" y="278" width="520" height="9" rx="3" fill="#8a5a2e" stroke="#4b2a0a"/>${TEXTS(260,308,'★ БОЛЬШОЙ ПЕРЕРЫВ ★',17,'#ffc27a')}<rect x="92" y="2" width="224" height="162" rx="8" fill="#fff" stroke="#12355b" stroke-width="5"/><rect x="206" y="72" width="92" height="72" fill="none" stroke="#c9500c" stroke-width="5"/><rect x="44" y="270" width="216" height="10" rx="5" fill="#2b394d"/><rect x="68" y="4" width="11" height="268" rx="3" fill="url(#gMet)"/><path d="M73 74H162" stroke="#7e8c9d" stroke-width="8"/><circle cx="73" cy="74" r="9" fill="#33425a"/><path d="M156 66H190V82H156Z" fill="#33425a"/>
   <rect x="162" y="10" width="26" height="152" rx="3" fill="url(#gGlass)" stroke="#4b6b86" stroke-width="2"/><path d="M164 ${y0}Q175 ${y0+5} 186 ${y0}V160H164Z" fill="url(#gLiq)"/>${t}<path d="M168 13V158" stroke="#fff" stroke-width="3" opacity=".7"/>
   <path d="M170 162H180L178 196H172Z" fill="url(#gGlass)" stroke="#4b6b86" stroke-width="1.500"/><rect x="156" y="168" width="38" height="9" rx="4.500" fill="#c9500c" stroke="#5c2203" stroke-width="1.500"/>
   ${T.drip?'<path class="dr" d="M175 198Q181 208 175 211Q169 208 175 198Z" fill="#4f9bd0"/>':''}
   <path d="M151 205H177 200V224L224 268Q228 280 216 280H112Q100 280 104 268L151 224Z" transform="translate(-1 -2)" fill="#ffffffb0"/><path d="${L}" fill="${c}"/><ellipse cx="164" cy="250" rx="26" ry="4" fill="#fff" opacity=".55"/>${T.drip&&left>0?`<path class="fl" d="${L}" fill="#ef6aa8"/>`:''}
   <path d="M150 203V222L103 266Q99 279 111 279H215Q227 279 223 266L199 222V203" fill="none" stroke="#4b6b86" stroke-width="3"/><path d="M146 203H203" stroke="#4b6b86" stroke-width="5" stroke-linecap="round"/><path d="M134 204L143 226M152 206L146 226M198 206L204 226M216 204L207 226M134 206L150 222M216 206L200 222" stroke="#fff" stroke-width="2.200"/><path d="M74 200H132" stroke="#33425a" stroke-width="6"/><path d="M132 201Q175 213 218 201" fill="none" stroke="#e0560c" stroke-width="6" stroke-linecap="round"/><path d="M128 258L148 236" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
   <rect x="196" y="10" width="112" height="44" rx="7" fill="#fff" stroke="#17468e" stroke-width="2"/>${tx(252,28,'щёлочь','middle')}${tx(252,46,f3(T.cb)+' моль/л','middle')}<rect x="232" y="226" width="84" height="44" rx="7" fill="#fff" stroke="#8f3406" stroke-width="2"/>${tx(274,244,'кислота','middle')}${tx(274,262,ru(T.va.toFixed(1))+' мл','middle')}
-  <path d="M190 ${y0}L330 82M190 ${y0}L330 134" stroke="#33425a" stroke-width="1.500" stroke-dasharray="4 4"/><path d="M454 162L500 196" stroke="#5c2203" stroke-width="16" stroke-linecap="round"/><circle cx="400" cy="108" r="78" fill="#fff"/><g clip-path="url(#mgc)"><rect x="320" y="28" width="160" height="160" fill="url(#gGlass)"/><path d="M320 104Q400 112 480 104V190H320Z" fill="url(#gLiq)" opacity=".75"/>${m}<path d="M338 108H372" stroke="#a3101f" stroke-width="3"/><path d="M364 102L373 108L364 114" fill="#a3101f"/></g><circle cx="400" cy="108" r="78" fill="none" stroke="#33425a" stroke-width="8"/><path d="M346 72Q362 46 392 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><rect x="322" y="200" width="156" height="26" rx="13" fill="#fff" stroke="#12355b" stroke-width="2"/>${tx(400,218,'Смотрите уровень','middle')}</svg></div>`;
+  <path d="M190 ${y0}L330 82M190 ${y0}L330 134" stroke="#33425a" stroke-width="1.500" stroke-dasharray="4 4"/><path d="M454 162L500 196" stroke="#5c2203" stroke-width="16" stroke-linecap="round"/><circle cx="400" cy="108" r="78" fill="#fff"/><g clip-path="url(#mgc)"><rect x="320" y="28" width="160" height="160" fill="url(#gGlass)"/><path d="M320 104Q400 112 480 104V190H320Z" fill="url(#gLiq)" opacity=".75"/>${m}<path d="M338 108H372" stroke="#a3101f" stroke-width="3"/><path d="M364 102L373 108L364 114" fill="#a3101f"/></g><circle cx="400" cy="108" r="78" fill="none" stroke="#33425a" stroke-width="8"/><path d="M346 72Q362 46 392 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><rect x="322" y="200" width="156" height="26" rx="13" fill="#fff" stroke="#12355b" stroke-width="2"/>${tx(400,218,'Уровень — здесь','middle')}</svg></div>`;
 }
 /* ---------- the parts you press: what is wrong, the answer, and the buttons ---------- */
 const BOARD={
-str:{check(T){const n=T.u.filter(Boolean).length;if(T.st)return n===10?null:{v:'why_break',m:`Выбрано ${n} из 10. ${cap(T.n)} — <b>${T.ty}</b>: ионы образует каждая ${T.w}.`};
-  return n===0?{v:'why_break',m:'Ноль — это слишком мало. <b>Немногие</b> всё же образуют ионы.'}:n>3?{v:'why_break',m:`${n} из 10 — это слишком много. ${cap(T.n)} — <b>${T.ty}</b>: ионы образуют только немногие.`}:null;},
+str:{check(T){const n=T.u.filter(Boolean).length;if(T.st)return n===10?null:{v:'why_break',m:`Выбрано ${n} из 10. ${cap(T.n)} — <b>${T.ty}</b>: ионы даёт каждая ${T.w}.`};
+  return n===0?{v:'why_break',m:'Совсем ни одной? Так не бывает: <b>немногие</b> всё же дают ионы.'}:n>3?{v:'why_break',m:`${n} из 10 — многовато. ${cap(T.n)} — <b>${T.ty}</b>: ионы дают лишь немногие.`}:null;},
  solve(T){T.u=T.u.map((x,i)=>T.st||i===3);},
  wire(T){$('bench').querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.u;T.u[i]=!T.u[i];clack();redraw(T,`[data-u="${i}"]`);}));
   $('all').addEventListener('click',()=>{const all=T.u.every(Boolean);T.u.fill(!all);clack();redraw(T,'#all');});}},
-neut:{check(T){const H=T.a*T.r.h,O=T.b*T.r.o;if(!T.a||!T.b)return {v:'why_match',m:'Нужна хотя бы одна частица кислоты и одна частица основания.'};
-  if(H!==O)return {v:'why_match',m:`У вас ${H} ${HP} и ${O} ${OHM}. ${(H>O?T.b:T.a)>=4?'Возьмите меньше '+(H>O?'кислоты':'основания'):'Добавьте '+(H>O?'основание':'кислоту')}.`};
-  return T.a===T.r.na?null:{v:'why_small',m:'Всё поровну, но возьмите <b>самые маленькие</b> целые числа.'};},
+neut:{check(T){const H=T.a*T.r.h,O=T.b*T.r.o;if(!T.a||!T.b)return {v:'why_match',m:'Для реакции нужна хотя бы одна частица кислоты и хотя бы одна частица основания.'};
+  if(H!==O)return {v:'why_match',m:`У вас ${H} ${HP} и ${O} ${OHM}. ${(H>O?T.b:T.a)>=4?'Возьмите поменьше '+(H>O?'кислоты':'основания'):'Добавьте '+(H>O?'основание':'кислоту')}.`};
+  return T.a===T.r.na?null:{v:'why_small',m:'Поровну! Но можно обойтись меньшим составом: возьмите <b>самые маленькие</b> целые числа.'};},
  solve(T){T.a=T.r.na;T.b=T.r.nb;},
  wire(T){$('bench').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.t,d=+b.dataset.d;T[k]=Math.max(0,Math.min(4,T[k]+d));clack();redraw(T,`[data-t="${k}"][data-d="${d}"]`,`[data-t="${k}"][data-d="${-d}"]`);}));}},
-titr:{check(T){return T.v===T.ve?null:{v:'why_early',m:'Розовый цвет исчез. В колбе ещё есть кислота. Добавьте щёлочи.'};},
+titr:{check(T){return T.v===T.ve?null:{v:'why_early',m:'Окраска исчезла: в колбе ещё есть кислота. Прилейте ещё щёлочи.'};},
  solve(T){T.v=T.ve;},
  wire(T){$('bench').querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.add;T.v+=a;T.drip=true;clack();
-   if(T.v>T.ve){miss(T);T.fbm=['<b>Слишком много щёлочи.</b> Раствор стал малиновым. Возьмите новую колбу. В конце добавляйте по каплям.','bad'];say('think','wrong','why_over');redraw(T,'#again',null,true);fb(T.fbm[0],'bad');}
+   if(T.v>T.ve){miss(T);T.fbm=['<b>Перелили!</b> Раствор стал малиновым. Возьмите новую колбу и под конец добавляйте щёлочь по каплям.','bad'];say('think','wrong','why_over');redraw(T,'#again',null,true);fb(T.fbm[0],'bad');}
    else {redraw(T,`[data-add="${a}"]`);announce($('cntT').textContent+'. '+$('stat').textContent);}T.drip=false;}));
   if($('again'))$('again').addEventListener('click',()=>{T.v=0;redraw(T,'[data-add="50"]');});}}
 };
 function miss(T){T.ticket=false;G.streak=0;T.bmiss=(T.bmiss||0)+1;buzz();}
 function storyHTML(T){
- if(T.kind==='conj')return `На площадке ${T.sides[0].h} и ${T.sides[1].h}.`;
- if(T.kind==='str')return `<b>${cap(T.n)}</b>, ${T.f}, попадает в воду.`;
- if(T.kind==='neut')return `${T.A} реагирует с ${T.B}. Получаются соль и вода.`;
- if(T.kind==='ph')return 'Посмотрите на табло. Температура раствора 25 °C.';
- return `В колбе ${ru(T.va.toFixed(1))} мл раствора ${T.A}. Его концентрация неизвестна.`;
+ if(T.kind==='conj')return `На площадку выходят ${T.sides[0].h} и ${T.sides[1].h}.`;
+ if(T.kind==='str')return `<b>${cap(T.n)}</b>, ${T.f}, прыгает в воду.`;
+ if(T.kind==='neut')return `Встречаются ${T.A} и ${T.B}. Итог встречи — соль и вода.`;
+ if(T.kind==='ph')return 'Посмотрите на табло. Раствор при 25 °C.';
+ return `В колбе ${ru(T.va.toFixed(1))} мл раствора ${T.A}. Концентрация неизвестна.`;
 }
 function sumHTML(T){
  let s;
- if(T.kind==='conj')s=`<b>Сопряжённые пары:</b> ${T.A} и ${T.cb}; ${T.ca} и ${T.B}. Партнёры отличаются на один ${HP}.`;
- else if(T.kind==='str')s=`<b>${cap(T.n)}</b> — ${T.ty}.${T.st?' Распад на ионы полный.':' Ионов образуется мало.'}${T.f===sp('SO4',2)?` (Первый ${HP} отдаёт каждая молекула.)`:''}`;
+ if(T.kind==='conj')s=`<b>Сопряжённые пары:</b> ${T.A} и ${T.cb}; ${T.ca} и ${T.B}. Партнёры в паре отличаются на один ${HP}.`;
+ else if(T.kind==='str')s=`<b>${cap(T.n)}</b> — ${T.ty}.${T.st?' Диссоциация полная.':' Ионов образуется мало.'}${T.f===sp('SO4',2)?` (Первый ${HP} отдаёт каждая молекула.)`:''}`;
  else if(T.kind==='neut')s=`<b>Уравнение реакции:</b><span class="oneline">${neutEq(T.f,T.c)}</span>`;
  else if(T.kind==='ph')s=`${BH} = ${mH(T.hh)}, pH = ${phH(T.p)}: <b>среда ${T.p<7?'кислая':'щелочная'}</b>`;
  else s=`${ru((T.ve/10).toFixed(1))} мл раствора ${T.B} (${f3(T.cb)} моль/л) нейтрализовали ${ru(T.va.toFixed(1))} мл раствора ${T.A}. Его концентрация <b>${f3(T.M)} моль/л</b>.`;
@@ -1382,7 +1382,7 @@ function showRound(focus){
   h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
   if(s.kind==='pick'&&!s.scene)h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>24)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" inputmode="${s.id==='wat'?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
- } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий раунд →':'Посмотреть мои звёзды'}</button></div>`;
+ } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующий раунд →':'Сколько у меня звёзд?'}</button></div>`;
  h+='<div class="fb" id="fb"></div>';
  $('stage').innerHTML=tidy(h);T.fly=false;sideTool(T,s);if(T.fbm)fb(T.fbm[0],T.fbm[1]);
  wireBench(T);
@@ -1449,7 +1449,7 @@ function missed(T,s,head,tip){
 function pick(i){
  const T=G.trips[G.i],s=T.steps[T.si],o=s.opts[i];if(T.done||o.bad)return;
  if(o.ok){stepDone(T,s,true);return;}
- o.bad=true;missed(T,s,s.id==='acid'?`${o.h} здесь не кислота.`:s.id==='slot'?`Не между ${o.h}.`:`«${cap(o.h)}» — неверно.`);showRound('first');
+ o.bad=true;missed(T,s,s.id==='acid'?`${o.h} здесь не кислота.`:s.id==='slot'?`Нет, не между ${o.h}.`:`«${cap(o.h)}» — неверно.`);showRound('first');
 }
 /* a typed number: 0.114, .114, 1.14e-1, 1.14 x 10^-1, with or without the unit */
 function readNum(v){
@@ -1458,7 +1458,7 @@ function readNum(v){
 }
 function typed(v){
  const T=G.trips[G.i],s=T.steps[T.si];if(T.done)return;const x=readNum(v);
- if(!isFinite(x)){fb(`Введите число, например ${s.id==='wat'?'4':s.id==='ph'?'3,25':'0,125'}.`,'bad');return;}
+ if(!isFinite(x)){fb(`Введите число цифрами, например ${s.id==='wat'?'4':s.id==='ph'?'3,25':'0,125'}.`,'bad');return;}
  if(Math.abs(x-s.ans)<=(s.tol||0)+1e-9){stepDone(T,s,true);return;}
  const safe=String(v).replace(/[<>&]/g,'').replace('.',',');
  if((s.miss||0)>=2){T.ticket=false;G.streak=0;buzz();const r=s.right;s.right=()=>`<b>Вот ответ.</b> ${s.work()}. ${r()}`;stepDone(T,s,false);say('think','together');return;}
@@ -1476,14 +1476,14 @@ function endPic(v,n){
  for(let i=0;i<n;i++)s+=i<v?ballG(x0+i*w,236,15):`<circle cx="${x0+i*w}" cy="236" r="13" fill="#fffaf0" stroke="#7a4a1e" stroke-width="2.500" stroke-dasharray="4 4"/>`;
  if(good)for(let i=0;i<54;i++){const X=150+(i*i*37+i*113)%600,Y=6+(i*i*23+i*41)%150;f+=`<rect class="conf" style="animation-delay:${(i*37%60)/100}s" x="${X}" y="${Y}" width="7" height="11" rx="1.500" fill="${['#ffd23f','#ff7a59','#7bd389','#6fb7ff','#f78fc4'][i%5]}" transform="rotate(${i*41%90} ${X} ${Y})"/>`;}
  const cup=good?'<path d="M418 74H482V104Q482 140 450 144Q418 140 418 104Z" fill="url(#gGold)" stroke="#5c3a03" stroke-width="3"/><path d="M418 82H400Q398 112 424 118M482 82H500Q502 112 476 118" fill="none" stroke="#b57c08" stroke-width="6"/><path d="M443 144H457V162H443Z" fill="#b57c08"/><rect x="424" y="162" width="52" height="16" rx="3" fill="#5c3a03"/><g transform="translate(433 88)"><path d="'+STAR+'" fill="#fffaf0"/></g>':ballG(450,140,36);
- return `<svg class="endpic" viewBox="120 0 660 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${good?'Кубок на площадке. ':''}Мячей: ${v} из ${n}, по одному за каждую золотую звезду">${courtBG(260,128,4)}${f}<rect x="350" y="6" width="200" height="50" rx="9" fill="#050b15" stroke="#f0a35e" stroke-width="3"/><text x="450" y="42" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" fill="#ffc27a">${v} из ${n}</text><path d="M380 178H520V206H380Z" fill="#12355b" stroke="#0a1526" stroke-width="3"/>${cup}${[[138,0],[220,3],[566,6],[652,9]].map(([x,q],i)=>PG(x,112,.54,i%2?'#1b4fa0':'#9c3a08',q+G.L.pass%2+(G.n||0),good?'catch':'idle')).join('')}${s}</svg>`;
+ return `<svg class="endpic" viewBox="120 0 660 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${good?'На площадке кубок. ':''}Мячей: ${v} из ${n}, по одному за каждую золотую звезду">${courtBG(260,128,4)}${f}<rect x="350" y="6" width="200" height="50" rx="9" fill="#050b15" stroke="#f0a35e" stroke-width="3"/><text x="450" y="42" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="800" fill="#ffc27a">${v} из ${n}</text><path d="M380 178H520V206H380Z" fill="#12355b" stroke="#0a1526" stroke-width="3"/>${cup}${[[138,0],[220,3],[566,6],[652,9]].map(([x,q],i)=>PG(x,112,.54,i%2?'#1b4fa0':'#9c3a08',q+G.L.pass%2+(G.n||0),good?'catch':'idle')).join('')}${s}</svg>`;
 }
 function finish(){
  clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
  const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
- let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Вы получили <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
+ let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
  if(L.n<6){
   if(v>=L.pass){const d=today(),old=load('pass'+L.n,null);if(!passed(L.n)||!old||v>old.b)save('pass'+L.n,{b:v,d,m:passSig(L.n,v,d)});
    const left=toPass();h+=`<p class="passmark">✓ Уровень ${L.n} пройден!</p><p>${left.length?`Чтобы открыть уровень 6, пройдите ещё ${left.length>1?'уровни':'уровень'} ${left.join(', ')}.`:'Вы прошли уровни 1–5: <b>уровень 6 открыт!</b>'}</p>`;
@@ -1492,11 +1492,11 @@ function finish(){
  } else {
   h+=`<p>Время: <b>${fmtT(secs)}</b></p>`;
   if(v>=EC_MIN){const r={v,t:secs,d:today(),x:playFlag()};r.m=recSig(r);const old=validRec(load('ec',null));
-   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Чемпионат пройден!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Отличный результат, без единой ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
+   if(!old||v>old.v||(v===old.v&&secs<old.t))save('ec',r);h+=`<p class="passmark">✓ Победа в финале!</p>`+MEDAL.big(MEDAL.of(v,4,5,5),v>=5?'Блестяще, ни одной ошибки!':'Для золотой нужны все 5 звёзд.');say('delight',perf,'ecdone',promo);}
   else{h+=`<p class="nyetmark">Чтобы пройти уровень и получить бронзовую медаль, нужны ${EC_MIN} звезды из ${L.trips}. Сыграйте ещё раз: раунды каждый раз новые.</p>`;say('','ecmiss',promo);}
  }
  const go=L.n<6&&passed(L.n)?(toPass().find(x=>x>L.n)||toPass()[0]||6):0;
- h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">Перейти на уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
+ h+=`<div class="row">${go?`<button type="button" class="btn solid" id="goBtn">На уровень ${go} →</button>`:''}<button type="button" class="btn${go?'':' solid'}" id="againBtn">Сыграть уровень ${L.n} ещё раз</button><button type="button" class="btn" id="mapBtn">Вернуться в меню</button></div></div>`;
  $('stage').innerHTML=h;
  
  if(go)$('goBtn').addEventListener('click',()=>{skipPraise();startLevel(go);});
