@@ -1404,8 +1404,8 @@ function readInstrument(I,v,stepA,stepB,parent,done,skipMarks){
    let s=inp.value.trim().replace(',','.').replace(/[^\d.]|\.$/g,'');
    if(!/^\d+(\.\d+)?$/.test(s)){note('Введите число, например <b>'+(I.dec?'12.3':'45')+'</b>.');inp.focus();return;}
    const dp=decPlaces(s),x=parseFloat(s);
-   if(dp<I.dec) miss(`Добавьте цифру, оценённую на глаз: нужно <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Оценка на глаз — это нормально!`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
-   else if(dp>I.dec) miss(`Слишком много цифр. На глаз можно оценить только <b>одну</b> цифру между штрихами. Нужно ${dpN(I.dec)}.`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   if(dp<I.dec) miss(`Добавьте цифру, оценённую на глаз: ${I.dec===1?'нужен':'нужно'} <b>${I.dec}</b> ${plu(I.dec,'знак','знака','знаков')} после запятой. Оценка на глаз — это нормально!`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
+   else if(dp>I.dec) miss(`Слишком много цифр. На глаз можно оценить только <b>одну</b> цифру между штрихами. ${I.dec===0?'Нужно целое число':(I.dec===1?'Нужен ':'Нужно ')+dpN(I.dec)}.`,['why_read'],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else if(Math.abs(x-v)>I.tol) miss(`Посмотрите ещё раз. ${describe(I,v)}`,I===INST.cyl?['why_meniscus']:[],()=>{inp.value=ru(expert);inp.classList.add('hint');});
    else{inp.disabled=true;go.disabled=true;done(s,expert);}
   }
