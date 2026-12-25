@@ -132,6 +132,11 @@ header{position:relative}
 .flow.col .pan p{align-self:center;text-align:center}
 @media (min-width:621px){.figs.down .gives svg{width:22px;height:22px}}
 /*ARROW-CSS-END*/
+/*GATECSS-START the lock of the Championship, made by _alkene_design/gate.js, do not edit here*/
+.gnote{font-weight:bold;margin:0;align-self:center}
+/*GATECSS-END*/
+/* room for the line about the final */
+@media (min-width:701px){.start .sheet p,.start ol{margin:2px 0}.start li{margin:0}.start .sheet p,.start li{line-height:1.3}}
 </style>
 </head>
 <body>
@@ -568,8 +573,20 @@ function hero(){
 const STEP_VOICE=[["m_prot3","m_halide"],["m_bora","m_borb","m_borc","m_bord","m_bore","m_borf"],["m_syn","m_free"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_prot2","m_hyd","m_water","m_lossw"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_bra","m_brw","m_lossw"],["m_ra","m_rb","m_rc","m_rd"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot2","m_hyd","m_halide"],["m_pta","m_ptb","m_add"],["m_bra","m_back"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot3","m_halide"],["m_syn","m_free"],["m_epa"],["m_prot2","m_meth","m_methanol","m_lossm"],["m_rha","m_rhb","m_add"],["m_cla","m_back"],["m_prot3","m_halide"],["m_bora","m_borb","m_borc","m_bord","m_bore","m_borf"],["m_syn","m_free"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_prot2","m_hyd","m_water","m_lossw"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_bra","m_brw","m_lossw"],["m_ra","m_rb","m_rc","m_rd"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot2","m_hyd","m_halide"],["m_pta","m_ptb","m_add"],["m_bra","m_back"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot3","m_halide"],["m_syn","m_free"],["m_epa"],["m_prot2","m_hyd","m_methanol","m_lossm"],["m_rha","m_rhb","m_add"],["m_cla","m_back"]];/*VOICE-END*/
 /* ---------- GAME ---------- */
 if(typeof document!=='undefined'){
+/*GATE-START the lock of the Championship, made by _build/ru/alkene_lock/make_lock_ru.js*/
+const GATE=[{"n":"Alkene Airport","need":5,"of":10,"w":"flights"},{"n":"Reaction Director","need":12,"of":24,"w":"movies"},{"n":"Reagent Detective","need":10,"of":21,"w":"cases"},{"n":"Synthesis Subway","need":10,"of":20,"w":"routes"}];
+const kept=n=>{let k={};try{k=JSON.parse(localStorage.getItem('alkeneCity.'+n))||{};}catch(e){}const g=GATE.find(q=>q.n===n),f=o=>Object.fromEntries(Object.entries(o||{}).filter(([j])=>+j<g.of));return {b:f(k.b),l:f(k.l),n:f(k.n),x:k.x||{}};};
+const doneIn=g=>Object.keys(kept(g.n).b).length, passedIn=g=>doneIn(g)>=g.need;
+const canKeep=(()=>{try{localStorage.setItem('alkeneCity.test','1');localStorage.removeItem('alkeneCity.test');return true;}catch(e){return false;}})(); // a browser that saves nothing never locks the final
+const finalOpen=()=>!canKeep||GATE.every(passedIn);
+const ME="Reagent Detective", GME=GATE.find(g=>g.n===ME), K0=kept(ME);
+const keep=f=>{const k=kept(ME);f(k);try{localStorage.setItem('alkeneCity.'+ME,JSON.stringify(k));}catch(e){}};
+const RW={"Alkene Airport":["Аэропорт Алкеново","Отправлено","отправьте","рейс","рейса","рейсов"],"Reaction Director":["Мотор! Реакция!","Снято","снимите","фильм","фильма","фильмов"],"Reagent Detective":["Дело о реагентах","Раскрыто","раскройте","дело","дела","дел"],"Synthesis Subway":["Станция «Синтез»","Пройдено","пройдите","маршрут","маршрута","маршрутов"]}, form=(n,w)=>w[n%10===1&&n%100!==11?3:n%10>1&&n%10<5&&(n%100<10||n%100>20)?4:5];
+const gateNote=()=>{if(!canKeep)return '';const d=doneIn(GME),w=RW[ME],r=GME.need-d;return r<=0?'✓ '+w[1]+' '+w[5]+': '+d+'. '+(finalOpen()?'Чемпионат открыт!':'Для чемпионата этого хватит.'):'Чтобы открыть чемпионат, '+w[2]+' ещё '+r+'\u00a0'+form(r,w)+'.';};
+{const f=()=>{const e=document.querySelector('#gn');if(e)e.textContent=gateNote();};addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',f);} // back from another game: count again
+/*GATE-END*/
 const $=s=>document.querySelector(s), main=$('#main');
-let i,pos=0,deck=[],first=0,total,log,st; /* i = case in the bank, pos = its place in the game */ const best={}; // best score of each part, until the page is closed
+let i,pos=0,deck=[],first=0,total,log,st; /* i = case in the bank, pos = its place in the game */ const best={...K0.n}; // best score of each part, also from earlier visits
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]];}return a;};
 const worth=()=>Math.max(0,PTS[st.clues-1]-WRONG*st.wrong.length);
 /* ----- voice: clips are in the folder "audio" next to this file ----- */
@@ -619,7 +636,7 @@ function startScreen(){
   <p>Перед вами алкен до реакции и продукт после неё. Подозреваемых шестеро, и все они реагенты, но виновен только один.</p>
   <ol><li>Сравните два рисунка.</li><li>Изучите первую улику.</li><li>Исключите тех, кто не подходит.</li><li>Предъявите обвинение или попросите ещё одну улику.</li></ol>
   <p><strong>Очки.</strong> Чем меньше улик понадобится, тем больше очков: 1\u00a0улика — 5\u00a0очков, 2\u00a0улики — 3, 3\u00a0улики — 2, 4\u00a0улики — 1. За каждое ложное обвинение из награды за дело вычитается 1\u00a0очко.</p>
-  <p>Торопиться некуда: время не ограничено, и оценок здесь не ставят.</p></div>
+  <p>Торопиться некуда: время не ограничено, и оценок здесь не ставят. <strong id="gn">${gateNote()}</strong></p></div>
   <div class="folders">${FOLD.map((f,j)=>`<button id="${f}">${nightPic(j)}<span class="nm"><span class="num">${j+1}</span> <span>${NIGHT[j]}</span></span>${best[j]===undefined?'':` <span class="best">Рекорд: ${pts(best[j])}</span>`}</button>`).join('')}</div></div></div>`;
   $('#go').onclick=()=>part(0); $('#go2').onclick=()=>part(SET); $('#go3').onclick=()=>part(2*SET); $('#go4').onclick=()=>part(3*SET);
 }
@@ -744,7 +761,7 @@ function lineup(){
 function accuse(k){
   const c=CASES[i];
   if(k===c.guilty){
-    const w=worth(); total+=w; log.push({w,clues:st.clues,wrong:st.wrong.length}); st.done=true; render();
+    const w=worth(); total+=w; log.push({w,clues:st.clues,wrong:st.wrong.length}); st.done=true; keep(k=>{const p=c.twin??i;k.b[p]=Math.max(k.b[p]||0,w);}); render();
     const clean=!st.wrong.length; streak=clean?streak+1:0;
     const praise=streak===3?'streak3':clean&&st.clues===1?pick('one','one1','one2'):clean?pick('right','right1','right2','right3'):pick('late','late1','late2');
     speak(praise,k,isMetal()?'nometal':praise==='late2'?'':once('how'),STEP_VOICE[i][0],(CASES[i].twin??i)===7?'fish':isMetal()?'':once('arrow'));
@@ -757,11 +774,11 @@ function accuse(k){
 }
 function results(){
   const n=partEnd(first)-first, nextPart=partEnd(first)%PLACES, max=PTS[0]*n, r=total>=.84*max?'легенда сыска':total>=.56*max?'матёрый сыщик':total>=.28*max?'сыщик':'стажёр';
-  const old=best[first/SET], before=Object.keys(best).length; best[first/SET]=Math.max(old||0,total);
+  const old=best[first/SET], before=Object.keys(best).length; best[first/SET]=Math.max(old||0,total); keep(k=>{k.n[first/SET]=best[first/SET];});
   speak(total===max?'perfect':'end1','rank'+{'легенда сыска':4,'матёрый сыщик':3,'сыщик':2,'стажёр':1}[r],old!==undefined&&total>old?'best':'',Object.keys(best).length===4&&before===3?'all':'four','fact'+(first/SET+1));
   main.innerHTML=`<div class="start"><div class="desk end"><div class="sheet"><div class="rank"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5 6 8-1 1 8 6 6-6 6-1 8-8-1-5 6-5-6-8 1-1-8-6-6 6-6 1-8 8 1z" fill="#e3b02f" stroke="#7d5a06"/><circle cx="20" cy="20" r="10" fill="#0c1120"/><path d="M20 12l2.300 5.200 5.700.500-4.300 3.800 1.300 5.500-5-3-5 3 1.300-5.500-4.300-3.800 5.700-.500z" fill="#ffd34d"/></svg><div><h2 tabindex="-1">${NIGHT[first/SET]}: ${total} из ${max} очков</h2><p>Ваше звание: <strong>${r}</strong></p></div></div>
   <p><strong>Четыре вопроса к любой реакции присоединения:</strong></p><ol><li>Что присоединилось?</li><li>К какому атому углерода?</li><li>С одной стороны или с противоположных?</li><li>Сместилось ли что-нибудь?</li></ol>
-  <button class="main" id="other">Дальше: ${NIGHT[nextPart/SET]}</button> <button id="again">В начало</button></div>
+  <button class="main" id="other">Дальше: ${NIGHT[nextPart/SET]}</button> <button id="again">В начало</button><p class="gnote" style="margin-top:8px">${gateNote()}</p></div>
   <div class="sheet"><h3>Раскрытые дела</h3><ul class="cells" role="list">${deck.map(d=>CASES[d]).map((c,j)=>`<li>${ava(c.guilty,'sad')}<div><strong>${c.title}</strong>: ${SUSPECTS[c.guilty].f}<br>${pts(log[j].w)}, улик: ${log[j].clues}, ошибок: ${log[j].wrong}</div></li>`).join('')}</ul></div></div></div>`;
   $('#other').onclick=()=>part(nextPart);
   $('#again').onclick=()=>{startScreen();main.querySelector('h2').focus();}; main.querySelector('h2').focus();
