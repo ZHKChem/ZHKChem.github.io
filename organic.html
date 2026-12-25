@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic chemistry games: ZHK_NSK</title>
-<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Alkene City: four games about alkenes. Triple Peaks: six games about alkynes.">
+<meta name="description" content="Mechanism Arena: SN2, SN1, E2, and E1 reactions played as sports. Alkene City: four games about alkenes. Triple Peaks: six games about alkynes. Spark Island: seven games about radical reactions.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Three folders side by side: sports for mechanisms, a city for alkenes, mountains for alkynes. */
+/* Four folders, two by two: sports for mechanisms, a city for alkenes, mountains for alkynes, an island for radicals. */
 .duo .sports{display:flex;flex-wrap:wrap;gap:12px}
 .games.duo .sports img{width:56px;height:56px;border-radius:13px}
 @media (min-width:1000px) and (min-height:600px){
@@ -21,6 +21,13 @@
  .list .games.trio>li>img{width:clamp(64px,10vh,108px);height:clamp(64px,10vh,108px)}
  .games.trio .sports{gap:9px}.games.trio .sports img{width:44px;height:44px;border-radius:11px}
 }
+@media (min-width:1000px) and (min-height:600px){
+ .list .games.duo.trio.four{margin-top:clamp(6px,1.4vh,20px);gap:clamp(8px,1.6vh,20px) 18px}
+ .list .games.duo.trio.four li:nth-child(n){grid-column:span 3;padding:clamp(7px,1.5vh,24px) clamp(12px,1.2vw,22px)}
+ .list .games.four>li>img{width:clamp(54px,9vh,100px);height:clamp(54px,9vh,100px)}
+ .list .games.four h2{font-size:clamp(18px,2.7vh,27px)}.list .games.four p:not(.facts){font-size:clamp(14.5px,2vh,19px);margin-top:clamp(4px,1vh,14px)}
+ .games.four .sports img{width:clamp(34px,5.6vh,52px);height:clamp(34px,5.6vh,52px)}
+}
 </style>
 </head>
 <body class="list">
@@ -31,7 +38,7 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Organic chemistry</h1>
- <ul class="games duo trio">
+ <ul class="games duo trio four">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
    <div><h2>Mechanism Arena</h2>
     <p>Each reaction mechanism is a sport: S<sub>N</sub>2 basketball, S<sub>N</sub>1 soccer, E2 volleyball, and E1 baseball. Choose a substrate and a reagent that work together, then watch the curved arrows and the product. Pass all four to open the Mechanism Olympiad.</p>
@@ -50,6 +57,12 @@
     <p class="sports"><img src="img/icon-trailhead.svg" width="64" height="64" alt=""><img src="img/icon-base-camp.svg" width="64" height="64" alt=""><img src="img/icon-lodge-theater.svg" width="64" height="64" alt=""><img src="img/icon-ski-runs.svg" width="64" height="64" alt=""><img src="img/icon-summit-express.svg" width="64" height="64" alt=""><img src="img/icon-summit.svg" width="64" height="64" alt=""></p>
     <p class="facts">Six games. All about alkynes.</p>
     <p><a class="play" href="triple-peaks/index.html">Visit Triple Peaks</a></p></div></li>
+  <li><img src="img/icon-spark-island.svg" width="120" height="120" alt="">
+   <div><h2>Spark Island</h2>
+    <p>Seven games on a volcano island. Catch electrons at the pier, find the most stable radical at the lagoon, direct chain reactions at the theater, protect the ozone layer, and sail through a synthesis. Then light up the sky for a medal.</p>
+    <p class="sports"><img src="img/icon-fishhook-pier.svg" width="64" height="64" alt=""><img src="img/icon-firefly-lagoon.svg" width="64" height="64" alt=""><img src="img/icon-volcano-theater.svg" width="64" height="64" alt=""><img src="img/icon-picky-bromine.svg" width="64" height="64" alt=""><img src="img/icon-chain-breakers.svg" width="64" height="64" alt=""><img src="img/icon-island-hopper.svg" width="64" height="64" alt=""><img src="img/icon-fireworks-final.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Seven games. All about radical reactions.</p>
+    <p><a class="play" href="spark-island/index.html">Visit Spark Island</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic. Chemical data: PubChem, NIST, and USDA FoodData Central. Some values are rounded. Voices generated with Grok (xAI).</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material. <a href="https://zhkchem.github.io/credits.html">Copyright and credits</a></p></div></footer>
