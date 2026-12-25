@@ -719,7 +719,7 @@ const NOTES={
 const LEVELS=[
  {n:1,name:'First Track',desc:'One track piece. Pick it and turn it the right way.',bank:B1,dis:2,mode:'auto'},
  {n:2,name:'Two-Stop Trip',desc:'Two pieces in a row, through a middle unit.',bank:B2,dis:2,mode:'auto'},
- {n:3,name:'Metric Yard',desc:'Metric prefixes: kilo, centi, milli, micro, nano.',bank:B3,dis:2,mode:'auto'},
+ {n:3,name:'Metric Yard',desc:'Metric prefixes: kilo, deci, centi, milli, micro, nano.',bank:B3,dis:2,mode:'auto'},
  {n:4,name:'Pay the Fare',desc:'Build the track, then pick the right number.',bank:B4,dis:2,mode:'choose'},
  {n:5,name:'Tunnels and Heavy Freight',desc:'Squared and cubed units, and density.',bank:B5,dis:2,mode:'auto'},
  {n:6,name:'Express Challenge',desc:'Long mixed trips. Build the track and type the answer.',bank:B6,dis:3,mode:'type'}
@@ -861,7 +861,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='BwBVAwIDUFBRWAcAAAJVUFZTUVQMVAFS',k='a00745beca1d51ca';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VQJdAQ8BAVQBCQ5SAlFTUgRRWVYBVlBW',k='3285973a30867bec';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}

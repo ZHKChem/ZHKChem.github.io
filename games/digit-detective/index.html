@@ -390,6 +390,8 @@ body.fitted .closed li{break-inside:avoid;padding:3px 4px}
 body.fitted table.dens{font-size:14.5px;float:left;margin-right:18px}
 body.fitted table.dens th,body.fitted table.dens td{padding:2px 10px}
 /*END-FIT-CSS*/
+
+@media (max-width:1100px) and (min-width:700px){body.fit .badges .lbl{display:none}body.fit .badges{gap:3px}body.fit .badge{width:22px;height:22px}}
 </style>
 </head>
 <body>
@@ -877,7 +879,7 @@ $('resetRank').addEventListener('click',()=>{save('total',0);CASES.forEach(c=>{s
 
 
 const PASS_MIN=6,EC_MIN=6,EC_PTS=2;
-const SALT=(function(){const s='AFNTUQYOCwEEUQZRUFoAAQdQUwYBBwoD',k='dfc3c6232d426837';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VwwBVlAJWwcOAQNQUgBQBlAPAQFXAFoF',k='391451b584134bc0';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
