@@ -126,6 +126,9 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/s
 button{border-radius:9px}button.main,.suspects .btns button:not(:disabled){box-shadow:0 3px 0 #143466}button.main:hover{background:#143466}button.main:active,.suspects .btns button:active{transform:translateY(2px);box-shadow:none}.folders button{border-radius:0 9px 9px 9px}.folders button:hover{box-shadow:0 10px 18px rgba(0,0,0,.55)}
 #msg:not(:empty){border-left:0;border-radius:10px;box-shadow:inset 0 0 0 2px #b34700}#msg.good:not(:empty){box-shadow:inset 0 0 0 2px #1b6b3a}.mech{border-radius:12px}.figs{border-radius:9px}
 /*D3-END*/
+/*GATECSS-START the lock of the Championship, made by _alkene_design/gate.js, do not edit here*/
+.gnote{font-weight:bold;margin:0;align-self:center}
+/*GATECSS-END*/
 /* website: link back to the games */
 #home{color:#fff;font-weight:bold;font-size:14px;position:relative;z-index:2;padding:4px 2px;white-space:nowrap}
 #home:focus-visible{outline:3px solid #ffce2e;outline-offset:2px}
@@ -568,8 +571,19 @@ function hero(){
 const STEP_VOICE=[["m_prot3","m_halide"],["m_bora","m_borb","m_borc","m_bord","m_bore","m_borf"],["m_syn","m_free"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_prot2","m_hyd","m_water","m_lossw"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_bra","m_brw","m_lossw"],["m_ra","m_rb","m_rc","m_rd"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot2","m_hyd","m_halide"],["m_pta","m_ptb","m_add"],["m_bra","m_back"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot3","m_halide"],["m_syn","m_free"],["m_epa"],["m_prot2","m_meth","m_methanol","m_lossm"],["m_rha","m_rhb","m_add"],["m_cla","m_back"],["m_prot3","m_halide"],["m_bora","m_borb","m_borc","m_bord","m_bore","m_borf"],["m_syn","m_free"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_prot2","m_hyd","m_water","m_lossw"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_bra","m_brw","m_lossw"],["m_ra","m_rb","m_rc","m_rd"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot2","m_hyd","m_halide"],["m_pta","m_ptb","m_add"],["m_bra","m_back"],["m_oza","m_ozb","m_ozc","m_ozd"],["m_hga","m_hgb","m_lossw","m_hgc"],["m_epa","m_epb","m_epc","m_lossw"],["m_prot3","m_halide"],["m_syn","m_free"],["m_epa"],["m_prot2","m_hyd","m_methanol","m_lossm"],["m_rha","m_rhb","m_add"],["m_cla","m_back"]];/*VOICE-END*/
 /* ---------- GAME ---------- */
 if(typeof document!=='undefined'){
+/*GATE-START the lock of the Championship, made by _alkene_design/gate.js, do not edit here*/
+const GATE=[{"n":"Alkene Airport","need":5,"of":10,"w":"flights"},{"n":"Reaction Director","need":12,"of":24,"w":"movies"},{"n":"Reagent Detective","need":10,"of":21,"w":"cases"},{"n":"Synthesis Subway","need":10,"of":20,"w":"routes"}];
+const kept=n=>{let k={};try{k=JSON.parse(localStorage.getItem('alkeneCity.'+n))||{};}catch(e){}const g=GATE.find(q=>q.n===n),f=o=>Object.fromEntries(Object.entries(o||{}).filter(([j])=>+j<g.of));return {b:f(k.b),l:f(k.l),n:f(k.n),x:k.x||{}};};
+const doneIn=g=>Object.keys(kept(g.n).b).length, passedIn=g=>doneIn(g)>=g.need;
+const canKeep=(()=>{try{localStorage.setItem('alkeneCity.test','1');localStorage.removeItem('alkeneCity.test');return true;}catch(e){return false;}})(); // a browser that saves nothing never locks the final
+const finalOpen=()=>!canKeep||GATE.every(passedIn);
+const ME="Reagent Detective", GME=GATE.find(g=>g.n===ME), K0=kept(ME);
+const keep=f=>{const k=kept(ME);f(k);try{localStorage.setItem('alkeneCity.'+ME,JSON.stringify(k));}catch(e){}};
+const gateNote=()=>{if(!canKeep)return '';const d=doneIn(GME);return d>=GME.need?'✓ '+d+' '+GME.w+' done. '+(finalOpen()?'The Championship is open!':'This game is ready for the Championship.'):'To open the Championship: '+d+' of '+GME.need+' '+GME.w+' done.';};
+{const f=()=>{const e=document.querySelector('#gn');if(e)e.textContent=gateNote();};addEventListener('pageshow',e=>{if(e.persisted)f();});addEventListener('storage',f);} // back from another game: count again
+/*GATE-END*/
 const $=s=>document.querySelector(s), main=$('#main');
-let i,pos=0,deck=[],first=0,total,log,st; /* i = case in the bank, pos = its place in the game */ const best={}; // best score of each part, until the page is closed
+let i,pos=0,deck=[],first=0,total,log,st; /* i = case in the bank, pos = its place in the game */ const best={...K0.n}; // best score of each part, also from earlier visits
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]];}return a;};
 const worth=()=>Math.max(0,PTS[st.clues-1]-WRONG*st.wrong.length);
 /* ----- voice: clips are in the folder "audio" next to this file ----- */
@@ -617,7 +631,7 @@ function startScreen(){
   <p>You see the alkene before and after the reaction. Six reagents are in the lineup. Only one is guilty.</p>
   <ol><li>Compare the two drawings.</li><li>Read the first clue.</li><li>Cross out the suspects that do not fit.</li><li>Accuse one suspect, or ask for another clue.</li></ol>
   <p><strong>Points:</strong> the fewer clues you need, the more points you earn: 1 clue = 5 points, 2 clues = 3, 3 clues = 2, 4 clues = 1. A wrong answer takes 1 point off that case.</p>
-  <p>There is no timer. This is practice, not a grade.</p></div>
+  <p>There is no timer. This is practice, not a grade. <strong id="gn">${gateNote()}</strong></p></div>
   <div class="folders">${FOLD.map((f,j)=>`<button id="${f}">${nightPic(j)}<span class="nm"><span class="num">${j+1}</span> <span>${NIGHT[j]}</span></span>${best[j]===undefined?'':` <span class="best">Best: ${best[j]} points</span>`}</button>`).join('')}</div></div></div>`;
   $('#go').onclick=()=>part(0); $('#go2').onclick=()=>part(SET); $('#go3').onclick=()=>part(2*SET); $('#go4').onclick=()=>part(3*SET);
 }
@@ -642,7 +656,7 @@ function render(){
   <figure>${draw(p,'After: '+c.alt,st.done)}<figcaption>After${p.note?` (${p.note})`:''}</figcaption></figure></div>
   <div id="work"></div><div id="msg"></div></div></section>
   <section class="room" aria-label="Suspects"><h2>The lineup</h2><div class="tabs"${st.done?'':' hidden'}><button id="tabM" aria-pressed="true">How it happened</button><button id="tabL" aria-pressed="false">Why not the others?</button></div><div id="card" hidden></div><ul class="suspects" role="list"></ul></section></div>`;
-  work(); lineup(); if(st.done) solved();
+  work(); lineup(); size(); if(st.done) solved();
 }
 // after a case is solved: the card with the mechanism, or the lineup with the reasons
 function solved(){
@@ -663,15 +677,38 @@ function mech(k){
   if(n>1){$('#prevS').onclick=()=>go(k-1);$('#nextS').onclick=()=>go(k+1);}
 }
 // the two drawings stand side by side when they stay readable; if not, one is above the other. Both always have the same scale.
+/*LEVEL-START*/
+const LV=(()=>{ // molecules shown side by side: the same atoms at the same height, one scale (8 Games/_level_kit)
+  const memo=new Map(), num=(e,a)=>+e.getAttribute(a), blue=e=>/#1d5fa8|#1b4f8a/i.test(e.getAttribute('fill')||'');
+  const pts=v=>{ const k=v.innerHTML; if(memo.has(k)) return memo.get(k); const P=[], g=v.querySelector('g'), t=g&&/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(g.getAttribute('transform')||''), ox=t?+t[1]:0, oy=t?+t[2]:0, put=(x,y,e)=>{x+=ox;y+=oy;if(!P.some(p=>p[2]===e&&Math.hypot(p[0]-x,p[1]-y)<2))P.push([x,y,e]);};
+    const len=e=>Math.hypot(num(e,'x2')-num(e,'x1'),num(e,'y2')-num(e,'y1')), LN=[...v.querySelectorAll('line')], mx=Math.max(0,...LN.map(len)); /* the short lines of a hashed wedge do not count */
+    LN.filter(e=>len(e)>.35*mx).forEach(e=>{put(num(e,'x1'),num(e,'y1'),'');put(num(e,'x2'),num(e,'y2'),'');}); v.querySelectorAll('text').forEach(e=>{if(!blue(e))put(num(e,'x'),num(e,'y'),e.textContent.trim());}); memo.set(k,P); return P; };
+  const align=D=>{ const mid=D.map(d=>(D[0].h-d.h)/2), o=[0], all=D[0].a.slice(), box=o=>{const T=Math.min(...o),h=Math.max(...D.map((d,j)=>o[j]+d.h))-T;return {h,L:D.map((d,j)=>({t:o[j]-T,b:h-(o[j]-T)-d.h}))};};
+    D.slice(1).forEach((d,n)=>{ let top=[1.7,mid[n+1],0]; d.a.forEach(p=>all.forEach(q=>{ if(p[2]!==q[2]) return; const x=q[0]-p[0], y=q[1]-p[1], v=d.a.reduce((c,a)=>c+(all.some(b=>b[2]===a[2]&&Math.hypot(a[0]+x-b[0],a[1]+y-b[1])<4)?(a[2]==='H'?.2:a[2]?.5:1):0),0)-Math.abs(y-mid[n+1])*.001; if(v>top[0]+1e-6) top=[v,y,x]; })); const x=top[0]>1.7?top[2]:1e4*(n+1); o.push(top[1]); d.a.forEach(a=>all.push([a[0]+x,a[1]+top[1],a[2]])); });
+    const r=box(o); return r.h>1.7*Math.max(...D.map(d=>d.h))?box(mid):r; };
+  const size=v=>(v.dataset.vb||(v.dataset.vb=v.getAttribute('viewBox'))).split(/\s+/).map(Number).slice(2);
+  /* row(svgs, on): gives all of them one common height. A picture inside .pic gets margins (its circles are placed in %), others a taller viewBox. wide = also one common width. Returns the common height */
+  const row=(V,on,wide)=>{ V=[...V]; if(!V.length) return 0; const S=V.map(size), A=on&&V.length>1?align(V.map((v,j)=>({h:S[j][1],a:pts(v)}))):null, W=Math.max(...S.map(s=>s[0]));
+    V.forEach((v,j)=>{ const t=A?A.L[j].t:0,b=A?A.L[j].b:0,[w,h]=S[j],p=v.parentNode; if(p.matches('.pic')){p.style.setProperty('--pt',t);p.style.setProperty('--pb',b);return;} const x=A&&wide?(w-W)/2:0; v.setAttribute('viewBox',`${x} ${-t} ${w-2*x} ${h+t+b}`); if(v.dataset.h) v.dataset.h=h+t+b; });
+    return A?A.h:Math.max(...S.map(s=>s[1])); };
+  /* tight(svgs): pictures with a viewBox of one fixed size (the photos of the Detective): moves the view, so shared atoms are level */
+  const tight=V=>{ V=[...V]; const B=V.map(v=>(v.dataset.vb||(v.dataset.vb=v.getAttribute('viewBox'))).split(/\s+/).map(Number)), a=V.map((v,j)=>pts(v).map(p=>[p[0]-B[j][0],p[1]-B[j][1],p[2]])), A=align(V.map((v,j)=>({h:B[j][3],a:a[j]}))), Y=a.flatMap((P,j)=>P.map(p=>p[1]+A.L[j].t)), T=Math.min(...Y)-24, E=Math.max(...Y)+18, h=Math.max(B[0][3],E-T), top=(T+E-h)/2;
+    V.forEach((v,j)=>v.setAttribute('viewBox',`${B[j][0]} ${(B[j][1]+top-A.L[j].t).toFixed(1)} ${B[j][2]} ${h.toFixed(1)}`)); };
+  /* tail(boxes, frame): longer words above or below one picture must not push it up or down. Works row by row */
+  const tail=(H,frame,on)=>{ H=[...H]; H.forEach(h=>{h.style.marginTop=h.style.marginBottom='';}); if(!on||H.length<2) return; const R=new Map();
+    H.forEach(h=>{ const f=h.closest(frame), a=h.getBoundingClientRect(), b=f.getBoundingClientRect(), z=b.height/f.offsetHeight||1, k=Math.round(b.top/6); if(!R.has(k)) R.set(k,[]); R.get(k).push({h,u:(a.top-b.top)/z,d:(b.bottom-a.bottom)/z}); });
+    R.forEach(L=>{ const u=Math.max(...L.map(x=>x.u)), d=Math.max(...L.map(x=>x.d)); L.forEach(x=>{ if(u-x.u>.5) x.h.style.marginTop=(u-x.u).toFixed(1)+'px'; if(d-x.d>.5) x.h.style.marginBottom=(d-x.d).toFixed(1)+'px'; }); }); };
+  return {row,tail,tight}; })();
+/*LEVEL-END*/
 function size(){
-  const box=$('.figs'); if(!box||!box.clientWidth) return;
-  const d=[...box.querySelectorAll('svg.m')].map(x=>x.viewBox.baseVal), av=box.clientWidth-18, g=box.querySelector('.gives');
+  const sc=document.querySelectorAll('.scene figure>svg'); if(sc.length) LV.tight(sc); const box=$('.figs'); if(!box||!box.clientWidth) return;
+  const V=[...box.querySelectorAll('.figs>svg.m')], lv=LV.row(V,0), d=V.map(x=>({width:x.viewBox.baseVal.width,height:x.viewBox.baseVal.height})), av=box.clientWidth-18, g=box.querySelector('.gives');
   box.classList.remove('down');
   let k=(av-g.offsetWidth-22)/(d[0].width+d[1].width);
   const row=k; if(k<.39){ box.classList.add('down'); k=Math.min(.5,av/Math.max(d[0].width,d[1].width));
     if(innerWidth>620&&innerHeight>500) k=Math.min(k,Math.max(.36,(innerHeight/Z-(box.getBoundingClientRect().top+scrollY)/Z-(($('.steps')||{}).offsetHeight||0)-(box.parentNode.querySelector('.metal')||{offsetHeight:0}).offsetHeight-g.offsetHeight-72)/(d[0].height+d[1].height))); }
   if(row>=k-.03){box.classList.remove('down');k=row;}
-  box.style.setProperty('--k',Math.min(.5,k).toFixed(3));
+  box.style.setProperty('--k',Math.min(.5,k).toFixed(3)); LV.row(V,!box.classList.contains('down'));
 }
 let Z=1;
 function fit(){ const W=innerWidth,H=innerHeight; Z=1;
@@ -707,7 +744,7 @@ function lineup(){
 function accuse(k){
   const c=CASES[i];
   if(k===c.guilty){
-    const w=worth(); total+=w; log.push({w,clues:st.clues,wrong:st.wrong.length}); st.done=true; render();
+    const w=worth(); total+=w; log.push({w,clues:st.clues,wrong:st.wrong.length}); st.done=true; keep(k=>{const p=c.twin??i;k.b[p]=Math.max(k.b[p]||0,w);}); render();
     const clean=!st.wrong.length; streak=clean?streak+1:0;
     const praise=streak===3?'streak3':clean&&st.clues===1?pick('one','one1','one2'):clean?pick('right','right1','right2','right3'):pick('late','late1','late2');
     speak(praise,k,isMetal()?'nometal':praise==='late2'?'':once('how'),STEP_VOICE[i][0],(CASES[i].twin??i)===7?'fish':isMetal()?'':once('arrow'));
@@ -720,11 +757,11 @@ function accuse(k){
 }
 function results(){
   const n=partEnd(first)-first, nextPart=partEnd(first)%PLACES, max=PTS[0]*n, r=total>=.84*max?'Chief Inspector':total>=.56*max?'Senior Detective':total>=.28*max?'Detective':'Detective in Training';
-  const old=best[first/SET], before=Object.keys(best).length; best[first/SET]=Math.max(old||0,total);
+  const old=best[first/SET], before=Object.keys(best).length; best[first/SET]=Math.max(old||0,total); keep(k=>{k.n[first/SET]=best[first/SET];});
   speak(total===max?'perfect':'end1','rank'+{'Chief Inspector':4,'Senior Detective':3,'Detective':2,'Detective in Training':1}[r],old!==undefined&&total>old?'best':'',Object.keys(best).length===4&&before===3?'all':'four');
   main.innerHTML=`<div class="start"><div class="desk end"><div class="sheet"><div class="rank"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1l5 6 8-1 1 8 6 6-6 6-1 8-8-1-5 6-5-6-8 1-1-8-6-6 6-6 1-8 8 1z" fill="#e3b02f" stroke="#7d5a06"/><circle cx="20" cy="20" r="10" fill="#0c1120"/><path d="M20 12l2.300 5.200 5.700.500-4.300 3.800 1.300 5.500-5-3-5 3 1.300-5.500-4.300-3.800 5.700-.500z" fill="#ffd34d"/></svg><div><h2 tabindex="-1">${NIGHT[first/SET]}: ${total} of ${max} points</h2><p>Your rank: <strong>${r}</strong></p></div></div>
   <p><strong>For every alkene addition, ask:</strong></p><ol><li>What was added?</li><li>Which carbon got it?</li><li>Same face or opposite faces?</li><li>Did anything move?</li></ol>
-  <button class="main" id="other">Next: ${NIGHT[nextPart/SET]}</button> <button id="again">Back to the start</button></div>
+  <button class="main" id="other">Next: ${NIGHT[nextPart/SET]}</button> <button id="again">Back to the start</button><p class="gnote" style="margin-top:8px">${gateNote()}</p></div>
   <div class="sheet"><h3>Solved cases</h3><ul class="cells" role="list">${deck.map(d=>CASES[d]).map((c,j)=>`<li>${ava(c.guilty,'sad')}<div><strong>${c.title}</strong>: ${SUSPECTS[c.guilty].f}<br>${pts(log[j].w)}, ${log[j].clues} ${log[j].clues===1?'clue':'clues'}, ${log[j].wrong} wrong</div></li>`).join('')}</ul></div></div></div>`;
   $('#other').onclick=()=>part(nextPart);
   $('#again').onclick=()=>{startScreen();main.querySelector('h2').focus();}; main.querySelector('h2').focus();
