@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Игры по органической химии: ZHK_NSK</title>
-<meta name="description" content="Алкенград: пять игр об алкенах. Арена механизмов: реакции SN2, SN1, E2 и E1 как виды спорта.">
+<meta name="description" content="Алкенград: пять игр об алкенах. Тройной пик: шесть игр об алкинах. Арена механизмов: реакции SN2, SN1, E2 и E1 как виды спорта.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Two folders side by side: sports for mechanisms, a city for alkenes. */
+/* Three folders side by side: sports for mechanisms, a city for alkenes, mountains for alkynes. */
 .duo .sports{display:flex;flex-wrap:wrap;gap:12px}
 .games.duo .sports img{width:56px;height:56px;border-radius:13px}
 @media (min-width:1000px) and (min-height:600px){
  .list .games.duo{align-content:start;grid-auto-rows:auto;margin-top:24px}
  .list .games.duo li:nth-child(n){grid-column:span 3}
+}
+@media (min-width:1000px) and (min-height:600px){
+ .list .games.duo.trio li:nth-child(n){grid-column:span 2;padding:clamp(10px,2vh,24px) clamp(12px,1.2vw,22px)}
+ .list .games.trio>li>img{width:clamp(64px,10vh,108px);height:clamp(64px,10vh,108px)}
+ .games.trio .sports{gap:9px}.games.trio .sports img{width:44px;height:44px;border-radius:11px}
 }
 </style>
 </head>
@@ -26,7 +31,7 @@
 </div></header>
 <main class="part in" id="main">
  <h1>Органическая химия</h1>
- <ul class="games duo">
+ <ul class="games duo trio">
   <li><img src="img/icon-olympiad.svg" width="120" height="120" alt="">
    <div><h2>Арена механизмов</h2>
     <p>Каждый механизм — свой вид спорта: S<sub>N</sub>2 — баскетбол, S<sub>N</sub>1 — футбол, E2 — волейбол, E1 — бейсбол. Подберите субстрат и реагент, которые сработаются, и следите за изогнутыми стрелками до самого продукта. Одержите четыре победы — и откроется Олимпиада механизмов.</p>
@@ -39,6 +44,12 @@
     <p class="sports"><img src="img/icon-alkene-airport.svg" width="64" height="64" alt=""><img src="img/icon-reaction-director.svg" width="64" height="64" alt=""><img src="img/icon-reagent-detective.svg" width="64" height="64" alt=""><img src="img/icon-synthesis-subway.svg" width="64" height="64" alt=""><img src="img/icon-alkene-championship.svg" width="64" height="64" alt=""></p>
     <p class="facts">Пять игр. Всё об алкенах.</p>
     <p><a class="play" href="alkene-city/index.html">Прогуляться по Алкенграду</a></p></div></li>
+  <li><img src="img/icon-triple-peaks.svg" width="120" height="120" alt="">
+   <div><h2>Тройной пик</h2>
+    <p>Шесть игр в горах. Называйте алкины на тропах, подберите основание в лагере, снимите реакцию в кинотеатре, найдите реагенты на лыжных трассах и составьте план синтеза в экспрессе. А потом — на вершину, за медалью.</p>
+    <p class="sports"><img src="img/icon-trailhead.svg" width="64" height="64" alt=""><img src="img/icon-base-camp.svg" width="64" height="64" alt=""><img src="img/icon-lodge-theater.svg" width="64" height="64" alt=""><img src="img/icon-ski-runs.svg" width="64" height="64" alt=""><img src="img/icon-summit-express.svg" width="64" height="64" alt=""><img src="img/icon-summit.svg" width="64" height="64" alt=""></p>
+    <p class="facts">Шесть игр. Всё об алкинах.</p>
+    <p><a class="play" href="triple-peaks/index.html">Отправиться в горы</a></p></div></li>
  </ul>
 </main>
 <footer><div class="in"><p>Игры создал и перевёл Claude, модель искусственного интеллекта компании Anthropic. Данные о веществах: PubChem, NIST и USDA FoodData Central. Некоторые значения округлены.</p><p>&copy; 2026 ZHK_NSK. Все права защищены, кроме прав на материалы, созданные ИИ, и на материалы третьих лиц.</p></div></footer>
