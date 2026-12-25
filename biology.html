@@ -24,7 +24,7 @@
 <footer><div class="in"><p>Games built by Claude, an AI model from Anthropic.</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material. <a href="https://zhkchem.github.io/credits.html">Copyright and credits</a></p></div></footer>
 <script>
 /* the stars that this browser remembers */
-document.querySelectorAll('[data-key]').forEach(function(a){try{var v=JSON.parse(localStorage.getItem('infinityPark.'+a.dataset.key));if(!v||!v.m)return;var n=v.m.flat().reduce(function(p,q){return p+q},0);if(n)a.querySelector('.s').textContent=(n===24?'All 24 stars!':n+' of 24 stars')}catch(e){}});
+document.querySelectorAll('[data-key]').forEach(function(a){try{var v=JSON.parse(localStorage.getItem('infinityPark.'+a.dataset.key));if(!v||!v.m)return;var n=v.m.flat().reduce(function(p,q){return p+q},0);if(n)a.querySelector('.s').textContent=n+(n===1?' star':' stars')}catch(e){}});
 </script>
 </body>
 </html>
