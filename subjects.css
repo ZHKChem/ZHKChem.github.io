@@ -1,0 +1,95 @@
+/* course pages (introductory, organic, calculus); made by _build/make_course_pages.js */
+.subj{--c:#0b5c60;--soft:#3d4c56;font-size:17px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+.subj.math{--c:#5b2a86}
+.subj main{flex:1;padding-bottom:36px}.subj main:focus{outline:0}
+.subj .in{max-width:1480px;width:100%}
+.subj .top .in{align-items:center;padding-top:10px;padding-bottom:10px}
+.subj .brand{color:#4a565e;padding:6px 0}.subj .brand:hover{color:var(--ink)}
+.subj .top nav a{padding:9px 0 7px;border-bottom:3px solid transparent}
+.subj .top nav a:hover{border-color:var(--line);text-decoration:none}
+.subj .top nav a[aria-current]{border-color:var(--c);font-weight:600}
+.skip:focus{color:var(--ink);font-weight:600;outline:3px solid #b45f06}
+
+/* the banner: the same colors and drawings as on the home page */
+.banner{color:#fff;overflow:hidden}
+.banner.chem{background:radial-gradient(circle at 82% 45%,rgba(255,255,255,.17),transparent 34%),linear-gradient(110deg,#0b5c60,#12797a)}
+.banner.math{background:radial-gradient(circle at 82% 45%,rgba(255,255,255,.15),transparent 34%),linear-gradient(110deg,#3a1c62,#6a359a)}
+.banner .in{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.banner .in>div{padding:14px 0 6px}
+.banner h1{font-size:clamp(34px,4.6vw,58px)}
+.banner p{margin:8px 0 14px;font-size:19px;line-height:1.45;max-width:44em}
+.banner svg{flex:none;height:168px;width:auto;margin:10px 0 0}
+
+/* introductory chemistry: six groups of three games */
+.group{padding-top:24px}
+.group h2{font-size:28px;display:flex;align-items:center;gap:16px}
+.group h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--c),transparent);opacity:.35}
+.cards{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{position:relative;display:flex;gap:18px;align-items:flex-start;background:#fff;border:1px solid #c3ced4;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(22,36,46,.06),0 6px 16px rgba(22,36,46,.07);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card img{flex:none;width:88px;height:88px;border-radius:20px;box-shadow:0 2px 6px rgba(22,36,46,.25)}
+.card>div{min-width:0;flex:1}
+.card h3{font-size:23px;line-height:1.2}
+.card h3 a{color:var(--c);text-decoration-thickness:1.5px}.card h3 a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.card p{margin:7px 0 0;font-size:16.5px;line-height:1.42}
+.card .topic{font-weight:600;color:var(--soft);margin-top:4px}
+.card .lv{display:inline-block;background:#e4f1f0;color:#083f43;font-weight:600;font-size:15px;line-height:1.3;border-radius:99px;padding:3px 12px;margin-top:10px}
+.card:hover{border-color:var(--c);box-shadow:0 3px 6px rgba(22,36,46,.1),0 14px 30px rgba(22,36,46,.16)}
+.card a:focus-visible{outline:0}.card a:focus-visible::after{outline:3px solid #b45f06;outline-offset:3px}
+
+/* organic chemistry: four places */
+.worlds{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.world{display:flex;flex-direction:column;border:1px solid #c3ced4;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(22,36,46,.08),0 8px 22px rgba(22,36,46,.11)}
+.wtop{display:flex;align-items:center;gap:20px;padding:16px 24px;color:#fff}
+.wtop img{width:96px;height:96px;border-radius:21px;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.3)}
+.wtop h2{font-size:32px}.wtop p{margin:5px 0 0;font-size:17px;line-height:1.35}
+.arena .wtop{background:linear-gradient(110deg,#1b2f45,#35577a)}.city .wtop{background:linear-gradient(110deg,#1b2747,#6b2a55)}
+.peaks .wtop{background:linear-gradient(110deg,#164a75,#2a70a3)}.island .wtop{background:linear-gradient(110deg,#2b2268,#9a3f3a)}
+.wbody{flex:1;display:flex;flex-direction:column;padding:16px 24px 20px}
+.wbody p{margin:0}.wbody p:last-child{margin-top:auto;padding-top:14px}
+.minis{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px}.minis img{width:52px;height:52px;border-radius:13px;box-shadow:0 1px 4px rgba(22,36,46,.3)}
+.go{display:inline-flex;align-items:center;gap:10px;background:var(--c);color:#fff;font-weight:600;text-decoration:none;border-radius:99px;padding:10px 16px 10px 22px;line-height:1.3}
+.go::after{content:"";width:19px;height:19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M12.5 6l6 6-6 6'/%3E%3C/svg%3E") center/100%;transition:transform .2s}
+.go:hover{background:#083f43;color:#fff;text-decoration:underline}
+.go:focus-visible{border-radius:99px}
+
+/* calculus: the park map */
+.map{padding-top:20px}
+.park{position:relative}.park>svg{display:none}
+.park ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.park li a{display:grid;grid-template-columns:72px 1fr;gap:0 16px;align-items:center;border:1px solid #c3ced4;border-radius:16px;padding:12px 16px;color:var(--ink);text-decoration:none;background:#fff;box-shadow:0 4px 12px rgba(22,36,46,.08)}
+.park img{width:72px;height:72px;border-radius:16px;grid-row:1/4}
+.park b{font:700 21px/1.2 var(--serif)}.park a:hover b{text-decoration:underline}
+.park .t{font-size:17px;line-height:1.3}.park .s{font-size:16px;line-height:1.3;color:#5b2a86;font-weight:600}
+@media (min-width:1100px) and (min-height:600px){
+ .math .banner svg{height:112px}.math .banner .in>div{padding:0}.math .banner h1{font-size:clamp(32px,5.4vh,50px);padding-top:8px}.math .banner p{font-size:17px;margin:4px 0 12px;max-width:62em}
+ .math main{padding-bottom:14px}
+ .map.in{max-width:none;padding:14px 20px 0}
+ .park{width:min(100%,max(1050px,calc((100vh - 298px)*2.4)),1500px);margin:0 auto;aspect-ratio:2.4;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(22,36,46,.3);container-type:inline-size}
+ .park>svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+ .park ol{display:block}
+ .park li a{position:absolute;left:var(--x);top:calc(var(--y) - 1.4%);width:14.3%;transform:translateX(-50%);display:block;text-align:center;padding:.45cqw .2cqw .55cqw;border:2px solid #f2b632;border-radius:.9cqw;box-shadow:0 3px 8px rgba(20,10,40,.35)}
+ .park li:first-child a{left:7.7%}.park li:last-child a{left:92.3%}
+ .park li a::before{content:"";position:absolute;inset:-11cqw 0 100%}
+ .park li a:hover{background:#fff6dc}
+ .park img{display:none}
+ .park b,.park .t,.park .s{display:block}
+ .park b{font-size:max(16px,1.42cqw)}.park .t{font-size:max(15px,1.16cqw);line-height:1.18}.park .s{font-size:max(15px,1.1cqw);line-height:1.22}
+}
+.park li a:focus-visible{outline:4px solid #0b5fb0;outline-offset:2px;box-shadow:0 0 0 8px #fff}
+
+.subj footer{background:var(--wash);border-top:1px solid var(--line)}
+.subj footer .in{padding-top:14px;padding-bottom:16px;font-size:15px;line-height:1.5;color:var(--soft)}
+.subj footer p+p{margin:0}.subj footer a{display:inline-block;padding:2px 0}
+
+@media (prefers-reduced-motion:no-preference){.card:hover{transform:translateY(-3px)}.go:hover::after{transform:translateX(4px)}}
+@media (max-width:1099px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards li:last-child:nth-child(3){grid-column:1/-1}}
+@media (max-width:820px){.worlds{grid-template-columns:minmax(0,1fr)}.banner svg{height:128px}}
+@media (max-width:620px){
+ .cards{grid-template-columns:minmax(0,1fr);gap:14px}.card{padding:16px;gap:14px}.card img{width:68px;height:68px;border-radius:16px}
+ .banner .in{display:block;padding-top:16px}.banner svg{display:block;height:124px;margin:0 0 0 auto}.banner p{margin-bottom:4px;font-size:18px}
+ .wtop{padding:14px 16px;gap:14px}.wtop img{width:72px;height:72px;border-radius:17px}.wtop h2{font-size:27px}.wbody{padding:14px 16px 18px}
+ .subj .top nav{gap:0 20px}
+}
+@media (prefers-contrast:more){.card,.world,.park li a{border:2px solid var(--ink)}.subj{--soft:#16242e}}
+@media (forced-colors:active){.card a:focus-visible::after,.park li a:focus-visible{outline-color:Highlight}.go,.wtop,.banner{border:1px solid CanvasText}}
+@media print{.banner,.wtop{color:#000;background:none}.banner svg{display:none}.card,.world{break-inside:avoid}}
