@@ -160,7 +160,7 @@
     body.fit.t1 .pick h3{font-size:.95rem;margin:0 0 2px}
     body.fit.t1 .stage .subcard svg{width:112px} body.fit.t1 .stage .subcard{flex-basis:124px;width:124px;padding:2px 2px 4px}
     body.fit.t1 .subname{font-size:.82rem}
-    body.fit.t1 .orb{width:60px;height:60px} body.fit.t1 .orb span{font-size:.74rem} body.fit.t1 .balls{margin:2px 0}
+    body.fit.t1 .orb{width:60px;height:60px} body.fit.t1 .orb span{font-size:.74rem} body.fit.t1 .orb span.long,body.fit.t1 .orb span.xlong{font-size:.6rem;padding:1px;letter-spacing:-.02em} body.fit.t1 .balls{margin:2px 0}
     body.fit.t1 .feedback{font-size:.9rem;line-height:1.3;padding:4px 10px;margin-top:3px;min-height:0}
     body.fit.t1 .pick #prodBox{margin-top:4px;padding:6px 10px} body.fit.t1 .pick .product svg{width:170px;flex-basis:170px}
     body.fit.t1 .pick .product p{font-size:.88rem;line-height:1.25}
@@ -176,7 +176,7 @@
     body.fit.t2 h1{font-size:1.15rem} body.fit.t2 .sub,body.fit.t2 .topopts{font-size:.88rem}
     body.fit.t2 #intro{font-size:.92rem}
     body.fit.t3 .stage .subcard svg{width:84px} body.fit.t3 .stage .subcard{flex-basis:96px;width:96px}
-    body.fit.t3 .orb{width:50px;height:50px}
+    body.fit.t2 .orb span.long,body.fit.t2 .orb span.xlong{padding:1px 0;letter-spacing:-.035em} body.fit.t3 .orb{width:52px;height:52px} body.fit.t3 .orb span.long,body.fit.t3 .orb span.xlong{letter-spacing:-.06em}
     body.fit.t3 .feedback{font-size:.82rem}
     body.fit.t3 .pick .product svg{width:120px;flex-basis:120px} body.fit.t3 .pick .product p{font-size:.8rem;margin-bottom:2px}
     body.fit.t3 #intro{font-size:.86rem}
@@ -1531,17 +1531,17 @@ window.__T={get idx(){return idx}, set idx(v){idx=v}, loadRound, ROUNDS, SUBS, R
 })();
 </script>
 <script>
-/* keep the caption lines inside the picture; measured when the text changes, when a line appears and when the court gets its size
+/* keep the caption lines inside the picture; measured again every time the text changes, when a line appears and when the court gets its size
    (a line that is hidden has no width: the SN2 caption was measured only then and went over the edge, 12/24) */
 (function(){
   for(const id of ['cap','capT','tsCap','pop']){ const t=document.getElementById(id); if(!t||t.tagName!=='text') continue;
-    const x0=+t.getAttribute('x'); let done='';
-    const fit=()=>{ if(!t.textContent||done===t.textContent) return; t.style.fontSize=''; t.setAttribute('x',x0);
-      let b=0; try{ b=t.getComputedTextLength(); }catch(e){} if(!b) return; done=t.textContent;
+    const x0=+t.getAttribute('x');
+    const fit=()=>{ if(!t.textContent) return; t.style.fontSize=''; t.setAttribute('x',x0);
+      let b=0; try{ b=t.getComputedTextLength(); }catch(e){} if(!b) return;
       if(b>776){ t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*776/b)+'px'; b=776; }
       t.setAttribute('x',Math.min(Math.max(x0,b/2+12),788-b/2)); };
     new MutationObserver(fit).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['opacity']});
-    if(window.ResizeObserver) new ResizeObserver(()=>{ done=''; fit(); }).observe(t.ownerSVGElement); fit(); }
+    if(window.ResizeObserver) new ResizeObserver(fit).observe(t.ownerSVGElement); fit(); }
 })();
 </script>
 </body>
