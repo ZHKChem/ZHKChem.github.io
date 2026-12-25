@@ -1049,7 +1049,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Звёзды:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Письмо ${Math.min(G.i+1,n)} из ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Письмо ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the town map ---------- */
@@ -1096,9 +1096,9 @@ function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
  if(!T.done&&s.prep&&!s.opts)s.opts=s.prep(T);
  if(!T.done&&s.kind==='board')T.B.mode=s.mode;
- let h=`<p class="trip"><b>Письмо ${G.i+1} из ${n}.</b> ${T.story}</p><div class="bench" id="bench">${boardHTML(T)}${deskHTML(T)}</div>`;
+ let h=`<p class="trip"><b>Письмо ${G.i+1}.</b> ${T.story}</p><div class="bench" id="bench">${boardHTML(T)}${deskHTML(T)}</div>`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>13)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${o.h}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" ${s.name?'':'inputmode="numeric"'} autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
  } else h+=`<div class="sumup"><p>${T.sum}</p></div><div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Следующее письмо →':'Сколько у меня звёзд?'}</button></div>`;

@@ -1002,7 +1002,7 @@ $('backBtn').addEventListener('click',backToBoard);
 function showClue(){
  K={miss:0,step:0,stepMiss:0};
  $('stage').innerHTML='';$('next').hidden=true;$('solved').classList.remove('show');
- $('clue').textContent=`Clue ${G.i+1} of ${G.clues.length}`;
+ $('clue').textContent=`Clue ${G.i+1}`;
  setProf('');
  const n=G.c.n,c=G.clues[G.i];
  ({1:runCount,2:runRound,3:runCalc,4:runAdd,5:runRead,6:runMetal})[n](c);

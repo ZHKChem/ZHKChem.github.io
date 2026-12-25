@@ -371,10 +371,10 @@ body.fitted .spot{min-width:35px}
   <ul>
    <li><b>Твёрдое вещество:</b> молекулы крепко сцеплены, каждая на своём месте. <b>Жидкость:</b> молекулы касаются друг друга, но перемещаются. <b>Газ:</b> молекулы расцепились и разлетелись.</li>
    <li>Чем крепче молекулы держатся друг за друга, тем больше теплоты нужно, чтобы их расцепить, и тем <b>выше температура кипения</b>.</li>
-   <li>На каждом уровне 8 остановок, на каждой — несколько коротких вопросов и заданий.</li>
+   <li>На каждой остановке — несколько коротких вопросов и заданий.</li>
    <li>Остановка без единой ошибки приносит <b>золотую звезду</b>. Чтобы пройти уровень, нужно 6 звёзд из 8.</li>
    <li>Правила записаны в <b>тетради</b> рядом с картинкой. На уровнях 5 и 6 есть ещё и <b>калькулятор</b>.</li>
-   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. В нём 5 остановок. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
+   <li><b>Уровень 6</b> откроется, когда вы пройдёте уровни 1–5. За него дают <b>медаль</b>: бронзовую за 4 золотые звезды, золотую за все 5.</li>
   </ul>
   <p>Играть можно и с клавиатуры: Tab — перейти к следующей кнопке, Enter или пробел — нажать. Дробные числа вводите хоть с запятой, хоть с точкой. Клавиши со стрелками двигают ползунок температуры.</p>
   <p>Картинки — это модель. У настоящих молекул нет лиц, и их неизмеримо больше, чем на картинке.</p>
@@ -1314,7 +1314,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Звёзды:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Остановка ${Math.min(G.i+1,n)} из ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Остановка ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the picture (left) and the ranger station (right) ---------- */
@@ -1363,9 +1363,9 @@ function boothHTML(T){
 /* ---------- show a stop ---------- */
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<p class="trip"><b>Остановка ${G.i+1} из ${n}.</b> ${T.story}</p><div class="bench" id="bench">${floorHTML(T)}${boothHTML(T)}</div>`;
+ let h=`<p class="trip"><b>Остановка ${G.i+1}.</b> ${T.story}</p><div class="bench" id="bench">${floorHTML(T)}${boothHTML(T)}</div>`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>plain(o.h).length>24)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='spot'){const i=s.opts.findIndex(o=>o.atom==null&&o.seg==null);if(i>=0)h+=`<div class="opts"><button type="button" class="btn" data-i="${i}"${s.opts[i].bad?' disabled':''}>${s.opts[i].h}</button></div>`;}
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;

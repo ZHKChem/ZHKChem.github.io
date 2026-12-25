@@ -1335,7 +1335,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Звёзды:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Задание ${Math.min(G.i+1,n)} из ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Задание ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the plant ---------- */
@@ -1392,9 +1392,9 @@ function storyHTML(T){
 /* ---------- show an order ---------- */
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<p class="trip"><b>${G.L.n<5?'Ящик':'Задача'} ${G.i+1} из ${n}.</b> ${storyHTML(T)}</p>${benchHTML(T)}`;
+ let h=`<p class="trip"><b>${G.L.n<5?'Ящик':'Задача'} ${G.i+1}.</b> ${storyHTML(T)}</p>${benchHTML(T)}`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>15)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ:</b></label><input id="ansIn" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="unitT"><b id="unitT">${s.unit}</b><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;
  } else h+=`<div class="donebar"><div class="sumup${T.ticket?'':' plain'}">${T.ticket?GOLD:''}<p>${T.ticket?'<b>Золотая звезда!</b> ':''}${T.sum}</p></div><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?`${G.L.n<5?'Следующий ящик':'Следующая задача'} →`:'Посмотреть мои звёзды'}</button></div>`;

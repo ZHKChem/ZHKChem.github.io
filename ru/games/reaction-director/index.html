@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Мотор! Реакция! Снимите 24 фильма о реакциях алкенов: нарисуйте первую изогнутую стрелку, выберите интермедиат и сосчитайте продукты.">
+<meta name="description" content="Мотор! Реакция! Снимите фильмы о реакциях алкенов: нарисуйте первую изогнутую стрелку, выберите интермедиат и сосчитайте продукты.">
 <title>Мотор! Реакция! Фильмы об алкенах</title>
 <style>
 *{box-sizing:border-box}
@@ -204,7 +204,7 @@ function ask(){ const {q,v}=MOVIES[i].scenes[st.s].parts[st.p]; if(v!==undefined
   return /какой стороны/.test(q)?'sc3s':/Как присоединяются|Как закончится|Кто из них атакует|Какой атом атакует вода/.test(q)?'':'sc3'; }
 function showSound(){ snd.textContent='Реплики: '+(sound?'вкл.':'выкл.'); snd.setAttribute('aria-pressed',sound); }
 snd.onclick=()=>{ sound=!sound; if(!sound) hush(); try{localStorage.setItem('rdir_sound',sound?'on':'off');}catch(e){} showSound(); }; showSound();
-function head(){ $('#mno').textContent=i<0?'':`Фильм ${i+1} из ${MOVIES.length}`; const s=i<0?Object.values(best).reduce((a,b)=>a+b,0):st.pts.reduce((a,b)=>a+b,0); $('#score').textContent=i<0&&!s?'':(i<0?'Лучший результат: ':'Очки: ')+s; }
+function head(){ $('#mno').textContent=i<0?'':`Фильм ${i+1}`; const s=i<0?Object.values(best).reduce((a,b)=>a+b,0):st.pts.reduce((a,b)=>a+b,0); $('#score').textContent=i<0&&!s?'':(i<0?'Лучший результат: ':'Очки: ')+s; }
 const PER=12; let page=0;
 function startScreen(foc){ if(i>=0) page=Math.floor(i/PER); main.className=''; hush(); if(foc) speak(once('open2')); i=-1; clearTimeout(timer); head();
   main.innerHTML=`<div class="intro"><h2 tabindex="-1">Режиссёр — вы. Каждая реакция — это фильм.</h2><div class="how"><p>Алкен встречает реагент, а вы сцена за сценой решаете, что будет дальше. Ошиблись — получился киноляп: посмотрите, что пошло не так, и снимите ещё один дубль.</p><ol><li><strong>Мотор!</strong> Нарисуйте первую изогнутую стрелку.</li><li><strong>Главная роль.</strong> Выберите, что образуется и что сдвигается.</li><li><strong>Встреча.</strong> Выберите атом углерода и сторону.</li><li><strong>Финал.</strong> Сосчитайте продукты.</li></ol></div><div class="bottom"><p>Сцена с первого дубля приносит 3 очка, со второго — 2, дальше — 1. Снимите фильм без единого киноляпа и получите Золотую колбу. <strong id="gn">${gateNote()}</strong></p><div class="ctl pages" role="group" aria-label="Выбор фильмов">${PAGES.map(g=>`<button data-pg="${g}" aria-pressed="${g===page}">Фильмы ${g*PER+1}–${Math.min((g+1)*PER,MOVIES.length)}</button>`).join('')}${Object.keys(log).length?'<button id="fest">Мои результаты</button>':''}</div></div></div>
@@ -260,7 +260,7 @@ function whole(first){ // every step on one page
 function movie(){ // the steps, one after the other
   const m=MOVIES[i], sum=st.pts.reduce((a,b)=>a+b,0), mx=maxOf(m), gold=sum===mx, L=m.steps; let f=0, on=false;
   main.className='full'; main.innerHTML=theater('Фильм «'+m.title+'»','','<div class="film"><div id="film" style="width:100%"></div><p class="cap" id="cap"></p></div>',`<div class="ctl"><button class="main" id="play">Смотреть</button><button id="bk">Назад</button><button id="fw">Дальше</button><button id="who">Все стадии</button><button id="nx">${i<MOVIES.length-1?'Следующий фильм':'Мои результаты'}</button><button id="all">Все фильмы</button>${FS}</div>${st.reel.length?`<ul class="reel" role="list" aria-label="Киноляпы">${st.reel.slice(0,2).map(([k,o])=>`<li>${actor(o.who)}<span>Киноляп, сцена ${k+1}: «${o.line}»</span></li>`).join('')}</ul>`:''}`); fsOn();
-  const show=()=>{ const q=L[f]; $('#ft').innerHTML=`Кадр ${f+1} из ${L.length}: ${q.t}`; $('#cap').innerHTML=q.c;
+  const show=()=>{ const q=L[f]; $('#ft').innerHTML=`Кадр ${f+1}: ${q.t}`; $('#cap').innerHTML=q.c;
     $('#film').innerHTML=`<div class="row two">${fig(q.a)}<div class="over">${q.over||''}<svg viewBox="0 0 52 20" aria-hidden="true"><path d="M2 10h38" stroke="#241a20" stroke-width="3"/><path d="M50 10L36 3v14z" fill="#241a20"/></svg></div>${fig(q.b)}</div>`; $('#bk').disabled=f===0; $('#fw').disabled=f===L.length-1; size(); };
   const stop=(quiet)=>{on=false;if(quiet)hush();clearTimeout(timer);const b=$('#play');if(b)b.textContent=f===L.length-1?'Смотреть ещё раз':'Смотреть';};
   const voice=(hi)=>speak(hi&&'play',STEP_VOICE[i][f],f===L.length-1&&'e'+(i+1));
@@ -273,7 +273,7 @@ function movie(){ // the steps, one after the other
 }
 function results(){ main.className=''; const total=Object.values(best).reduce((a,b)=>a+b,0), mx=MOVIES.reduce((a,m)=>a+maxOf(m),0), gold=Object.keys(best).filter(k=>best[k]===maxOf(MOVIES[k])).length;
   const lost=[0,0,0,0]; Object.values(log).forEach(p=>p.forEach((w,j)=>{lost[Math.min(j,3)]+=3-w;})); const w=Math.max(...lost), weak=lost.indexOf(w); i=-1; head(); speak('fest',w?'pr'+(weak+1):'allgold');
-  main.innerHTML=`<div class="end intro"><h2 tabindex="-1">Ваш кинофестиваль. Очки: ${total} из ${mx}</h2><div class="award">${flask}<p><strong>Золотые колбы: ${gold} из ${MOVIES.length}</strong></p></div><p>${w?`<strong>Что прорепетировать: сцена ${weak+1}, «${NAMES[weak]}».</strong> ${SKILL[weak]}`:'Ни одного киноляпа за весь фестиваль. Отличная работа!'}</p><h3>О каждой реакции алкенов спросите себя:</h3><ul><li>Откуда и куда идут электроны?</li><li>Что образуется: карбокатион, радикал, цикл или переходное состояние единственной стадии?</li><li>К какому атому углерода присоединяется новая группа и с какой стороны?</li><li>Сколько продуктов получится?</li></ul><button class="main" id="all">Все фильмы</button></div>`;
+  main.innerHTML=`<div class="end intro"><h2 tabindex="-1">Ваш кинофестиваль. Очки: ${total} из ${mx}</h2><div class="award">${flask}<p><strong>Золотые колбы: ${gold}</strong></p></div><p>${w?`<strong>Что прорепетировать: сцена ${weak+1}, «${NAMES[weak]}».</strong> ${SKILL[weak]}`:'Ни одного киноляпа за весь фестиваль. Отличная работа!'}</p><h3>О каждой реакции алкенов спросите себя:</h3><ul><li>Откуда и куда идут электроны?</li><li>Что образуется: карбокатион, радикал, цикл или переходное состояние единственной стадии?</li><li>К какому атому углерода присоединяется новая группа и с какой стороны?</li><li>Сколько продуктов получится?</li></ul><button class="main" id="all">Все фильмы</button></div>`;
   $('#all').onclick=()=>startScreen(true); main.querySelector('h2').focus(); window.scrollTo(0,0); fit(); }
 /* ---------- size ---------- */
 let Z=1;

@@ -38,7 +38,7 @@ const doneIn=g=>Object.keys(kept(g.n).b).length, passedIn=g=>doneIn(g)>=g.need;
 const canKeep=(()=>{try{localStorage.setItem('triplePeaks.test','1');localStorage.removeItem('triplePeaks.test');return true;}catch(e){return false;}})(); // a browser that saves nothing never locks the Summit
 const summitOpen=()=>!canKeep||GATE.every(passedIn);
 const K=[...document.querySelectorAll('.k')], old=K.map(p=>p.textContent);
-const show=()=>{ GATE.forEach((g,j)=>{const d=doneIn(g);K[j].textContent=d>=g.need?'✓ Done: '+d+' of '+g.of+' '+g.w:d?d+' of '+g.need+' '+g.w+' done':old[j];}); const o=summitOpen(); K[5].textContent=o?'Open! '+old[5]:'Locked: finish half of each game'; document.querySelector('.lk').toggleAttribute('hidden',o); };
+const show=()=>{ GATE.forEach((g,j)=>{const d=doneIn(g);K[j].textContent=d>=g.need?'✓ Done: '+d+' '+g.w:d?d+' of '+g.need+' '+g.w+' done':old[j];}); const o=summitOpen(); K[5].textContent=o?'Open! '+old[5]:'Locked: finish half of each game'; document.querySelector('.lk').toggleAttribute('hidden',o); };
 show(); addEventListener('pageshow',show); addEventListener('storage',show);
 }</script>
 </body>

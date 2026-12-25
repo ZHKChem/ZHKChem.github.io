@@ -1105,7 +1105,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Dance ${Math.min(G.i+1,n)} of ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Dance ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the dance hall ---------- */
@@ -1163,9 +1163,9 @@ function sumHTML(T){
 function calm(){return {preventScroll:!!(window.FIT&&FIT.active())};}
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<p class="trip"><b>Dance ${G.i+1} of ${n}.</b> ${storyHTML(T)}</p><div id="bench">${benchHTML(T)}</div>`;
+ let h=`<p class="trip"><b>Dance ${G.i+1}.</b> ${storyHTML(T)}</p><div id="bench">${benchHTML(T)}</div>`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.id==='eq'||s.id==='net'?' eqo':''}${s.wide?' wide':s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>16)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+='<div class="typ"><label for="ansIn"><b>Your answer</b> (a formula):</label><input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div><p class="prev" id="prev"></p>';
   else if(s.kind==='coef'){const t=T.R.L.concat(T.R.R),l=T.R.L.length;h+=`<div class="coef"><div class="coefq oneline">${t.map((x,i)=>`${i===l?'<span>→</span>':i?'<span>+</span>':''}<span><input inputmode="numeric" maxlength="2" autocomplete="off" id="co${i}" aria-label="Number in front of ${x.f}" value="${(T.co||[])[i]||''}">${fH(x.f)}<small>(${x.s})</small></span>`).join('')}</div> <button type="button" class="btn go" id="coBtn">Check</button></div>`;}

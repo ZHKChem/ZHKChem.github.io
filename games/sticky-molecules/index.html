@@ -371,10 +371,10 @@ body.fitted .spot{min-width:35px}
   <ul>
    <li><b>Solid:</b> the molecules stick together and stay in place. <b>Liquid:</b> they touch, but they move past each other. <b>Gas:</b> they let go and fly apart.</li>
    <li>Strong attractions need more heat to overcome. So strong attractions mean a <b>high boiling point</b>.</li>
-   <li>Each level has 8 stops. A stop is a short set of questions and tasks.</li>
+   <li>Each level has stops. A stop is a short set of questions and tasks.</li>
    <li>A stop with no mistakes earns a <b>gold star</b>. Pass a level with 6 of 8 stars.</li>
    <li>The <b>notebook</b> next to the picture has the rules. Levels 5 and 6 also have a <b>calculator</b>.</li>
-   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It has 5 stops. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
+   <li><b>Level 6</b> opens after you pass Levels 1 to 5. It gives a <b>medal</b>: bronze for 4 gold stars, gold for all 5.</li>
   </ul>
   <p>You can use your keyboard: Tab moves between buttons, and Enter or Space presses them. The arrow keys move the temperature slider.</p>
   <p>The pictures are a model. Real molecules have no faces, and each picture shows only a few of them.</p>
@@ -1235,7 +1235,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Stop ${Math.min(G.i+1,n)} of ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Stop ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the picture (left) and the ranger station (right) ---------- */
@@ -1284,9 +1284,9 @@ function boothHTML(T){
 /* ---------- show a stop ---------- */
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<p class="trip"><b>Stop ${G.i+1} of ${n}.</b> ${T.story}</p><div class="bench" id="bench">${floorHTML(T)}${boothHTML(T)}</div>`;
+ let h=`<p class="trip"><b>Stop ${G.i+1}.</b> ${T.story}</p><div class="bench" id="bench">${floorHTML(T)}${boothHTML(T)}</div>`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick')h+=`<div class="opts${s.opts.some(o=>plain(o.h).length>24)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='spot'){const i=s.opts.findIndex(o=>o.atom==null&&o.seg==null);if(i>=0)h+=`<div class="opts"><button type="button" class="btn" data-i="${i}"${s.opts[i].bad?' disabled':''}>${s.opts[i].h}</button></div>`;}
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;

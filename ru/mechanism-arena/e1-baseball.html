@@ -228,7 +228,7 @@
   <nav class="backnav" aria-label="Главное меню"><a href="../index.html">Главная</a> <a href="../organic.html">Органическая химия</a> <a href="index.html">Мои результаты</a></nav>
   <header class="ohead">
   <h1>Арена механизмов: поле E1</h1>
-  <p class="sub">Реакции E1 как бейсбол. Уровень 4 из 5.</p>
+  <p class="sub">Реакции E1 как бейсбол. Уровень 4.</p>
   <div class="opts topopts">
     <label><input type="checkbox" id="optSound" checked> Звуковые эффекты</label>
     <label><input type="checkbox" id="optMotion"> Меньше движения (без анимации)</label>
@@ -1238,7 +1238,7 @@ function feedback(cls,html){ const fb=$('fb'); fb.className='feedback'+(cls?' '+
 
 function loadRound(){
   const R=ROUNDS[idx]; misses=0; busy=false; sel=null; tried=new Set(); M=null;
-  $('shotH').textContent=`Подача ${idx+1} из ${ROUNDS.length}`;
+  $('shotH').textContent=`Подача ${idx+1}`;
   $('subName').textContent='ещё не выбран';
   molWrap.setAttribute('transform',`translate(${MX},${MY})`); molWrap.setAttribute('opacity',1);
   drawM(molG,{}); arrG.textContent=''; caption('');

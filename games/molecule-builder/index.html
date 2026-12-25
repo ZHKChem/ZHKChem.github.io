@@ -1024,7 +1024,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)} of ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the board ---------- */
@@ -1094,7 +1094,7 @@ function factsHTML(T){   /* the panel on the right: what is known so far, and th
 function showOrder(focus){
  const T=G.trips[G.i],m=T.m,n=G.L.trips,s=T.steps[T.si],bld=isBuild(T),joined=T.built||T.done||bld;
  const st=T.built||bld?T.st:m,centered=T.known&&T.known.center;
- let h=`<p class="trip"><b>Order ${G.i+1} of ${n}.</b> ${T.lv===1||T.lv===4?'Here is':'Build'} <b>${m.h}</b>, ${m.name}.${T.done&&m.use?' '+m.use:''}</p><div class="bench"><div class="board${T.done?' holds':''}" id="board">`;
+ let h=`<p class="trip"><b>Order ${G.i+1}.</b> ${T.lv===1||T.lv===4?'Here is':'Build'} <b>${m.h}</b>, ${m.name}.${T.done&&m.use?' '+m.use:''}</p><div class="bench"><div class="board${T.done?' holds':''}" id="board">`;
  if(bld)h+='<div class="pic"></div>'+hitsHTML(T);
  else if(joined)h+=`<div class="pic" role="img" aria-label="Lewis structure of ${m.name}: ${describe(m,st)}${m.ch?`; in brackets with the charge ${chTxt(m)}`:''}.">${boardSVG(m,st)}</div>`;
  else if(centered)h+=`<div class="pic" role="img" aria-label="${m.a[0]} in the center, with ${m.a.slice(1).join(', ')} around it. No bonds yet.">${boardSVG(m,{o:m.b.map(()=>0),lp:m.a.map(()=>0)})}</div>`;
@@ -1102,7 +1102,7 @@ function showOrder(focus){
  h+='</div><div class="rightp">'+(bld?`<div class="ebox" id="ebox"></div><div class="modes" role="group" aria-label="What a press on the board does"><button type="button" class="btn" id="mAdd">+ Add a pair</button><button type="button" class="btn" id="mRem">− Take back</button></div>
   <button type="button" class="linkb" id="clr">Clear the board</button>`:factsHTML(T))+'</div></div>';
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.info)h+=`<p class="need">${s.info}</p>`;
   if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (in ${s.unit}):</label><input id="ansIn" inputmode="numeric" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;

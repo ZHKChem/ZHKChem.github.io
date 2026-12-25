@@ -1148,7 +1148,7 @@ function nextTrip() {
   $('find').innerHTML = 'Sample ' + (R.i + 1) + ': from <b>' + TOWN[T.route[0]] + '</b> to <b>' + TOWN[dest] + '</b>';
   const ask = askText(dest, T), said = cap(T.it.obj) + ' (' + fHTML(T.it.f) + ') ' + startPhrase(T.route[0], T) + '.';
   $('tripInfo').innerHTML = '<p id="tripText" style="margin:0 0 6px;font-size:17px">' + said + '<br><b>' + ask + '</b></p>';
-  $('tripHead').textContent = 'Sample ' + (R.i + 1) + ' of ' + nT() + ': ' + T.it.name;
+  $('tripHead').textContent = 'Sample ' + (R.i + 1) + ': ' + T.it.name;
   $('strip').hidden = false; drawStrip();
   live('Sample ' + (R.i + 1) + '. ' + plain(said) + ' ' + plain(ask) + '<br><b>' + sayTurn('start_' + T.route[0]) + '</b>');
   clockStart(); R.tripT0 = clockNow();
@@ -1511,7 +1511,7 @@ function showClue(T) {
   $('strip').hidden = true;
   $('map').inert = false;
   $('find').innerHTML = 'Clue ' + (R.i + 1) + ': ' + c[0];
-  $('tripHead').textContent = 'Clue ' + (R.i + 1) + ' of ' + nT();
+  $('tripHead').textContent = 'Clue ' + (R.i + 1);
   $('tripInfo').innerHTML = '<p style="margin:0 0 4px;font-size:18px"><b>Clue ' + (R.i + 1) + ':</b> ' + c[0] + '</p><p class="note" style="margin:0">Click the stop or the bridge on the road that this clue belongs to.</p>';
   live('Clue ' + (R.i + 1) + ': ' + plain(c[0]) + '. Choose a stop or a bridge on the road.');
   clockStart(); R.tripT0 = clockNow();

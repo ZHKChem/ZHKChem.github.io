@@ -614,7 +614,7 @@ function hint(){ return st.wrong.length===2?'h_added':(CASES[i].twin??i)===5?'h_
 function showSound(){ snd.textContent='Реплики: '+(sound?'вкл.':'выкл.'); }
 snd.onclick=()=>{ sound=!sound; if(!sound) hush(); try{localStorage.setItem('rd_sound',sound?'on':'off');}catch(e){} showSound(); }; showSound();
 const plu=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c, pts=n=>n+' '+plu(n,'очко','очка','очков');
-function head(){ $('#caseNo').textContent=i<0?'':`Дело ${pos+1} из ${PLACES}`; $('#score').textContent=i<0?'':`Счёт: ${total}`; }
+function head(){ $('#caseNo').textContent=i<0?'':`Дело ${pos+1}`; $('#score').textContent=i<0?'':`Счёт: ${total}`; }
 const NIGHT=['Сумерки','Полночь','Глухая ночь','Рассвет']; // names of the four parts, one night at the agency
 function nightPic(j){ // the same street at four times of the night
   const SKY=[['#2b1f55','#8a3f72','#f08a4b'],['#050a1f','#101c47','#2a3d78'],['#0c2233','#1d4454','#4f7f86'],['#5b6fb5','#f2a08a','#ffe08a']][j], WALL=['#251a3d','#0a1128','#0e2430','#4a3a63'][j], LIT=[3,2,17,99][j];
@@ -677,7 +677,7 @@ function mech(k){
   <h3 tabindex="-1">Стадия ${k+1}: ${q.t}</h3><p class="cap">${q.c}</p>
   <div class="figs">${f(q.a,`Стадия ${k+1}, до${q.over||metal?'':', с изогнутыми стрелками'}. Описание в тексте выше.`)}<div class="gives">${q.over||''}<svg viewBox="0 0 44 16" role="img" aria-label="превращается в"><path d="M2 8h36M31 2l8 6-8 6" fill="none" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${f(q.b,`Стадия ${k+1}, после.`)}</div>
   ${metal&&!k?'<p class="small metal" style="margin:6px 0 0">Эта реакция идёт на металле, поэтому рисунки здесь без изогнутых стрелок.</p>':''}
-  ${n>1?`<div class="steps"><button id="prevS" ${k?'':'disabled'}>Назад</button><p>Стадия ${k+1} из ${n}</p><button id="nextS" class="${k<n-1?'main':''}" ${k<n-1?'':'disabled'}>Дальше</button></div>`:''}</div>`;
+  ${n>1?`<div class="steps"><button id="prevS" ${k?'':'disabled'}>Назад</button><p>Стадия ${k+1}</p><button id="nextS" class="${k<n-1?'main':''}" ${k<n-1?'':'disabled'}>Дальше</button></div>`:''}</div>`;
   size(); st.seen=true; const go=j=>{mech(j);$('#card h3').focus();speak(STEP_VOICE[i][j]);};
   if(n>1){$('#prevS').onclick=()=>go(k-1);$('#nextS').onclick=()=>go(k+1);}
 }

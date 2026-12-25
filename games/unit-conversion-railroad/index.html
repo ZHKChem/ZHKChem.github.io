@@ -986,7 +986,7 @@ const GOLD=`<svg class="gt" viewBox="0 0 120 48" aria-hidden="true"><path d="M3 
 function drawTix(pop){
  const t=$('tix');let h=`<span class="lbl">Tickets:</span>`;
  G.trips.forEach((tr,i)=>{h+=tkSVG(!!(tr.scored&&tr.ticket),pop===i);});
- t.innerHTML=h+`<span class="sr">${G.got} of ${TRIPS} golden tickets so far. Trip ${Math.min(G.i+1,TRIPS)} of ${TRIPS}.</span>`;
+ t.innerHTML=h+`<span class="sr">${G.got} of ${TRIPS} golden tickets so far. Trip ${Math.min(G.i+1,TRIPS)}.</span>`;
 }
 
 /* ---------- track math ---------- */
@@ -1092,7 +1092,7 @@ window.addEventListener('resize',placeCalc);
 function showTrip(focusK){
  const T=G.trips[G.i],box=$('tripBox');T.moving=false;
  const vq=`<b>${qtyText(T.v,T.su,T.dec)}</b>`;
- let h=`<p class="trip"><span class="sr">Trip ${G.i+1} of ${TRIPS}. </span>${T.story.replace('{v}',vq)}</p>
+ let h=`<p class="trip"><span class="sr">Trip ${G.i+1}. </span>${T.story.replace('{v}',vq)}</p>
   <p class="need">This trip needs <b>${T.n} track piece${T.n>1?'s':''}</b>. Station: <b>${uHTML(T.gu)}</b>.</p>
   <div class="trainbox" id="trainBox">${trainSVG(T,stopLabels(T,T.state!=='build'),T.state==='build'?0:T.n)}</div>
   <h3 class="sr">The track</h3><div class="track" id="track"><span class="qty">${startHTML(T,true)}</span>`;

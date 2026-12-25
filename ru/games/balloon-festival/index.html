@@ -1360,15 +1360,15 @@ function drawTix(pop){
   h+=now?`<g transform="translate(${x-17} ${y-26}) scale(.275)">${hab(0,HUE[G.L.n-1][0],HUE[G.L.n-1][1])}</g>`:T.scored&&!T.ticket?`<circle cx="${x}" cy="${y}" r="8" fill="#17375e" stroke="#f3e2b0" stroke-width="3"/>`:
    `<g transform="translate(${x-14} ${y-14}) scale(.83)"><path class="${pop===i?'tk on':''}" d="${STAR}" fill="${T.scored?'#ffd166':'#17375e'}" stroke="${T.scored?'#fff3d0':'#f3e2b0'}" stroke-width="2"${T.scored?'':' stroke-dasharray="3 2"'}/></g>`;});
  h+='</svg>';
- $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Задание ${Math.min(G.i+1,n)} из ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">Золотых звёзд: ${G.got} из ${n}. Задание ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- show a job ---------- */
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<div class="ticket"><p class="trip"><b class="no">Задание ${G.i+1} из ${n}</b> ${T.story||T.r.s}</p></div>${sceneHTML(T)}`;
+ let h=`<div class="ticket"><p class="trip"><b class="no">Задание ${G.i+1}</b> ${T.story||T.r.s}</p></div>${sceneHTML(T)}`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1} из ${T.steps.length}<span class="sr">:</span></span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Вопрос ${T.si+1}<span class="sr">:</span></span> ${s.q}</h3>`;
   if(s.chain)h+=`<div class="chain">${s.chain}</div>`;
   if(s.kind==='pick')h+=`<div class="opts${s.wide?' wide':''} n${s.opts.length}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn${o.soft?' soft':''}" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else h+=`<div class="typ"><label for="ansIn"><b>Ваш ответ</b> (${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Проверить</button></div>`;

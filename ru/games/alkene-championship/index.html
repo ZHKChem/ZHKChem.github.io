@@ -187,7 +187,7 @@ const YAY=['Чистый прыжок!','Трибуны ликуют!','Идеа
 let ya=0, oo=0, races=0;
 
 /* ----- screens ----- */
-function head(){ const s=run?run.res.filter(x=>x===1).length:0; $('#qno').textContent=run&&run.n<N?`Барьер ${run.n+1} из ${N}`:''; $('#score').textContent=run&&run.n<N?`Чистых прыжков: ${s}`:''; }
+function head(){ const s=run?run.res.filter(x=>x===1).length:0; $('#qno').textContent=run&&run.n<N?`Барьер ${run.n+1}`:''; $('#score').textContent=run&&run.n<N?`Чистых прыжков: ${s}`:''; }
 function show(h,foc){ main.innerHTML=h; head(); fit(); const f=foc&&$(foc); if(f) f.focus({preventScroll:true}); scrollTo(0,0); }
 const STADIUM=`<svg viewBox="0 0 330 200" aria-hidden="true"><rect width="330" height="200" rx="12" fill="#16293a"/><path d="M0 110q165-60 330 0v90H0z" fill="#2c5068"/><path d="M20 128q145-52 290 0v34H20z" fill="#dfe8f0"/><path d="M34 132q131-42 262 0v22H34z" fill="#22384a"/>${[...Array(26).keys()].map(i=>`<circle cx="${44+i*9.700}" cy="${(140-14*Math.sin(Math.PI*(i+.5)/26)).toFixed(1)}" r="3.200" fill="${['#f2c14e','#e0476f','#fff','#5aa5d8'][i%4]}"/>`).join('')}<path d="M0 160h330v40H0z" fill="#a8432f"/><path d="M0 180h330" stroke="#e9b9ac" stroke-width="2"/><path d="M40 118V60M290 118V60" stroke="#dfe8f0" stroke-width="3"/><path d="M40 60l30 8-30 9zM290 60l30 8-30 9z" fill="#f2c14e"/><g transform="translate(112 84) scale(1.550)">${ALLIE('',1)}</g></svg>`;
 /* the lock (gate.js): the race opens after about half of each game */
@@ -198,7 +198,7 @@ function lock(foc){ run=null; hush();
   if($('#peek')) $('#peek').onclick=()=>{free=true;start(true);}; }
 const relock=()=>{ if($('.lock')) start(); }; addEventListener('pageshow',e=>{if(e.persisted)relock();}); addEventListener('storage',relock); // back from a game: count again
 function start(foc){ if(!free&&!finalOpen()){ lock(foc); return; } run=null; const b=store.get('best');
-  show(`<section class="card hero"><div><h2 tabindex="-1">Добро пожаловать на финал!</h2><p>Знакомьтесь: <strong>Аля Кен</strong>, самая быстрая молекула Алкенграда. Помогите Але взять 12 барьеров на четырёх этапах.</p><p>Верный ответ <strong>с первой попытки</strong> — и прыжок чистый. Ошиблись — барьер падает, но вы узнаете почему и выберете ещё раз. Время не ограничено.</p>
+  show(`<section class="card hero"><div><h2 tabindex="-1">Добро пожаловать на финал!</h2><p>Знакомьтесь: <strong>Аля Кен</strong>, самая быстрая молекула Алкенграда. Помогите Але взять все барьеры.</p><p>Верный ответ <strong>с первой попытки</strong> — и прыжок чистый. Ошиблись — барьер падает, но вы узнаете почему и выберете ещё раз. Время не ограничено.</p>
    <ul class="md" role="list"><li>${medal('Gold')}Золото: 11 или 12</li><li>${medal('Silver')}Серебро: 9 или 10</li><li>${medal('Bronze')}Бронза: 7 или 8</li></ul>${b?`<p><strong>Ваш лучший результат: ${b.s} из 12${medalOf(b.s)?`, ${{Gold:'золотая',Silver:'серебряная',Bronze:'бронзовая'}[medalOf(b.s)]} медаль`:''}.</strong></p>`:''}
    <div class="ctl"><button class="main" id="go">${b?'Новый забег':'На старт!'}</button><span>В каждом забеге новые вопросы.</span></div></div>${STADIUM}</section>
    <ul class="evs" role="list">${EVENTS.map((e,i)=>`<li><h3>${i+1}. ${e.t}</h3><p>${e.s}</p></li>`).join('')}</ul>`,foc?'h2':'');
@@ -234,7 +234,7 @@ function choose(i){ const j=run.n, q=run.q[j], x=q.o[i], b=$(`[data-o="${i}"]`);
   const f=$('.field'), r=$('.run'), h=$$('.hd')[j]; f.classList.remove('wave'); r.classList.remove('jump','trip'); r.offsetWidth; r.classList.add(clean?'jump':'trip'); r.style.left=at(run.n)+'%';
   setTimeout(()=>{ if(!h.isConnected) return; h.classList.add(clean?'ok':'no'); if(clean){h.querySelector('i').textContent='★';f.classList.add('wave');} },480);
   const vo=row?'row':clean?'y'+(ya%8+1):'o'+(oo%4+1), say=row?'Три подряд! По стадиону идёт волна!':clean?YAY[ya++%YAY.length]:OOPS[oo++%OOPS.length]; $('.shout').textContent=say;
-  head(); $('#qno').textContent=`Барьер ${j+1} из ${N}`; $('#score').textContent='Чистых прыжков: '+run.res.filter(v=>v===1).length;
+  head(); $('#qno').textContent=`Барьер ${j+1}`; $('#score').textContent='Чистых прыжков: '+run.res.filter(v=>v===1).length;
   speak(clean?350:250,vo,q.v); read(`${say} ${q.w}`); fit(); const n=$('#next'); n.focus({preventScroll:true}); near(); n.onclick=()=>last?finish():ask(ne?`Этап ${run.n/3+1}: ${EVENTS[run.n/3].t}!`:''); }
 function near(){ if(innerWidth<=700) $('#msg').scrollIntoView({block:'nearest'}); }
 function finish(){ const s=run.res.filter(v=>v===1).length, m=medalOf(s), by=EVENTS.map((e,i)=>run.res.slice(i*3,i*3+3).filter(v=>v===1).length), lo=Math.min(...by), wk=lo<3?by.indexOf(lo):-1, old=store.get('best'), rec=!old||s>old.s; if(rec) store.set('best',{s});

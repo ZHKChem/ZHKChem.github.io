@@ -784,7 +784,7 @@ const NOTES={
 const LEVELS=[
  {n:1,name:'Sandwich Station',desc:'Food recipes. What runs out first?',trips:8,pass:6},
  {n:2,name:'Molecule Kitchen',desc:'The recipe is a balanced equation. Count molecules.',trips:8,pass:6},
- {n:3,name:'Mole Kitchen',desc:'The same three questions, in moles.',trips:8,pass:6},
+ {n:3,name:'Mole Kitchen',desc:'The same questions, in moles.',trips:8,pass:6},
  {n:4,name:'Gram Kitchen',desc:'Start with grams. Find the theoretical yield.',trips:5,pass:4},
  {n:5,name:'Burned Batch',desc:'Some product is lost. Find the percent yield.',trips:8,pass:6},
  {n:6,name:'Head Chef Challenge',desc:'Grams to percent yield. You type the answers.',trips:5,pass:4}
@@ -1096,7 +1096,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)} of ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Order ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- pictures ---------- */
@@ -1166,9 +1166,9 @@ function storyHTML(T){
 let cookT=null;
 function showOrder(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<div class="ticket"><p class="trip"><b class="no">Order ${G.i+1} of ${n}</b> ${storyHTML(T)}</p>${eqHTML(T)}</div><div id="sceneBox">${sceneHTML(T)}</div>${barsHTML(T)}`;
+ let h=`<div class="ticket"><p class="trip"><b class="no">Order ${G.i+1}</b> ${storyHTML(T)}</p>${eqHTML(T)}</div><div id="sceneBox">${sceneHTML(T)}</div>${barsHTML(T)}`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}<span class="sr">:</span></span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1}<span class="sr">:</span></span> ${s.q}</h3>`;
   if(s.chain)h+=`<div class="chain">${s.chain}</div>`;
   if(s.kind==='pick')h+=`<div class="opts" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (in ${s.unit}):</label><input id="ansIn" inputmode="decimal" autocomplete="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;

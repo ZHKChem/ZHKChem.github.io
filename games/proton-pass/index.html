@@ -1263,7 +1263,7 @@ function tkSVG(on,anim){return `<svg class="tk${anim?' on':''}" style="height:30
 const GOLD=`<svg class="gt" style="width:44px;height:43px" viewBox="0 0 34 33" aria-hidden="true"><path d="${STAR}" fill="#f3c63f" stroke="#7a5a10" stroke-width="2"/></svg>`;
 function drawTix(pop){
  const n=G.L.trips;let h='<span class="lbl" aria-hidden="true">Stars:</span>';G.trips.forEach((T,i)=>{h+=tkSVG(!!(T.scored&&T.ticket),pop===i);});
- $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Round ${Math.min(G.i+1,n)} of ${n}.</span>`;
+ $('tix').innerHTML=h+`<span class="sr">${G.got} of ${n} gold stars so far. Round ${Math.min(G.i+1,n)}.</span>`;
 }
 
 /* ---------- the scenes ---------- */
@@ -1376,9 +1376,9 @@ function sideTool(T,s){   /* the calculator takes the place of the playbook whil
 }
 function showRound(focus){
  const T=G.trips[G.i],n=G.L.trips,s=T.steps[T.si];
- let h=`<p class="trip"><b>Round ${G.i+1} of ${n}.</b> ${storyHTML(T)}</p><div class="bench" id="bench">${SCENE[T.kind](T)}</div>`;
+ let h=`<p class="trip"><b>Round ${G.i+1}.</b> ${storyHTML(T)}</p><div class="bench" id="bench">${SCENE[T.kind](T)}</div>`;
  if(!T.done){
-  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1} of ${T.steps.length}:</span> ${s.q}</h3>`;
+  h+=`<h3 class="ask" id="ask"><span class="k">Question ${T.si+1}:</span> ${s.q}</h3>`;
   if(s.kind==='pick'&&!s.scene)h+=`<div class="opts${s.opts.some(o=>o.h.replace(/<[^>]*>/g,'').length>24)?' two':''}" role="group" aria-labelledby="ask">${s.opts.map((o,i)=>`<button type="button" class="btn" data-i="${i}"${o.bad?' disabled':''}>${cap(o.h)}</button>`).join('')}</div>`;
   else if(s.kind==='type')h+=`<div class="typ"><label for="ansIn"><b>Your answer</b> (${s.unit}):</label><input id="ansIn" inputmode="${s.id==='wat'?'numeric':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn go" id="ansBtn">Check</button></div>`;
  } else h+=sumHTML(T)+`<div class="row"><button type="button" class="btn solid" id="nextBtn">${G.i<n-1?'Next round →':'See my stars'}</button></div>`;
