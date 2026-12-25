@@ -828,7 +828,7 @@ function passNote() {
   const was = passed(S.lv), need = passMin(S.lv);
   if (R.score < need) return was ? '' : ' Чтобы пройти уровень, наберите за один раунд не меньше ' + need + ' ' + 'баллов из ' + 2 * nT() + '.';
   const locked = toPass().length > 0; store.set('pass' + S.lv, passSig(S.lv));
-  return ' Уровень ' + (S.lv + 1) + ' пройден!' + (locked && !toPass().length ? ' Уровень ' + (LAST + 1) + ' открыт!' : '');
+  return ' Уровень ' + (S.lv + 1) + ' пройден!' + (locked && !toPass().length ? ' ' + sayTurn('open2') : '');
 }
 
 function medalMin() { const m = 2 * D.levels[LAST].n; return [Math.ceil(0.75 * m), Math.ceil(0.9 * m), m]; }
@@ -856,28 +856,151 @@ function buildLevels() {
 const VOICE = {};
 S.voice = false; /* no Russian voice */
 const heard = new Set(); let vq = [], vAud = null, vKey = null;
-function say(n) { /* no Russian voice */ }
-function sayOnce(n) { if (!S.voice || heard.has(n)) return; heard.add(n); say(n); }   // once per visit, even if cut off (12/17: re-queuing cut-off lines made them repeat at every bridge)
+const RECORDED=new Set(["lv1_a", "lv1_b", "lv2_a", "lv2_b", "round_a", "round_b", "round_c", "pick_a", "pick_b", "pick_c", "pick_d", "it_sugar", "it_water", "it_salt", "it_gold", "it_aluminum", "it_alcohol", "it_chalk", "it_dryice", "it_soda", "it_bleach", "it_acetic", "it_copper", "it_iron", "it_aspirin", "start_V_a", "start_V_b", "start_V_c", "start_M_a", "start_M_b", "start_M_c", "got_M_a", "got_M_b", "got_N_a", "got_N_b", "got_N_c", "got_Pm_a", "got_Pm_b", "got_Pf_a", "got_Pf_b", "next_N_a", "next_N_b", "next_Pm_a", "next_Pm_b", "next_Pf_a", "next_Pf_b", "next_Pe_a", "next_Pe_b", "next_Am_a", "next_Am_b", "next_Af_a", "next_Af_b", "setup_Pm_a", "setup_Pm_b", "setup_Pf_a", "setup_Pf_b", "setup_A_a", "setup_A_b", "done_Pm_a", "done_Pm_b", "done_Pf_a", "done_Pf_b", "done_Pe_a", "done_Pe_b", "done_A_a", "done_A_b", "done_A_c", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "end_sugar", "end_water", "end_salt", "end_gold", "end_aluminum", "end_alcohol", "end_chalk", "end_dryice", "end_soda", "end_bleach", "end_acetic", "end_copper", "end_iron", "end_aspirin", "wow_a", "wow_b", "wow_c", "wow_d", "wrong_a", "wrong_b", "wrong_c", "wrong_d", "again_a", "again_b", "r_flip_a", "r_flip_b", "r_flip_c", "r_pow", "r_mul", "r_div", "r_calc", "r_num", "h_flip_a", "h_flip_b", "h_num_a", "h_num_b", "closed_a", "closed_b", "perfect", "great", "good", "keep", "gold", "silver", "bronze", "keep2", "open2"]);
+const TEXT={"lv1_a": "Добро пожаловать к атомам! Правило одно: ваша единица измерения — внизу линзы.",
+ "lv1_b": "Линзы протёрты, атомы причёсаны. Помните: ваша единица должна стоять внизу!",
+ "lv2_a": "Теперь считаете вы! Калькулятор разминает кнопки.",
+ "lv2_b": "Линзы ваши, вычисления тоже ваши. Атомы замерли в ожидании!",
+ "round_a": "Снова в глубину! Атомы по вам соскучились.",
+ "round_b": "Новый раунд! Линзы чистые, образцы свежие.",
+ "round_c": "Ещё один заход! Атомы никуда не разбежались.",
+ "pick_a": "Кто следующий под линзу?",
+ "pick_b": "Образцы толкаются в очереди. Выбирайте!",
+ "pick_c": "Линза свободна! Кого пригласим?",
+ "pick_d": "На столе ещё столько интересного! Что возьмём?",
+ "it_sugar": "Ложка сахара! Чай подождёт, сначала пересчитаем молекулы.",
+ "it_water": "Стакан воды! Только не выпейте образец раньше времени.",
+ "it_salt": "Щепотка соли! Для супа маловато, а для нас — целая толпа ионов.",
+ "it_gold": "Золотое кольцо! Обещаем вернуть все атомы до единого.",
+ "it_aluminum": "Лист фольги! Бутерброд пока полежит без одеяла.",
+ "it_alcohol": "Изопропиловый спирт! Им протирают экраны, а мы заглянем внутрь.",
+ "it_chalk": "Палочка мела! Сегодня к доске пойдут атомы.",
+ "it_dryice": "Сухой лёд! Голыми руками не берём: в нём минус семьдесят восемь градусов.",
+ "it_soda": "Ложка соды! Блины подождут, наука не ждёт.",
+ "it_bleach": "Гипохлорит натрия из отбеливателя! Любимую футболку держите подальше.",
+ "it_acetic": "Уксусная кислота! Нос уже всё понял, теперь очередь глаз.",
+ "it_copper": "Медная проволока! Согнуть можно, атомы не помнутся.",
+ "it_iron": "Железный гвоздь! Молоток не нужен, нужна линза.",
+ "it_aspirin": "Таблетка аспирина! Проверим, не болит ли голова у атомов.",
+ "start_V_a": "Объём есть, нужна масса. Зовём на помощь плотность!",
+ "start_V_b": "Миллилитры на весы не положишь. Плотность превратит объём в массу!",
+ "start_V_c": "Начинаем с объёма. Первая линза — плотность, она приведёт к граммам!",
+ "start_M_a": "Граммы есть, нужны моли. Переводчиком будет молярная масса!",
+ "start_M_b": "Весы своё слово сказали. Теперь молярная масса превратит граммы в моли!",
+ "start_M_c": "Атомы граммами не считают. Сначала — моли, а поможет молярная масса!",
+ "got_M_a": "Объём сократился! Теперь у нас граммы.",
+ "got_M_b": "Был объём, стала масса. И никакого волшебства, только плотность!",
+ "got_N_a": "Прощайте, граммы! Здравствуйте, моли!",
+ "got_N_b": "Граммы сократились! У нас моли, а это уже счёт частиц.",
+ "got_N_c": "Мы на мостике! Позади граммы, впереди частицы.",
+ "got_Pm_a": "Моли сократились! Перед нами молекулы, целая толпа.",
+ "got_Pm_b": "А вот и молекулы! Не толкайтесь, всех сосчитаем.",
+ "got_Pf_a": "Моли сократились! Перед нами формульные единицы.",
+ "got_Pf_b": "А вот и формульные единицы! Ионы держатся рядом, как на параде.",
+ "next_N_a": "Следующая остановка — моли. Билет туда — молярная масса!",
+ "next_N_b": "Из граммов в моли ведёт одна дорога: молярная масса!",
+ "next_Pm_a": "Теперь к молекулам! Дорогу знает число Авогадро.",
+ "next_Pm_b": "Сколько молекул в одном моле? Спросим у Авогадро!",
+ "next_Pf_a": "Теперь к формульным единицам! Дорогу знает число Авогадро.",
+ "next_Pf_b": "Сколько формульных единиц в одном моле? Спросим у Авогадро!",
+ "next_Pe_a": "Металл состоит из атомов, молекул здесь нет. От молей к атомам ведёт число Авогадро!",
+ "next_Pe_b": "Следующая остановка — сразу атомы! Дорогу знает число Авогадро.",
+ "next_Am_a": "Осталось заглянуть внутрь молекулы. Сколько там атомов, подскажут индексы!",
+ "next_Am_b": "Последняя линза — сама формула! Маленькие цифры в ней решают всё.",
+ "next_Af_a": "Осталось заглянуть внутрь формульной единицы. Сколько там атомов, подскажут индексы!",
+ "next_Af_b": "Последняя линза — сама формула! Смотрим на индексы.",
+ "setup_Pm_a": "Линзы на месте, остались только молекулы. Калькулятор, ваш выход!",
+ "setup_Pm_b": "Впереди молекулы! Сверху умножаем, снизу делим.",
+ "setup_Pf_a": "Линзы на месте, остались формульные единицы. Калькулятор, ваш выход!",
+ "setup_Pf_b": "Впереди формульные единицы! Сверху умножаем, снизу делим.",
+ "setup_A_a": "Линзы на месте, остались одни атомы. Калькулятор, ваш выход!",
+ "setup_A_b": "До атомов один расчёт! Сверху умножаем, снизу делим.",
+ "done_Pm_a": "Готово! Все молекулы сосчитаны, ни одна не спряталась.",
+ "done_Pm_b": "Есть число молекул! А пальцы для счёта не понадобились.",
+ "done_Pf_a": "Готово! Все формульные единицы на учёте.",
+ "done_Pf_b": "Есть число формульных единиц! Авогадро бы гордился.",
+ "done_Pe_a": "Готово! Металл пересчитан до последнего атома.",
+ "done_Pe_b": "Есть число атомов! И пилить ничего не пришлось.",
+ "done_A_a": "Вот и атомы! Ближе только ядро, но это другая история.",
+ "done_A_b": "Добрались! Начали с весов или мензурки, а сосчитали атомы.",
+ "done_A_c": "Перекличка окончена! Все атомы на месте.",
+ "streak3_a": "Три образца без ошибки! У вас взгляд острее микроскопа.",
+ "streak3_b": "Три подряд! Линзы сами прыгают вам в руки.",
+ "streak5_a": "Пять образцов без единой ошибки! Атомы машут вам электронами.",
+ "streak5_b": "Пять подряд! Авогадро снимает шляпу.",
+ "end_sugar": "В молекуле сахарозы сорок пять атомов. Сладкие они только вместе!",
+ "end_water": "В стакане больше молекул, чем стаканов воды во всех океанах!",
+ "end_salt": "Молекул в соли нет: ионы натрия и хлорид-ионы чередуются, как клетки на шахматной доске!",
+ "end_gold": "Золото не ржавеет и не тускнеет. Блестит и через тысячу лет!",
+ "end_aluminum": "Алюминий покрыт тончайшей плёнкой оксида. Невидимая броня!",
+ "end_alcohol": "Спирт испаряется и холодит кожу. Молекулы улетают и уносят с собой тепло!",
+ "end_chalk": "Природный мел сложен из остатков крошечных морских водорослей. Целое море у доски!",
+ "end_dryice": "Сухой лёд не тает, а сразу становится газом. Тряпка не понадобится!",
+ "end_soda": "С кислотой сода выделяет углекислый газ. Вот откуда дырочки в блинах!",
+ "end_bleach": "Гипохлорит натрия окисляет краситель, и пятно теряет цвет. Фокус без фокусника!",
+ "end_acetic": "Чистая уксусная кислота замерзает почти при семнадцати градусах тепла. Поэтому её зовут ледяной!",
+ "end_copper": "В меди электроны движутся свободно. Поэтому из неё и делают провода!",
+ "end_iron": "Заржавевший гвоздь тяжелее нового: к железу присоединился кислород!",
+ "end_aspirin": "Аспирин придумали благодаря ивовой коре. Дерево со своей аптечкой!",
+ "wow_a": "Столько нулей, что они не помещаются в голове! Для этого и придумали моль.",
+ "wow_b": "Представьте перекличку такой толпы! Урока точно не хватит.",
+ "wow_c": "Атомы такие маленькие, что берут количеством!",
+ "wow_d": "Поштучно не пересчитать, а взвесить — минутное дело!",
+ "wrong_a": "Ой, всё расплылось!",
+ "wrong_b": "Стоп, линза запотела!",
+ "wrong_c": "Не в фокусе! Разберёмся.",
+ "wrong_d": "Минутку! Атомы смотрят с недоумением.",
+ "again_a": "Пока не в фокусе, но уже ближе!",
+ "again_b": "Ещё чуть-чуть! Атомы терпеливые.",
+ "r_flip_a": "Ваша единица застряла наверху и не сократится. Переверните линзу!",
+ "r_flip_b": "Линза стоит вверх ногами! Ваша единица должна быть внизу.",
+ "r_flip_c": "Одинаковые единицы сокращаются, если одна сверху, а другая снизу. Переворачиваем!",
+ "r_pow": "Цифры верные, а степень десяти убежала. Проверьте её и запятую!",
+ "r_mul": "Здесь нужно умножить, а вы разделили. Число сверху — умножаем!",
+ "r_div": "Здесь нужно разделить, а вы умножили. Число снизу — делим!",
+ "r_calc": "Линзы стоят верно, а в расчёт закралась ошибка. Сверху умножаем, снизу делим!",
+ "r_num": "Калькулятор ждёт число! Слова он пока не понимает.",
+ "h_flip_a": "Линза уже повёрнута как надо. Осталось вставить!",
+ "h_flip_b": "Поворачиваем вместе! Теперь ваша единица внизу.",
+ "h_num_a": "Ответ уже в поле. Сверьте его со своим решением!",
+ "h_num_b": "Подскажу! Верное число уже стоит в поле ответа.",
+ "closed_a": "Линзы в футляр! Раунд окончен.",
+ "closed_b": "Раунд окончен! Атомы идут отдыхать, хотя и там не сидят на месте.",
+ "perfect": "Ни одной ошибки! Кристально чистая работа.",
+ "great": "Отличная работа! Чуть-чуть до идеальной резкости.",
+ "good": "Хорошая работа! Ещё раунд — и картинка станет совсем чёткой.",
+ "keep": "Пока немного размыто, но резкость приходит с практикой. Ещё разок?",
+ "gold": "Золото! В нём тоже есть что посчитать.",
+ "silver": "Серебро! Атомы аплодируют, а золото уже рядом.",
+ "bronze": "Бронза! Медь, олово и отличный результат.",
+ "keep2": "До медали немного не хватило. Протрём линзы и попробуем ещё раз!",
+ "open2": "Второй уровень открыт! Теперь калькулятор в ваших руках."};
+const LINES={"lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "round": ["round_a", "round_b", "round_c"], "pick": ["pick_a", "pick_b", "pick_c", "pick_d"], "start_V": ["start_V_a", "start_V_b", "start_V_c"], "start_M": ["start_M_a", "start_M_b", "start_M_c"], "got_M": ["got_M_a", "got_M_b"], "got_N": ["got_N_a", "got_N_b", "got_N_c"], "got_Pm": ["got_Pm_a", "got_Pm_b"], "got_Pf": ["got_Pf_a", "got_Pf_b"], "next_N": ["next_N_a", "next_N_b"], "next_Pm": ["next_Pm_a", "next_Pm_b"], "next_Pf": ["next_Pf_a", "next_Pf_b"], "next_Pe": ["next_Pe_a", "next_Pe_b"], "next_Am": ["next_Am_a", "next_Am_b"], "next_Af": ["next_Af_a", "next_Af_b"], "setup_Pm": ["setup_Pm_a", "setup_Pm_b"], "setup_Pf": ["setup_Pf_a", "setup_Pf_b"], "setup_A": ["setup_A_a", "setup_A_b"], "done_Pm": ["done_Pm_a", "done_Pm_b"], "done_Pf": ["done_Pf_a", "done_Pf_b"], "done_Pe": ["done_Pe_a", "done_Pe_b"], "done_A": ["done_A_a", "done_A_b", "done_A_c"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "wow": ["wow_a", "wow_b", "wow_c", "wow_d"], "wrong": ["wrong_a", "wrong_b", "wrong_c", "wrong_d"], "again": ["again_a", "again_b"], "r_flip": ["r_flip_a", "r_flip_b", "r_flip_c"], "h_flip": ["h_flip_a", "h_flip_b"], "h_num": ["h_num_a", "h_num_b"], "closed": ["closed_a", "closed_b"]};
+const lastPick={};
+function clipOf(k) { return RECORDED.has(k) ? 'audio/zin_' + k + '.mp3' : null; }
+/* say = put one line in the queue; it plays when the lines before it are over */
+function say(n) { if (!S.sound || !clipOf(n)) return; vq.push(n); if (!vAud) vNext(); }
 /* step lines: start_ (where you are), got_ (what you have now), next_ (what you need next), setup_ (Level 2: calculate now),
    done_ (goal). Each has versions 1, 2, 3 that take turns, so samples do not sound the same. Words: _build\voice_lines_steps.txt */
-const turn = {};
-function sayTurn(base) {   // picks the next version, says it (if there is a clip), and returns its words for the page
-  let n = 0; while (D.lines[base + (n + 1)]) n++;
-  if (!n) return '';
-  if (turn[base] == null) turn[base] = Math.floor(Math.random() * n);
-  const k = base + (turn[base] % n + 1); turn[base]++; say(k); return D.lines[k];
+const told = new Set();   // remarks about the samples: once per visit
+/* chooses a line (never the same version twice in a row), says it, and returns its words for the page */
+function sayTurn(base) {
+  let k = base, p = LINES[base]; if (!p && !TEXT[base]) return '';
+  if (p) { p = p.filter(x => x !== lastPick[base]); k = lastPick[base] = p[Math.floor(Math.random() * p.length)]; }
+  say(k); return TEXT[k];
 }
-const CANCEL = 'Единицы сократились, и мы ещё ближе к цели.';   // 12/18: new words; the old 'cancel' clip said 'bridge', so it is left out until it is recorded again
+function sayOnceTold(k) { if (!TEXT[k] || told.has(k)) return ''; told.add(k); return sayTurn(k); }
+let lastLV = -1;
+const CANCEL = 'Единицы сократились, и мы у цели.';   // 12/18: new words; the old 'cancel' clip said 'bridge', so it is left out until it is recorded again
 function stopKey(t, T) {   // the line for stop t; particles are m = molecules, f = formula units, e = atoms of an element
   const k = T.it.kind[0];   // molecular, ionic, element
   return t === 'P' ? 'P' + { m: 'm', i: 'f', e: 'e' }[k] : t;
 }
 function nextKey(t, T) { return 'next_' + (t === 'A' ? 'A' + (T.it.kind === 'ionic' ? 'f' : 'm') : stopKey(t, T)); }
-function vNext() { const n = vq.shift(); vKey = n || null; if (!n) { vAud = null; return; } const a = vAud = new Audio(VOICE[n]); a.onended = vNext; a.onerror = vNext;
-  a.play().catch(() => { if (vAud === a) { vAud = null; vq = []; } }); }   // a clip stopped by hush() must not clear the lines queued after it
+function vNext() { const n = vq.shift(); vKey = n || null; if (!n) { vAud = null; return; } const a = vAud = new Audio(clipOf(n)), go = () => { if (vAud === a) vNext(); }; a.onended = go; a.onerror = go; a.play().catch(go); }
 function hush() { vq = []; if (vAud) { vAud.onended = vAud.onerror = null; vAud.pause(); vAud = null; } }
 
-const isOver = n => /^(got_|done_|wow$|moles$|cancel$)/.test(n || '') || (n === 'math' && !(R && R.L.typed));   // Level 2: "Now the math" is about the task in hand
+const isOver = n => !/^(start|next|setup)_/.test(n || '');   // when the player goes on, only the lines about the next step are finished
 function movedOn(e) {
   if (!$('step').contains(e.target) || !e.target.closest('button,input')) return;
   if (e.type === 'keydown' && !/^([0-9.]|Backspace|Delete)$/.test(e.key)) return;   // Enter and Space arrive as a click
@@ -889,7 +1012,7 @@ function movedOn(e) {
 $('optVoice').checked = S.voice; $('optVoice').onchange = e => { S.voice = e.target.checked; store.set('voice', S.voice); if (!S.voice) hush(); };
 if (!Object.keys(VOICE).length) $('optVoice').closest('label').hidden = true;
 $('optSound').checked = S.sound; $('optCalm').checked = S.calm;
-$('optSound').onchange = e => { S.sound = e.target.checked; store.set('sound', S.sound); };
+$('optSound').onchange = e => { S.sound = e.target.checked; store.set('sound', S.sound); if (!S.sound) hush(); };
 $('optCalm').onchange = e => { S.calm = e.target.checked; store.set('calm', S.calm); document.body.classList.toggle('calm', S.calm); };
 document.body.classList.toggle('calm', S.calm);
 
@@ -957,7 +1080,7 @@ function makeTrip(route, used, only) {
 
 /* ---------- a round ---------- */
 function newRound() {
-  if (tick) clearInterval(tick); if (R) clearTimeout(R.waitT);
+  hush(); if (tick) clearInterval(tick); if (R) clearTimeout(R.waitT);
   const L = D.levels[S.lv];
   R = { L, trips: [], i: 0, score: 0, streak: 0, time: 0, readyAt: null, busy: true, done: false,
         firsts: 0, missed: [], times: [], lastT: 0, untrusted: 0, T: null };
@@ -991,7 +1114,7 @@ function start() {
   ac(); $('cover').hidden = true; store.set('seen', true); $('panel').inert = false;
   if (!(window.FIT && FIT.active())) $('find').closest('.task').scrollIntoView({ block: 'start', behavior: S.calm ? 'auto' : 'smooth' });
   tick = setInterval(showStats, 100);
-  hush(); sayOnce('welcome');
+  hush(); R.cap = sayTurn(lastLV === S.lv ? 'round' : 'lv' + (S.lv + 1)); lastLV = S.lv;
   nextTrip();
 }
 function live(html) { $('msg').innerHTML = html; }
@@ -1132,7 +1255,7 @@ function nextTrip() {
   $('tripInfo').innerHTML = '<p id="tripText" style="margin:0 0 6px;font-size:17px">' + said + '<br><b>' + ask + '</b></p>';
   $('tripHead').textContent = 'Образец ' + (R.i + 1) + ' из ' + nT() + ': ' + T.it.name;
   $('strip').hidden = false; drawStrip();
-  live('Образец ' + (R.i + 1) + '. ' + plain(said) + ' ' + plain(ask) + '<br><b>' + sayTurn('start_' + T.route[0]) + '</b>');
+  live('Образец ' + (R.i + 1) + '. ' + plain(said) + ' ' + plain(ask) + '<br><b>' + (sayOnceTold('it_' + T.key) + ' ' + sayTurn('start_' + T.route[0])).trim() + '</b>');
   clockStart(); R.tripT0 = clockNow();
   showStep();
 }
@@ -1193,12 +1316,10 @@ function showStep() {
       '</details>';
     drawTicket();
     if ($('hearFlip')) $('hearFlip').onclick = () => { hush(); say('flip'); };
-    sayOnce('ticket'); sayOnce(f.bk); if (!st.up) sayOnce('flip');
     $('flipBtn').onclick = e => { if (R.busy) return; noteTrust(e); st.up = !st.up; drawTicket(true); sfx.beep(); };
     $('crossBtn').onclick = e => { if (R.busy) return; noteTrust(e); answerFlip(); };
   } else if (st.t === 'num') {
     const last = T.route[T.route.length - 1];
-    sayOnce('math');
     box.innerHTML = '<p class="stepq">Теперь считаем. Начните с числа ' + numHTML(T.start) + '. Умножьте на каждое число сверху и разделите на каждое число снизу.</p>' + calcHTML() +
       '<div class="row"><label for="ans" class="stepq" style="margin:0">Ваш ответ (' + unitHTML(last, T) + '):</label>' +
       '<input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-describedby="ansHelp">' +
@@ -1275,11 +1396,12 @@ function stepDone() {   // a step went right: on to the next one
   const T = R.T; R.streak = 0;
   T.si++; showStep();
 }
-function mistake(html, hintFn) {
+function mistake(html, hintFn, why, tip) {   // why, tip = the spoken reason and the spoken hint
   const T = R.T; T.mist++; T.stepMiss++; R.streak++; sfx.buzz();
   const w = Math.min(1 + R.streak, 4);
   const showHint = T.stepMiss >= 2 && hintFn;
-  live('<span class="no">Не то.</span> ' + html + (showHint ? ' ' + hintFn() : '') + '<br><span class="wait" id="waitNote">Подождите ' + w + ' секунды и подумайте.</span>');
+  hush(); const w1 = sayTurn(T.stepMiss === 1 ? 'wrong' : 'again'), w2 = sayTurn(showHint ? tip : why);
+  live('<span class="no">' + w1 + '</span> ' + w2 + ' ' + (showHint ? hintFn() : html) + '<br><span class="wait" id="waitNote">Подождите ' + w + ' секунды и подумайте.</span>');
   clockStop(); R.busy = true; $('panel').classList.add('waiting'); $('mapbox').classList.add('waiting');
   clearTimeout(R.waitT);
   R.waitT = setTimeout(() => {
@@ -1333,10 +1455,9 @@ function answerFlip() {  const T = R.T, st = curStep(), a = T.route[st.b], c = T
     let got = '', nxt = '';   // the words the voice says are the words on the page
     if (!last) {   // what we have now, then (first time only) a short explanation, then what we need next
       got = sayTurn('got_' + stopKey(c, T));
-      if (!R.L.typed) sayOnce('math'); if (c === 'N') sayOnce('moles');
       nxt = sayTurn(nextKey(T.route[st.b + 2], T));
     } else if (R.L.typed) got = sayTurn('setup_' + (c === 'P' && T.it.kind === 'element' ? 'A' : stopKey(c, T)));
-    if (!got) { say('cancel'); got = CANCEL; }   // Level 1, last lens: arrive() then says what we found
+    if (!got) got = CANCEL;   // Level 1, last lens: arrive() then says what we found
     T.crossed++; T.at = c; sfx.arrive();
     drawChain(ORDER.indexOf(c)); zoom(c); drawStrip();
     live('<span class="ok">' + got + '</span>' +
@@ -1345,9 +1466,8 @@ function answerFlip() {  const T = R.T, st = curStep(), a = T.route[st.b], c = T
       (nxt ? '<br><b>' + nxt + '</b>' : ''));
     return stepDone();
   }
-  hush(); say('flip_wrong');
-  mistake('Сейчас ваша единица (' + unitHTML(a, T, 'n') + ') стоит в линзе сверху и не сокращается: получилось бы «' + unitHTML(a, T, 'n') + ' × ' + unitHTML(a, T, 'n') + '». Переверните линзу, чтобы эта единица оказалась внизу.',
-    () => { st.up = true; drawTicket(true); return 'Вот теперь линза стоит как надо: нажмите «Вставить линзу».'; });
+  mistake('Ваша единица сейчас: ' + unitHTML(a, T, 'n') + '. А получилось бы «' + unitHTML(a, T, 'n') + ' × ' + unitHTML(a, T, 'n') + '».',
+    () => { st.up = true; drawTicket(true); return 'Нажмите «Вставить линзу».'; }, 'r_flip', 'h_flip');
 }
 function parseNum(s) {   // accepts 0.0153, 1,250, 6.02e23, 6.02E+23, 6.02 x 10^23, 6.02×10²³, 6.02*10^23 (a unit after the number is fine)
   s = String(s).trim().replace(/[хХ]/g, 'x').replace(/[еЕ](?=[-+−]?\d)/g, 'e').replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, m => '^' + [...m].map(c => '0123456789-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)]).join('')).replace(/−/g, '-');
@@ -1360,7 +1480,7 @@ function sigFigs(d) { d = d.replace(/^[-+]/, ''); if (d.includes('.')) return d.
 function answerNow() { return R.T.answer; }
 function answerNum() {
   const T = R.T, dest = T.route[T.route.length - 1], inp = $('ans'), p = parseNum(inp.value);
-  if (!p || !isFinite(p.v)) { live('Введите число, например 0,0153 или 6,02e23.'); inp.focus(); return; }
+  if (!p || !isFinite(p.v)) { hush(); live(sayTurn('r_num') + ' Введите число, например 0,0153 или 6,02e23.'); inp.focus(); return; }
   const rel = Math.abs(p.v - T.answer) / Math.abs(T.answer);
   if (rel <= 0.015) {
     const sf = sigFigs(p.digits);
@@ -1369,20 +1489,19 @@ function answerNum() {
     return stepDone();
   }
   // what went wrong? (the setup is already right, so it is the calculator)
-  const lr = Math.log10(Math.abs(p.v / T.answer)), why = [];
-  if (Math.abs(lr - Math.round(lr)) < 0.007 && Math.round(lr) !== 0) why.push('Цифры верные, но число ' + (lr > 0 ? 'больше' : 'меньше') + ' правильного в 10' + (Math.abs(Math.round(lr)) === 1 ? '' : '<sup>' + Math.abs(Math.round(lr)) + '</sup>') + ' раз. Проверьте степень числа 10 и место запятой.');
+  const lr = Math.log10(Math.abs(p.v / T.answer)), why = []; let rk = 'r_calc';
+  if (Math.abs(lr - Math.round(lr)) < 0.007 && Math.round(lr) !== 0) rk = 'r_pow', why.push('Ваше число ' + (lr > 0 ? 'больше' : 'меньше') + ' правильного в 10' + (Math.abs(Math.round(lr)) === 1 ? '' : '<sup>' + Math.abs(Math.round(lr)) + '</sup>') + ' раз.');
   else {
     for (let b = 0; b + 1 < T.route.length && !why.length; b++) {
       const f = factor(T.route[b], T.route[b + 1], T), k = f.top.v / f.bot.v;
-      if (Math.abs(p.v / (T.answer / (k * k)) - 1) < 0.015) why.push('Похоже, на этом шаге (' + BRIDGE[f.bk] + ') вы ' + (k > 1 ? 'разделили, а нужно умножить' : 'умножили, а нужно разделить') + '. Число в этой линзе стоит ' + (f.top.v !== 1 ? 'сверху: умножаем' : 'снизу: делим') + '.');
+      if (Math.abs(p.v / (T.answer / (k * k)) - 1) < 0.015) rk = k > 1 ? 'r_mul' : 'r_div', why.push('Похоже, дело в этой линзе: ' + BRIDGE[f.bk] + '.');
     }
   }
-  if (!why.length) why.push('Линзы стоят правильно, так что ищите ошибку в вычислениях: умножаем на каждое число сверху, делим на каждое число снизу.');
   mistake(why.join(' '), () => {
     T.revealed = true;
     setTimeout(() => { inp.value = numText(T.answer); }, 0);
-    return 'Ответ: <b>' + numHTML(T.answer) + ' ' + unitHTML(dest, T) + '</b>. Он уже в поле ответа: нажмите «Проверить».';
-  });
+    return 'Ответ: <b>' + numHTML(T.answer) + ' ' + unitHTML(dest, T) + '</b>. Нажмите «Проверить».';
+  }, rk, 'h_num');
 }
 
 /* ---------- the student chooses the next sample ---------- */
@@ -1402,7 +1521,7 @@ function showPicker() {
     b.onclick = e => { noteTrust(e); hush(); const t = R.trips[i]; R.trips[i] = R.trips[R.i]; R.trips[R.i] = t; R.picked = true; nextTrip(); };
     box.appendChild(b);
   });
-  live(R.i ? 'Выберите следующий образец.' : 'Что рассмотрим поближе?');
+  live(R.i ? '<b>' + sayTurn('pick') + '</b> Выберите следующий образец.' : (R.cap ? '<b>' + R.cap + '</b> ' : '') + 'Что рассмотрим поближе?');
   const first = box.querySelector('.scard:not(:disabled)'); if (first) setTimeout(() => first.focus(), 30);
 }
 /* ---------- the on-screen calculator (no eval: a small parser) ---------- */
@@ -1477,7 +1596,8 @@ function arrive() {
     nMol = v; }
   const vals = valuesFromMoles(nMol, T);
   if (R.L.typed) hush();   // Level 2: stop the "now calculate" lines, the answer is in
-  const found = sayTurn('done_' + stopKey(dest, T)) || 'Есть ответ!'; sayOnce('wow');
+  R.run = T.mist ? 0 : (R.run || 0) + 1;
+  const found = (sayTurn(R.run === 3 || R.run === 5 ? 'streak' + R.run : 'done_' + stopKey(dest, T)) || 'Есть ответ!') + ' ' + (sayOnceTold('end_' + T.key) || sayTurn('wow'));
   const post = wowHTML(T, nMol) + '<div class="post"><b>Один и тот же образец, а описать его можно по-разному:</b><ul>' + towns.map(t => '<li>' + TOWN[t] + ': ' + qHTML(vals[t], t, T) + '</li>').join('') + '</ul></div>';
   $('step').innerHTML = post + '<p class="stepq">' + (pts === 2 ? 'Без ошибок: +2 балла!' : pts === 1 ? 'Готово: +1 балл.' : 'Готово: на этот раз 0 баллов. В конце раунда этот образец будет в списке «Повторите».') + '</p>' +
     '<button type="button" class="btn" id="nextBtn">' + (R.i + 1 < nT() ? 'Выбрать следующий образец' : 'Закончить') + '</button>';
@@ -1524,7 +1644,7 @@ function mapClick(id, e) {
 function finish() {
   R.done = true; clearInterval(tick); showStats(); sfx.done(); $('map').inert = true;
   const L = R.L, max = 2 * nT(), pct = R.score / max, t = Math.round(R.time);
-  const rating = pct === 1 ? 'Раунд без единой ошибки!' : pct >= 0.9 ? 'Отличная работа!' : pct >= 0.7 ? 'Хорошая работа! Попробуете пройти без единой ошибки?' : 'Ничего, это дело тренировки: сыграйте ещё раз.';
+  hush(); const cl = sayTurn('closed'), rating = sayTurn(L.ec ? (pct === 1 ? 'gold' : pct >= 0.9 ? 'silver' : R.score >= ecMin() ? 'bronze' : 'keep2') : pct === 1 ? 'perfect' : pct >= 0.9 ? 'great' : pct >= 0.7 ? 'good' : 'keep');
   const best = store.get('best' + S.lv, null);
   store.set('best' + S.lv, { score: Math.max(best ? best.score : 0, R.score), max, time: best && best.time != null ? Math.min(best.time, t) : t });
   const pNote = passNote(); let ecNote = pNote, mBig = '';
@@ -1537,8 +1657,8 @@ function finish() {
   }
   showReview(); buildLevels(); showRecords();
   $('find').innerHTML = '<b>Раунд окончен!</b>';
-  live('Раунд окончен! Баллы: ' + R.score + ' из ' + max + ' (образцов без ошибок: ' + R.firsts + ' из ' + nT() + ').' + (L.clock ? ' Время: ' + fmt(t) + '.' : '') + ' ' + rating + ecNote + (mBig ? mBig.replace(/<svg.*?<\/svg>/, '').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ') : ''));
-  cover('<p class="big">' + 'Раунд окончен!' + '</p><p>Баллы: <strong>' + R.score + ' из ' + max + '</strong>.' + (L.clock ? ' Время: <strong>' + fmt(t) + '</strong>.' : '') + '</p>' + (mBig || '<p>' + rating + pNote + '</p>') +
+  live(cl + ' Баллы: ' + R.score + ' из ' + max + ' (образцов без ошибок: ' + R.firsts + ' из ' + nT() + ').' + (L.clock ? ' Время: ' + fmt(t) + '.' : '') + ' ' + rating + ecNote + (mBig ? mBig.replace(/<svg.*?<\/svg>/, '').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ') : ''));
+  cover('<p class="big">' + 'Раунд окончен!' + '</p><p>Баллы: <strong>' + R.score + ' из ' + max + '</strong>.' + (L.clock ? ' Время: <strong>' + fmt(t) + '</strong>.' : '') + '</p>' + (mBig ? mBig + '<p>' + rating + '</p>' : '<p>' + rating + pNote + '</p>') +
     (L.ec && $('codesText') ? '<p><strong>' + ecNote.trim() + '</strong></p>' : '') +
     (R.missed.length ? '<p>Образцы с ошибками — в разделе «Повторите» вверху.</p>' : '') +
     '<p><button class="btn" type="button" id="re">Сыграть ещё раз</button>' + (L.ec && $('codesText') && R.score >= ecMin() ? ' <button class="btn alt" type="button" id="toRes" aria-haspopup="dialog">Мои результаты</button>' : '') + (S.lv + 1 < D.levels.length && !isLocked(S.lv + 1) ? ' <button class="btn alt" type="button" id="nx">Следующий уровень</button>' : '') + '</p>');

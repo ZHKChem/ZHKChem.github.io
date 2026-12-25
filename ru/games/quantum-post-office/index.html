@@ -607,27 +607,97 @@ function drawProf(mood,id){
 /* ---------- voice: clips audio/qpo_<key>.mp3; every line is also shown in the speech bubble ----------
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
-const RECORDED=new Set();   /* Rex voice, recorded 12/21/2026, cut by _build\cut_voice.py */
-const TEXT={open1:"Добро пожаловать на квантовую почту!",open2:"Доброе утро! Письма разобраны, пора в путь.",open3:"С возвращением! Сумка полна писем.",
- lv1:"Уровень первый. Найдите город и улицу.",lv2:"Уровень второй. Какие улицы и дома вообще бывают?",lv3:"Уровень третий. Теперь в ходу все четыре числа.",
- lv4:"Уровень четвёртый. Третий лишний: одинаковых адресов не бывает.",lv5:"Уровень пятый. Разносим почту настоящих атомов.",lv6:"Уровень шестой. Экзамен на почтмейстера: вариантов нет, ответы пишете сами.",
- trip1:"Новое письмо! Сначала прочитайте адрес.",trip2:"Следующее письмо. Сверьте каждое число.",trip3:"А вот и ещё одно письмо.",
- step1:"Верно! Идём дальше.",step2:"Так и есть! Следующий вопрос.",step3:"Хорошо, продолжаем.",
- right1:"Безупречно! Золотая звезда ваша!",right2:"Точно по адресу!",right3:"Доставка — первый класс!",right4:"Рассуждаете как настоящий почтмейстер!",
- second1:"Письмо доставлено. А на ошибках учатся!",second2:"Справились! В следующий раз — на золотую звезду.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! Вы знаете тут каждый дом!",
- wrong1:"Не совсем так. Взгляните ещё раз.",wrong2:"Хм. Давайте перечитаем адрес.",wrong3:"Пока нет. Ещё одна попытка!",
- why_n:"n — это город, то есть энергетический уровень.",why_l:"l — это улица. Ноль — s, один — p, два — d, три — f.",why_name:"Сначала число n, потом буква для l.",
- why_town:"Сначала найдите город. Это число n.",why_street:"Найдите город, потом улицу.",why_house:"Третье число — номер дома, он написан под крышей.",why_spin:"Стрелка вверх — плюс одна вторая. Вниз — минус одна вторая.",
- why_lrange:"l — от нуля до n минус один.",why_mlrange:"Номера домов идут от минус l до плюс l.",why_msvals:"Спин бывает только плюс одна вторая или минус одна вторая.",
- why_meaning:"Каждое квантовое число — это одна часть адреса.",why_pauli:"В одном атоме нет двух электронов с одинаковыми четырьмя числами.",why_max:"На каждой орбитали помещаются два электрона.",
- why_fill:"Идите на следующую улицу по порядку заполнения.",why_hund:"Сначала каждому дому по одному письму, а вторые потом.",why_count:"Посчитайте подходящие письма.",
- together:"Давайте разберёмся вместе.",
- passed:"Уровень пройден! Отличная работа!",allopen:"Пять уровней позади! Экзамен на почтмейстера открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз: письма всегда новые.",
- perfect:"Все письма — точно по адресу!",ecdone:"Экзамен сдан!",ecmiss:"Чуть-чуть не хватило! Попробуйте ещё раз.",promo1:"Поздравляю с повышением!",
- menu1:"Доброе утро! Начните с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Пять уровней позади, шестой открыт!",menu4:"Все уровни пройдены. Почта в надёжных руках!"};
-const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
- second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const RECORDED=new Set(["menu1", "menu2", "menu3", "menu4", "open_a", "open_b", "open_c", "open_d", "lv1_a", "lv1_b", "lv2_a", "lv2_b", "lv3_a", "lv3_b", "lv4_a", "lv4_b", "lv5_a", "lv5_b", "lv6_a", "lv6_b", "trip_a", "trip_b", "trip_c", "trip_d", "trip_e", "step_a", "step_b", "step_c", "step_d", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h", "second_a", "second_b", "second_c", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f", "why_n", "why_l", "why_name", "why_town", "why_street", "why_house", "why_spin", "why_lrange", "why_mlrange", "why_msvals", "why_meaning", "why_pauli", "why_max", "why_fill", "why_hund", "why_count", "together", "st_route", "st_fake", "st_third", "st_twins", "st_bag", "st_full", "perfect", "passed_a", "passed_b", "allopen", "notyet", "ecdone", "ecmiss", "promo1", "promo2", "promo3", "fact1", "fact2", "fact3", "fact4", "fact5", "fact6"]);
+const TEXT={"menu1": "Доброе утро! Начните с первого уровня, сумка уже собрана.",
+ "menu2": "С возвращением! Следующий уровень отмечен маркой.",
+ "menu3": "Пять уровней позади. Шестой открыт: экзамен на почтмейстера!",
+ "menu4": "Все уровни пройдены! Почта в надёжных руках. Можно и за меня поработать.",
+ "open_a": "Здравствуйте! Квантовая почта открыта. Доставляем электроны в любую погоду!",
+ "open_b": "Доброе утро! Писем полная сумка, а собак на маршруте, к счастью, нет.",
+ "open_c": "С возвращением! Марки наклеены, адреса из четырёх чисел. Пора в путь!",
+ "open_d": "Рад вас видеть! Пишите разборчиво: у нас каждая цифра на счету.",
+ "lv1_a": "Уровень первый. Находим город и улицу. Город — это n, улица — это l. Не заблудимся!",
+ "lv1_b": "Уровень первый. Первые две строчки адреса: уровень и подуровень. Почти как город и улица!",
+ "lv2_a": "Уровень второй. Не каждый адрес существует! На каждой карте свои границы.",
+ "lv2_b": "Уровень второй. Какие улицы есть в городе, а каких не бывает? Проверяем карту!",
+ "lv3_a": "Уровень третий. Полный адрес из четырёх чисел: город, улица, дом и ящик со стрелкой.",
+ "lv3_b": "Уровень третий. Четыре числа, один электрон. Ошибётесь домом — письмо получит сосед!",
+ "lv4_a": "Уровень четвёртый. Третий лишний! В одном доме только два ящика, и адреса у них разные.",
+ "lv4_b": "Уровень четвёртый. Принцип Паули! По-почтовому: двух одинаковых адресов в атоме не бывает.",
+ "lv5_a": "Уровень пятый. Большая доставка! Развозим электроны по настоящим атомам.",
+ "lv5_b": "Уровень пятый. Теперь всё всерьёз: целый атом ждёт свою почту.",
+ "lv6_a": "Уровень шестой. Экзамен на почтмейстера! Адреса пишете сами, без шпаргалки.",
+ "lv6_b": "Уровень шестой. Экзамен! Сургуч горячий, печать наготове.",
+ "trip_a": "Следующее письмо! Читаем адрес сверху вниз.",
+ "trip_b": "Что тут у нас? Новый конверт, новые числа.",
+ "trip_c": "Письмо срочное! Но адрес всё равно читаем внимательно.",
+ "trip_d": "Сумка ещё не пустая! Достаём следующее.",
+ "trip_e": "Новая доставка! Сначала город, потом всё остальное.",
+ "step_a": "Верно! Штамп, и дальше.",
+ "step_b": "Адрес читается! Следующая строчка.",
+ "step_c": "Правильно! Поворачиваем за угол.",
+ "step_d": "Точно! Идём по маршруту.",
+ "right_a": "Доставлено! Прямо в ящик, даже уголок не помялся.",
+ "right_b": "Точно по адресу! Золотая марка ваша.",
+ "right_c": "Блестяще! Навигатор просит у вас автограф.",
+ "right_d": "Письмо на месте, получатель сияет. То есть излучает!",
+ "right_e": "Вот это скорость! И ни одной перепутанной улицы.",
+ "right_f": "Прекрасно! Адресат найден с первого звонка.",
+ "right_g": "Отлично! Такую точность и заказным письмом не отправишь.",
+ "right_h": "Есть! Стрелка куда надо, дом какой надо.",
+ "second_a": "Доставили! Немного поплутали, зато город изучили.",
+ "second_b": "Письмо дошло! С пересылкой, но дошло.",
+ "second_c": "Нашли адрес! В следующий раз ноги сами приведут.",
+ "streak3_a": "Три подряд! Вам пора выдавать велосипед.",
+ "streak3_b": "Три подряд! Письма сами прыгают к вам в сумку.",
+ "streak5_a": "Пять подряд! Почтовые голуби подали в отставку.",
+ "streak5_b": "Пять подряд! Скоро выпустят марку с вашим портретом.",
+ "wrong_a": "Адресат выбыл! Точнее, никогда тут не жил.",
+ "wrong_b": "Письмо вернулось. Проверим адрес!",
+ "wrong_c": "Почти! Сосед удивился, но письмо отдал.",
+ "wrong_d": "Ой, не та калитка! Возвращаемся к карте.",
+ "wrong_e": "Стоп! По этому адресу только голуби.",
+ "wrong_f": "Конверт верный, а адрес — не совсем. Бывает!",
+ "why_n": "n — это город: чем больше число, тем дальше от центра. Центр тут — ядро атома.",
+ "why_l": "l — это улица. Ноль — эс, один — пэ, два — дэ, три — эф. Своя буква у каждого числа!",
+ "why_name": "Имя подуровня короткое: сначала цифра города, потом буква улицы. Как подпись на конверте!",
+ "why_town": "Город не тот! Сначала найдите n, а потом ищите улицу.",
+ "why_street": "Письма разносят по порядку: сначала город, потом улица. По-другому заблудится даже почтальон!",
+ "why_house": "Город и улица верные, а дом чужой. Номер дома — третье число, он написан под крышей.",
+ "why_spin": "Последнее число — стрелка. Плюс одна вторая — вверх, минус одна вторая — вниз.",
+ "why_lrange": "l всегда меньше n! Начинаем с нуля и останавливаемся за шаг до номера города.",
+ "why_mlrange": "Дома нумеруют от минус l до плюс l, и ноль тоже считается. Дальше — чистое поле!",
+ "why_msvals": "Спин бывает только плюс или минус одна вторая. Третьего не завезли!",
+ "why_meaning": "Каждое число отвечает за своё: n — размер и энергия, l — форма, третье — направление, четвёртое — спин.",
+ "why_pauli": "В одном атоме не бывает двух электронов с одинаковой четвёркой чисел. Паули проверял лично!",
+ "why_max": "В каждом доме два ящика, и ни одним больше. Посчитайте дома и умножьте на два!",
+ "why_fill": "У почтальона есть маршрут! Следующая улица — по порядку заполнения.",
+ "why_hund": "Сначала каждому дому по одному письму. Второе — когда по первому получили все!",
+ "why_count": "Не гадаем, а считаем. Подходящие письма можно пересчитать по пальцам!",
+ "together": "Хитрый адрес! Прочитаем его вместе.",
+ "st_route": "Маршрут готов! Дома не кочуют, улицы не выдуманы. Не то что у некоторых писателей.",
+ "st_fake": "Подделку поймали! Уровень один, а подуровень пэ? Таких адресов не бывает.",
+ "st_third": "Третий электрон остался с письмом под дождём. Паули был строг, но справедлив!",
+ "st_twins": "Два электрона в одном доме, а стрелки в разные стороны. Прямо как соседи после ремонта.",
+ "st_bag": "Вся улица с почтой! А сумка наконец-то лёгкая.",
+ "st_full": "Город, улица, дом, ящик. Был бы такой порядок в моём шкафу!",
+ "perfect": "Ни одного потерянного письма! Такого на почте не помнят даже старожилы.",
+ "passed_a": "Уровень пройден! Сумка пуста, ноги гудят, душа поёт.",
+ "passed_b": "Уровень пройден! Ставлю печать: доставлено.",
+ "allopen": "Пять уровней позади! Почтмейстер приглашает на экзамен.",
+ "notyet": "Хорошая тренировка! Свежая почта уже пришла, попробуйте ещё раз.",
+ "ecdone": "Экзамен сдан! Печать, подпись, салют!",
+ "ecmiss": "До медали не дошли одно-два письма. Маршрут знакомый, попробуйте снова!",
+ "promo1": "Новое звание! Вы — почтальон. Сумка тяжёлая, зато своя!",
+ "promo2": "Новое звание! Вы — старший почтальон. Собаки теперь приносят вам тапочки.",
+ "promo3": "Вы — почтмейстер! Все четыре числа отныне отдают вам честь.",
+ "fact1": "А вы знали? Электрон ведёт себя и как частица, и как волна. С таким характером точного адреса не жди!",
+ "fact2": "А вы знали? Орбиталь пэ похожа на гантель, а многие орбитали дэ — на листок клевера.",
+ "fact3": "А вы знали? Спин — от английского слова «вертеться». Хотя на самом деле электрон волчком не крутится!",
+ "fact4": "А вы знали? Физики шутили: стоит Паули войти в лабораторию, как ломаются приборы. Это назвали «эффектом Паули»!",
+ "fact5": "А вы знали? Атомные часы считают время по прыжкам электронов и за миллионы лет ошибаются меньше чем на секунду!",
+ "fact6": "А вы знали? Менделеев составил таблицу почти за тридцать лет до открытия электрона. Адресов не было, а почта дошла!"};
+const LINES={"open": ["open_a", "open_b", "open_c", "open_d"], "lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "lv3": ["lv3_a", "lv3_b"], "lv4": ["lv4_a", "lv4_b"], "lv5": ["lv5_a", "lv5_b"], "lv6": ["lv6_a", "lv6_b"], "trip": ["trip_a", "trip_b", "trip_c", "trip_d", "trip_e"], "step": ["step_a", "step_b", "step_c", "step_d"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h"], "second": ["second_a", "second_b", "second_c"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "wrong": ["wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f"], "passed": ["passed_a", "passed_b"]};
 const lastPick={};
 function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
 let queue=[],playing=null,waitT=null,nowKey=null;
@@ -652,7 +722,9 @@ function say(mood,...keys){
  queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
 }
 
-const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+const STORY=[[/новый маршрут/,'route'],[/выдуман/,'fake'],[/уже е/,'third'],[/Электрон А живёт/,'twins'],[/Полная сумка/,'bag'],[/полный адрес/,'full']],told=new Set();
+function storyLine(T){const x=T.story||'',s=STORY.find(y=>y[0].test(x));if(!s||told.has(s[1]))return null;told.add(s[1]);return 'st_'+s[1];}
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed|st_)/.test(c||'');
 function skipPraise(){queue=queue.filter(c=>!isPraise(c));if(!isPraise(nowKey))return;hush();talk(false);playNext();}
 
 const isOver=c=>isPraise(c)||/^(step|together)/.test(c||'');
@@ -676,7 +748,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: letters in Level 6 */
-const SALT=(function(){const s='VgRXUlUAVVNWBQgABw8BC1ABUwcNAAYA',k='40dc4bcedc825953';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VQYFV1QEVQcHUQBRB1UGXFMDAQIMBAZU',k='726f5fc1570c5c2d';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1073,7 +1145,7 @@ function stepDone(T,s,okay){
  if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
  T.fbm=[T.ticket?`${GOLD}<b>Золотая звезда!</b> ${s.right()}`:msg,okay?'good':''];
  showOrder('first');
- if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second',storyLine(T));
 }
 function missed(T,s,head){
  T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
@@ -1118,7 +1190,7 @@ function endPic(v,n){
 function finish(){
  clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
- const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo'+RANKS.indexOf(rankOf(load('total',0))):'fact'+L.n,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
  let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
  if(L.n<6){
@@ -1145,7 +1217,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();if(!sn.checked)stopVoice();});
 applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
 
 })();

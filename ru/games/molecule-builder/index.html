@@ -805,26 +805,102 @@ function drawProf(mood){
 /* ---------- voice: clips audio/mbl_<key>.mp3; every line is also shown in the speech bubble ----------
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
-const RECORDED=new Set();void(['open1','open2','open3','lv1','lv2','lv3','lv4','lv5','lv6','trip1','trip2','trip3','step1','step2','step3','holds1','holds2','right1','right2','right3','right4','second1','second2','streak3','streak5','wrong1','wrong2','wrong3','fell1','fell2','why_count','why_charge','why_center','why_octet','why_multi','why_group','why_shape','why_angle','together','passed','allopen','notyet','perfect','ecdone','ecmiss','promo1']);
-const TEXT={open1:"Добро пожаловать в мою мастерскую!",open2:"Надеваем каски! Молекулы сами себя не соберут.",open3:"С возвращением! Заказы заждались.",
- lv1:"Уровень первый. Сосчитайте валентные электроны и найдите центральный атом.",lv2:"Уровень второй. Работаем с одинарными связями и неподелёнными парами.",lv3:"Уровень третий. Иногда одной связи мало: понадобится двойная или тройная.",
- lv4:"Уровень четвёртый. Сосчитайте группы электронов и определите форму.",lv5:"Уровень пятый. Собираем ионы. Не забывайте: заряд меняет число электронов.",lv6:"Уровень шестой. Экзамен на мастера. Собираем с нуля.",
- trip1:"Новый заказ! Сначала прочитайте формулу.",trip2:"Следующий заказ. Семь раз сосчитай, один раз собери!",trip3:"А вот и ещё один заказ. Не пропустите ни одного атома.",
- step1:"Верно! Следующий вопрос.",step2:"Да! Работаем дальше.",step3:"Хорошо. Идём дальше.",
- holds1:"Держится! Сделано на совесть.",holds2:"Проверку выдержала: ничего не отвалилось!",
- right1:"Заказ готов! Вам золотая звезда!",right2:"Отличная работа! Комар носа не подточит.",right3:"Безупречная сборка!",right4:"Сразу видно руку мастера!",
- second1:"Заказ готов. А на ошибках учатся.",second2:"Собрали! В следующий раз — за золотой звездой.",
- streak3:"Три золотые звезды подряд!",streak5:"Пять подряд! У вас золотые руки!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Сверимся с чертежом.",wrong3:"Пока нет. Попробуйте ещё раз.",
- fell1:"Ой, развалилась! Сейчас починим.",fell2:"Некоторые атомы отвалились. Они обведены красным.",
- why_count:"Номер группы подскажет число электронов. Не пропустите ни одного атома.",why_charge:"Не забудьте о заряде. Отрицательный добавляет электроны, положительный отнимает.",
- why_center:"В центр ставим атом с самой низкой электроотрицательностью. Но только не водород.",why_octet:"Каждому атому нужно восемь электронов, а водороду хватит двух.",
- why_multi:"Превратите неподелённую пару крайнего атома в ещё одну связь.",why_group:"Каждая связь — одна группа, каждая неподелённая пара — тоже одна.",
- why_shape:"Сосчитайте группы, а потом посмотрите, сколько из них неподелённых пар.",why_angle:"Неподелённая пара отталкивает сильнее, поэтому угол меньше.",together:"Давайте разберём вместе.",
- passed:"Уровень пройден! Работа принята.",allopen:"Пять уровней позади! Экзамен на мастера открыт!",notyet:"Хорошая тренировка! Сыграйте ещё раз: заказы каждый раз новые.",
- perfect:"Все заказы сданы без единой ошибки!",ecdone:"Экзамен сдан!",ecmiss:"Ещё бы чуть-чуть! Попробуйте снова.",promo1:"Поздравляю с повышением! У вас новое звание."};
-const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],holds:['holds1','holds2'],fell:['fell1','fell2'],right:['right1','right2','right3','right4'],
- second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const RECORDED=new Set(["open_a", "open_b", "open_c", "open_d", "lv1_a", "lv1_b", "lv2_a", "lv2_b", "lv3_a", "lv3_b", "lv4_a", "lv4_b", "lv5_a", "lv5_b", "lv6_a", "lv6_b", "trip_a", "trip_b", "trip_c", "trip_d", "trip_e", "step_a", "step_b", "step_c", "step_d", "holds_a", "holds_b", "holds_c", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h", "second_a", "second_b", "second_c", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f", "fell_a", "fell_b", "fell_c", "why_count", "why_charge", "why_center", "why_octet", "why_multi", "why_group", "why_shape", "why_angle", "together", "st_water", "st_methane", "st_stomach", "st_chlorine", "st_eggs", "st_peroxide", "st_rocket", "st_soda", "st_ozone", "st_nitrogen", "st_oxygen", "st_monoxide", "st_banana", "st_torch", "st_chalk", "st_bleach", "st_match", "perfect", "passed_a", "passed_b", "allopen", "notyet", "ecdone", "ecmiss", "promo1", "promo2", "promo3", "fact1", "fact2", "fact3", "fact4", "fact5", "fact6"]);
+const TEXT={"open_a": "Заходите в мастерскую! Атомы на полках, электроны в коробочке. Крышку не открывайте: разбегутся!",
+ "open_b": "Здравствуйте! Гвоздей и клея у нас нет. Молекулы держатся на электронах!",
+ "open_c": "С возвращением! Верстак протёрт, инструменты скучают.",
+ "open_d": "Рад видеть! Семь раз отмерь, один раз свяжи. Так у нас говорят.",
+ "lv1_a": "Уровень первый. Пересчёт деталей! Без него в конце всегда остаётся лишний винтик.",
+ "lv1_b": "Уровень первый. Сначала считаем валентные электроны, потом ставим главный атом в центр.",
+ "lv2_a": "Уровень второй. Простая сборка. Одна связь — два электрона, а остатки раздаём парами.",
+ "lv2_b": "Уровень второй. Соединяем атомы одинарными связями. Инструкция короткая, зато без мелкого шрифта.",
+ "lv3_a": "Уровень третий. Электронов не хватает? Закручиваем покрепче: двойные и тройные связи!",
+ "lv3_b": "Уровень третий. Усиленный крепёж! Когда пар мало, атомы делятся ещё щедрее.",
+ "lv4_a": "Уровень четвёртый. Цех форм. Электронные пары терпеть друг друга не могут, вот и расходятся по углам.",
+ "lv4_b": "Уровень четвёртый. Молекулы не плоские, как рисунок! Считаем группы и узнаём форму.",
+ "lv5_a": "Уровень пятый. Заряженный заказ! Минус — электронов прибавилось, плюс — убавилось.",
+ "lv5_b": "Уровень пятый. Собираем ионы. Прежде чем строить, загляните на заряд!",
+ "lv6_a": "Уровень шестой. Экзамен на мастера! От формулы до формы, и доска молчит.",
+ "lv6_b": "Уровень шестой. Экзамен! Инструмент ваш, верстак ваш, а я тихонько посмотрю.",
+ "trip_a": "Новый заказ! Посмотрим, из чего собирать.",
+ "trip_b": "Следующая молекула на верстаке. Начинаем с подсчёта!",
+ "trip_c": "Заказчик торопит, а мы не спешим. Считаем электроны.",
+ "trip_d": "Дзынь! Ещё заказ. Кто сегодня встанет в центр?",
+ "trip_e": "Свежая формула! Детали на стол, карандаш за ухо.",
+ "step_a": "Подходит! Крепим дальше.",
+ "step_b": "Верно! Следующая деталь.",
+ "step_c": "Щёлк! Встало как родное.",
+ "step_d": "Точно! Работаем дальше.",
+ "holds_a": "Трясём, трясём… Держится! Сделано на совесть.",
+ "holds_b": "Проверку выдержала! Ни один атом не отвалился.",
+ "holds_c": "Крепко! Хоть на полку, хоть в космос.",
+ "right_a": "Мастерская работа! Золотая звезда.",
+ "right_b": "Ни одного лишнего электрона! Прямо приятно смотреть.",
+ "right_c": "Вот это сборка! Можно ставить на выставку.",
+ "right_d": "Отлично! Октет поёт, как хор.",
+ "right_e": "Ювелирно! И ни одной отвёртки не потеряли.",
+ "right_f": "Загляденье! Всё на месте и всё держится.",
+ "right_g": "Золотые руки! И светлая голова.",
+ "right_h": "Готово с первого раза! А соседний цех ещё ищет инструкцию.",
+ "second_a": "Собрали! С переделкой, зато теперь точно крепко.",
+ "second_b": "Готово! У каждого мастера есть ящик с первыми попытками.",
+ "second_c": "Держится! Подкрутили, подправили, и порядок.",
+ "streak3_a": "Три подряд! Карандаш за ухом вам очень идёт.",
+ "streak3_b": "Три подряд! Атомы сами строятся по росту.",
+ "streak5_a": "Пять подряд! Верстак просит передышки, а вы?",
+ "streak5_b": "Пять подряд! Пора вешать табличку: «Работает мастер».",
+ "wrong_a": "Стоп-машина! Деталь не от этого набора.",
+ "wrong_b": "Хм, скрипит. Давайте посмотрим ещё раз.",
+ "wrong_c": "Почти! Но что-то торчит.",
+ "wrong_d": "Не та гайка! Ничего, ящик большой.",
+ "wrong_e": "Отложим молоток и подумаем.",
+ "wrong_f": "Криво пошло. Отпилим и начнём с этого места!",
+ "fell_a": "Дзынь-бом! Рассыпалась. Соберём заново, это дело житейское.",
+ "fell_b": "Ой, отвалился! Где не держится, обведено красным.",
+ "fell_c": "Развалилась! Зато теперь видно, где слабое место.",
+ "why_count": "Посчитайте валентные электроны у каждого атома. Их число подскажет группа, и никого не забудьте!",
+ "why_charge": "Гляньте на заряд! Минус один — это один лишний электрон, плюс один — одного уже нет.",
+ "why_center": "В центр встаёт самый нежадный: у кого электроотрицательность ниже. Водород не годится, у него всего одна рука!",
+ "why_octet": "Каждому атому нужно восемь электронов, как пауку ножек. А водород скромный, ему хватит двух.",
+ "why_multi": "Кому-то не хватило до восьми? Возьмите неподелённую пару соседа и сделайте из неё ещё одну связь!",
+ "why_group": "Двойная связь — всё равно одна группа! И тройная одна. И каждая неподелённая пара тоже.",
+ "why_shape": "Группы посчитали? А теперь смотрите только на атомы. Неподелённая пара место занимает, но в название формы не входит.",
+ "why_angle": "Неподелённая пара — сосед с локтями: толкается сильнее. Поэтому угол становится меньше!",
+ "together": "Крепкий орешек! Соберём вместе, деталь за деталью.",
+ "st_water": "Вода! Будь её молекула прямой, не было бы ни луж, ни чая, ни нас. Хорошо, что угловая!",
+ "st_methane": "Метан — идеальный тетраэдр. Коровы производят его, даже не зная геометрии!",
+ "st_stomach": "Хлороводород! Его раствор работает прямо сейчас у вас в желудке.",
+ "st_chlorine": "Хлор! Он дежурит в бассейне. Вот откуда этот запах каникул.",
+ "st_eggs": "Сероводород! Форма угловая, а пахнет тухлыми яйцами. Откроем форточку!",
+ "st_peroxide": "Пероксид водорода! Щиплет, пенится, но разбитым коленкам друг.",
+ "st_rocket": "Гидразин! Крутим осторожно: на нём ракеты летают.",
+ "st_soda": "Углекислый газ! Без него газировка — просто сладкая вода.",
+ "st_ozone": "Озон! Свежестью после грозы пахнет именно он.",
+ "st_nitrogen": "Азот! Связь тройная, поэтому его почти невозможно разнять. В воздухе он главный по численности.",
+ "st_oxygen": "Кислород! Вдох… Спасибо, отличная молекула.",
+ "st_monoxide": "Угарный газ! Ни цвета, ни запаха, зато очень опасен. Поэтому печку проверяют, а датчик ставят.",
+ "st_banana": "Этен! Положите к зелёным бананам спелый, и он подгонит остальных. Работает как раз этот газ.",
+ "st_torch": "Этин, он же ацетилен! Тройная связь и пламя горячее трёх тысяч градусов.",
+ "st_chalk": "Карбонат-ион! Из него и мел у доски, и скалы у моря.",
+ "st_bleach": "Гипохлорит-ион! Гроза пятен. И любимых чёрных футболок тоже.",
+ "st_match": "Оксид серы(IV)! Зажгли спичку — вот он и прилетел.",
+ "perfect": "Ни одной ошибки! Снимаю кепку и очки. Очки, впрочем, надену обратно.",
+ "passed_a": "Уровень пройден! Стружку подметём, молекулы — на витрину.",
+ "passed_b": "Уровень пройден! Мастерская гудит от гордости.",
+ "allopen": "Пять уровней собраны! Остался экзамен на мастера.",
+ "notyet": "Хорошая тренировка! Детали каждый раз новые, попробуйте ещё раз.",
+ "ecdone": "Экзамен сдан! Мастер мастера видит издалека.",
+ "ecmiss": "До медали не хватило пары винтиков. Верстак свободен, попробуйте снова!",
+ "promo1": "Новое звание! Вы — подмастерье. Фартук, перчатки, электроны!",
+ "promo2": "Новое звание! Вы — сборщик. Молекулы строятся в очередь.",
+ "promo3": "Вы — мастер! Теперь это я у вас буду спрашивать, где лежит отвёртка.",
+ "fact1": "А вы знали? Точки вокруг символов придумал рисовать химик Гилберт Льюис. Вот так и вошёл в историю, по точкам!",
+ "fact2": "А вы знали? Алмаз держится на одних одинарных связях, но их так много, что он режет стекло!",
+ "fact3": "А вы знали? Тройную связь в азоте разрывает молния. А ещё бактерии на корнях гороха, тихо и без грома!",
+ "fact4": "А вы знали? Нос узнаёт многие молекулы по форме. Чуть другая форма — и пахнет совсем иначе!",
+ "fact5": "А вы знали? Из ионов построены соль, мел и даже зубная эмаль. Чистите свои ионы дважды в день!",
+ "fact6": "А вы знали? В одной капле воды больше молекул, чем звёзд в нашей Галактике. Во много миллиардов раз!"};
+const LINES={"open": ["open_a", "open_b", "open_c", "open_d"], "lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "lv3": ["lv3_a", "lv3_b"], "lv4": ["lv4_a", "lv4_b"], "lv5": ["lv5_a", "lv5_b"], "lv6": ["lv6_a", "lv6_b"], "trip": ["trip_a", "trip_b", "trip_c", "trip_d", "trip_e"], "step": ["step_a", "step_b", "step_c", "step_d"], "holds": ["holds_a", "holds_b", "holds_c"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h"], "second": ["second_a", "second_b", "second_c"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "wrong": ["wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f"], "fell": ["fell_a", "fell_b", "fell_c"], "passed": ["passed_a", "passed_b"]};
 const lastPick={};
 function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
 let queue=[],playing=null,waitT=null,nowKey=null;
@@ -849,7 +925,9 @@ function say(mood,...keys){
  queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
 }
 
-const isPraise=c=>/^(right|second|streak|promo|perfect|passed|holds)/.test(c||'');
+const STORY=[[/^вода/,'water'],[/^метан$/,'methane'],[/^хлороводород/,'stomach'],[/^хлор$/,'chlorine'],[/^сероводород/,'eggs'],[/^пероксид/,'peroxide'],[/^гидразин/,'rocket'],[/^оксид углерода\(IV\)/,'soda'],[/^озон/,'ozone'],[/^азот$/,'nitrogen'],[/^кислород$/,'oxygen'],[/^оксид углерода\(II\)/,'monoxide'],[/^этен/,'banana'],[/^этин/,'torch'],[/^карбонат/,'chalk'],[/^гипохлорит/,'bleach'],[/^оксид серы\(IV\)/,'match']],told=new Set();
+function storyLine(T){const x=T.m.name,s=STORY.find(y=>y[0].test(x));if(!s||told.has(s[1]))return null;told.add(s[1]);return 'st_'+s[1];}
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed|holds|st_)/.test(c||'');
 function skipPraise(){
  queue=queue.filter(c=>!isPraise(c));
  if(!isPraise(nowKey))return;
@@ -876,7 +954,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: orders in Level 6 */
-const SALT=(function(){const s='A1FVWVZdXFFdAAEAAVIFAgZRAlQGXVYA',k='0bfabeefdf688e20';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='CwMGAVZeDwUAX1YODFECCw4DUQwGXgVU',k='8059bf6299a65f59';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1123,7 +1201,7 @@ function stepDone(T,s,okay){
  T.scored=true;T.done=true;
  if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
  T.fbm=[T.ticket?`${GOLD}<b>Золотая звезда!</b> ${s.right()}`:msg,okay?'good':'bad'];showOrder('first');
- if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second',storyLine(T));
 }
 function missed(T,s,head){
  T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
@@ -1152,7 +1230,7 @@ function next(){
 function finish(){
  clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
- const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo'+RANKS.indexOf(rankOf(load('total',0))):'fact'+L.n,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
  let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>`;
  if(L.n<6){
@@ -1177,7 +1255,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>save('snd',sn.checked));
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);if(!sn.checked)stopVoice();});
 applyRM();drawProf('');drawMap();
 
 })();

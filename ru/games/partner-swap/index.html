@@ -426,7 +426,7 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gCat" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffb184"/><stop offset=".55" stop-color="#e0622c"/><stop offset="1" stop-color="#a83d10"/></radialGradient><radialGradient id="gAn" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#9cc9ff"/><stop offset=".55" stop-color="#3f7fd6"/><stop offset="1" stop-color="#1d4e9c"/></radialGradient><radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4bfe8"/><stop offset="1" stop-color="#5c62a6"/></radialGradient></defs></svg>
 <main class="wrap" id="app">
 <header>
- <h1>Танец ионов<small>Реакции ионного обмена: меняемся парами!</small></h1>
+ <h1>Танец ионов<small>Реакции ионного обмена: меняемся местами!</small></h1>
  <div class="rank" id="rankText" aria-live="polite"></div>
 </header>
 <div class="bar" role="region" aria-label="Настройки игры">
@@ -453,7 +453,7 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
   <p><b>Стрелки после формулы:</b> ↓ — осадок, ↑ — газ. Нет стрелки — вещество растворено в воде или это сама вода.</p>
  </details>
  <div class="front"><svg class="prof" id="prof0" viewBox="0 0 104 130" aria-hidden="true"></svg><div class="bubble" id="menuSay"><span id="menuT"></span> <button type="button" class="btn" id="hear"><span aria-hidden="true">🔊</span> Слушать</button></div>
-  <div class="sign" aria-hidden="true"><b>ТАНЕЦ ИОНОВ</b><i>МЕНЯЕМСЯ ПАРАМИ</i></div>
+  <div class="sign" aria-hidden="true"><b>ТАНЕЦ ИОНОВ</b><i>МЕНЯЕМСЯ МЕСТАМИ</i></div>
   <svg class="ball" id="ball0" viewBox="0 0 70 76" aria-hidden="true"></svg></div>
  <div class="map" id="map"></div>
  <p class="boardmsg" id="boardMsg" role="status"></p>
@@ -779,7 +779,7 @@ const NOTES={
 };
 const LEVELS=[
  {n:1,name:'Растворится или нет?',desc:'Осваиваем правила растворимости.',trips:8,pass:6},
- {n:2,name:'Меняемся парами',desc:'Составьте новые пары и найдите их формулы.',trips:8,pass:6},
+ {n:2,name:'Меняемся местами',desc:'Составьте новые пары и найдите их формулы.',trips:8,pass:6},
  {n:3,name:'Выпасть в осадок',desc:'Выпадет осадок или реакция не пойдёт?',trips:8,pass:6},
  {n:4,name:'Пускаем пузыри',desc:'Кислоты, основания, вода и газы.',trips:8,pass:6},
  {n:5,name:'Кто подпирает стенку?',desc:'От полного ионного уравнения к сокращённому.',trips:8,pass:6},
@@ -835,25 +835,100 @@ function drawProf(mood,id){
 /* ---------- voice: clips audio/psw_<key>.mp3; every line is also shown in the speech bubble ----------
    Until a clip is recorded and its key is added to RECORDED, the line is shown as a caption only. */
 const AUDIO_DIR='audio/';
-const RECORDED=new Set();
-const TEXT={open1:"Добро пожаловать на танец ионов!",open2:"Музыка играет, танцпол открыт!",open3:"С возвращением! Ионы уже притопывают.",
- lv1:"Уровень первый. Растворится вещество в воде или останется на дне?",lv2:"Уровень второй. Меняемся парами: каждому иону — новый партнёр!",lv3:"Уровень третий. Смотрим, кто выпадет в осадок.",
- lv4:"Уровень четвёртый. Следите за водой и пузырьками.",lv5:"Уровень пятый. Кто-то танцует, а кто-то подпирает стенку. Найдите таких.",lv6:"Уровень шестой. Гран-при танцпола! Ответы вводите сами.",
- trip1:"На танцполе новенькие!",trip2:"Следующий танец. Сначала присмотритесь к ионам.",trip3:"А вот и ещё одна компания.",
- step1:"Верно! Следующий вопрос.",step2:"Точно! Танцуем дальше.",step3:"Хорошо. Продолжаем.",
- right1:"Отлично! Золотая звезда ваша!",right2:"Какой танец! И ни одной ошибки!",right3:"Вот это обмен! Золотая звезда!",right4:"Вот что значит мыслить как химик!",
- second1:"Танец окончен. На ошибках учатся.",second2:"Готово! А в следующий раз — на золотую звезду.",
- streak3:"Три золотые звезды подряд! Зал аплодирует!",streak5:"Пять подряд! Танцпол ваш!",
- wrong1:"Не совсем. Посмотрите ещё раз.",wrong2:"Хм. Заглянем в бальную книжку.",wrong3:"Пока нет. Попробуйте ещё раз.",
- why_ions:"Сначала найдите положительный ион, потом отрицательный.",why_rule:"Посмотрите на отрицательный ион: обычно правило подсказывает он.",why_sol:"И про исключения не забудьте.",
- why_like:"Одноимённые заряды отталкиваются: плюс с плюсом не танцует.",why_old:"Со старым партнёром уже натанцевались. Каждому иону нужен новый.",why_charge:"Добавляйте ионы, пока сумма зарядов не станет равна нулю.",why_small:"Обойдитесь наименьшим числом ионов.",
- why_formula:"Индекс — маленькая цифра внизу — показывает, сколько таких ионов.",why_ppt:"Одного осадка достаточно, чтобы реакция пошла.",why_gas:"Посмотрите на новую пару. Не разлагается ли она с выделением газа?",why_eq:"Сосчитайте атомы слева и справа.",
- why_spec:"Ион одинаков слева и справа? Значит, он подпирает стенку.",why_net:"Оставьте только то, что меняется.",together:"Давайте разберёмся вместе.",
- passed:"Уровень пройден! Отличная работа.",allopen:"Пять уровней позади! Впереди гран-при танцпола!",notyet:"Хорошая тренировка! Сыграйте ещё раз: танцы каждый раз новые.",
- perfect:"Все танцы — без единой ошибки!",ecdone:"Гран-при ваш!",ecmiss:"Чуть-чуть не хватило! Попробуйте ещё раз.",promo1:"Повышение! У вас новое звание.",
- menu1:"Добро пожаловать! Начнём с первого уровня.",menu2:"С возвращением! Следующий уровень отмечен.",menu3:"Пять уровней пройдены. Шестой открыт!",menu4:"Все уровни пройдены. Вы звезда танцпола!"};
-const LINES={open:['open1','open2','open3'],trip:['trip1','trip2','trip3'],step:['step1','step2','step3'],right:['right1','right2','right3','right4'],
- second:['second1','second2'],wrong:['wrong1','wrong2','wrong3'],promo:['promo1']};
+const RECORDED=new Set(["menu1", "menu2", "menu3", "menu4", "open_a", "open_b", "open_c", "open_d", "lv1_a", "lv1_b", "lv2_a", "lv2_b", "lv3_a", "lv3_b", "lv4_a", "lv4_b", "lv5_a", "lv5_b", "lv6_a", "lv6_b", "trip_a", "trip_b", "trip_c", "trip_d", "trip_e", "step_a", "step_b", "step_c", "step_d", "right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h", "second_a", "second_b", "second_c", "streak3_a", "streak3_b", "streak5_a", "streak5_b", "wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f", "why_ions", "why_rule", "why_sol", "why_like", "why_old", "why_charge", "why_small", "why_formula", "why_ppt", "why_gas", "why_eq", "why_spec", "why_net", "together", "st_agcl", "st_baso4", "st_pbi2", "st_caco3", "st_iron", "st_copper", "st_black", "st_fizz", "st_sulfur", "st_eggs", "st_ammonia", "st_neutral", "perfect", "passed_a", "passed_b", "allopen", "notyet", "ecdone", "ecmiss", "promo1", "promo2", "promo3", "fact1", "fact2", "fact3", "fact4", "fact5", "fact6"]);
+const TEXT={"menu1": "Добро пожаловать на танцы! Начнём с первого уровня: паркет уже натёрт.",
+ "menu2": "С возвращением! Следующий уровень отмечен. Ионы уже спрашивали, где вы.",
+ "menu3": "Пять уровней пройдены. Впереди Гран-при!",
+ "menu4": "Все уровни пройдены! Можно танцевать на бис.",
+ "open_a": "Дамы и господа, катионы и анионы! Танцевальный вечер объявляю открытым!",
+ "open_b": "Музыка играет, вода налита, ионы волнуются. Начинаем!",
+ "open_c": "Дресс-код сегодня простой: каждый приходит со своим зарядом.",
+ "open_d": "Рад вас видеть! Без вас тут одни стенки подпирают.",
+ "lv1_a": "Уровень первый. Одни вещества в воде расходятся по одному, другие держатся парой. Кто из них кто?",
+ "lv1_b": "Уровень первый. Растворится или нет? Правила растворимости подскажут, кого вода разлучит.",
+ "lv2_a": "Уровень второй. Меняемся местами! Каждый катион приглашает чужой анион.",
+ "lv2_b": "Уровень второй. Белый танец! Ионы меняются местами, и получаются новые пары.",
+ "lv3_a": "Уровень третий. Некоторые ионы так крепко берутся за руки, что вместе падают на дно. Это и есть осадок!",
+ "lv3_b": "Уровень третий. Выпасть в осадок здесь не стыдно. Это даже главный номер программы!",
+ "lv4_a": "Уровень четвёртый. Сегодня на танцполе вода и пузырьки. Паркет, прощай!",
+ "lv4_b": "Уровень четвёртый. Одни пары превращаются в воду, другие улетают газом. Следите за руками!",
+ "lv5_a": "Уровень пятый. Кто танцует, а кто подпирает стенку? В сокращённое уравнение попадут только танцоры.",
+ "lv5_b": "Уровень пятый. Пишем репортаж с танцпола: только о тех, кто что-то сделал.",
+ "lv6_a": "Уровень шестой. Гран-при танцпола! Формулы и коэффициенты вписываете сами.",
+ "lv6_b": "Уровень шестой. Гран-при! Жюри строгое, но справедливое: считает каждый атом.",
+ "trip_a": "Следующий танец! Кто сегодня в зале?",
+ "trip_b": "Маэстро, музыку! Новые растворы на паркете.",
+ "trip_c": "Перемена состава! Смотрим на ионы и на их заряды.",
+ "trip_d": "Новый выход! Сначала разглядим гостей, потом решим, кто с кем.",
+ "trip_e": "Объявляется следующий танец. Ионы приглашают ионы!",
+ "step_a": "Верное па! Дальше.",
+ "step_b": "В такт! Продолжаем.",
+ "step_c": "И раз, и два… Следующий шаг!",
+ "step_d": "Точно! Ведите дальше.",
+ "right_a": "Браво! Ни одной отдавленной ноги.",
+ "right_b": "Какая пара! Какая точность! Золотая звезда!",
+ "right_c": "Заряды сошлись, ноги не запутались. Блестяще!",
+ "right_d": "Жюри встаёт! Высший балл!",
+ "right_e": "Вот это поворот! И в танце, и в уравнении. Всё верно!",
+ "right_f": "Чисто, красиво, без единого лишнего иона!",
+ "right_g": "Станцевали как по нотам. Точнее, как по формулам!",
+ "right_h": "Зал аплодирует. Осадок остался только в колбе!",
+ "second_a": "Дотанцевали! С небольшой заминкой, зато финал красивый.",
+ "second_b": "Получилось! Даже чемпионы репетируют не один раз.",
+ "second_c": "Споткнулись, поднялись, станцевали. Вот так и учатся!",
+ "streak3_a": "Три звезды подряд! Пора шить вам концертный костюм.",
+ "streak3_b": "Три подряд! Ионы уже в очереди на автограф.",
+ "streak5_a": "Пять подряд! Паркет дымится!",
+ "streak5_b": "Пять подряд! Зеркальный шар крутится сам, от восторга.",
+ "wrong_a": "Ой, на ногу наступили! Начнём такт сначала.",
+ "wrong_b": "Музыка, стоп! Кажется, сбились со счёта.",
+ "wrong_c": "Почти! Но эта пара так не танцует.",
+ "wrong_d": "Шаг влево вместо шага вправо. Бывает!",
+ "wrong_e": "Ди-джей, отмотайте назад! Повторим этот такт.",
+ "wrong_f": "Смелая импровизация! Но химия просит точнее.",
+ "why_ions": "Каждая пара — это плюс и минус. Обычно плюс пишут первым, только в ацетатах он пропускает партнёра вперёд.",
+ "why_rule": "Ищите в правилах свои ионы. Чаще всего подсказывает анион: нитрат, хлорид, сульфат…",
+ "why_sol": "Правило нашли, а исключения мелким шрифтом? В химии их тоже надо читать!",
+ "why_like": "Плюс с плюсом не танцует: одинаковые заряды отталкиваются. Ищите противоположный!",
+ "why_old": "С этим партнёром уже натанцевались! В новой паре у каждого иона новый сосед!",
+ "why_charge": "В паре должно быть равновесие. Добавляйте ионы, пока плюсы и минусы не дадут ноль!",
+ "why_small": "Заряды сошлись, но на паркете толпа! Оставьте наименьшее число ионов.",
+ "why_formula": "Маленькая цифра внизу — это сколько таких ионов в компании. Проверьте по зарядам!",
+ "why_ppt": "Проверьте обе новые пары по правилам. Хоть одна нерастворима — вот вам и осадок!",
+ "why_gas": "Приглядитесь к новой паре. Протон и гидроксид-ион дают воду, а карбонат с кислотой пускает пузыри.",
+ "why_eq": "Атомы не приходят из ниоткуда и не сбегают через окно. Слева и справа их поровну!",
+ "why_spec": "Ион до танца и после танца одинаковый? Значит, весь вечер подпирал стенку. Такого вычёркиваем!",
+ "why_net": "В сокращённое уравнение попадают только те, кто изменился. Зрителей в титры не пишем!",
+ "together": "Сложный танец! Разучим его вместе, шаг за шагом.",
+ "st_agcl": "Хлорид серебра похож на белые хлопья творога. Но завтракать им не советую!",
+ "st_baso4": "Сульфат бария так плохо растворим, что его пьют перед рентгеном желудка. И он выходит, ни с кем не потанцевав!",
+ "st_pbi2": "Иодид свинца из горячей воды выпадает блёстками. Химики зовут этот опыт «золотой дождь»!",
+ "st_caco3": "Карбонат кальция! Мел, мрамор и ракушки — это всё он, только в разных костюмах.",
+ "st_iron": "Бурые хлопья! Гидроксид железа и ржавчина — близкие родственники.",
+ "st_copper": "Гидроксид меди — голубой красавец! На танцполе его видно издалека.",
+ "st_black": "Чёрный осадок! Из-за сульфида серебра темнеют и бабушкины ложки.",
+ "st_fizz": "Пузырьки углекислого газа! Точно так шипит сода, когда на неё капают уксусом.",
+ "st_sulfur": "Оксид серы(IV) — газ с резким запахом. Так пахнет только что зажжённая спичка.",
+ "st_eggs": "Сероводород! Запах тухлых яиц. Танцпол срочно проветриваем!",
+ "st_ammonia": "Аммиак! Его раствор — нашатырный спирт. Приводит в чувство даже тех, кто заснул на концерте.",
+ "st_neutral": "Кислота встретила щёлочь, и получилась вода. Самый мирный финал вечера!",
+ "perfect": "Ни одной ошибки за весь вечер! Жюри сломало карандаш, рисуя восклицательные знаки.",
+ "passed_a": "Уровень пройден! Занавес, цветы, антракт.",
+ "passed_b": "Уровень пройден! Ионы просят сыграть на бис.",
+ "allopen": "Пять уровней станцованы! Афиша обещает Гран-при.",
+ "notyet": "Хорошая репетиция! Танцы каждый раз новые, попробуйте ещё раз.",
+ "ecdone": "Гран-при ваш! Конфетти, фанфары, химия!",
+ "ecmiss": "До медали не хватило пары тактов. Оркестр не расходится, выходите ещё раз!",
+ "promo1": "Новое звание! Вы — танцор. Ионы наконец-то запомнили ваше имя.",
+ "promo2": "Новое звание! Вы — солист. Прожектор, пожалуйста, сюда!",
+ "promo3": "Вы — звезда танцпола! Даже благородные газы вышли посмотреть.",
+ "fact1": "А вы знали? В литре морской воды растворено примерно тридцать пять граммов солей. Две столовые ложки!",
+ "fact2": "А вы знали? Слово «ион» по-гречески значит «идущий». Вот почему они не стоят на месте!",
+ "fact3": "А вы знали? Сталактиты в пещерах — тоже осадок. Капля за каплей, примерно сантиметр за сто лет!",
+ "fact4": "А вы знали? Тесто с содой поднимают те же пузырьки, что вы видели на танцполе. Блины одобряют!",
+ "fact5": "А вы знали? Ионов натрия и хлора полно в наших слезах. Поэтому они и солёные!",
+ "fact6": "А вы знали? Накипь в чайнике — это осадок. А лимонная кислота приглашает его на танец, и он уходит с пузырьками!"};
+const LINES={"open": ["open_a", "open_b", "open_c", "open_d"], "lv1": ["lv1_a", "lv1_b"], "lv2": ["lv2_a", "lv2_b"], "lv3": ["lv3_a", "lv3_b"], "lv4": ["lv4_a", "lv4_b"], "lv5": ["lv5_a", "lv5_b"], "lv6": ["lv6_a", "lv6_b"], "trip": ["trip_a", "trip_b", "trip_c", "trip_d", "trip_e"], "step": ["step_a", "step_b", "step_c", "step_d"], "right": ["right_a", "right_b", "right_c", "right_d", "right_e", "right_f", "right_g", "right_h"], "second": ["second_a", "second_b", "second_c"], "streak3": ["streak3_a", "streak3_b"], "streak5": ["streak5_a", "streak5_b"], "wrong": ["wrong_a", "wrong_b", "wrong_c", "wrong_d", "wrong_e", "wrong_f"], "passed": ["passed_a", "passed_b"]};
 const lastPick={};
 function pickLine(k){const a=LINES[k]||[k];let i;do{i=Math.floor(Math.random()*a.length);}while(a.length>1&&i===lastPick[k]);lastPick[k]=i;return a[i];}
 let queue=[],playing=null,waitT=null,nowKey=null;
@@ -881,7 +956,9 @@ function say(mood,...keys){
  queue=keys.filter(Boolean).map(pickLine);const t=$('sayText');t.textContent='';t.dataset.keep='1';t.dataset.n=queue.length;playNext();
 }
 
-const isPraise=c=>/^(right|second|streak|promo|perfect|passed)/.test(c||'');
+const STORY=[[/AgCl/,'agcl'],[/BaSO4/,'baso4'],[/PbI2/,'pbi2'],[/CaCO3/,'caco3'],[/Fe\(OH\)3/,'iron'],[/Cu\(OH\)2/,'copper'],[/ppt (Ag2S|PbS|CuS|NiS)$/,'black'],[/gas CO2/,'fizz'],[/gas SO2/,'sulfur'],[/gas H2S/,'eggs'],[/gas NH3/,'ammonia'],[/^acid/,'neutral']],told=new Set();
+function storyLine(T){const x=T.R?T.R.kind+' '+(T.R.main?T.R.main.f:'')+(T.R.gas?T.R.gas.f:''):formula(T.c,T.a),s=STORY.find(y=>y[0].test(x));if(!s||told.has(s[1]))return null;told.add(s[1]);return 'st_'+s[1];}
+const isPraise=c=>/^(right|second|streak|promo|perfect|passed|st_)/.test(c||'');
 function skipPraise(){
  queue=queue.filter(c=>!isPraise(c));
  if(!isPraise(nowKey))return;
@@ -911,7 +988,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='UFRYVFMHAwAAAwYIBwFXBg4ADgIBUlQC',k='6290147c81796825';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='UlUEVQRXUFYLBFVVB11dAwwBUgNWAgdU',k='43e1fdd536dd6d80';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
@@ -1256,7 +1333,7 @@ function stepDone(T,s,okay){
  if(T.ticket){G.got++;G.streak++;ding();drawTix(G.i);}else{G.streak=0;drawTix();}
  T.fbm=[T.ticket?`${GOLD}<b>Золотая звезда!</b> ${s.right()}`:msg,okay?'good':''];
  showOrder('first');
- if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second');
+ if(okay)say(T.ticket?'delight':'',T.ticket?(G.streak===3?'streak3':G.streak===5?'streak5':'right'):'second',storyLine(T));
 }
 function missed(T,s,head,tip){
  T.ticket=false;s.miss=(s.miss||0)+1;G.streak=0;buzz();
@@ -1311,7 +1388,7 @@ function endPic(v,n){
 function finish(){
  clearInterval(timerId);const L=G.L,v=G.got,secs=Math.round((Date.now()-G.t0)/1000);
  const rank0=rankOf(load('total',0))[1];save('total',load('total',0)+v);
- const promo=rankOf(load('total',0))[1]!==rank0?'promo':null,perf=v===L.trips?'perfect':null;
+ const promo=rankOf(load('total',0))[1]!==rank0?'promo'+RANKS.indexOf(rankOf(load('total',0))):'fact'+L.n,perf=v===L.trips?'perfect':null;
  const best=load('best'+L.n,null);if(best==null||v>best)save('best'+L.n,v);
  let h=`<div class="done"><h2 id="doneH" tabindex="-1">Уровень ${L.n} завершён</h2><p style="font-size:20px">Ваш улов: <b>${v} из ${L.trips}</b> золотых звёзд.</p>${endPic(v,L.trips)}`;
  if(L.n<6){
@@ -1338,7 +1415,7 @@ function finish(){
 const rm=$('rm'),sn=$('snd');
 rm.checked=load('rm',window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);sn.checked=load('snd',true);
 function applyRM(){document.body.classList.toggle('reduce',rm.checked);}
-rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();});
+rm.addEventListener('change',()=>{save('rm',rm.checked);applyRM();});sn.addEventListener('change',()=>{save('snd',sn.checked);hearShow();if(!sn.checked)stopVoice();});
 applyRM();drawProf('');drawMap();hearShow();menuSaid=menuKey;say('',menuKey);
 
 })();
