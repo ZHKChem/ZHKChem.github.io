@@ -1622,15 +1622,17 @@ showGate();
 window.__T={ROUNDS, POOL, MECH, buildGame, start, get idx(){return idx}, set idx(v){idx=v}, loadRound, get score(){return score}, setReduce(v){reduce=v}};
 </script>
 <script>
-/* keep the caption lines inside the picture */
+/* keep the caption lines inside the picture; measured when the text changes, when a line appears and when the court gets its size
+   (a line that is hidden has no width: the SN2 caption was measured only then and went over the edge, 12/24) */
 (function(){
   for(const id of ['cap','capT','tsCap','pop']){ const t=document.getElementById(id); if(!t||t.tagName!=='text') continue;
-    const x0=+t.getAttribute('x'); let busy=false;
-    const fit=()=>{ if(busy||!t.textContent) return; busy=true; t.style.fontSize=''; t.setAttribute('x',x0);
-      let b; try{ b=t.getComputedTextLength(); }catch(e){ busy=false; return; }
+    const x0=+t.getAttribute('x'); let done='';
+    const fit=()=>{ if(!t.textContent||done===t.textContent) return; t.style.fontSize=''; t.setAttribute('x',x0);
+      let b=0; try{ b=t.getComputedTextLength(); }catch(e){} if(!b) return; done=t.textContent;
       if(b>776){ t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*776/b)+'px'; b=776; }
-      t.setAttribute('x',Math.min(Math.max(x0,b/2+12),788-b/2)); setTimeout(()=>{busy=false;},0); };
-    new MutationObserver(fit).observe(t,{childList:true,characterData:true,subtree:true}); fit(); }
+      t.setAttribute('x',Math.min(Math.max(x0,b/2+12),788-b/2)); };
+    new MutationObserver(fit).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['opacity']});
+    if(window.ResizeObserver) new ResizeObserver(()=>{ done=''; fit(); }).observe(t.ownerSVGElement); fit(); }
 })();
 </script>
 </body>
