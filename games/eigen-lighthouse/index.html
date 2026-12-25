@@ -99,11 +99,37 @@ main.wc{max-width:1250px}.wc .set{grid-template-columns:minmax(0,1.04fr) minmax(
 .vec{font-weight:bold}mtable.aug mtd:last-child{border-left:2px solid currentColor}mtable.aug mtd:last-child,mtable.aug mtd:nth-last-child(2){padding-left:.5em;padding-right:.5em}
 .mx{display:inline-grid;gap:5px 6px;padding:5px 9px;border:3px solid var(--deep);border-top-width:0;border-bottom-width:0;border-radius:3px;position:relative}.mx::before,.mx::after{content:"";position:absolute;left:0;right:0;height:100%;pointer-events:none;background:linear-gradient(var(--deep),var(--deep)) 0 0/8px 3px no-repeat,linear-gradient(var(--deep),var(--deep)) 100% 0/8px 3px no-repeat}.mx::before{top:0}.mx::after{bottom:0;transform:scaleY(-1)}
 .line .mx input{width:64px;position:relative;z-index:1}@media (max-width:900px){.line .mx input{width:56px}}@media (max-width:699px){.line .mx input{width:52px;padding:5px 3px}}
+/* ===== flash cards: study colors. Calm background, dark text on white paper, a few colors with one meaning each ===== */
+body.cdm{--main:#1b4a7a;--deep:#10294a;--soft:#eaf2fa;--gold:#f2b632;background:#dce9f1}body.cdm #bg{opacity:.16}
+.cdm .card{box-shadow:0 0 0 1px #c3d3e0,0 8px 22px rgba(16,41,74,.18)}
+.mB{color:#0b4fa8}.mO{color:#a84300}.mY{background:#ffe88a;border-radius:4px}mo.mY,.mY:has(>mrow>mo:only-child){border-radius:0;box-shadow:0 .3em 0 #ffe88a,0 -.3em 0 #ffe88a}.two .bigf math{font-size:1.5em}
+.end.cds{max-width:900px}.cds h2{display:flex;justify-content:space-between;gap:10px;align-items:center}.cds .res h2{display:block}
+.cdm .bigf{background:#fff;color:#10294a;border:2px solid #b9cbdb;border-radius:14px;box-shadow:none;margin:0;min-height:150px}
+.cds .stars svg{width:22px;height:22px}.cds .stars circle{fill:#ffffff2b;stroke:#fff;stroke-width:2.200}.cds .stars .on circle{fill:#ffd257}
+/* one card: the band has the color of the station */
+.cds.one{padding-top:0}.cds.one>h2{margin:0 -16px 12px;padding:9px 18px;background:var(--st);color:#fff;border-radius:16px 16px 0 0;font-size:19px}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:8px}.two p{margin:0}.two .bigf p{margin:8px 0}
+.cpic{margin:0;background:#f7fafc;border:2px solid #d5e0ea;border-radius:14px;display:grid;place-items:center;padding:4px}.cpic svg{display:block;width:100%;max-height:210px}
+.ckey{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin:0 0 8px!important}.ckey:empty{display:none}.ckey span{display:inline-flex;align-items:center;gap:7px}.ckey i{width:16px;height:16px;border-radius:4px}.kb{background:#0b4fa8}.ko{background:#a84300}.ky{background:#ffe88a;box-shadow:inset 0 0 0 1.500px #7a6200}
+.cex,.cre{border-radius:11px;padding:8px 13px}.cex{background:var(--soft)}.cre{background:#fff6d2;border-left:6px solid #f2b632}
+.cds .cf{min-height:220px;position:relative;font-weight:bold;overflow:hidden}.cf p{position:relative}.qm{position:absolute;right:26px;top:50%;transform:translateY(-50%);font:bold 190px/1 "Trebuchet MS",Arial,sans-serif;color:#eef4f9}
+.cdm button.yy{background:#1c6b3a;border-color:#1c6b3a}.cdm button.yy:hover{background:#124a27}.cdm button.nn{background:#ffe08a;border-color:#7a6200;color:#2b2200}.cdm button.nn:hover{background:#ffd257}
+/* the stations and their gears */
+.cds h3{margin:12px 0 6px}.cst{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cst button{width:100%;height:100%;padding:0 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid var(--st);border-radius:14px;overflow:hidden;color:#10294a;background:#fff}.cst .a{align-self:stretch;height:58px;background:var(--st);overflow:hidden}.cst .a svg{display:block;width:100%;height:100%}.cst .a svg>rect:first-of-type{fill:var(--st)}.cst .n{font-family:"Trebuchet MS",Verdana,Arial,sans-serif;font-size:17px;margin-top:3px}.cst .g{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.cst .l{font-weight:normal;font-size:14px}
+.cog{width:22px;height:22px;display:block}.cog circle{fill:#e6ecf2;stroke:none}.cog .tee{fill:none;stroke:#8794a5;stroke-width:4}.cog .hol{fill:#fff}.cog.on circle{fill:#ffc93c}.cog.on .tee{fill:none;stroke:#b57a00}.cog.on .hol{fill:#5a3c00}
+/* the problems for a card */
+.cdm .stage{background:#fff}.cdm .log li{border-left:5px solid #1c6b3a}.cdm #cb::before{content:"";display:inline-block;width:12px;height:15px;margin-right:7px;vertical-align:-2px;border-radius:2px;border:2px solid;background:linear-gradient(currentColor 0 4px,transparent 4px)}
+@media (max-width:699px){.two{grid-template-columns:minmax(0,1fr);gap:8px}.cst{grid-template-columns:repeat(2,minmax(0,1fr))}.cds.one{padding-top:0}.cds.one>h2{margin:0 -8px 10px;padding:8px 10px;font-size:17px}.cdm .bigf{min-height:110px}.cpic svg{max-height:170px}.cog{width:18px;height:18px}}
+@media (prefers-reduced-motion:no-preference){.cds.one.bk{animation:turn .38s ease-out}@keyframes turn{from{transform:perspective(1400px) rotateY(80deg)}}.cog.on{animation:pop .5s}}
+/* linear algebra: the kind of the card */
+.cf .knd{align-self:center;margin:0 0 6px!important;padding:2px 16px;border-radius:99px;background:var(--soft);border:2px solid #b9cbdb;font-size:15px}.two .bigf math mtable{font-size:.8em}
+
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><svg viewBox="0 0 1600 900" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="b_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e79a17"/></linearGradient><linearGradient id="b_coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d7a"/><stop offset="1" stop-color="#de4f36"/></linearGradient><linearGradient id="b_glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bd"/><stop offset="1" stop-color="#ffcf5a"/></linearGradient><linearGradient id="b_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a55"/><stop offset="0.46" stop-color="#8c4a86"/><stop offset="0.92" stop-color="#ffb48a"/></linearGradient></defs><rect width="1600" height="900" fill="url(#b_sky)"/><circle cx="330" cy="560" r="112.2" fill="#ffc79a" opacity=".3"/><circle cx="330" cy="560" r="66" fill="#ffc79a"/><path d="M0 690Q180 600 400 670T820 640T1230 660T1600 620V900H0z" fill="#5e4a86" opacity=".75"/><path d="M0 770Q260 690 560 750T1100 740T1600 730V900H0z" fill="#3f5f8f"/><path d="M0 842Q400 826 800 838T1600 836V900H0z" fill="#2b4470"/><path d="M640 900Q770 868 760 838H840Q830 868 960 900z" fill="#2b4470"/><g transform="translate(1330 806) scale(0.32)"><path d="M0-40V-400" fill="none" stroke="#2a1a4a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12-388V-78H-196Q-60-200-12-388z" fill="#fff" stroke="#2a1a4a" stroke-width="4"/><path d="M12-360Q150-220 176-78H12z" fill="url(#b_coral)" stroke="#2a1a4a" stroke-width="4"/><path d="M-100-140H-40m0 0l-14-10m14 10l-14 10" fill="none" stroke="#0b5fb0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M-210-58H214L160 4H-150z" fill="url(#b_gold)" stroke="#2a1a4a" stroke-width="5"/><circle cx="-104" cy="-30" r="10" fill="#2a1450" stroke="#2a1a4a" stroke-width="2"/><circle cx="-46" cy="-30" r="10" fill="#2a1450" stroke="#2a1a4a" stroke-width="2"/><circle cx="12" cy="-30" r="10" fill="#2a1450" stroke="#2a1a4a" stroke-width="2"/><circle cx="70" cy="-30" r="10" fill="#2a1450" stroke="#2a1a4a" stroke-width="2"/><circle cx="128" cy="-30" r="10" fill="#2a1450" stroke="#2a1a4a" stroke-width="2"/><path d="M0 -398v-26" fill="none" stroke="#2a1a4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -424l22 7-22 7z" fill="#58b4ec"/></g><g transform="translate(420 210) scale(1.2)"><g fill="#fff" opacity="0.3"><ellipse rx="70" ry="20"/><circle cx="-26" cy="-14" r="24"/><circle cx="14" cy="-22" r="32"/><circle cx="44" cy="-8" r="19"/></g></g><g transform="translate(1180 160) scale(1.3)"><g fill="#fff" opacity="0.3"><ellipse rx="70" ry="20"/><circle cx="-26" cy="-14" r="24"/><circle cx="14" cy="-22" r="32"/><circle cx="44" cy="-8" r="19"/></g></g><g transform="translate(800 850) scale(1.2)"><path d="M0-392L-460-500V-300zM0-392L460-500V-300z" fill="#fff3bd" opacity=".38"/><path d="M-190 0q30-60 100-56 40-34 90-34t100 40q70-4 90 50z" fill="#6f6390" stroke="#2a1a4a" stroke-width="4"/><path d="M-58-50L-36-350H36L58-50z" fill="#fff" stroke="#2a1a4a" stroke-width="5"/><path d="M-53.6 -110L-50.7 -150H50.7L53.6 -110z" fill="url(#b_coral)"/><path d="M-47.7 -190L-44.8 -230H44.8L47.7 -190z" fill="url(#b_coral)"/><path d="M-41.9 -270L-38.9 -310H38.9L41.9 -270z" fill="url(#b_coral)"/><rect x="-50" y="-364" width="100" height="16" rx="4" fill="#2a1a4a"/><rect x="-30" y="-418" width="60" height="54" rx="4" fill="url(#b_glow)" stroke="#2a1a4a" stroke-width="4"/><path d="M0-418V-364" fill="none" stroke="#2a1a4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-43 -416L0 -466L43 -416z" fill="url(#b_coral)"/><path d="M0 -466L43 -416H10.32z" fill="#000" opacity=".14"/><circle cx="0" cy="-470" r="8" fill="#ffd257" stroke="#2a1a4a" stroke-width="2"/><path d="M-15-50v-44a15 15 0 0 1 30 0v44z" fill="#2a1a4a"/><rect x="-9" y="-240" width="18" height="26" rx="9" fill="#6fa8d6" stroke="#2a1a4a" stroke-width="2"/><rect x="-8" y="-310" width="16" height="24" rx="8" fill="#6fa8d6" stroke="#2a1a4a" stroke-width="2"/></g></svg></div>
-<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 30l2-18h5l2 18z" fill="#fff"/><rect x="12" y="5" width="9" height="7" fill="#f2b632"/><path d="M21 8l10-5v10zM12 8L1 3v10z" fill="#ffe08a" opacity=".8"/></svg><h1>Eigen Lighthouse</h1><button id="bMenu">Menu</button><button id="bRul">Rules</button><button id="bHow">How to play</button><button id="bRes">My progress</button><a class="btn" href="../../linear-algebra.html">All games</a></header>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 30l2-18h5l2 18z" fill="#fff"/><rect x="12" y="5" width="9" height="7" fill="#f2b632"/><path d="M21 8l10-5v10zM12 8L1 3v10z" fill="#ffe08a" opacity=".8"/></svg><h1>Eigen Lighthouse</h1><button id="bMenu">Menu</button><button id="bRul">Rules</button><button id="bCds">Flash cards</button><button id="bHow">How to play</button><button id="bRes">My progress</button><a class="btn" href="../../linear-algebra.html">All games</a></header>
 <main id="main"></main>
 <div id="live" class="sr" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlgH"></dialog>
@@ -126,7 +152,7 @@ function M(s){let i=0;const bare=x=>`<mo stretchy="false">${x}</mo>`;
  function atom(){const c=s[i];if(c==='{'){i++;const r=row('}');i++;return`<mrow>${r}</mrow>`}
   if(c==='~'){i+=2;return`<mi mathvariant="normal" class="vec">${s[i-1]}</mi>`}
   if(c==='"'){const j=s.indexOf('"',i+1),t=s.slice(i+1,j);i=j+1;return`<mtext>${t}</mtext>`}
-  if(c==='\\'){const m=/^\\([a-zA-Z]+)/.exec(s.slice(i));i+=m[0].length;if('mwg'.includes(m[1])){i++;let t='<mtr><mtd>';for(;;){t+=row(',;}');const e=s[i++];if(e===','){t+='</mtd><mtd>'}else if(e===';')t+='</mtd></mtr><mtr><mtd>';else break}const b=m[1]==='w'?['|','|']:['[',']'],f=x=>`<mo fence="true" stretchy="true" symmetric="true">${x}</mo>`;return`<mrow>${f(b[0])}<mtable${m[1]==='g'?' class="aug"':''}>${t}</mtd></mtr></mtable>${f(b[1])}</mrow>`}if(m[1]==='f'){const a=atom(),b=atom();return`<mfrac>${a}${b}</mfrac>`}if(m[1]==='r')return`<msqrt>${atom()}</msqrt>`;if(m[1]==='lim')return'<munder><mo movablelimits="false">lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mo>&#8289;</mo>';if(m[1]==='D')return'<mi mathvariant="normal">Δ</mi>';if(m[1]==='L')return`<munder><mo movablelimits="false">lim</mo>${atom()}</munder><mo>&#8289;</mo>`;if(m[1]==='S'){const a=atom(),b=atom();return`<munderover><mo movablelimits="false">∑</mo>${a}${b}</munderover><mspace width="0.2em"/>`}if(m[1]==='I'){const a=atom(),b=atom();return`<msubsup><mo>∫</mo>${a}${b}</msubsup>`}if(m[1]==='i')return'<mo>∫</mo>';if(m[1]==='c')return`<mroot>${atom()}<mn>3</mn></mroot>`;return(/[\w)}πθ|]/.test(s[i-m[0].length-1]||'')?'<mspace width="0.16em"/>':'')+`<mi>${m[1]}</mi><mspace width="0.16em"/>`}
+  if(c==='\\'){const m=/^\\([a-zA-Z]+)/.exec(s.slice(i));i+=m[0].length;if('mwg'.includes(m[1])){i++;let t='<mtr><mtd>';for(;;){t+=row(',;}');const e=s[i++];if(e===','){t+='</mtd><mtd>'}else if(e===';')t+='</mtd></mtr><mtr><mtd>';else break}const b=m[1]==='w'?['|','|']:['[',']'],f=x=>`<mo fence="true" stretchy="true" symmetric="true">${x}</mo>`;return`<mrow>${f(b[0])}<mtable${m[1]==='g'?' class="aug"':''}>${t}</mtd></mtr></mtable>${f(b[1])}</mrow>`}if('BOY'.includes(m[1]))return`<mrow class="m${m[1]}">${atom()}</mrow>`;if(m[1]==='N')return'<mo class="mY">−</mo>';if(m[1]==='f'){const a=atom(),b=atom();return`<mfrac>${a}${b}</mfrac>`}if(m[1]==='r')return`<msqrt>${atom()}</msqrt>`;if(m[1]==='lim')return'<munder><mo movablelimits="false">lim</mo><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mo>&#8289;</mo>';if(m[1]==='D')return'<mi mathvariant="normal">Δ</mi>';if(m[1]==='L')return`<munder><mo movablelimits="false">lim</mo>${atom()}</munder><mo>&#8289;</mo>`;if(m[1]==='S'){const a=atom(),b=atom();return`<munderover><mo movablelimits="false">∑</mo>${a}${b}</munderover><mspace width="0.2em"/>`}if(m[1]==='I'){const a=atom(),b=atom();return`<msubsup><mo>∫</mo>${a}${b}</msubsup>`}if(m[1]==='i')return'<mo>∫</mo>';if(m[1]==='c')return`<mroot>${atom()}<mn>3</mn></mroot>`;return(/[\w)}πθ|]/.test(s[i-m[0].length-1]||'')?'<mspace width="0.16em"/>':'')+`<mi>${m[1]}</mi><mspace width="0.16em"/>`}
   const d=/^\d+(\.\d+)?/.exec(s.slice(i));if(d){i+=d[0].length;return`<mn>${d[0]}</mn>`}
   /* a small space before dx, dt, du */
   if(c==='d'&&/[xtuyvrθ]/.test(s[i+1]||'')&&i&&!'{(*='.includes(s[i-1])){i+=2;return`<mspace width="0.22em"/><mi>d</mi><mi>${s[i-1]}</mi>`}i++;
@@ -392,11 +418,282 @@ const EXAM=[[0,[0,1]],[1,[0]],[1,[1,2]],[2,[0,2]],[2,[1]],[3,[0,2,3]],[4,[0,2]],
 
 const G={unit:'Floor',final:'Light Check',mix:'Mixed check',h:'Which direction stays?',lead:['A lighthouse shows the right direction. Every matrix has special directions too: the eigenvectors. If you know them, the most difficult matrix becomes simple.']};
 
+﻿/* helpers for the texts of the flash cards (cards.js of a game that uses mkCards); cards_patch.js puts them before that file
+ mkCards: one line = one card: id ;; unit 0-5 ;; kind W (word), T (true or false), M (method) ;; name ;; question ;; answer lines, separated by // ;; example ;; remember ;; problems "unit.kind"
+ mkSay: short sentences for each card: id + true sentence ;; reason   or   id - false sentence ;; reason */
+const mkCards=raw=>raw.trim().split('\n').filter(l=>l.trim()).map(l=>{const q=l.split(' ;; ').map(s=>s.trim());if(q.length!==9)throw Error('card with '+q.length+' parts: '+l);const[id,r,k,n,f,b,x,w,p]=q;return{id,r:+r,k,n,f,b:b.split(' // '),x,w,p:p.split(' ').map(s=>s.split('.').map(Number))}});
+const mkSay=raw=>raw.trim().split('\n').filter(l=>l.trim()).map(l=>{const m=/^(\w+) ([+-]) (.*?) ;; (.*)$/.exec(l.trim());if(!m)throw Error('sentence: '+l);return[m[1],m[2]==='+'?1:0,m[3],m[4]]});
+/* one sentence belongs to the card, the other ones come from the same unit and are the opposite (true or false) */
+const cdSay=c=>()=>{const[,t,s,why]=pick(SAY.filter(q=>q[0]===c.id)),o=CARDS.filter(q=>q.r===c.r&&q.id!==c.id).map(q=>q.id),w=shuffle(SAY.filter(q=>q[1]!==t&&o.includes(q[0]))).slice(0,3);
+ return CQ('Test each sentence with a small example.',big(c.n,'true or false?'),`Which sentence is <b>${t?'true':'false'}</b>?`,s,w.map(q=>[q[2],(t?'This is false. ':'This is true. ')+q[3]]),t?'For each sentence, try to find an example against it.':'Look for the sentence that has an example against it.',why)};
+/* CDX = small problems only for one card: the name is the id of the card, or the id and one digit */
+const cdInit=(X={})=>CARDS.forEach(c=>{c.p.unshift(cdSay(c));Object.keys(X).filter(k=>k.replace(/\d$/,'')===c.id).forEach(k=>c.p.push(X[k]))});
+
+/* flash cards of Eigen Lighthouse. The format is explained in _la_kit/la_cards.js. Blue = what we start with, orange = what we get, yellow = watch here. */
+const KEYT=()=>['Blue: what we start with','Orange: what we get'];
+const CARDS=mkCards(String.raw`
+evec ;; 0 ;; W ;; Eigenvector ;; What is an eigenvector of $A$? ;; a vector $\B{~x}≠~0$ that stays on its $\Y{"line"}$: // $\O{A~x}=λ\B{~x}$ ;; $\m{2,0;0,3}\m{1;0}=2*\m{1;0}$ ;; The vector $~0$ is never an eigenvector. ;; 0.1 0.11
+eval ;; 0 ;; W ;; Eigenvalue ;; What does the eigenvalue $λ$ tell? ;; how much the eigenvector is $\Y{"stretched"}$: $A\B{~x}=\O{λ}\B{~x}$ // negative $λ$: it also $\Y{"turns around"}$ ;; $λ=-2$: two times as long, opposite direction ;; $λ=0$ is allowed. Then $A~x=~0$. ;; 0.0 0.12
+test ;; 0 ;; M ;; Test a vector ;; How do you test if $~x$ is an eigenvector? ;; Calculate $\B{A~x}$. // Is it a $\Y{"multiple"}$ of $~x$? The factor is $\O{λ}$. ;; $A~x=(10, 5)$, $~x=(2, 1)$: yes, $λ=5$ ;; The same factor must fit all rows. ;; 0.11 0.1
+apow ;; 0 ;; M ;; Again and again ;; $A~x=λ~x$. What is $A^n~x$? ;; $\O{A^n~x}=\B{λ}^{\Y{n}}~x$ ;; $λ=3$: $A^4~x=81~x$ ;; Each step multiplies by $λ$ again. ;; 0.3 2.4
+shift ;; 0 ;; M ;; New matrix, same vector ;; $A~x=λ~x$. What are the eigenvalues of $A+3I$ and of $A^{-1}$ for $~x$? ;; $A+3I$: $\O{λ+3}$ // $A^{-1}$: $\O{\f{1}{λ}}$ ;; $λ=2$: 5 and $\f{1}{2}$ ;; The eigenvector stays the same. ;; 0.4 0.13
+all ;; 0 ;; T ;; Multiples ;; If $~x$ is an eigenvector, $5~x$ is one too. ;; $\Y{"True."}$ // Every multiple (not $~0$) has the $\Y{"same"}$ $\O{λ}$. ;; $A(5~x)=5*λ~x=λ(5~x)$ ;; An eigenvector shows a line, not one arrow. ;; 0.13 0.2
+diag ;; 0 ;; W ;; Diagonal matrix ;; What are the eigenvalues of a diagonal matrix? ;; the numbers on the $\Y{"diagonal"}$ // eigenvectors: $\B{"the unit vectors"}$ ;; $\m{4,0;0,-1}$: $λ=4$ for $(1, 0)$, $λ=-1$ for $(0, 1)$ ;; You see everything at once. ;; 0.10 1.2
+
+char ;; 1 ;; M ;; Characteristic equation ;; How do you find the eigenvalues? ;; Solve $\O{\det{}(\B{A}-\Y{λ}I)=0}$. ;; $\w{2-λ,1;1,2-λ}=(2-λ)^2-1=0$: $λ=1$, $λ=3$ ;; Subtract $λ$ only on the diagonal. ;; 1.0 1.10
+trdet ;; 1 ;; M ;; Trace and determinant ;; What do trace and determinant tell about the eigenvalues? ;; $\O{λ_1}+\O{λ_2}=\B{"trace"}$ // $\O{λ_1}\Y{*}\O{λ_2}=\B{\det{}A}$ ;; trace 5, determinant 6: $λ=2$ and $λ=3$ ;; Trace = the sum of the diagonal. A quick test for every result. ;; 1.1 1.11 1.13
+quick ;; 1 ;; M ;; 2×2, the quick way ;; Write the characteristic equation of a 2×2 matrix without a determinant with $λ$. ;; $λ^2\Y{-}\B{"trace"}*λ+\B{\det{}A}=0$ ;; $\m{4,1;2,3}$: $λ^2-7λ+10=0$, so 2 and 5 ;; Watch the minus before the trace. ;; 1.0 1.12
+tri ;; 1 ;; M ;; Read the diagonal ;; What are the eigenvalues of a triangular matrix? ;; the numbers on the $\Y{"diagonal"}$ ;; $\m{3,7;0,5}$: $λ=3$ and $λ=5$ ;; Not for other matrices! ;; 1.2 1.4
+elimt ;; 1 ;; T ;; Row moves ;; Row moves do not change the eigenvalues. ;; $\Y{"False."}$ // Use $\B{\det{}(A-λI)}$, not the echelon form of $A$. ;; $\m{0,1;1,0}$ has 1 and $-1$. After a swap: 1 and 1. ;; Row moves are good for $(A-λI)~x=~0$. ;; 1.2 1.4
+cplx ;; 1 ;; W ;; Complex eigenvalues ;; When does a real 2×2 matrix have no real eigenvalue? ;; $\B{"trace"}^2-4\B{\det{}A}\Y{<0}$ // Then $\O{λ=p±qi}$: a turn and a stretch. ;; $\m{0,-1;1,0}$: $λ=±i$ ;; No arrow keeps its line. ;; 1.3 1.12
+ones ;; 1 ;; M ;; All entries equal ;; What are the eigenvalues of the $n×n$ matrix with only ones? ;; $(1, 1, ..., 1)$ has $\O{λ=n}$. // All other ones are $\O{0}$. ;; 3×3: 3, 0, 0 ;; The trace is $n$. It fits. ;; 1.5 1.13
+
+find ;; 2 ;; M ;; Find the eigenvector ;; You know $λ$. How do you find the eigenvectors? ;; Solve $(\B{A}-\Y{λ}I)\O{~x}=~0$. // There is always a free unknown. Choose it. ;; $\m{2,1;1,2}$, $λ=3$: $-x+y=0$, so $(1, 1)$ ;; If you get only $~0$, your $λ$ is wrong. ;; 2.0 2.10 2.2
+espace ;; 2 ;; W ;; Eigenspace ;; What is the eigenspace of $λ$? ;; $\Y{"all"}$ solutions of $(A-\B{λ}I)\O{~x}=~0$ // all eigenvectors of $λ$, and $~0$ ;; It is a line or a plane through the origin, or more. ;; It is the null space of $A-λI$. ;; 2.1 2.11
+geo ;; 2 ;; M ;; How big is the eigenspace? ;; How do you find the dimension of the eigenspace? ;; $\O{"dimension"}=\B{n}\Y{-}\B{"rank"(A-λI)}$ ;; 3×3 and rank 1: dimension 2 ;; This is the geometric multiplicity. ;; 2.12 2.1 2.5
+alg ;; 2 ;; W ;; Two kinds of counting ;; What are the two multiplicities of $λ$? ;; $\B{"algebraic"}$: how often $λ$ solves the characteristic equation // $\O{"geometric"}$: the dimension of the eigenspace ;; $\m{2,1;0,2}$: algebraic 2, geometric 1 ;; $1≤$ geometric $≤$ algebraic ;; 2.12 2.1
+ind ;; 2 ;; T ;; Different eigenvalues ;; Eigenvectors of different eigenvalues are independent. ;; $\Y{"True."}$ // $n$ different eigenvalues give a $\O{"basis"}$ of eigenvectors. ;; $λ=1$ and $λ=3$: the two arrows are not parallel. ;; This is why we like different eigenvalues. ;; 2.3 2.11
+zero ;; 2 ;; W ;; The eigenvalue 0 ;; What does it mean if 0 is an eigenvalue? ;; $\Y{\det{}A=0}$: there is $\O{"no inverse"}$. // The eigenspace of 0 is the null space. ;; $\m{1,2;2,4}$: $λ=0$ and $λ=5$ ;; No eigenvalue is 0: the inverse exists. ;; 2.13 2.5
+split ;; 2 ;; M ;; Split into eigenvectors ;; $~x=~u+3~v$ with eigenvectors $~u$, $~v$. What is $A~x$? ;; Work with $\Y{"each part alone"}$: // $A~x=\O{λ_1}\B{~u}+3\O{λ_2}\B{~v}$ ;; $λ=2$ and 5: $A~x=2~u+15~v$ ;; $A^n~x=λ_1^n~u+3λ_2^n~v$ ;; 2.4 0.3
+
+dform ;; 3 ;; W ;; Diagonal form ;; What does $A=P*D*P^{-1}$ mean? ;; $\B{P}$: the $\Y{"columns"}$ are eigenvectors // $\O{D}$: the eigenvalues on the diagonal ;; $\m{2,1;1,2}$: $P=\m{1,1;1,-1}$, $D=\m{3,0;0,1}$ ;; In the basis of eigenvectors, $A$ only stretches. ;; 3.0 3.12
+ordr ;; 3 ;; T ;; The order in P and D ;; The order of the eigenvalues in $D$ is not connected with $P$. ;; $\Y{"False."}$ // $\B{"column 1 of P"}$ belongs to the $\Y{"first"}$ $\O{"number in D"}$. ;; Swap two columns of $P$: swap the two numbers in $D$ too. ;; The columns may also have other lengths. ;; 3.12 3.0
+when ;; 3 ;; M ;; When does it work? ;; When does an $n×n$ matrix have a diagonal form? ;; There are $\Y{"n independent"}$ eigenvectors. // For each $λ$: geometric = algebraic ;; $n$ different eigenvalues are always enough. ;; $\m{2,1;0,2}$ has no diagonal form. ;; 3.1 3.5
+pn ;; 3 ;; M ;; A high power ;; How do you find $A^n$ with the diagonal form? ;; $\O{A^n}=\B{P}*\B{D}^{\Y{n}}*\B{P^{-1}}$ ;; $D^5=\m{2^5,0;0,3^5}$ ;; In the middle, $P^{-1}*P=I$ disappears. ;; 3.2 3.10
+buil ;; 3 ;; M ;; Build a matrix ;; You know the eigenvectors and the eigenvalues. How do you find $A$? ;; Put them into $\B{P}$ and $\B{D}$. // $\O{A}=\Y{P*D*P^{-1}}$ ;; $(1, 1)$ with 3, $(1, -1)$ with 1: $\m{2,1;1,2}$ ;; Test: $A~x=λ~x$ ;; 3.3 3.0
+root ;; 3 ;; M ;; The root of a matrix ;; How do you find $B$ with $B^2=A$? ;; Take the root of $\B{D}$: $\O{B}=P*\Y{\r{D}}*P^{-1}$ ;; $D=\m{4,0;0,9}$: $\r{D}=\m{2,0;0,3}$ ;; Do not take the root of each entry of $A$. ;; 3.4 3.3
+sim ;; 3 ;; W ;; Similar matrices ;; $A=P*B*P^{-1}$. What do $A$ and $B$ have in common? ;; the $\O{"eigenvalues"}$, the $\O{"trace"}$, the $\O{"determinant"}$, and the $\O{"rank"}$ ;; $\det{}(P*B*P^{-1})=\det{}B$ ;; It is the same map in another basis. ;; 3.11 3.13
+
+mark ;; 4 ;; W ;; Markov matrix ;; What is a Markov matrix? ;; All entries are $\Y{"0 or more"}$, and each $\Y{"column"}$ has the sum $\Y{1}$. ;; $\m{0.9,0.2;0.1,0.8}$ ;; It tells which part of a group moves where. $λ=1$ is always an eigenvalue. ;; 4.10 4.11
+long ;; 4 ;; M ;; The long run ;; How do you find the numbers in the long run? ;; Find the eigenvector of $\Y{λ=1}$: $(A-I)\O{~x}=~0$ // Then make the $\B{"sum"}$ right. ;; ratio 2 : 1 and 300 people: 200 and 100 ;; The first numbers are not important, only their sum. ;; 4.0 4.10
+grow ;; 4 ;; M ;; Grow or die? ;; What does $λ^n$ do for big $n$? ;; $|\B{λ}|\Y{<}1$: goes to $\O{0}$ // $|\B{λ}|\Y{>}1$: $\O{"grows"}$ // $\B{λ=1}$: stays ;; $0.5^{10}≈0.001$, $2^{10}=1024$ ;; The biggest $|λ|$ wins in the long run. ;; 4.1 4.11
+recu ;; 4 ;; M ;; Recursion ;; How do you find a formula for $x_{n+1}=5x_n-6x_{n-1}$? ;; Solve $\B{λ^2=5λ-6}$. // $\O{x_n}=c*\Y{2}^n+d*\Y{3}^n$ ;; Find $c$ and $d$ from $x_0$ and $x_1$. ;; Fibonacci works in the same way. ;; 4.2 4.12
+ode ;; 4 ;; M ;; Differential equations ;; $~x'=A~x$. What does the solution look like? ;; $\O{~x(t)}=c*e^{\Y{λ_1}t}\B{~u}+d*e^{\Y{λ_2}t}\B{~v}$ ;; $λ=-1$ and $-2$: everything goes to 0 ;; Find $c$ and $d$ from the start $~x(0)$. ;; 4.3 4.5
+stab ;; 4 ;; M ;; Stable or not? ;; $~x'=A~x$. When do all solutions go to 0? ;; All eigenvalues are $\Y{"negative"}$ (or have a negative real part). ;; $λ=-1$, $λ=2$: one part grows, not stable ;; For $~x'=A~x$ the sign is important. For $A^n$ it is $|λ|<1$. ;; 4.13 4.1
+spin ;; 4 ;; W ;; Turn and stretch ;; What does $\m{a,-b;b,a}$ do? ;; a $\Y{"turn"}$ and a $\Y{"stretch"}$ by $\O{r=\r{a^2+b^2}}$ // eigenvalues $\B{a±bi}$ ;; $a=b=1$: turn by 45°, stretch by $\r{2}$ ;; $\tan{}θ=\f{b}{a}$ for $a>0$ ;; 4.4 1.3
+
+jblk ;; 5 ;; W ;; Jordan block ;; What is a Jordan block? ;; $\B{λ}$ on the diagonal and $\Y{1}$ directly $\Y{"above"}$ it ;; $\m{3,1,0;0,3,1;0,0,3}$ ;; Each block has exactly one independent eigenvector. ;; 5.1 5.12
+nblk ;; 5 ;; M ;; Count the blocks ;; How many Jordan blocks belong to $λ$? ;; the dimension of the eigenspace: // $\O{"blocks"}=\B{n}-\B{"rank"(A-λI)}$ ;; 5×5 and rank 2: 3 blocks ;; One block, one eigenvector. ;; 5.2 5.1 5.5
+ch ;; 5 ;; W ;; Cayley and Hamilton ;; What does the theorem of Cayley and Hamilton say? ;; Put $\B{A}$ into its own $\Y{"characteristic equation"}$: the result is $\O{0}$. ;; $λ^2-5λ+6=0$: $A^2-5A+6I=0$ ;; Write $6I$, not 6. ;; 5.0 5.10
+hip ;; 5 ;; M ;; Powers with the equation ;; $A^2=5A-6I$. How do you find $A^3$? ;; $\O{A^3}=A*\B{A^2}=5\Y{A^2}-6A$ // Put in $A^2$ again. ;; $A^3=5(5A-6I)-6A=19A-30I$ ;; Every power is $p*A+q*I$ (2×2). ;; 5.10 5.0
+nil ;; 5 ;; T ;; When does it vanish? ;; For a block of the size 3 with $λ$, $(J-λI)^2=0$. ;; $\Y{"False."}$ // It needs the power $\Y{3}$: $\O{(J-λI)^3=0}$ ;; The ones move up by one line in each step. ;; The size of the biggest block is the power. ;; 5.11 5.3
+minp ;; 5 ;; W ;; Minimal polynomial ;; What is the minimal polynomial? ;; the $\Y{"smallest"}$ polynomial $m$ with $\O{m(A)=0}$ // The power of $(x-\B{λ})$ is the size of the $\Y{"biggest block"}$. ;; $A=2I$: $m=x-2$ ;; All powers are 1: there is a diagonal form. ;; 5.3 5.11
+jpow ;; 5 ;; M ;; Powers of a Jordan block ;; What is $\m{λ,1;0,λ}^n$? ;; $\O{\m{λ^n,\Y{nλ^{n-1}};0,λ^n}}$ ;; $\m{2,1;0,2}^3=\m{8,12;0,8}$ ;; The corner is the derivative of $λ^n$. ;; 5.4 5.13
+`);
+
+const SAY=mkSay(String.raw`
+evec + An eigenvector can have $λ=0$. ;; $A~x=~0$ with $~x≠~0$
+evec - $~0$ is an eigenvector of every matrix. ;; We always ask for $~x≠~0$.
+eval + If $λ=1$, $A~x=~x$: the vector does not change. ;; $1*~x=~x$
+eval - An eigenvalue is never negative. ;; For a negative $λ$, the vector turns around.
+test + If $A~x=(10, 5)$ and $~x=(2, 1)$, then $λ=5$. ;; Both rows have the factor 5.
+test - If $A~x=(4, 6)$ and $~x=(2, 2)$, then $~x$ is an eigenvector. ;; The factors are 2 and 3. They must be equal.
+apow + If $A~x=2~x$, then $A^3~x=8~x$. ;; $2^3=8$
+apow - If $A~x=2~x$, then $A^3~x=6~x$. ;; $2*2*2=8$
+shift + If $λ=4$ for $A$, then $λ=3$ for $A-I$. ;; $A~x-~x=4~x-~x$
+shift - $A$ and $A+I$ have the same eigenvalues. ;; Each eigenvalue grows by 1. The eigenvectors stay.
+all + $~x$ and $-~x$ belong to the same eigenvalue. ;; $A(-~x)=-λ~x=λ(-~x)$
+all - If $λ=3$ for $~x$, then $λ=6$ for $2~x$. ;; $A(2~x)=2*3~x=3*(2~x)$
+diag + $(0, 1)$ is an eigenvector of every 2×2 diagonal matrix. ;; Column 2 is a multiple of $(0, 1)$.
+diag - $\m{4,0;0,-1}$ has the eigenvalues 0 and 3. ;; The diagonal: 4 and $-1$
+char + If $\det{}(A-2I)=0$, then 2 is an eigenvalue. ;; Then $(A-2I)~x=~0$ has a solution that is not $~0$.
+char - In $A-λI$, we subtract $λ$ from every entry. ;; Only on the diagonal
+trdet + If the trace is 7 and one eigenvalue is 3, the other one is 4 (2×2). ;; $3+4=7$
+trdet - The sum of the eigenvalues is the determinant. ;; The sum is the trace. The product is the determinant.
+quick + Trace 5 and determinant 6 give $λ^2-5λ+6=0$. ;; $λ^2-"trace"*λ+"determinant"=0$
+quick - Trace 5 and determinant 6 give $λ^2+5λ+6=0$. ;; There is a minus before the trace.
+tri + $\m{3,7;0,5}$ has the eigenvalues 3 and 5. ;; It is a triangle: read the diagonal.
+tri - $\m{1,2;2,1}$ has the eigenvalue 1 two times. ;; It is not a triangle. The eigenvalues are 3 and $-1$.
+elimt + $A$ and its echelon form can have different eigenvalues. ;; Row moves change the eigenvalues.
+elimt - To find the eigenvalues, we first bring $A$ to a triangle with row moves. ;; This changes the eigenvalues.
+cplx + A turn by 90° has no real eigenvector. ;; Every arrow leaves its line.
+cplx - Every real 2×2 matrix has a real eigenvalue. ;; A turn by 90° has none.
+ones + The 4×4 matrix with only ones has the eigenvalue 4. ;; $(1, 1, 1, 1)$ goes to $(4, 4, 4, 4)$.
+ones - The 3×3 matrix with only ones has the eigenvalue 1. ;; It has 3, 0, 0.
+find + If $(A-λI)~x=~0$ has only the solution $~0$, $λ$ is not an eigenvalue. ;; For an eigenvalue, there is always a free unknown.
+find - For each eigenvalue there is exactly one eigenvector. ;; There is at least a whole line of them.
+espace + The sum of two eigenvectors of the same $λ$ is in the eigenspace of $λ$. ;; $A(~u+~v)=λ~u+λ~v$
+espace - The sum of two eigenvectors is always an eigenvector. ;; For different eigenvalues, the direction changes.
+geo + If $A-λI=0$, every vector (not $~0$) is an eigenvector. ;; The rank is 0, so the dimension is $n$.
+geo - If the rank of $A-λI$ is 2, the eigenspace always has the dimension 2. ;; It is $n-2$.
+alg + If $λ$ appears one time in the characteristic equation, its eigenspace is a line. ;; $1≤$ geometric $≤$ algebraic $=1$
+alg - The geometric multiplicity can be bigger than the algebraic one. ;; It is at most the algebraic one.
+ind + If a 3×3 matrix has the eigenvalues 1, 2, 5, there is a basis of eigenvectors. ;; Three different eigenvalues, three independent vectors
+ind - Two eigenvectors of the same eigenvalue are always parallel. ;; An eigenspace can be a plane.
+zero + If 0 is an eigenvalue, $\det{}A=0$. ;; The determinant is the product of the eigenvalues.
+zero - If 0 is an eigenvalue, $A$ must be the zero matrix. ;; $\m{1,2;2,4}$ has the eigenvalues 0 and 5.
+split + If $~x=~u+~v$ and $λ=2, 3$, then $A~x=2~u+3~v$. ;; Work with each part alone.
+split - If $~x=~u+~v$ and $λ=2, 3$, then $A~x=5~x$. ;; Each part has its own factor: $2~u+3~v$
+dform + The columns of $P$ are eigenvectors. ;; $A*P=P*D$
+dform - The columns of $P$ are the eigenvalues. ;; The eigenvalues are in $D$.
+ordr + If we multiply a column of $P$ by 2, $D$ stays the same. ;; The multiple is an eigenvector for the same $λ$.
+ordr - We may swap two columns of $P$ and leave $D$ as it is. ;; We must swap the numbers in $D$ too.
+when + A 2×2 matrix with the eigenvalues 1 and 4 has a diagonal form. ;; They are different, so there are two independent eigenvectors.
+when - Every square matrix has a diagonal form. ;; $\m{2,1;0,2}$ has none.
+pn + If $D=\m{1,0;0,-1}$, then $A^2=I$. ;; $D^2=I$, so $P*I*P^{-1}=I$
+pn - $A^n=P^n*D^n*P^{-n}$ for all matrices with a diagonal form. ;; Only $D$ gets the power: $P*D^n*P^{-1}$
+buil + If all eigenvalues are 1 and there is a diagonal form, $A=I$. ;; $P*I*P^{-1}=I$
+buil - Two different matrices can have the same $P$ and the same $D$. ;; $P*D*P^{-1}$ is one matrix.
+root + If $D=\m{4,0;0,9}$, one root of $D$ is $\m{2,0;0,3}$. ;; $2^2=4$, $3^2=9$
+root - To find a root of $A$, we take the root of each entry of $A$. ;; This works for diagonal matrices, but not in general.
+sim + $A$ and $P*A*P^{-1}$ have the same determinant. ;; $\det{}P*\det{}(P^{-1})=1$
+sim - If two matrices have the same determinant, they are always similar. ;; $\m{2,0;0,3}$ and $\m{1,0;0,6}$ have different eigenvalues.
+mark + Every Markov matrix has the eigenvalue 1. ;; Each column has the sum 1.
+mark - A Markov matrix can have the entry $-0.2$. ;; The entries are parts of a group: 0 or more.
+long + After one step with a Markov matrix, the sum of all people is the same. ;; People move, but nobody disappears.
+long - In the long run, the people of a Markov system are always in equal groups. ;; The eigenvector of $λ=1$ decides the ratio.
+grow + If all eigenvalues are smaller than 1 in absolute value, $A^n~x$ goes to $~0$. ;; Each $λ^n$ goes to 0.
+grow - If $λ=-2$, then $λ^n$ goes to 0. ;; $|-2|>1$: it grows, and the sign changes.
+recu + $x_n=2^n$ solves $x_{n+1}=5x_n-6x_{n-1}$. ;; $2^2=5*2-6$
+recu - $x_n=5^n$ solves $x_{n+1}=5x_n-6x_{n-1}$. ;; $25≠25-6$
+ode + If $A~u=3~u$, then $e^{3t}~u$ solves $~x'=A~x$. ;; The derivative is $3e^{3t}~u$.
+ode - If $A~u=3~u$, then $3^t~u$ solves $~x'=A~x$. ;; Its derivative has the factor $\ln{}3$, not 3. Take $e^{3t}~u$.
+stab + For $~x'=A~x$ with $λ=-1$ and $λ=-4$, all solutions go to 0. ;; Both eigenvalues are negative.
+stab - For $~x'=A~x$, $λ=0.5$ means that the solution goes to 0. ;; $e^{0.5t}$ grows.
+spin + $\m{3,-4;4,3}$ makes every vector 5 times longer. ;; $\r{9+16}=5$
+spin - $\m{3,-4;4,3}$ has the eigenvalues 3 and 4. ;; They are $3±4i$.
+jblk + A Jordan block of the size 1 is only the number $λ$. ;; So a diagonal matrix has only blocks of the size 1.
+jblk - A Jordan block of the size 3 has three independent eigenvectors. ;; It has only one.
+nblk + If $A$ has a diagonal form, all Jordan blocks have the size 1. ;; The Jordan form is then $D$.
+nblk - The number of Jordan blocks is always the number of different eigenvalues. ;; One eigenvalue can have more than one block.
+ch + If $λ^2-5λ+6=0$ is the characteristic equation, $A^2=5A-6I$. ;; $A$ solves its own equation.
+ch - If $λ^2=4$ is the characteristic equation, $A$ must be $2I$ or $-2I$. ;; $\m{2,0;0,-2}$ has this equation too.
+hip + For a 2×2 matrix, every power is $p*A+q*I$. ;; Replace $A^2$ again and again.
+hip - If $A^2=5A-6I$, then $A^3=5A^2-6I$. ;; $A^3=5A^2-6A$
+nil + $\m{0,1;0,0}^2$ has only zeros. ;; A block of the size 2 needs the power 2.
+nil - If $N^2=0$, then $N=0$. ;; $\m{0,1;0,0}^2=0$ too.
+minp + The minimal polynomial of $I$ is $x-1$. ;; $I-I=0$
+minp - The minimal polynomial always has the degree $n$. ;; For $A=2I$, it has the degree 1.
+jpow + $\m{1,1;0,1}^5=\m{1,5;0,1}$ ;; $n*λ^{n-1}=5*1$
+jpow - $\m{2,1;0,2}^3=\m{8,1;0,8}$ ;; The corner is $3*2^2=12$.
+`);
+const m2=(a,b,c,d)=>`\\m{${a},${b};${c},${d}}`;
+const CDX={
+ quick:()=>{const l=ri(-3,5),m=ri(-3,6),b=nz(-3,3),a=ri(-3,5),d=l+m-a,c=(a*d-l*m)/b;if(!Number.isInteger(c)||l===m||!c)return CDX.quick();const T_=l+m,D_=l*m;return Qz('For 2×2 matrices, trace and determinant are enough.',big(`$A=${m2(a,b,c,d)}$`),{r:([p,q])=>Math.abs(p+a+d)+Math.abs(q-(a*d-b*c))},St('The equation is $λ^2+pλ+q=0$. Find $p$ and $q$.',['$p=$',F(-T_,'p',T_?[[T_,'There is a minus before the trace.']]:[]),'$q=$',F(D_,'q',D_!==a*d+b*c?[[a*d+b*c,'The determinant is $ad-bc$.']]:[])],'$p=-"trace"$ and $q=\\det{}A$',`The trace is ${T_} and the determinant is ${D_}. The eigenvalues are ${Math.min(l,m)} and ${Math.max(l,m)}.`))},
+ elimt:()=>{const a=ri(2,5),d=ri(2,5);return CQ('A row move changes the equations, but not their solutions. What about the eigenvalues?',big(`$A=${m2(0,1,1,0)}$, eigenvalues 1 and −1`),`We swap the two rows of $A$. Then we multiply row 1 by ${a} and row 2 by ${d}. Which eigenvalues has the new matrix?`,a===d?`${a}, two times`:`${a} and ${d}`,[['1 and −1',`The new matrix is $${m2(a,0,0,d)}$.`],[`${a*d} and 1`,`The new matrix is $${m2(a,0,0,d)}$.`],[`${-a} and ${a+d}`,`The new matrix is $${m2(a,0,0,d)}$.`]],'Write the new matrix.',`The new matrix is $${m2(a,0,0,d)}$. So row moves change the eigenvalues.`)},
+ split:()=>{const l=nz(-3,4),m=nz(-3,5),p=ri(1,4),q=ri(2,5);if(l===m)return CDX.split();return Qz('A matrix works with each eigenvector alone.',big(`$A~u=${co(l)}~u$, $A~v=${co(m)}~v$`,`$~x=${co(p)}~u+${q}~v$`),{r:([x,y])=>Math.abs(x-p*l)+Math.abs(y-q*m)},St('$A~x=a~u+b~v$. Find $a$ and $b$.',['$a=$',F(p*l,'a',[[p+l,'Multiply, do not add.']]),'$b=$',F(q*m,'b',[[q+m,'Multiply, do not add.']])],'Multiply each part by its own eigenvalue.',`$${p}*${pr(l)}=${p*l}$ and $${q}*${pr(m)}=${q*m}$`))},
+ stab:()=>{const g=ri(1,5),n=ri(1,5),k=pick([0,1,2]),L=k===0?[-g,-n-5]:k===1?[g,n+5]:[-g,n],o=['All solutions go to 0.','All solutions (not $~0$) grow.','One part goes to 0, and the other part grows.'];return CQ('For $~x\'=A~x$ we look at $e^{λt}$.',big(`$~x'=A~x$`,`$λ_1=${L[0]}$, $λ_2=${L[1]}$`),'What happens for a long time $t$?',o[k],o.filter((_,i)=>i!==k).map(s=>[s,'Look at the sign of each eigenvalue.']),'Negative: $e^{λt}$ goes to 0. Positive: it grows.',`$e^{${L[0]}t}$ ${L[0]<0?'goes to 0':'grows'}, and $e^{${L[1]}t}$ ${L[1]<0?'goes to 0':'grows'}.`)}};
+cdInit(CDX);
+
+/* "Which method?" */
+const WT={intro:'Plan first. You do not need to calculate.',view:s=>s,ask:'What do you need?',hint:'What do you know already: only $A$, or $λ$ too, or $λ$ and the vectors?',win:'Excellent! You find the right method.',lose:'First ask: what do I know already? Then choose the method.'};
+const FORMS={
+ mul:['calculate $A~x$','We have a vector and only want to test it.'],
+ chr:['solve $\\det{}(A-λI)=0$','We look for the eigenvalues.'],
+ nul:['solve $(A-λI)~x=~0$','We know $λ$ and look for the vectors.'],
+ dia:['read the diagonal','The matrix is a triangle. We see the eigenvalues at once.'],
+ pow:['use $P*D^n*P^{-1}$','A high power is easy in the basis of eigenvectors.'],
+ one:['find the eigenvector of $λ=1$','In the long run, a Markov system reaches this vector.']};
+const WHICH=()=>[
+ ['mul','Is $(1, 2)$ an eigenvector of $A$?'],['mul','Your friend says that $~x$ is an eigenvector. Test it.'],['mul','$~x$ is an eigenvector. What is its eigenvalue?'],
+ ['chr','Find all eigenvalues of $\\m{4,1;2,3}$.'],['chr','For which numbers $λ$ does $A~x=λ~x$ have solutions that are not $~0$?'],['chr','Does the full 2×2 matrix $A$ have real eigenvalues?'],
+ ['nul','We know $λ=5$. Find an eigenvector.'],['nul','How big is the eigenspace of $λ=2$?'],['nul','We know the eigenvalues. Now find the columns of $P$.'],
+ ['dia','Find the eigenvalues of $\\m{3,8,1;0,5,2;0,0,-1}$.'],['dia','Find the eigenvalues of $\\m{2,0;7,4}$.'],['dia','Find the eigenvalues of a triangular 5×5 matrix.'],
+ ['pow','Find $A^{20}$. We know the eigenvectors.'],['pow','Find a formula for $A^n$.'],['pow','Find the 50th Fibonacci number with a matrix.'],
+ ['one','Each year 10% move to the city and 5% move out. Where do the people live in 100 years?'],['one','Bikes move between two stations. How many are at each station in the long run?'],['one','Which numbers do not change under a Markov matrix?']];
+
+/* helpers for the pictures of the flash cards (card_pics.js of a game). A picture is 240 x 160. Blue = the function or amount, orange = its slope or rate, yellow = watch here, gray = other curves. */
+const PH=(()=>{const B='#0b4fa8',O='#a84300',K='#1b2a3d',Y='#ffe88a',G='#5d6b7c',W='#cfe4fa',n1=v=>+v.toFixed(1);
+ const t=(x,y,s,c=K,z=16,a='middle',m='')=>`<text x="${n1(x)}" y="${n1(y)}" fill="${c}" font-size="${z}" font-weight="bold" text-anchor="${a}" ${m}>${s}</text>`;
+ const up=s=>`<tspan dy="-7" font-size="72%">${s}</tspan>`;/* nothing may follow a raised part */
+ const ln=(a,b,c,d,s=K,w=2,m='')=>`<path d="M${n1(a)} ${n1(b)}L${n1(c)} ${n1(d)}" stroke="${s}" stroke-width="${w}" fill="none" ${m}/>`;
+ const hd=(x,y,g,c)=>`<path d="M0 0L-10 -5.5L-10 5.5z" fill="${c}" transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(g)})"/>`;
+ const ar=(a,b,c,d,s=K)=>{const g=Math.atan2(d-b,c-a);return ln(a,b,c-8*Math.cos(g),d-8*Math.sin(g),s,3)+hd(c,d,g*180/Math.PI,s)};
+ const bx=(x,y,w,h,f='#fff',s=K,r=7,q=2)=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${q}"/>`;
+ const dot=(x,y,c=K)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="5" fill="${c}"/>`;
+ /* a graph: window x0-x1, y0-y1. g.a = colored area between f and lo, g.c = curve, g.r = rectangle, g.d = point, g.l = line */
+ const gr=(x0,x1,y0,y1,f)=>{const X=x=>(x-x0)/(x1-x0)*224+8,Yy=y=>152-(y-y0)/(y1-y0)*144;
+  const g={X,Y:Yy,c:(q,s=O,m='')=>{let d='',on=0;for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200,y=q(x);if(!isFinite(y)||y<y0||y>y1){on=0;continue}d+=(on?'L':'M')+n1(X(x))+' '+n1(Yy(y));on=1}return`<path d="${d}" fill="none" stroke="${s}" stroke-width="3.5" stroke-linecap="round" ${m}/>`},
+   a:(q,a,b,c=W,lo=()=>0)=>{let d='',e='';for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;d+=(i?'L':'M')+n1(X(x))+' '+n1(Yy(q(x)));e='L'+n1(X(x))+' '+n1(Yy(lo(x)))+e}return`<path d="${d}${e}z" fill="${c}"/>`},
+   r:(a,b,y,c=W,s=B,w=1.5)=>bx(X(a),Math.min(Yy(y),Yy(0)),X(b)-X(a),Math.abs(Yy(0)-Yy(y)),c,s,0,w),d:(x,y,c)=>dot(X(x),Yy(y),c),l:(a,b,c,d,s,w,m)=>ln(X(a),Yy(b),X(c),Yy(d),s,w,m),t:(x,y,...r)=>t(X(x),Yy(y),...r)};
+  const ax=(y0<=0&&y1>=0?ln(8,Yy(0),232,Yy(0),'#8794a5',1.5):'')+(x0<=0&&x1>=0?ln(X(0),8,X(0),152,'#8794a5',1.5):'');return`<g>${f(g).replace('<!--ax-->',()=>ax)}</g>`};
+ return{B,O,K,Y,G,W,t,up,ln,ar,bx,dot,gr,AX:'<!--ax-->'}})();
+
+/* more helpers for the pictures of the flash cards; used by card_pics.js files that name PX. PX has everything from PH (pic_help.js) and:
+ fr = fraction, tag = text in a yellow box (x, y = middle), st = numbered steps, nl = number line with signs, pc = curve from two functions, tri = right triangle, ci = circle, flow = boxes from left to right */
+const PX=(()=>{const{B,O,K,Y,G,W,t,up,ln,ar,bx,dot,gr,AX}=PH,len=s=>String(s).replace(/<[^>]*>/g,'').length;
+ const fr=(x,y,a,b,ca=B,cb=B,z=22)=>{const w=Math.max(len(a),len(b))*z*.6+10;return t(x,y-9,a,ca,z)+ln(x-w/2,y,x+w/2,y,K,3)+t(x,y+z*1.02,b,cb,z)};
+ const tag=(x,y,s,c=K,f=Y,z=16)=>{const w=len(s)*z*.6+14;return bx(x-w/2,y-z*.9,w,z*1.8,f,c)+t(x,y+z*.36,s,c,z)};
+ const st=(L,z=14.5)=>L.map((s,i)=>{const h=156/L.length,y=h*(i+.5)+2,m=/^!/.test(s);return(m?bx(4,y-h*.42,232,h*.84,Y,K):'')+`<circle cx="20" cy="${y}" r="11" fill="${K}"/>`+t(20,y+5,i+1,'#fff',14)+t(38,y+5,s.replace(/^!/,''),K,z,'start')}).join('');
+ const nl=(p,s,l=[])=>{const n=p.length,X=i=>240*(i+1)/(n+1);return ln(8,84,232,84,'#8794a5',3)+p.map((v,i)=>dot(X(i),84)+t(X(i),110,v,K,16)).join('')+s.map((v,i)=>{const x=(i?X(i-1):6)/2+(i<n?X(i):234)/2;return t(x,66,v,v==='−'?K:B,30)+(l[i]?t(x,136,l[i],K,14):'')}).join('')};
+ const pc=(fx,fy,a,b,c=O,w=3.5,m='',n=240)=>{let d='';for(let i=0;i<=n;i++){const v=a+(b-a)*i/n;d+=(i?'L':'M')+fx(v).toFixed(1)+' '+fy(v).toFixed(1)}return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${m}/>`};
+ const ci=(x,y,r,f='none',s=O,w=3.5,m='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}" ${m}/>`;
+ const tri=(a,b,c,th='')=>`<path d="M34 128H186V36z" fill="${W}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M174 128V116H186" fill="none" stroke="${K}" stroke-width="2"/>`+t(110,148,a,K,18)+t(194,88,b,B,18,'start')+t(98,72,c,O,18,'end')+(th?`<path d="M74 128A40 40 0 0 0 68 107" fill="none" stroke="${O}" stroke-width="3"/>`+t(86,122,th,O,16,'start'):'');
+ const flow=(L,y=80,z=17)=>{const w=L.map(s=>len(s)*z*.6+14),g=(236-w.reduce((a,b)=>a+b))/Math.max(1,L.length-1);let x=2;return L.map((s,i)=>{const o=bx(x,y-20,w[i],40,i===L.length-1?Y:'#e3eefb',i===L.length-1?K:B)+t(x+w[i]/2,y+6,s,i===L.length-1?K:B,z)+(i<L.length-1?ar(x+w[i]+3,y,x+w[i]+g-3,y):'');x+=w[i]+g;return o}).join('')};
+ return{...PH,fr,tag,st,nl,pc,ci,tri,flow}})();
+
+﻿/* more helpers for the pictures of the linear algebra flash cards (card_pics.js files that name LP). LP has everything from PX (pic_help2.js) and:
+ cap = text at the bottom, tl = lines of text in the middle, poly = area, pl = small plane with a grid, sp = space, pn_ = a slanted plane, mx = matrix, bar = row of cells, box = slanted box, ra = right angle mark */
+const LP=(()=>{const{B,O,K,Y,G,W,t,ln,ar,bx,dot}=PX,S='#fbe0cc',D='stroke-dasharray="6 5"',ax='#8794a5',len=s=>String(s).replace(/<[^>]*>/g,'').length;
+ const cap=(s,y=152,c=K)=>t(120,y,s,c,Math.min(16,226/(len(s)*.56)));
+ /* tl([[text, color, size, yellow box?], ...]) */
+ const tl=(L,x=120,w=232)=>{const Z=L.map(([s,,z=20])=>Math.min(z,w/(len(s)*.57))),H=Z.map((z,i)=>z*(L[i][3]?2:1.65));let y=(158-H.reduce((a,b)=>a+b,0))/2;return L.map(([s,c=K,,m],i)=>{const h=H[i],b=y+h/2+Z[i]*.36,q=Math.min(236,len(s)*Z[i]*.6+18),o=(m?bx(x-q/2,y+2,q,h-4,Y,K):'')+t(x,b,s,c,Z[i]);y+=h;return o}).join('')};
+ const poly=(p,f=W,s='none',m='')=>`<path d="M${p.map(q=>q.map(v=>+v.toFixed(1)).join(' ')).join('L')}z" fill="${f}" stroke="${s}" stroke-width="2" ${m}/>`;
+ const pl=(k,ox,oy,f)=>{const X=x=>ox+k*x,Z=y=>oy-k*y;let g='';for(let i=-20;i<=20;i++){if(X(i)>4&&X(i)<236)g+=`M${X(i)} 6V134`;if(Z(i)>6&&Z(i)<134)g+=`M4 ${Z(i)}H236`}
+  return`<path d="${g}" stroke="#dbe4ec" fill="none"/>`+(oy>6&&oy<134?ln(4,oy,236,oy,ax,1.5):'')+(ox>4&&ox<236?ln(ox,6,ox,134,ax,1.5):'')+f({X,Y:Z,v:(x,y,c=B,l,dx=0,dy=-8,a=0,b=0)=>ar(X(a),Z(b),X(a+x),Z(b+y),c)+(l?t(X(a+x)+dx,Z(b+y)+dy,l,c,17):''),l:(a,b,c,d,s=B,w=3,m)=>ln(X(a),Z(b),X(c),Z(d),s,w,m),d:(x,y,c=K,l,dx=12,dy=-8)=>dot(X(x),Z(y),c)+(l?t(X(x)+dx,Z(y)+dy,l,c,17):''),p:(p,c=W,s)=>poly(p.map(([x,y])=>[X(x),Z(y)]),c,s),t:(x,y,...r)=>t(X(x),Z(y),...r)})};
+ const PN=[[18,112],[92,56],[226,68],[152,128]],pn_=(c=W,s=B,dy=0)=>poly(PN.map(([x,y])=>[x,y+dy]),c,s);
+ const mx=(x,y,A,hl=()=>'',w=30,h=28,c=K,z=17)=>{const n=A[0].length,m=A.length;return A.map((r,i)=>r.map((s,j)=>{const b=hl(i,j);return(b?`<rect x="${x+j*w+2}" y="${y+i*h+2}" width="${w-4}" height="${h-4}" rx="4" fill="${b}"/>`:'')+t(x+j*w+w/2,y+i*h+h/2+6,s,K,z)}).join('')).join('')+`<path d="M${x+3} ${y-3}H${x-5}V${y+m*h+3}H${x+3}M${x+n*w-3} ${y-3}H${x+n*w+5}V${y+m*h+3}H${x+n*w-3}" fill="none" stroke="${c}" stroke-width="2.5"/>`};
+ const bar=(L,y=56)=>{let x=10;const n=L.reduce((s,q)=>s+q[0],0),w=220/n;return L.map(([k,c,l])=>{let o='';for(let i=0;i<k;i++)o+=bx(x+i*w,y,w-4,40,c,K,5);o+=t(x+k*w/2-2,y+64,l,K,17);x+=k*w;return o}).join('')};
+ const box=(x,y,a,b,c,s=B)=>{const p=(...q)=>q.reduce((u,v)=>[u[0]+v[0],u[1]+v[1]],[x,y]);return poly([p(),p(a),p(a,b),p(b)],W,s)+poly([p(),p(a),p(a,c),p(c)],'#e3eefb',s,'fill-opacity=".75"')+poly([p(a),p(a,b),p(a,b,c),p(a,c)],'#b4d2f3',s,'fill-opacity=".75"')+poly([p(c),p(a,c),p(a,b,c),p(b,c)],W,s,'fill-opacity=".85"')};
+ /* right angle mark at (x, y) between the directions p and q (degrees, up is 90) */
+ const ra=(x,y,p,q,r=13)=>{const f=g=>[r*Math.cos(g*Math.PI/180),-r*Math.sin(g*Math.PI/180)],[a,b]=f(p),[c,d]=f(q);return`<path d="M${(x+a).toFixed(1)} ${(y+b).toFixed(1)}l${c.toFixed(1)} ${d.toFixed(1)}l${(-a).toFixed(1)} ${(-b).toFixed(1)}" fill="none" stroke="${K}" stroke-width="2"/>`};
+ const el=(x,y,a,b,f=W,s=B)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${s}" stroke-width="2.5"/>`,arc=(x,y,r,p,q,c=O)=>{const f=g=>(x+r*Math.cos(g*Math.PI/180)).toFixed(1)+' '+(y-r*Math.sin(g*Math.PI/180)).toFixed(1);return`<path d="M${f(p)}A${r} ${r} 0 ${q-p>180?1:0} 0 ${f(q)}" fill="none" stroke="${c}" stroke-width="3"/>`},half=ln(120,12,120,134,'#c3d3e0',2);
+ /* cu = a curve through points; uc = the unit circle with an angle in degrees */
+ const cu=(p,c=B,w=3)=>`<path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w}"/>`,uc=(a,r=58)=>{const x=120+r*Math.cos(a*Math.PI/180),y=74-r*Math.sin(a*Math.PI/180);return ln(36,74,204,74,ax,1.5)+ln(120,8,120,140,ax,1.5)+`<circle cx="120" cy="74" r="${r}" fill="none" stroke="${G}" stroke-width="2"/>`+ar(120,74,120+r,74,B)+ar(120,74,x,y,O)+arc(120,74,24,0,a,K)};
+ return{...PX,cu,uc,S,D,ax,cap,tl,poly,pl,PN,pn_,mx,bar,box,ra,el,arc,half}})();
+
+/* one memory picture for each flash card: PICS[id] = [what the picture shows (alt text), svg inside 240 x 160]. Helpers: _la_kit/la_pics.js. */
+const PICS=(()=>{const{B,O,K,Y,G,W,S,D,t,ln,ar,bx,dot,cap,tl,poly,pl,pn_,mx,bar,arc,half,cu}=LP;
+ const f=(a,b,g,n=40)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,g(x)]}),I0=(i,j)=>i===j?Y:0;
+ return{
+ evec:['The blue arrow x and the orange arrow A x lie on one line. Another vector leaves its line.',pl(24,40,122,g=>g.l(-1.400,-.7,7.800,3.900,G,2,D)+g.v(5,2.500,O,'A x',4,-10)+g.v(2.500,1.250,B,'x',2,26)+g.v(.3,2,G)+g.v(1.800,4,G)+g.t(3.300,4.100,'not this one',G,15))+cap('x stays on its line')],
+ eval:['Lambda 2: two times longer. Lambda minus 1: turned around.',ar(20,40,80,40,B)+ar(100,40,220,40,O)+t(50,30,'x',B,19)+t(160,30,'λ = 2',O,19)+ar(150,102,210,102,B)+ar(142,102,82,102,O)+t(180,92,'x',B,19)+t(112,92,'λ = −1',O,19)+dot(146,102,K)+cap('stretch, or turn around',142)],
+ test:['The column 2, 1 becomes 10, 5. The factor is 5 in both rows.',t(48,28,'x',B,20)+t(192,28,'A x',O,20)+mx(32,40,[['2'],['1']],()=>W,34,34,B,20)+[57,91].map(y=>ar(84,y,156,y)+t(118,y-7,'· 5',K,17)).join('')+mx(174,40,[['10'],['5']],()=>S,36,34,O,20)+cap('the same factor: λ = 5',140)],
+ apow:['Boxes: x, 3x, 9x, 27x. Each arrow multiplies by 3.',['x','3x','9x','27x'].map((s,i)=>bx(4+i*62,52,42,40,i?S:W,i?O:B)+t(25+i*62,79,s,i?O:B,19)+(i<3?ar(47+i*62,72,65+i*62,72)+t(56+i*62,46,'· 3',K,16):'')).join('')+cap('λ = 3: each step times 3',128)],
+ shift:['A has 2, A plus 3 I has 5, the inverse has one half.',tl([['A:  λ = 2',B,22],['A + 3I:  λ + 3 = 5',O,21],['A⁻¹:  1/λ = ½',O,21],['the same x',K,18,1]])],
+ all:['Many arrows on one line. They are all eigenvectors.',pl(24,120,72,g=>g.l(-4.800,-2.400,4.800,2.400,G,2,D)+g.v(4,2,O,'2x',0,24)+g.v(2,1,B,'x',2,26)+g.v(-3,-1.500,O,'−1.5 x',-6,-14))+cap('one line, the same λ')],
+ diag:['A diagonal matrix with 4 and minus 1 on the yellow diagonal.',mx(24,30,[['4','0'],['0','−1']],I0,40,38,K,22)+t(178,56,'(1, 0): λ = 4',O,17)+t(178,92,'(0, 1): λ = −1',O,17)+cap('read the diagonal',138)],
+ char:['The matrix with minus lambda on the yellow diagonal. Its determinant is 0.',t(34,72,'det',K,22)+mx(66,28,[['2 − λ','1'],['1','2 − λ']],(i,j)=>i===j?Y:0,58,38,K,19)+t(212,72,'= 0',O,22)+cap('λ only on the diagonal',138)],
+ trdet:['The sum of the eigenvalues is the trace. The product is the determinant.',tl([['λ₁ + λ₂ = trace',B,22],['λ₁ · λ₂ = det A',O,22],['5 and 6:  λ = 2, 3',K,19,1]])],
+ quick:['Lambda squared minus trace times lambda plus determinant equals 0.',t(28,56,'λ²',K,25)+t(54,56,'−',O,28)+bx(68,30,64,38,W,B)+t(100,55,'trace',B,18)+t(142,56,'λ',K,24)+t(158,56,'+',K,22)+bx(170,30,44,38,W,B)+t(192,55,'det',B,18)+t(120,104,'= 0',O,26)+cap('watch the minus',142)],
+ tri:['A triangular matrix with the yellow diagonal 3, 5, minus 1.',mx(64,14,[['3','8','1'],['0','5','2'],['0','0','−1']],I0,38,34,K,20)+cap('λ = 3, 5, −1',146,O)],
+ elimt:['The matrix 0, 1, 1, 0 has 1 and minus 1. After a swap the eigenvalues are 1 and 1.',mx(20,30,[['0','1'],['1','0']],()=>0,32,32,B,20)+ar(98,62,142,62)+t(120,50,'swap',K,17)+mx(156,30,[['1','0'],['0','1']],()=>0,32,32,O,20)+t(52,120,'1, −1',B,20)+t(188,120,'1, 1',O,20)+cap('not the same eigenvalues',148)],
+ cplx:['All arrows turn. No arrow stays on its line.',ln(20,72,220,72,LP.ax,1.500)+ln(120,8,120,136,LP.ax,1.500)+[20,110,200,290].map(a=>{const p=(r,d)=>[120+r*Math.cos((a+d)*Math.PI/180),72-r*Math.sin((a+d)*Math.PI/180)];return ar(120,72,...p(56,0),B)+ar(120,72,...p(56,42),O)}).join('')+cap('every arrow leaves its line')],
+ ones:['The 3 by 3 matrix of ones times 1, 1, 1 is 3, 3, 3.',mx(16,22,[['1','1','1'],['1','1','1'],['1','1','1']],()=>0,28,32,K,20)+mx(116,22,[['1'],['1'],['1']],()=>W,28,32,B,20)+t(166,76,'=',K,22)+mx(184,22,[['3'],['3'],['3']],()=>S,30,32,O,20)+cap('λ = n = 3, the others are 0',146)],
+ find:['A minus 3 I has two equal rows. The solution is the arrow (1, 1).',mx(16,34,[['−1','1'],['1','−1']],()=>W,36,34,B)+mx(102,34,[['x'],['y']],()=>S,28,34,O)+t(154,76,'=',K,20)+mx(170,34,[['0'],['0']],()=>0,28,34)+t(120,126,'x = y:  (1, 1)',O,20)+cap('A − λI, right side 0',150)],
+ espace:['A plane through the origin. All arrows in it are eigenvectors of the same lambda.',pn_(S,O)+[[176,106],[130,68],[190,82],[60,104]].map(([x,y])=>ar(112,90,x,y,O)).join('')+dot(112,90)+cap('all eigenvectors of one λ, and 0',150)],
+ geo:['Three boxes: one for the rank, two for the eigenspace.',bar([[1,W,'rank 1'],[2,S,'eigenspace 2']],44)+t(120,30,'n = 3',B,19)+cap('3 − 1 = 2',142,O)],
+ alg:['Algebraic: how often in the equation. Geometric: how many directions.',half+t(60,34,'algebraic',B,18)+t(180,34,'geometric',O,18)+t(60,78,'(2 − λ)²',B,21)+t(60,108,'2 times',B,18)+ar(150,96,212,50,O)+t(180,118,'1 direction',O,17)+cap('geometric ≤ algebraic',153)],
+ ind:['Two eigenvectors with different eigenvalues point to two directions.',pl(24,72,110,g=>g.v(4,2,B,'λ = 3',28,0)+g.v(-1.500,3,O,'λ = 1',34,2))+cap('two directions: independent')],
+ zero:['The arrow x goes to the origin. A x is 0.',pl(24,60,110,g=>g.v(5,3,B,'x',10,0)+g.d(0,0,O))+t(106,40,'A x = 0',O,19)+cap('λ = 0: no inverse')],
+ split:['Two parts: u is stretched by 2, v is stretched by 5.',bx(18,14,88,36,W,B)+bx(134,14,88,36,W,B)+t(62,38,'u',B,21)+t(178,38,'3v',B,21)+ar(62,54,62,86)+ar(178,54,178,86)+t(82,76,'· 2',K,18)+t(198,76,'· 5',K,18)+bx(18,90,88,36,S,O)+bx(134,90,88,36,S,O)+t(62,114,'2u',O,21)+t(178,114,'15v',O,21)+t(120,40,'+',K,22)+t(120,116,'+',K,22)+cap('each part alone',150)],
+ dform:['P has the eigenvectors as columns. D has the eigenvalues on the diagonal.',t(22,72,'A =',K,19)+mx(48,32,[['1','1'],['1','−1']],()=>W,28,34,B)+mx(118,32,[['3','0'],['0','1']],(i,j)=>i===j?S:0,26,34,O)+t(204,72,'P⁻¹',B,21)+t(76,124,'vectors',B,17)+t(146,124,'values',O,17)+cap('columns of P, diagonal of D',150)],
+ ordr:['Column 1 of P belongs to number 1 in D. Column 2 belongs to number 2.',mx(30,46,[['1','1'],['1','−1']],(i,j)=>j?W:Y,34,34,B,19)+mx(146,46,[['3','0'],['0','1']],(i,j)=>i!==j?0:j?W:Y,34,34,O,19)+ar(47,38,47,24,G)+ln(47,22,163,22,G,2)+ar(163,22,163,40,G)+cap('column 1 with number 1',146)],
+ when:['Left: two eigenvector directions, it works. Right: only one direction, it does not work.',half+ar(40,104,104,72,B)+ar(40,104,22,34,B)+ar(150,108,214,50,O)+t(60,132,'2 directions: yes',B,14)+t(180,132,'only 1: no',O,16)+cap('n independent eigenvectors',154)],
+ pn:['P D P inverse times P D P inverse. The middle part disappears.',t(120,44,'P D P⁻¹ · P D P⁻¹',B,24)+ln(98,30,144,50,O,3)+ln(98,50,144,30,O,3)+ar(120,60,120,86)+t(120,116,'P D² P⁻¹',O,26)+cap('only D gets the power',148)],
+ buil:['Arrows with their eigenvalues go into P and D. Together they give A.',bx(8,20,104,40,W,B)+t(60,46,'vectors → P',B,16)+bx(8,76,104,40,W,B)+t(60,102,'values → D',B,16)+ar(116,42,140,60)+ar(116,96,140,78)+bx(144,46,90,46,S,O)+t(189,75,'P D P⁻¹',O,19)+cap('then multiply',144)],
+ root:['The diagonal 4 and 9 becomes 2 and 3.',mx(22,32,[['4','0'],['0','9']],(i,j)=>i===j?W:0,32,34,B,20)+ar(100,66,138,66)+t(119,54,'√',K,22)+mx(152,32,[['2','0'],['0','3']],(i,j)=>i===j?S:0,32,34,O,20)+cap('the root of D, not of A',138)],
+ sim:['Two different grids for the same map. Trace, determinant, and eigenvalues are the same.',half+Array.from({length:5},(_,i)=>ln(18+i*20,16,18+i*20,76,B,1.500)+(i<4?ln(18,16+i*20,98,16+i*20,B,1.500):'')+ln(138+i*17,16,154+i*17,76,O,1.500)+(i<4?ln(138+i*5.300,16+i*20,206+i*5.300,16+i*20,O,1.500):'')).join('')+t(58,102,'A',B,21)+t(180,102,'B',O,21)+cap('same λ, trace, det, rank',144)],
+ mark:['A matrix with the columns 0.9, 0.1 and 0.2, 0.8. Each column has the sum 1.',mx(64,16,[['0.9','0.2'],['0.1','0.8']],(i,j)=>j?S:W,56,36,K,20)+t(92,112,'sum 1',B,18)+t(150,112,'sum 1',O,18)+cap('parts of people that move',146)],
+ long:['A curve starts high and goes to an orange horizontal line.',ln(28,130,228,130,LP.ax,2)+ln(28,130,28,12,LP.ax,2)+ln(28,78,228,78,O,3,D)+cu(f(30,226,x=>78-56*Math.exp(-(x-30)/38)))+cu(f(30,226,x=>78+44*Math.exp(-(x-30)/38)))+t(168,68,'eigenvector of λ = 1',O,14)+cap('every start ends here',154)],
+ grow:['Three curves: one grows, one stays, one goes to 0.',ln(28,122,228,122,LP.ax,2)+cu(f(28,150,x=>84-6*(Math.exp((x-28)/47)-1)),O)+cu([[28,84],[228,84]],G)+cu(f(28,228,x=>122-38*Math.exp(-(x-28)/40)),B)+t(76,30,'|λ| &gt; 1: grows',O,15)+t(196,76,'λ = 1',G,16)+t(176,112,'|λ| < 1: to 0'.replace('<','&lt;'),B,15)+cap('look at |λ|',148)],
+ recu:['The recursion becomes an equation for lambda. The solutions 2 and 3 are the bases of the powers.',tl([['xₙ₊₁ = 5xₙ − 6xₙ₋₁',B,20],['λ² = 5λ − 6',K,20,1],['λ = 2, 3',O,20],['xₙ = c·2ⁿ + d·3ⁿ',O,20]])],
+ ode:['Arrows of the two eigenvectors, and the powers of e in front of them.',ar(24,84,86,48,B)+ar(24,84,52,20,B)+t(98,52,'u',B,20)+t(66,24,'v',B,20)+t(170,50,'c · e^(λ₁t) u',O,17)+t(120,112,'+',K,1)+t(170,84,'+ d · e^(λ₂t) v',O,17)+cap('two eigenvectors, two parts',132)],
+ stab:['A line of numbers. Left of 0: goes to 0. Right of 0: grows.',ln(12,76,228,76,LP.ax,3)+ln(120,60,120,92,K,3)+t(120,112,'0',K,20)+bx(16,28,96,34,W,B)+t(64,51,'to 0',B,19)+bx(128,28,96,34,S,O)+t(176,51,'grows',O,19)+t(64,112,'λ negative',B,16)+t(182,112,'λ positive',O,16)+cap('all λ on the left: stable',146)],
+ spin:['A blue arrow turns by the angle theta and gets longer.',ar(60,110,150,110,B)+ar(60,110,160,18,O)+arc(60,110,36,0,42.600,K)+t(110,94,'θ',K,20)+t(108,132,'1',B,18)+t(92,56,'r',O,22)+cap('turn and stretch',154)],
+ jblk:['A 3 by 3 matrix: 3 on the blue diagonal, 1 on the yellow line above it.',mx(64,14,[['3','1','0'],['0','3','1'],['0','0','3']],(i,j)=>i===j?W:j===i+1?Y:0,38,34,K,20)+cap('ones directly above',146)],
+ nblk:['A big matrix with three blocks of the sizes 2, 2, and 1 on the diagonal.',bx(56,8,124,124,'#fff',G,2,2)+bx(58,10,46,46,W,B,3)+bx(106,58,46,46,W,B,3)+bx(154,106,24,24,W,B,3)+t(81,39,'2',B,20)+t(129,87,'2',B,20)+t(166,124,'1',B,17)+cap('3 blocks: 3 eigenvectors',154)],
+ ch:['Lambda is replaced by A, and 6 is replaced by 6 I.',tl([['λ² − 5λ + 6 = 0',B,22],['↓  λ → A',K,18],['A² − 5A + 6I = 0',O,22],['6I, not 6',K,18,1]])],
+ hip:['A cubed is A times A squared. Then A squared is replaced again.',tl([['A² = 5A − 6I',B,20],['A³ = 5A² − 6A',K,20],['= 5(5A − 6I) − 6A',K,19],['= 19A − 30I',O,21]])],
+ nil:['The ones move up: N, N squared, N cubed equals 0.',[1,2,3].map((n,q)=>mx(12+q*78,34,[0,1,2].map(i=>[0,1,2].map(j=>j===i+n?'1':'0')),(i,j)=>j===i+n?Y:0,20,24,K,15)+t(42+q*78,130,['N','N²','N³ = 0'][q],q===2?O:B,18)).join('')+cap('the ones move up',156)],
+ minp:['Blocks of the sizes 3, 1, and 1. The biggest block decides the power 3.',bx(20,20,72,72,Y,K,3)+bx(100,68,24,24,W,B,3)+bx(132,68,24,24,W,B,3)+t(56,64,'3',K,28)+t(112,86,'1',B,16)+t(144,86,'1',B,16)+t(200,64,'(x − λ)³',O,18)+cap('the biggest block decides',132)],
+ jpow:['The matrix 2, 1, 0, 2 to the power 3 is 8, 12, 0, 8.',mx(16,32,[['2','1'],['0','2']],(i,j)=>j>i?Y:0,32,34,B,20)+t(96,34,'3',K,17)+t(116,74,'=',K,22)+mx(136,32,[['8','12'],['0','8']],(i,j)=>j>i?Y:0,40,34,O,20)+cap('corner: 3 · 2² = 12',138)]}})();
+
 /* ---------- saved progress ---------- */
 const TEACH=P.has('teacher')||location.protocol==='file:';
-const NR=RIDES.length,U=G.unit,Ul=U.toLowerCase(),ALL=4*NR,zero=()=>({m:RIDES.map(()=>[0,0,0,0]),best:0,c:RIDES.map(()=>0),e:RIDES.map(()=>0),x:RIDES.map(r=>(r.x||[]).map(()=>0)),w:{}});
+const NR=RIDES.length,U=G.unit,Ul=U.toLowerCase(),ALL=4*NR,zero=()=>({m:RIDES.map(()=>[0,0,0,0]),best:0,c:RIDES.map(()=>0),e:RIDES.map(()=>0),x:RIDES.map(r=>(r.x||[]).map(()=>0)),w:{},cd:{}});
 const KEY='gridCity.eigenLighthouse';let SV=zero();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.m&&v.m.length===NR)SV={...zero(),...v}}catch{}
-const won=()=>[...SV.c,...SV.e].reduce((a,b)=>a+b,0),SETS=!!RIDES[0].x,qa=(r,k)=>k>9?RIDES[r].x[k-10]:RIDES[r].q[k],xs=r=>SV.x[r].reduce((a,b)=>a+b,0),XA=RIDES.reduce((a,r)=>a+(r.x||[]).length,0),xw=()=>RIDES.reduce((a,_,r)=>a+xs(r),0);
+const won=()=>[...SV.c,...SV.e].reduce((a,b)=>a+b,0),SETS=!!RIDES[0].x,qa=(r,k)=>k>98?cdQa(k):k>9?RIDES[r].x[k-10]:RIDES[r].q[k],xs=r=>SV.x[r].reduce((a,b)=>a+b,0),XA=RIDES.reduce((a,r)=>a+(r.x||[]).length,0),xw=()=>RIDES.reduce((a,_,r)=>a+xs(r),0);
 /* a skill that needed help comes back sooner in the mixed review */
 const weak=(r,k,ok)=>{const i=r+'.'+k,v=Math.max(0,Math.min(3,(SV.w[i]||0)+(ok?-1:2)));if(v)SV.w[i]=v;else delete SV.w[i];save()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch{}};
@@ -408,7 +705,7 @@ const party=()=>{if(still)return;const c=['#f2b632','#ff7a59','#58b4ec','#7cc47d
 const stars=k=>`<span class="stars" role="img" aria-label="${k} of 4 skills">${[0,1,2,3].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true"${i<k?' class="on"':''}><path d="${STAR}"/></svg>`).join('')}</span>`,NX=EXAM.length,MD=G.med||[6,7,8],medal=b=>b>=MD[2]?'Gold':b>=MD[1]?'Silver':b>=MD[0]?'Bronze':'';
 const lock=r=>G.lock&&!TEACH?G.lock(r):'';
 
-let raf=0;const put=(h,f='h2')=>{cancelAnimationFrame(raf);main.innerHTML=T(h);main.classList.toggle('wc',CO&&!!$('#calc'));calcOn();fit();const e=$(f,main);if(e){e.tabIndex=-1;e.focus({preventScroll:true});scrollTo(0,0)}};
+let raf=0;const put=(h,f='h2')=>{cancelAnimationFrame(raf);main.innerHTML=T(h);main.classList.toggle('wc',CO&&!!$('#calc'));calcOn();cdBtn();fit();const e=$(f,main);if(e){e.tabIndex=-1;e.focus({preventScroll:true});scrollTo(0,0)}};
 /* a little smaller when the window is low; phones scroll instead */
 function fit(){main.style.zoom=1;$$('.bigf').forEach(e=>{let z=innerWidth<500?20:24;e.style.fontSize=z+'px';while(z>12&&$$('math',e).some(m=>m.getBoundingClientRect().width>e.clientWidth-38))e.style.fontSize=--z+'px'});if(innerWidth<700)return;for(let z=innerWidth<1000?1:Math.min(1.5,innerWidth/(main.classList.contains('wc')?1250:1060));z>.66;z-=.04){main.style.zoom=z.toFixed(2);if(document.documentElement.scrollHeight<=innerHeight)break}}
 addEventListener('resize',fit);
@@ -462,8 +759,8 @@ function calcOn(){if(!$('#calc'))return;$('#cin').value=CT;$('#cout').textConten
  $('#cin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();cEval()}else if(CN&&e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();cKey(e.key)}};$('#cin').oninput=e=>{CT=e.target.value;CR='';CN=false;$('#cout').textContent='';cUse()};
  $('#cuse').onclick=()=>{const L=boxes(),b=L.includes(CB)?CB:L.find(e=>!e.value)||L[0];if(!b)return;b.value=num(CA);if(innerWidth>=700)b.focus();say('The answer box now has '+num(CA))}}
 function practice(r,k){if(k==null){k=SV.m[r].findIndex(v=>!v);if(k<0)k=Math.floor(rnd()*4)}ask(r,k)}
-function ask(r,k,E,rv){if(!rv)RV=null;let q=qa(r,k)[0]();if(E)q={...q,steps:q.steps.slice(q.short??-1),pre:q.steps.slice(0,-1)};Q={r,k,q,E,i:0,clean:true,miss:0,z:1,nc:noCalc(q,qa(r,k)[1]+(q.nm||''))};
- put(`<div class="set"><section class="card stage" aria-label="Picture"><div id="pic"></div>${q.zoom?'<div class="ctl"><button id="zi">Zoom in</button><button id="zo">Zoom out</button></div>':''}</section><section class="card desk"><h2><span>${E?`${G.final}: question ${E.i+1}`:`${RV?`Review ${RV.i+1}`:k>9?`Practice ${r+1}`:k===4?'Challenge':k===5?'Expert':U+' '+(r+1)}: ${qa(r,k)[1]}`}</span>${E||RV||k>3?'':stars(cnt(r))}</h2><p class="ask">${q.intro}</p><ul class="log" id="log"></ul><div id="step"></div><div id="msg"></div><div class="ctl" id="ctl"></div></section>${Q.nc?'':calcBox()}</div>`);
+function ask(r,k,E,rv){if(!rv)RV=null;cdCalc();let q=qa(r,k)[0]();if(E)q={...q,steps:q.steps.slice(q.short??-1),pre:q.steps.slice(0,-1)};Q={r,k,q,E,i:0,clean:true,miss:0,z:1,nc:k===99||noCalc(q,qa(r,k)[1]+(q.nm||''))};
+ put(`<div class="set"><section class="card stage" aria-label="Picture"><div id="pic"></div>${q.zoom?'<div class="ctl"><button id="zi">Zoom in</button><button id="zo">Zoom out</button></div>':''}</section><section class="card desk"><h2><span>${E?`${G.final}: question ${E.i+1}`:`${RV?`${RV.card==null?'Review':'Problem'} ${RV.i+1}`:k>9?`Practice ${r+1}`:k===4?'Challenge':k===5?'Expert':U+' '+(r+1)}: ${qa(r,k)[1]}`}</span>${E||RV||k>3?'':stars(cnt(r))}</h2><p class="ask">${q.intro}</p><ul class="log" id="log"></ul><div id="step"></div><div id="msg"></div><div class="ctl" id="ctl"></div></section>${Q.nc?'':calcBox()}</div>`);
  const pic=()=>{$('#pic').innerHTML=T(q.zoom?q.view(Q.z):q.view)};pic();if(q.zoom){$('#zi').onclick=()=>{Q.z=Math.min(256,Q.z*4);pic();say(`Zoomed in ${Q.z} times`)};$('#zo').onclick=()=>{Q.z=Math.max(1,Q.z/4);pic();say(Q.z>1?`Zoomed in ${Q.z} times`:'Normal size')}}step()}
 function step(){const s=Q.q.steps[Q.i];Q.miss=0;$('#msg').innerHTML='';let n=0;
  $('#step').innerHTML=T(`<p class="ask">${s.ask}</p>`+(s.opts?`<ul class="opts ${s.pic?'pic':''}">${s.opts.map((o,i)=>`<li><button data-o="${i}"><span class="sr">Answer ${i+1}: </span>${o.t}</button></li>`).join('')}</ul>`:`<div class="line">${s.line.map(p=>typeof p==='string'?/^\[\[/.test(p)?`<span class="mx" style="grid-template-columns:repeat(${p.slice(2)},auto)">`:p===']]'?'</span>':`<span>${p}</span>`:`<input id="f${n++}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${p.label}"${p.expr?' class="wide" aria-describedby="prev"':''}>`).join('')}</div>${s.line.some(p=>p.expr)?'<p class="prev" id="prev">The game reads your formula here. Type x^2 for a power, sqrt(x) for a root.</p>':''}`));
@@ -481,7 +778,7 @@ function check(){const fs=Q.q.steps[Q.i].line.filter(p=>typeof p!=='string'),es=
  bad?wrong(`<b>${Q.E?'Not right.':'Not yet.'}</b> `+why):good()}
 function good(shown){const s=Q.q.steps[Q.i];if(Q.E)return endExam(true,'');if(!s.opts)$('#log').insertAdjacentHTML('beforeend',T(`<li>${s.done}</li>`));
  if(Q.i<Q.q.steps.length-1){Q.i++;say(s.done&&T(s.done));return step()}
- const{r,k}=Q;weak(r,k,Q.clean);if(RV)return rvNext();if(k>3)return braveEnd(r,k);const first=Q.clean&&!SV.m[r][k];if(first){SV.m[r][k]=1;save()}const all=done(r);$('.desk .stars').outerHTML=stars(cnt(r));
+ const{r,k}=Q;if(k<99)weak(r,k,Q.clean);if(RV)return RV.card==null?rvNext():cdNext();if(k>3)return braveEnd(r,k);const first=Q.clean&&!SV.m[r][k];if(first){SV.m[r][k]=1;save()}const all=done(r);$('.desk .stars').outerHTML=stars(cnt(r));
  if(s.opts)$$('[data-o]').forEach((b,i)=>{b.disabled=true;if(s.opts[i].ok)b.classList.add('good')});else $('#step').innerHTML='';
  $('#msg').innerHTML=T(`<div class="msg ${Q.clean?'yes':'tip'}${first?' won':''}">${first?bigStar:''}<div><p>${Q.clean?(first?'<b>Right, without help. You get a star!</b>':'<b>Right!</b>')+(all&&first?` You have all the skills of ${U} ${r+1}.`:''):'<b>Now you know how it works.</b> '+(G.retry||'Try the same skill with new numbers. Solve it without help to get the star.')}</p>${from()}${s.opts?`<p>${s.done}</p>`:''}</div></div>`);
  $('#ctl').innerHTML=(Q.clean?(all?(r<NR-1?`<button class="main" id="nx">Go to ${U} ${r+2}</button>`:'<button class="main" id="nx">Back to the menu</button>')+'<button id="again">'+(SETS?'Practice set':'Practice more')+'</button><button id="cg">Challenge</button>':'<button class="main" id="nx">Next skill</button><button id="again">One more like this</button>'):'<button class="main" id="nx">New numbers</button>');
@@ -506,10 +803,63 @@ function result(){const n=XE.res.filter(Boolean).length,md=medal(n);SV.best=Math
 const dlg=$('#dlg'),pop=(h,wide)=>{dlg.className=wide?'wide':'';dlg.innerHTML=T(h)+'<div class="ctl"><button class="main" id="dx">Close</button></div>';$('#dx').onclick=()=>dlg.close();dlg.showModal()};
 $('#bMenu').onclick=menu;
 $('#bRul').onclick=()=>pop(`<h2 id="dlgH">Rules to remember</h2><ul class="rul">${RULES.map((q,i)=>`<li><h3>${q[0]}</h3>${q.slice(1).map(t=>`<p>${t}</p>`).join('')}</li>`).join('')}</ul>`,1);
-$('#bHow').onclick=()=>pop(`<h2 id="dlgH">How to play</h2><ol>${LABS.length?`<li>Start each ${Ul} in the lab. Move the sliders and do the short tasks.</li>`:''}<li>${LABS.length?'Then solve the skills.':`Solve the mixed problems in each ${Ul}.`} Use paper. Type numbers, or arithmetic such as (48−12)/3.</li>${G.expr?'<li>For a formula, type powers as x^2, roots as sqrt(x), and e to the 3x as e^(3x). The game shows how it reads your formula. Any correct form is fine.</li>':''}<li>If an answer is wrong, read the reason and try again.</li><li><b>Example</b> shows a solved problem of the same kind with other numbers. <b>Rules</b> shows all rules. You can use both and still get the star.</li><li><b>Calculator</b> opens beside the question or below it. It works with numbers only, so you still plan every step. You can use it and still get the star.</li><li>You get the star when you solve a skill without a hint and without a mistake. If you needed help, ${LABS.length?'the same skill comes back with new numbers':'you get another problem from the same game'}.</li><li>All ${ALL} stars open the ${G.final}: ${NX} mixed questions, one try each.</li><li>${SETS?'The Practice Hall has more kinds of problems, harder problems, and a mixed review. The review remembers what was hard for you.':'You can also take a mixed review. Challenge and Expert problems are harder and optional.'}</li></ol><p>Your progress is saved in this browser on this device.</p>`);
+$('#bHow').onclick=()=>pop(`<h2 id="dlgH">How to play</h2><ol>${LABS.length?`<li>Start each ${Ul} in the lab. Move the sliders and do the short tasks.</li>`:''}<li>${LABS.length?'Then solve the skills.':`Solve the mixed problems in each ${Ul}.`} Use paper. Type numbers, or arithmetic such as (48−12)/3.</li>${G.expr?'<li>For a formula, type powers as x^2, roots as sqrt(x), and e to the 3x as e^(3x). The game shows how it reads your formula. Any correct form is fine.</li>':''}<li>If an answer is wrong, read the reason and try again.</li><li><b>Example</b> shows a solved problem of the same kind with other numbers. <b>Rules</b> shows all rules. You can use both and still get the star.</li><li><b>Flash cards</b> help you remember the words, the rules, and the methods. Each card has short problems. They are closed during the final.</li><li><b>Calculator</b> opens beside the question or below it. It works with numbers only, so you still plan every step. You can use it and still get the star.</li><li>You get the star when you solve a skill without a hint and without a mistake. If you needed help, ${LABS.length?'the same skill comes back with new numbers':'you get another problem from the same game'}.</li><li>All ${ALL} stars open the ${G.final}: ${NX} mixed questions, one try each.</li><li>${SETS?'The Practice Hall has more kinds of problems, harder problems, and a mixed review. The review remembers what was hard for you.':'You can also take a mixed review. Challenge and Expert problems are harder and optional.'}</li></ol><p>Your progress is saved in this browser on this device.</p>`);
 $('#bRes').onclick=()=>{pop(`<h2 id="dlgH">My progress: ${total()} stars</h2><table><caption>Skills solved without help</caption><tr><th scope="col">${U}</th><th scope="col">Stars</th><th scope="col">Practice next</th></tr>${RIDES.map((r,i)=>`<tr><td>${i+1}. ${r.n}</td><td>${stars(cnt(i))}</td><td>${done(i)?'All done':r.q[SV.m[i].findIndex(v=>!v)][1]}</td></tr>`).join('')}</table><p>${SETS?`Practice sets: ${xw()} of ${XA} solved. `:''}Harder problems: ${won()} of ${2*NR} solved. ${G.final}: ${SV.best?`best ${SV.best} of ${NX}${medal(SV.best)?', '+medal(SV.best).toLowerCase()+' medal':''}`:'not taken yet'}.</p><button id="rs">Erase my progress</button>`);
  $('#rs').onclick=e=>{if(e.target.dataset.y){SV=zero();save();dlg.close();menu()}else{e.target.dataset.y=1;e.target.textContent='Press again to erase everything'}}};
-if(P.has('test'))window.DT={setCalc,cKey,review,example,ALLQ:RIDES.map(R=>R.q.map((q,k)=>[...q,k]).concat((R.x||[]).map((q,j)=>[...q,10+j]))),G,parse,same,RIDES,LABS,EXAM,M,T,calc,ask,lab,menu,exam,setSeed:s=>seed=s,get Q(){return Q},get SV(){return SV}};
+/* ---------- flash cards ---------- (copy of the calculus engine; here a problem can also be a function, and there are no counts in the titles)
+ needs CARDS, WHICH, FORMS (cards.js of the game); WT (texts of "Which rule?") and KEYT (color legend) are optional. The student recalls a rule, turns the card, says "I knew it" or "Not yet",
+ and solves problems for this rule. A card is learned after 3 problems without help. SV.cd[id] = {s: 1 not yet | 2 knew it, n: solved without help} */
+const CK=100,NEED=3,MOST=5,cdS=i=>SV.cd[CARDS[i].id]||{s:0,n:0},cdOk=i=>cdS(i).n>=NEED,cdAll=()=>CARDS.map((_,i)=>i),cdOf=r=>cdAll().filter(i=>CARDS[i].r===r);
+const WX={intro:'Look at the form of the function. You do not need to find the derivative.',view:s=>`$f(x)=${s}$`,ask:'Which rule do you need <b>first</b>?',hint:'Is it a sum, a product, a fraction, or one function inside another?',win:'Excellent! You see the form of a function.',lose:'Look at the whole function first: a sum, a product, a fraction, or one function inside another.',...(typeof WT==='undefined'?{}:WT)};
+const cdSet=(i,o)=>{SV.cd[CARDS[i].id]={...cdS(i),...o};save()};
+/* problem number 100+10i+j = problem j of card i; 99 = "Which rule?" */
+function cdQa(k){if(k===99)return[qWhich,'Which method?'];const C_=CARDS[Math.floor((k-CK)/10)],P_=C_.p[(k-CK)%10];if(typeof P_==='function')return[P_,C_.n];const[r,q,re]=P_,g=qa(r,q)[0];
+ return[()=>{let v=g();for(let i=0;re&&i<60&&!re.test(v.chk.der?v.chk.der[0]:v.view+'');i++)v=g();return v},C_.n]}
+function qWhich(){const[f,s]=pick(WHICH());return Qz(WX.intro,big(WX.view(s)),{},Sq(WX.ask,Object.keys(FORMS).map(k=>({t:FORMS[k][0],ok:k===f?1:0,why:FORMS[f][1]})),WX.hint,FORMS[f][1]))}
+
+/* the problem that was open stays as it was, so the student can go back to it */
+let cdL=[],CI=0,KEEP=null;
+/* study colors: calm background, white paper, few colors with one meaning each (see CARD_COLORS.md) */
+const cdBtn=()=>{const b=$('#bCds');if(b)b.disabled=!!($('#step')&&Q&&Q.E);document.body.classList.toggle('cdm',!!$('.cds')||!!($('#step')&&RV&&RV.card!=null))};
+/* the calculator opens by itself in the card problems (wide window). If the student closes it, it stays closed. The rest of the game keeps its own state. */
+let CM=0,CG=false,CDO=true;
+const cdCalc=()=>{const c=!!RV&&RV.card>=0;if(c&&!CM){CG=CO;CO=CDO&&innerWidth>=1000;CM=1}else if(!c&&CM){if(innerWidth>=1000)CDO=CO;CO=CG;CM=0}};
+const KIND={W:'What does it mean?',T:'True or false?',M:'Which method?'};
+const HUE=['#0b6b66','#6a3fa0','#a02c6b','#3b6b1c','#46566b','#6b5a00'];
+const cog=on=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="cog${on?' on':''}"><circle cx="12" cy="12" r="9" stroke-dasharray="3.500 3.569" class="tee"/><circle cx="12" cy="12" r="7.500"/><circle cx="12" cy="12" r="2.600" class="hol"/></svg>`;
+const cdKey=(b,r)=>{const s=b.join(''),[kb,ko]=typeof KEYT==='undefined'?['Blue: the function','Orange: its slope']:KEYT(r);return[['\\B','kb',kb],['\\O','ko',ko],[/\\[YN]/,'ky','Yellow: watch here']].filter(([k])=>typeof k==='string'?s.includes(k):k.test(s)).map(([,c,t])=>`<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join('')};
+const cdPic=q=>PICS[q.id]?`<figure class="cpic"><svg viewBox="0 0 240 160" role="img" aria-label="${PICS[q.id][0]}">${PICS[q.id][1]}</svg></figure>`:'';
+const cdBack=()=>{main.replaceChildren(...KEEP.n);main.classList.toggle('wc',KEEP.wc);const e=KEEP.at;KEEP=null;cdBtn();fit();(document.contains(e)&&e!==document.body?e:$('h2',main)).focus({preventScroll:true})};
+const cdKeep=()=>KEEP?'<button id="bk">Back to my problem</button>':'',cdKeepOn=()=>{if($('#bk'))$('#bk').onclick=cdBack};
+const dots=i=>{const n=Math.min(NEED,cdS(i).n);return`<span class="stars" role="img" aria-label="${n} of ${NEED} problems">${[0,1,2].map(j=>`<svg viewBox="0 0 24 24" aria-hidden="true"${j<n?' class="on"':''}><circle cx="12" cy="12" r="8"/></svg>`).join('')}</span>`};
+
+function cards(){const L=cdAll().filter(cdOk).length;put(`<div class="card end cds"><h2>Flash cards: ${L} learned</h2><p>Read the question. Say or write the answer <b>before</b> you turn the card. Then solve short problems with it. A card is learned after ${NEED} problems without help.</p>
+<div class="ctl"><button class="main" id="c10">Study cards</button><button id="cw">Which method?</button><button id="mn">Menu</button>${cdKeep()}</div>
+<h3>Choose one ${Ul}</h3><ul class="cst">${RIDES.map((r,i)=>{const L=cdOf(i),n=L.filter(cdOk).length;return`<li><button data-c="${i}" style="--st:${HUE[i]}"><span class="a" aria-hidden="true">${TILE[i]}</span><span class="n">${i+1}. ${r.n}</span><span class="g">${L.map(c=>cog(cdOk(c))).join('')}</span><span class="l">${n} of ${L.length} learned</span></button></li>`}).join('')}</ul>
+<p>Cards with "Not yet" come first. The cards are optional. They do not change your stars.</p></div>`);
+ $('#c10').onclick=()=>cdRun(cdAll(),10);$('#cw').onclick=()=>{KEEP=null;RV={card:-1,i:0,p:Array.from({length:5},()=>[0,99]),res:[]};ask(0,99,null,1)};$('#mn').onclick=()=>{KEEP=null;menu()};$$('[data-c]').forEach(b=>b.onclick=()=>cdRun(cdOf(+b.dataset.c)));cdKeepOn()}
+/* first the cards with "Not yet", then new cards, then known cards, and learned cards last */
+function cdRun(L,n=99){const w=i=>cdOk(i)?3:[1,0,2][cdS(i).s];cdL=shuffle(L).sort((a,b)=>w(a)-w(b)).slice(0,n);CI=0;cdShow()}
+function cdShow(back){if(CI>=cdL.length)return cdFin();const i=cdL[CI],q=CARDS[i];
+ put(`<div class="card end cds one${back?' bk':''}" style="--st:${HUE[q.r]}"><h2>Card ${CI+1}: ${back?q.n:`${U} ${q.r+1}`} ${dots(i)}</h2>${back?`<div class="two"><div class="bigf">${q.b.map(t=>`<p>${t}</p>`).join('')}</div>${cdPic(q)}</div><p class="ckey">${cdKey(q.b,q.r)}</p><div class="two"><p class="cex"><b>Example</b><br>${q.x}</p><p class="cre"><b>Remember</b><br>${q.w}</p></div><p id="cq"><b>Did you know the answer before you turned the card?</b></p>`:`<div class="bigf cf"><span class="qm" aria-hidden="true">?</span><p class="knd">${KIND[q.k]}</p><p>${q.f}</p></div><p>Say the answer or write it on paper. Then turn the card.</p>`}<div class="ctl" id="cc">${back?'<button class="main yy" id="ky">I knew it</button><button class="main nn" id="kn">Not yet</button>':'<button class="main" id="tn">Turn the card</button>'}<button id="ac">All cards</button>${cdKeep()}</div></div>`);
+ $('#ac').onclick=cards;cdKeepOn();if(!back){$('#tn').onclick=()=>{cdShow(1);say(q.n+'. The answer is on the screen.')};return}
+ const rate=s=>{cdSet(i,{s});if(s===1&&cdL.filter(v=>v===i).length<3)cdL.splice(Math.min(cdL.length,CI+3),0,i);$('#cq').innerHTML=s===2?`<b>Good.</b> Now use it in ${NEED} problems.`:'<b>That is fine.</b> This card will come back soon. Read the card again, then use it.';$('#ky').remove();$('#kn').remove();$('#cc').insertAdjacentHTML('afterbegin','<button class="main" id="cp">Practice this card</button><button id="cn">Next card</button>');$('#cp').onclick=()=>cdPrac(i);$('#cn').onclick=()=>{CI++;cdShow()};say($('#cq').textContent);fit();$('#cp').focus({preventScroll:true})};
+ $('#ky').onclick=()=>rate(2);$('#kn').onclick=()=>rate(1)}
+function cdFin(){const L=[...new Set(cdL)],no=L.filter(i=>cdS(i).s===1&&!cdOk(i));put(`<div class="card end cds"><div class="res">${bigStar}<div><h2>You studied ${L.length} cards</h2><p>${no.length?`Marked "Not yet": ${no.map(i=>CARDS[i].n).join(', ')}. They come first next time.`:'You knew all these cards.'} Come back tomorrow. A pause between two reviews helps you remember.</p></div></div><div class="ctl"><button class="main" id="ac">All cards</button><button id="cw">Which method?</button>${cdKeep()}</div></div>`);$('#ac').onclick=cards;cdKeepOn();$('#cw').onclick=()=>{cards();$('#cw').click()}}
+
+/* problems for one rule: 3 problems, and one more after each problem with help (5 at most) */
+const cdMix=(i,n)=>{let o=[];while(o.length<n)o=o.concat(shuffle(CARDS[i].p.map((_,j)=>j)));return o.slice(0,n).map(j=>[CARDS[i].r,CK+10*i+j])};
+function cdPrac(i,n=NEED){KEEP=null;RV={card:i,i:0,p:cdMix(i,n),res:[],n};ask(...RV.p[0],null,1)}
+function cdNext(){const s=Q.q.steps[Q.i],ok=Q.clean,i=RV.card;RV.res.push(ok);if(ok&&i>=0)cdSet(i,{n:cdS(i).n+1});let more=0;if(!ok&&i>=0&&RV.p.length<MOST){RV.p.push(cdMix(i,1)[0]);more=1}const last=RV.i>=RV.p.length-1;
+ if(s.opts)$$('[data-o]').forEach((b,j)=>{b.disabled=true;if(s.opts[j].ok)b.classList.add('good')});else $('#step').innerHTML='';
+ $('#msg').innerHTML=T(`<div class="msg ${ok?'yes':'tip'}"><p>${ok?'<b>Right, without help!</b>':'<b>Now you know how it works.</b>'+(more?' You get one more problem.':'')}</p>${s.opts?`<p>${s.done}</p>`:''}</div>`);
+ $('#ctl').innerHTML=`<button class="main" id="nx">${last?'See my result':'Next problem'}</button>`;$('#nx').onclick=()=>{if(last)return cdEnd();RV.i++;ask(...RV.p[RV.i],null,1)};say($('#msg').textContent);fit();$('#nx').focus({preventScroll:true})}
+function cdEnd(){const n=RV.res.filter(Boolean).length,m=RV.res.length,i=RV.card;RV=null;if(i<0){put(`<div class="card end cds"><div class="res">${bigStar}<div><h2>Which method? ${n} of ${m} right the first time</h2><p>${n===m?WX.win:WX.lose}</p></div></div><div class="ctl"><button class="main" id="cw">Five more</button><button id="ac">All cards</button></div></div>`);$('#cw').onclick=()=>{cards();$('#cw').click()};$('#ac').onclick=cards;return}
+ const L=cdOk(i),nx=CI<cdL.length-1;put(`<div class="card end cds"><div class="res">${L?bigStar:''}<div><h2>${CARDS[i].n}: ${n} of ${m} without help</h2><p>${L?'<b>You learned this card.</b> Come back in a few days and check that you still know it.':`You need ${NEED-cdS(i).n} more without help to learn this card.`}</p></div></div><div class="two"><div class="bigf">${CARDS[i].b.map(t=>`<p>${t}</p>`).join('')}</div>${cdPic(CARDS[i])}</div><div class="ctl">${L?'':`<button class="main" id="m2">${NEED-cdS(i).n>1?NEED-cdS(i).n+' more problems':'One more problem'}</button>`}<button ${L?'class="main"':''} id="cn">${nx?'Next card':'Finish'}</button>${L?'<button id="m2">2 more problems</button>':''}<button id="ac">All cards</button></div></div>`);
+ $('#m2').onclick=()=>cdPrac(i,L?2:NEED-cdS(i).n);$('#cn').onclick=()=>{CI++;cdShow()};$('#ac').onclick=cards}
+$('#bCds').onclick=()=>{if($('#step'))KEEP={n:[...main.childNodes],wc:main.classList.contains('wc'),at:document.activeElement};else if(!$('.cds'))KEEP=null;cards()};
+
+if(P.has('test'))window.DT={get cdL(){return cdL},PICS,CARDS,cards,cdQa,cdShow,cdRun,WHICH,FORMS,T,setCalc,cKey,review,example,ALLQ:RIDES.map(R=>R.q.map((q,k)=>[...q,k]).concat((R.x||[]).map((q,j)=>[...q,10+j]))),G,parse,same,RIDES,LABS,EXAM,M,T,calc,ask,lab,menu,exam,setSeed:s=>seed=s,get Q(){return Q},get SV(){return SV}};
 menu()}
 </script>
 </body>
