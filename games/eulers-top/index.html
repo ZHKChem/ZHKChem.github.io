@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#2f6d1f;--gd:#12300c;--gg:#e0a23c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Euler's Top</title>
+<meta name="description" content="Euler's Top: a free physics game with experiments. Balance, rolling, spinning and gyroscopes.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+main,dialog:not(#vid),.cap{zoom:var(--z,1)}header,.vh,#dock{zoom:var(--fit,1)}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:var(--main);background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:var(--deep);border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,calc(97vh/var(--z,1)));margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc text[font-size="13"]{font-size:calc(13px*var(--tz,1))}.sc text[font-size="14"]{font-size:calc(14px*var(--tz,1))}.sc text[font-size="15"]{font-size:calc(15px*var(--tz,1))}.sc text[font-size="16"]{font-size:calc(16px*var(--tz,1))}.sc text[font-size="17"]{font-size:calc(17px*var(--tz,1))}.sc text[font-size="18"]{font-size:calc(18px*var(--tz,1))}.sc text[font-size="19"]{font-size:calc(19px*var(--tz,1))}.sc text[font-size="20"]{font-size:calc(20px*var(--tz,1))}.sc text[font-size="22"]{font-size:calc(22px*var(--tz,1))}.sc text[font-size="24"]{font-size:calc(24px*var(--tz,1))}.sc text[font-size="26"]{font-size:calc(26px*var(--tz,1))}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl :is(label,button){max-width:100%}.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto;background:linear-gradient(90deg,transparent calc(100% - 26px),var(--card) calc(100% - 13px)) local,linear-gradient(270deg,rgba(60,70,120,.35),transparent 14px) no-repeat right/14px 100%}.msg p,.read,.card p{overflow-wrap:break-word}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,calc(84vh/var(--z,1)))}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+/* the free path: prediction card, optional experiments */
+h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10px 0 6px}
+.pvm{margin:0 0 8px;display:grid;gap:8px}.pvm div{border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft)}.pvm dt{font-weight:bold;font-size:14px;color:var(--mute)}.pvm dd{margin:0;overflow-wrap:break-word}.pvm div+div{border-width:2.500px;border-color:var(--btx)}
+.onward{margin:10px 0 0!important;padding-top:10px;border-top:1.5px solid var(--line)}.onward p{margin:6px 0 0;color:var(--mute);font-size:15px}.shown{display:block;font-size:15px}.near{margin:6px 0}.offer button{margin-top:6px;border-color:var(--tipl);color:var(--ink)}
+.onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
+.rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+/* the big picture */
+.stage.big{position:fixed;inset:0;z-index:30;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:12px}.big .top,.big .ctl,.big .read{flex:none}.big #sc{flex:1 0 auto;overflow-x:auto;display:flex}.stage.big svg.sc{width:min(100%,calc((100vh/var(--z,1) - 215px)*1.9));flex:none;margin:auto;touch-action:pan-x pan-y}
+.docked .stage.big{padding-bottom:90px}
+@media (orientation:portrait) and (max-width:760px){.stage.big svg.sc{width:max(100%,calc(86vh/var(--z,1)))}}
+@media (max-height:500px) and (min-width:560px){.stage.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,204px);grid-template-rows:auto auto 1fr;gap:0 10px;align-content:start}.big #sc{grid-column:1;grid-row:1/4;overflow:visible}.stage.big svg.sc{width:min(100%,calc((100vh - 24px)*1.9/var(--z,1)));margin:0 auto}.big .top{grid-column:2}.big .top h2{display:none}.big .ctl{grid-column:2;margin-top:4px;min-width:0}.big .ctl label{flex-wrap:wrap}.big .ctl :is(label,button,select){max-width:100%}.big .ctl button{padding:4px 9px;font-size:15px}.big .ctl input[type=range]{width:110px}.docked .stage.big{padding-bottom:66px}.big .read{grid-column:2}.big #pw{grid-column:1/3;grid-row:4}}
+html:has(.stage.big){overflow:hidden}
+/* the step of now, at the bottom of the screen */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;background:#12152f;color:#fff;border-top:4px solid var(--gold);padding:8px 14px;font-weight:bold}#dock .n{flex:none;width:27px;height:27px;border-radius:50%;background:#f0b030;color:#1b1c33;text-align:center;line-height:27px}#dock button{flex:none;border-color:#f0b030;background:#f0b030;color:#1b1c33}#dock button:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.docked main{padding-bottom:84px}html:has(.docked){scroll-padding-bottom:84px}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px),(min-width:1200px) and (min-aspect-ratio:3/2){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:calc(1180px*var(--fit,1));width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%;min-width:0}.demo .set{grid-template-columns:minmax(0,1fr)}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,calc(100vh/var(--z,1)))}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh/var(--z,1) - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px),(min-width:700px) and (max-width:900px) and (max-height:500px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px) and (min-height:501px),(max-width:699px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px) and (min-height:501px),(max-width:640px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+/* a phone on its side: a large picture on the left, the task on the right */
+@media (max-height:500px) and (min-width:700px){.set,.set.wc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stage{padding:6px 8px 8px}.stage svg.sc{width:min(100%,calc(178vh/var(--z,1)))}main{padding:6px}.top h2{font-size:17px}.top{margin-bottom:4px}.ctl{margin-top:6px}.hero svg{height:90px}.tools{gap:4px}.tools button{padding:1px 6px;font-size:13px}.steps li{font-size:12.5px;border-radius:12px}}
+@media (max-height:500px) and (max-width:699px){.stage svg.sc{width:min(100%,calc(150vh/var(--z,1)))}}
+@media (max-width:640px){.ctl select{font-size:16px}table{font-size:14px}th,td{padding:3px 5px}.tools{gap:5px}.tools button{padding:1px 7px;font-size:13.5px}h1{font-size:18px;flex-basis:100%}header{padding:5px 8px;gap:5px}header button,.hbtn{padding:2px 8px;font-size:14px}.steps{flex-wrap:wrap}.steps li{font-size:12.5px;border-radius:12px;padding:4px 2px;max-width:100%}.handle circle:first-child{r:36px}}
+/* fingers need larger buttons than a mouse */
+@media (pointer:coarse){button,.ctl label{min-height:44px}.tools button,header button,.hbtn,#gn{min-height:40px}.ctl select{min-height:38px}.goals [data-g]{min-height:44px}.keys button{min-height:42px}#bRead{min-height:40px;width:42px}fieldset label{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   A game with cards.js (PH.cards) gets the free path: a card that compares the prediction with the measurement, "Go to Find the law" after one
+   finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
+   PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
+     rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', big: '<path d="M3 3h7v2.500H5.500V10H3ZM14 3h7v7h-2.500V5.500H14ZM3 14h2.500v4.500H10V21H3ZM18.500 14H21v7h-7v-2.500h4.500Z"/>', back: '<path d="M15 4l-8 8 8 8 2-2-6-6 6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement, fit = Math.max(1, Math.min(innerWidth / 1366, innerHeight / 700, 3)); r.dataset.text = SET.text; r.dataset.look = SET.look; r.style.setProperty('--fit', fit.toFixed(3)); r.style.setProperty('--z', (fit * SET.text).toFixed(3)); };   // --fit: everything grows on a very large screen
+  addEventListener('resize', () => { dress(); letters(true); });
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); letters(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); COACH.off(); cur = null; rest(false); $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); flag = null; $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').hidden = !window.speechSynthesis; $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  // letters in a small picture grow as far as there is room: no text may touch another one, leave its box or leave the picture
+  let later = 0; const letters = (fresh, now) => {
+    clearTimeout(later);
+    const h = $('#sc'), g = $('#sc svg.sc'); if (!g || !cur) return; const F = g.getBoundingClientRect(), want = Math.min(1.7, 12.5 / (16 * F.width / 760)); if (fresh) cur.tz = 9;
+    h.style.setProperty('--tz', 1); $$('text', g).forEach((t) => { t.style.fontSize = ''; }); if (!F.width || want < 1.04) return;
+    const E = $$('text', g).filter((t) => t.textContent.trim()), box = () => E.map((t) => t.getBoundingClientRect()), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const inside = (a, b, m) => a.left >= b.left - m && a.right <= b.right + m && a.top >= b.top - m && a.bottom <= b.bottom + m;
+    const B = box(), R = $$('rect', g).map((r) => r.getBoundingClientRect()).filter((r) => r.width && r.width < F.width * .95), home = B.map((b) => R.filter((r) => inside(b, r, 1)).sort((p, q) => p.width * p.height - q.width * q.height)[0]), old = new Set();
+    B.forEach((a, i) => B.forEach((b, j) => { if (i < j && hit(a, b)) old.add(i + ',' + j); }));
+    const ok = () => { const N = box(); return N.every((a, i) => !a.width || ((inside(a, F, 0) || !inside(B[i], F, 0)) && (!home[i] || inside(a, home[i], 1)) && N.every((b, j) => i >= j || !b.width || !hit(a, b) || old.has(i + ',' + j)))); };
+    let z = Math.min(want, cur.tz || 9); for (; z > 1.04; z -= .08) { h.style.setProperty('--tz', z.toFixed(2)); if (ok()) break; }
+    if (z <= 1.04) { z = 1; h.style.setProperty('--tz', 1); } cur.tz = z;
+    // then every text alone: one tight label must not keep the others small
+    const each = () => { if (busy || !g.isConnected) return; E.forEach((t, i) => { if (!B[i].width) return; const s = +t.getAttribute('font-size') || 16, top = Math.min(1.9, want * 16 / s); for (const k of [top, (top + z) / 2, (top + 2 * z) / 3]) { if (k < z + .05) break; t.style.fontSize = (s * k).toFixed(1) + 'px'; if (ok()) return; } t.style.fontSize = ''; }); };
+    if (now) each(); else later = setTimeout(each, 150);
+  };
+  // the big picture: picture and controls fill the screen. On a narrow phone the picture can be moved with a finger
+  const rest = (v) => $$('header button, header a, #desk, #calc').forEach((e) => { e.inert = v; });   // the page behind the bigger picture
+  const isBig = () => !!$('.stage.big');
+  const big = (v) => {
+    const s = $('.stage'), b = $('#bBig'), h = $('#sc'); if (!s) return; s.classList.toggle('big', v); rest(v);
+    b.innerHTML = v ? ic('back') + 'Back to the task' : ic('big') + 'Bigger picture'; if (v) { h.tabIndex = 0; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Picture'); h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2; } else { h.removeAttribute('tabindex'); h.removeAttribute('role'); h.removeAttribute('aria-label'); }
+    letters(true); COACH.dock(); b.focus({ preventScroll: true });
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isBig()) big(false); });
+  const build = (i) => {
+    rest(false);
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true, got: {}, game: {}, shown: {}, tries: 0 };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button><button type="button" id="bBig">${ic('big')}Bigger picture</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(() => { words(); if (!busy) letters(); }).observe($('#sc'), { childList: true }); $('#bBig').onclick = () => big(!isBig());
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k, got) => { if (cur !== me || !k) return; note(k, got); if (me.goals[k]) return; me.goals[k] = 1; me.tries = 0; me.offer = me.chose = false; if (me.auto) me.shown[k] = 1; if (me.step === 1) experiment(k); },
+      fact: (k, got) => { if (cur !== me || me.got[k]) return; note(k, got); if (me.step === 1 && due()) experiment(); },
+      near: (k, t) => { if (!PH.cards || cur !== me || me.goals[k]) return; me.near = [k, t]; if (me.step !== 1) return; if (!me.chose && !onTrack()) me.sel = k; experiment(); }, room: me });
+    if (PH.cards && !DEMO) {   // count the tries without a new check mark
+      $('#ctl').addEventListener('click', (e) => { if (me.step === 1 && e.target.closest('button')) { me.tries++; me.near = null; me.guided = !!e.target.closest('.here'); } }, true);
+      $('#sc').addEventListener('pointerup', (e) => { if (me.step === 1 && e.target.closest('.handle')) { me.tries++; tried(); } }); $('#sc').addEventListener('keyup', (e) => { if (me.step === 1 && e.target.closest('.handle')) { me.tries += .1; tried(); } });
+    }
+    return me;
+  };
+  // ---- the free path (only with PH.cards) ----
+  const note = (k, got) => { if (got && !cur.got[k]) { cur.got[k] = got; if (cur.auto) cur.game[k] = 1; } };
+  const card = () => PH.cards && PH.cards[cur.R.id], due = () => !!card() && !cur.told && card().key.every((k) => cur.got[k]);
+  const onTrack = () => { const g = COACH.keep(); return !!g && !!(g.base || g.wait || cur.guided); };   // the student follows the live steps (guided: without motion the result comes before the guide sees the click)
+  const tried = () => { if (PH.cards && cur && cur.step === 1 && !cur.offer && cur.tries >= 3) { cur.offer = true; experiment(); } };
+  let flag = null; const wave = (text, q) => { flag = { text, q }; COACH.dock(); };   // a line at the bottom of the screen when the news is out of view
+  const glue = (t) => t.replace(/(\d) (mm|cm|m\/s|m|ns|s|MHz)\b/g, '$1&nbsp;$2');   // a number and its unit stay on one line
+  const compare = () => {
+    const { R, guess } = cur, P = R.predict, C = card(), ok = guess === P.ok, own = C.key.every((k) => cur.got[k] && !cur.game[k]), all = C.key.every((k) => cur.got[k]); COACH.off(); cur.step = 1.5;
+    desk(1, `<h3>Your prediction and the experiment</h3><dl class="pvm"><div><dt class="rd">You predicted</dt><dd class="rd">${P.opts[guess]}</dd></div><div><dt class="rd">${own ? 'You measured' : 'The game measured'}</dt><dd class="rd">${glue(all ? C.key.map((k) => cur.got[k]).join(' ') : C.shown)}</dd></div></dl><div class="msg ${ok ? 'yes' : 'tip'} rd"><p><b>${ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment.'}</b> ${ok ? P.shows : ''}</p>${ok ? '' : `<p><b>Why it seemed right:</b> ${C.why[guess]}</p>`}</div>${ok ? '<button class="go big" id="nx">Go on</button>' : `<h4 class="rd">What would you say now?</h4><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-n="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul><div id="msg" role="status"></div>`}`);
+    const go = () => { cur.told = true; if (cur.toLaw) law(); else { cur.step = 1; experiment(); head(); } };
+    if (ok) $('#nx').onclick = go;
+    $$('#desk [data-n]').forEach((b) => b.onclick = () => {
+      if (+b.dataset.n !== P.ok) { b.disabled = true; b.classList.add('bad'); const t = 'Read the measurement again. Does this answer match it?'; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t); return; }
+      $$('#desk [data-n]').forEach((x) => x.disabled = true); b.classList.add('good'); $('#msg').innerHTML = `<div class="msg yes"><p><b>Yes, this matches the experiment.</b> ${P.shows}</p></div><button class="go big" id="nx">Go on</button>`; if (SET.voice) speak(P.shows);
+      $('#nx').onclick = go; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' });
+    });
+    say(ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment. What would you say now?'); wave(ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment.', '#desk h3');
+  };
+  const law = () => {
+    const { R, goals } = cur, C = card(), left = R.goals.filter(([k]) => !goals[k]); COACH.off();
+    if (!cur.told) { cur.toLaw = true; compare(); head(); return; }
+    cur.toLaw = false; if (!left.length || cur.read) { quiz(); return; }
+    cur.step = 1.5; desk(1, `<h3>What the other experiments show</h3><p class="rd">You did not do these. The questions can use their results.</p><ul class="rest rd">${left.map(([k, t]) => `<li><b>${t}.</b> ${glue(C.rest[k])}</li>`).join('')}</ul><div class="bar"><button class="go big" id="nx">Go to the questions</button><button id="bk">Back to the experiment</button></div>`);
+    $('#nx').onclick = () => { cur.read = true; quiz(); }; $('#bk').onclick = lab; head(); scrollTo(0, 0);
+  };
+  const quiz = () => { cur.step = 2; if (!cur.qs) { cur.qs = cur.R.questions(); cur.q = 0; } ask(); };
+  const lab = () => { cur.step = 1; experiment(); head(); };
+  // the game does one experiment on the student's own screen
+  const showMe = async ([k, t]) => {
+    const me = cur, C = card(), S = (C.show || {})[k], steps = typeof S === 'function' ? S(me) : S || PH.guide[me.R.id][k].filter((s) => Array.isArray(s) || s[0] === '#'), nap = (ms) => new Promise((r) => setTimeout(r, ms));
+    COACH.off(); stop(); me.auto = true; me.step = 1.5; $('#ctl').inert = true; desk(1, `<h3>The game does this experiment</h3><p class="rd">${t}. Watch the picture.</p>`); say('The game does this experiment: ' + t); $('.stage').scrollIntoView({ block: 'nearest' });
+    for (const s of steps) {
+      const press = !Array.isArray(s), e = $(press ? s.split('|')[0] : s[0]); (e.closest('label') || e).classList.add('here');
+      if (!reduced()) await nap(press ? 350 : 600); if (cur !== me) return;
+      if (press) e.click();
+      else if (e.classList.contains('handle')) for (let i = 0; i < 90 && Math.abs(+e.getAttribute('aria-valuenow') - s[1]) > .05; i++) e.dispatchEvent(new KeyboardEvent('keydown', { key: +e.getAttribute('aria-valuenow') < s[1] ? 'ArrowUp' : 'ArrowDown' }));
+      else { e.value = s[1]; (e.oninput || e.onchange).call(e, { target: e }); }
+      $$('.here').forEach((x) => x.classList.remove('here')); while (busy && cur === me) await nap(60); if (cur !== me) return;
+    }
+    me.auto = false; me.shown[k] = me.goals[k] = 1; me.tries = 0; me.offer = false; me.step = 1; $('#ctl').inert = false; experiment(k); if (me.step === 1) head();
+  };
+  const room = (i) => {
+    stop(); COACH.off(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    // the card comes right after the experiment that tests the prediction, but never in the middle of live steps
+    if (due()) { if (goals[cur.sel] || !onTrack()) { compare(); if (just) say('Done: ' + R.goals.find(([k]) => k === just)[1] + '. ' + $('#desk .msg b').textContent); return; } }
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    const F = card(), done = (k, s) => `<li class="on">${s}<span class="sr"> (done)</span>${F && cur.shown[k] ? `<span class="shown"><b>Shown by the game.</b> ${glue(F.rest[k])}</span>` : ''}</li>`;
+    if (all && F) {
+      desk(1, `<h3>All experiments done</h3><ul class="goals">${R.goals.map(([k, s]) => done(k, s)).join('')}</ul><button class="go big" id="nx">${cur.qs ? 'Back to the questions' : 'Find the law'}</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = law; wave('All experiments done. You can find the law now.', '#nx'); if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); if (isBig()) COACH.dock('All experiments'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p>${F && !none ? `<div class="onward top"><button type="button" class="go" id="law">${cur.qs ? 'Back to the questions' : 'Go to Find the law'}</button><p>The other experiments are optional. You can still get the star.</p></div>` : ''}<ul class="goals">${R.goals.map(([k, s]) => goals[k] ? done(k, s) : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p>${F && cur.near && cur.near[0] === k ? `<div class="msg tip near" role="status"><p>${cur.near[1]}</p></div>` : ''}${F && cur.offer ? '<div class="msg tip offer"><p>Is it hard to find? The game can do this experiment for you. You can still get the star.</p><button type="button" id="shw">Show me</button></div>' : ''}<div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}${F && cur.near && cur.near[0] === k && k !== t[0] ? `<div class="msg tip near" role="status"><p>${cur.near[1]}</p></div>` : ''}</li>`).join('')}</ul>${F && none ? '<p class="onward">Finish one experiment. Then you can go on to "Find the law".</p>' : ''}`);
+    if ($('#law')) $('#law').onclick = law; if ($('#shw')) $('#shw').onclick = () => showMe(t);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; cur.chose = true; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just && isBig()) COACH.dock(R.goals.find(([k]) => k === just)[1]);
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => { COACH.done(); tried(); };
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; dress(); COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  // the dock: a line at the bottom of the screen with the step of now, when the list of steps is out of view (phones, bigger picture)
+  const seen = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; };
+  const dock = (doneText) => {
+    const d = $('#dock'), full = !!$('.stage.big'); if (!d) return; const li = $('#gd .at');
+    if (doneText && full) { d.innerHTML = '<span class="n" aria-hidden="true">✓</span><span><b>Done:</b> ' + doneText + '.</span><button type="button" id="dkb">Back to the task</button>'; d.hidden = false; d.dataset.k = 'done'; $('#dkb').onclick = () => PH.big(false); document.body.classList.add('docked'); return; }
+    if (d.dataset.k === 'done' && full && !g) return;
+    const N = PH.flag(), to = !g && N && $(N.q);   // news in the task card that the student cannot see now
+    if (to) { const on = full || !seen(to); d.hidden = !on; document.body.classList.toggle('docked', on); if (on && d.dataset.k !== N.text) { d.dataset.k = N.text; d.innerHTML = '<span class="n" aria-hidden="true">✓</span><span>' + N.text + '</span><button type="button" id="dkb">Show</button>'; $('#dkb').onclick = () => { if ($('.stage.big')) PH.big(false); const e = $(N.q); if (e.matches('h3')) e.tabIndex = -1; e.scrollIntoView({ block: e.matches('h3') ? 'start' : 'center' }); e.focus({ preventScroll: true }); }; } if (!on) d.dataset.k = ''; return; }
+    const show = g && li && (full || !seen(li)); d.hidden = !show; document.body.classList.toggle('docked', !!show); if (!show) { d.dataset.k = ''; return; }
+    const at = active().at, s = g.steps[at], k = kind(s), mark = $('.here'), act = k === 'look' ? 'Next' : k !== 'you' && mark && !seen(mark) ? 'Show' : k === 'you' && full ? 'Back to the task' : '', key = at + act + words(s); if (d.dataset.k === key) return; d.dataset.k = key;
+    d.innerHTML = '<span class="n" aria-hidden="true">' + (at + 1) + '</span><span>' + (k === 'you' ? '<b>Your turn.</b> ' : '') + words(s) + '</span>' + (act ? '<button type="button" id="dkb">' + act + '</button>' : '');
+    if (act) $('#dkb').onclick = () => { if (act === 'Next') { g.base = at + 1; draw(); if ($('#dkb')) $('#dkb').focus({ preventScroll: true }); } else if (act === 'Show') { const e = $('.here'); e.scrollIntoView({ block: 'center' }); const c = e.matches('button') ? e : e.querySelector('select,input') || e; c.focus({ preventScroll: true }); } else PH.big(false); };
+  };
+  addEventListener('scroll', () => dock(), { passive: true }); addEventListener('resize', () => dock());
+  const off = () => { clear(); g = null; if ($('#dock')) { $('#dock').hidden = true; $('#dock').dataset.k = ''; document.body.classList.remove('docked'); } const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    dock();
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { dock, guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_wall)\"/><path d=\"M0 146H1200V176H0Z\" fill=\"url(#wd)\"/><g transform=\"translate(220 104) rotate(-7)\"><rect x=\"-172\" y=\"-6\" width=\"344\" height=\"12\" rx=\"4\" fill=\"url(#k_oak)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><rect x=\"-110\" y=\"-62\" width=\"56\" height=\"56\" rx=\"4\" fill=\"url(#k_red)\" stroke=\"#1b1c33\" stroke-width=\"3\"/><rect x=\"130\" y=\"-34\" width=\"28\" height=\"28\" rx=\"3\" fill=\"url(#k_blue)\" stroke=\"#1b1c33\" stroke-width=\"3\"/></g><path d=\"M220 108L250 148H190Z\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"3\"/><circle cx=\"620\" cy=\"70\" r=\"150\" fill=\"url(#k_halo)\" opacity=\".6\"/><ellipse cx=\"620\" cy=\"152\" rx=\"70\" ry=\"9\" fill=\"#1b1c33\" opacity=\".25\"/><g transform=\"translate(620 154) rotate(14)\" stroke=\"#1b1c33\" stroke-width=\"3\"><path d=\"M-6 -106V-138H6V-106Z\" fill=\"url(#k_oak)\"/><path d=\"M-66 -78Q-66 -108 0 -108T66 -78Q50 -38 8 -12L0 0L-8 -12Q-50 -38 -66 -78Z\" fill=\"url(#k_red)\"/><path d=\"M-64 -70Q0 -48 64 -70Q56 -54 46 -44Q0 -26 -46 -44Q-56 -54 -64 -70Z\" fill=\"url(#k_gold)\"/><path d=\"M-30 -30Q0 -20 30 -30L8 -12L0 0L-8 -12Z\" fill=\"url(#k_blue)\"/></g><path d=\"M560 34Q600 2 652 4m-16 -9l16 9l-14 12M726 86Q738 116 710 134m4 -18l-4 18l18 -2\" fill=\"none\" stroke=\"#1b1c33\" stroke-width=\"5\"/><path d=\"M900 0V84H1000\" fill=\"none\" stroke=\"#5a3513\" stroke-width=\"6\"/><path d=\"M900 84H1012\" stroke=\"#1b1c33\" stroke-width=\"10\"/><path d=\"M900 84H1012\" stroke=\"#c9cfe0\" stroke-width=\"5\"/><ellipse cx=\"970\" cy=\"84\" rx=\"26\" ry=\"60\" fill=\"none\" stroke=\"#1b1c33\" stroke-width=\"13\"/><path d=\"M970 24V144M952 42L988 126M952 126L988 42M944 84H996\" stroke=\"#59618a\" stroke-width=\"3\"/><path d=\"M850 132Q900 158 952 156m-14 -9l14 9l-15 8\" fill=\"none\" stroke=\"#a92318\" stroke-width=\"5\"/><g transform=\"translate(1110 76) rotate(-18)\" stroke=\"#1b1c33\" stroke-width=\"3\"><path d=\"M-46 -30H40V34H-46Z\" fill=\"url(#k_blue)\"/><path d=\"M-46 34H40L50 44H-36Z\" fill=\"#fff\"/><path d=\"M40 -30L50 -20V44L40 34Z\" fill=\"#f3ecd6\"/><path d=\"M-28 -14H22V4H-28Z\" fill=\"#fff\"/></g></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  seesaw: {
+    goals: { w: ['Keep the place. Change only "Blue box".'], p: ['Keep the box. Change only "Place".'], bal: ['Red box: 300 N × 2 m. The blue box must give the same product.', 'Take one blue box and divide the product by its force. Is this place in the list?'] },
+    q: [['First multiply force and distance on the left side.', 'The right side must give the same number. Divide it by the force on the right.'], ['How did you calculate the turning effect of a box on the seesaw?', 'Use the distance from the hinges to the handle.'], ['Where does your hand push: near the screw or far from it?', 'Does the turning effect grow with the distance?']],
+  },
+  race: {
+    goals: { s: ['Keep mass and radius. Change only "Shape".'], m: ['Keep shape and radius. Change only "Mass".'], r: ['Keep shape and mass. Change only "Radius".'] },
+    q: [['Divide the energy into three equal parts.', 'One part is for spinning. How many parts are left?'], ['Look at your two tests with different masses.', 'Now look at your two tests with different radii.'], ['Which part of a wheel is farthest from its middle?', 'Which body in your race had all its mass far from the middle? Was it fast?']],
+  },
+  merry: {
+    goals: { F: ['Keep the children. Change only "Your force".'], r: ['Keep the force and the number of children. Change only "They sit".'], n: ['Keep the force and the place. Change only "Children".'] },
+    q: [['First multiply the mass by the distance.', 'Then multiply by the distance one more time.'], ['Is the second wheel easier or harder to turn?', 'Divide the speed by the number of times.'], ['Where is most of the pole: near the person or far away?', 'What did the children at the edge do to the merry-go-round?']],
+  },
+  chair: {
+    goals: { r: ['Keep the weights and the starting speed. Change only "Pull the hands to".'], m: ['Keep the hands and the starting speed. Change only "Each hand holds".'], n: ['Keep the weights and the hands. Change only "Start with".'] },
+    q: [['Multiply the moment of inertia at the start by the speed at the start.', 'The product at the end is the same. Divide it by the new moment of inertia.'], ['Do you feel it in your arms when you pull heavy weights in?', 'A force over a distance is work. Who does this work?'], ['Is the moment of inertia of a long body big or small?', 'What does this do to the speed of turning?']],
+  },
+  gyro: {
+    goals: { no: ['Set "Speed of the wheel" to 0 and let go.'], n: ['Keep the rope. Test two different speeds, but not 0.'], d: ['Keep the speed. Change only "Rope to wheel".'] },
+    q: [['Does a faster wheel go around the rope faster or more slowly?', 'Multiply or divide the time? Check with two lines of your table.'], ['Compare a slow and a fast wheel in your table: which one goes around in less time?', 'And what does a wheel with no spin do?'], ['The axis of the Earth points to the North Star today.', 'What happens to this direction when the axis slowly moves around?']],
+  },
+  book: {
+    goals: { x: ['Keep the error. Change only "Spin around the".'], flip: ['Try all three axes. Watch the graph.'], e: ['Use the axis where the book turned over. Change only "Error at the start".'] },
+    q: [['Look at the yellow arrow while the book turns over.', 'No torque and no friction: which two quantities are kept?'], ['Compare your tests around the middle axis with 1° and with 0.1°.', 'Did a smaller error stop the flip or only delay it?'], ['Around which axis is the mass closest to the axis? Around which one is it farthest away?', 'Which axis is between these two, and what did the book do there?']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  seesaw: {
+    w: [["#ww",200],["#pp",2],"#go",["#ww",400],"#go"],
+    p: [["#ww",200],["#pp",1],"#go",["#pp",2],"#go"],
+    bal: [["#ww",300],["#pp",2],"#go","Balance: the same force at the same distance.",">Now take another blue box. Find the place where it holds the red box in balance."],
+  },
+  race: {
+    s: [["#ss","ring"],["#mm",1],["#rr",5],"#go",["#ss","ball"],"#go"],
+    m: [["#ss","ring"],["#mm",1],["#rr",5],"#go",["#mm",4],"#go"],
+    r: [["#ss","ring"],["#mm",1],["#rr",5],"#go",["#rr",10],"#go"],
+  },
+  merry: {
+    F: [["#ff",60],["#nn",2],["#rr",0.5],"#go",["#ff",120],"#go"],
+    r: [["#ff",60],["#nn",2],["#rr",0.5],"#go",["#rr",1.5],"#go"],
+    n: [["#ff",60],["#nn",2],["#rr",1],"#go",["#nn",4],"#go"],
+  },
+  chair: {
+    r: [["#mm",2],["#rr",0.4],["#nn",0.5],"#go",["#rr",0.15],"#go"],
+    m: [["#mm",0],["#rr",0.15],["#nn",0.5],"#go",["#mm",5],"#go"],
+    n: [["#mm",2],["#rr",0.4],["#nn",0.25],"#go",["#nn",0.5],"#go"],
+  },
+  gyro: {
+    no: [["#nn",0],["#dd",0.15],"#go"],
+    n: [["#nn",4],["#dd",0.15],"#go",["#nn",8],"#go"],
+    d: [["#nn",4],["#dd",0.15],"#go",["#dd",0.3],"#go"],
+  },
+  book: {
+    x: [["#xx",0],["#ee",1],"#go",["#xx",2],"#go"],
+    flip: [["#xx",0],["#ee",1],"#go","Around the long axis the book spins calmly.",">Try the other axes. Find the one where the book turns over."],
+    e: [["#ee",1],">Choose the axis where the book turns over and press \"Spin and let go\". Then change only the error and do it again."],
+  },
+};
+
+'use strict';
+/* Euler's Top: things that turn. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  // room 1: left box 300 N at 2 m; the turning effect is force x distance (N m), + = right side goes down
+  LEFT: [300, 2], turn(w, p) { return w * p - this.LEFT[0] * this.LEFT[1]; },
+  // room 2: 2 m of ramp at 10 degrees. k = part of the mass that counts for spinning (ring 1, cylinder 1/2, ball 2/5, sliding ice 0)
+  SHAPE: { ring: 1, disc: .5, ball: .4, ice: 0 }, acc(s) { return 9.81 * Math.sin(Math.PI / 18) / (1 + this.SHAPE[s]); }, time(s) { return Math.sqrt(4 / this.acc(s)); },
+  // room 3: merry-go-round, 100 kg disc with radius 1.5 m, children of 30 kg, rope at the edge, 5 s
+  inert: (n, r) => 100 * 1.5 ** 2 / 2 + n * 30 * r * r, merry(F, n, r) { const I = this.inert(n, r); return { I, w: F * 1.5 / I * 5 / 2 / Math.PI }; },
+  // room 4: person on a chair 2 kg m2 + two arms that count as 2 kg in each hand + a weight in each hand; hands at r (m)
+  arms: (m, r) => 2 + 2 * (2 + m) * r * r, FAR: .8, chair(m, r, n) { const a = this.arms(m, this.FAR), b = this.arms(m, r); return { a, b, n2: n * a / b }; },
+  // room 5: bicycle wheel, 3 kg, radius 0.3 m, mass in the rim; n turns per second; the rope holds the axle d meters from the wheel. Time for one trip around the rope
+  trip: (n, d) => { const I = 3 * .3 * .3, w = 2 * Math.PI * n; return n ? 2 * Math.PI * I * w / (3 * 9.81 * d) : 0; },
+  // room 6: a free book, 24 x 16 x 4 cm. Axis 0 = long, 1 = middle, 2 = short. e = tilt at the start in degrees. About 1 turn each second
+  BOOK: [16 * 16 + 4 * 4, 24 * 24 + 4 * 4, 24 * 24 + 16 * 16],
+  book(ax, e) { const I = this.BOOK, a = e * Math.PI / 180, b = [0, 0, 0], L = 2 * Math.PI * I[ax]; b[ax] = Math.cos(a); b[(ax + 1) % 3] = b[(ax + 2) % 3] = Math.sin(a) / Math.SQRT2;
+    // body to space: start with b (the direction of the angular momentum in the body) pointing up (0, 1, 0)
+    const u = b, h = Math.abs(u[(ax + 1) % 3]) < .9 ? [0, 0, 0].map((_, i) => +(i === (ax + 1) % 3)) : [1, 0, 0], d = u[0] * h[0] + u[1] * h[1] + u[2] * h[2], x = h.map((v, i) => v - d * u[i]), l = Math.hypot(...x), X = x.map((v) => v / l), Z = [X[1] * u[2] - X[2] * u[1], X[2] * u[0] - X[0] * u[2], X[0] * u[1] - X[1] * u[0]];
+    return { ax, L, t: 0, w: b.map((v, i) => L * v / I[i]), R: [X, u, Z].map((r) => [...r]) }; },   // rows of R = space axes x, y (up), z written in the body
+  bookStep(s, dt) { const I = this.BOOK, n = Math.ceil(dt / .002), h = dt / n, dw = (w) => [(I[1] - I[2]) * w[1] * w[2] / I[0], (I[2] - I[0]) * w[2] * w[0] / I[1], (I[0] - I[1]) * w[0] * w[1] / I[2]], add = (a, b, k) => a.map((v, i) => v + k * b[i]), cr = (r, w) => [r[1] * w[2] - r[2] * w[1], r[2] * w[0] - r[0] * w[2], r[0] * w[1] - r[1] * w[0]];
+    for (let i = 0; i < n; i++) { const w = s.w, k1 = dw(w), w2 = add(w, k1, h / 2), k2 = dw(w2), w3 = add(w, k2, h / 2), k3 = dw(w3), w4 = add(w, k3, h), k4 = dw(w4); s.R = s.R.map((r) => { const a = cr(r, w), b = cr(add(r, a, h / 2), w2), c = cr(add(r, b, h / 2), w3), d = cr(add(r, c, h), w4); return r.map((v, j) => v + h / 6 * (a[j] + 2 * b[j] + 2 * c[j] + d[j])); }); s.w = w.map((v, j) => v + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); s.t += h; } },
+  tilt: (s) => Math.acos(Math.max(-1, Math.min(1, s.R[1][s.ax]))) * 180 / Math.PI,
+  spin(ax, e, T = 8) { const s = this.book(ax, e); let top = 0, flip = 0; while (s.t < T) { this.bookStep(s, .01); const a = this.tilt(s); top = Math.max(top, a); if (!flip && a > 90) flip = s.t; } return { top, flip }; },
+};
+{
+const { $, pick, f, anim, stop, beep, start } = PH, { svg, T, ROOM, SPACE, sel, table, lab, mini, line } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', INK = '#1b1c33', big = 'text-anchor="middle" font-weight="bold"', mid = 'text-anchor="middle"', bold = 'font-weight="bold"', TAU = 2 * Math.PI;
+const arrow = (x, y, dx, dy, c, w = 5) => { const l = Math.hypot(dx, dy) || 1, u = dx / l, v = dy / l; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${dx.toFixed(1)} ${dy.toFixed(1)}m${(-11 * u - 7 * v).toFixed(1)} ${(-11 * v + 7 * u).toFixed(1)}L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}l${(-11 * u + 7 * v).toFixed(1)} ${(-11 * v - 7 * u).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+// a child or a grown-up, seen from the front; feet at (x, y)
+const child = (x, y, k, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})"><path d="M-9 0V-22H-1V0M1 0V-22H9V0" fill="none" stroke="#3b4257" stroke-width="6"/><path d="M-12 -20Q-13 -46 0 -46T12 -20Z" fill="${c}" stroke="${INK}" stroke-width="2"/><circle cy="-56" r="11" fill="#d9a06b" stroke="${INK}" stroke-width="2"/><path d="M-11 -58Q-9 -70 0 -70T11 -58Q0 -64 -11 -58Z" fill="#3a2a1a"/></g>`;
+const dial = (x, y, t, id, v) => `<rect x="${x}" y="${y}" width="214" height="72" rx="8" fill="#1d2350" stroke="${INK}" stroke-width="2"/>${T(x + 16, y + 26, t, '', '#fff')}<text id="${id}" x="${x + 16}" y="${y + 58}" font-size="24" font-weight="bold" fill="#fff">${v}</text>`;
+
+/* ---------- Room 1 ---------- */
+const r1 = {
+  id: 'seesaw', name: 'The Seesaw', sub: 'Small against big',
+  art: mini(`<rect width="240" height="92" fill="#c4e4f7"/><path d="M0 78H240V92H0Z" fill="#7fa565"/><path d="M120 50L138 80H102Z" fill="#6d7590" stroke="${INK}" stroke-width="2"/><path d="M20 50H220" stroke="#8a5526" stroke-width="8"/><rect x="66" y="8" width="38" height="38" fill="${RED}" stroke="${INK}" stroke-width="2"/><rect x="194" y="28" width="18" height="18" fill="${BLUE}" stroke="${INK}" stroke-width="2"/>`),
+  predict: { ask: 'A heavy box sits on one side of a seesaw, 2 meters from the middle. Can a lighter box on the other side hold it in balance?', opts: ['No: the heavier side always goes down', 'Yes, if the lighter box is farther from the middle', 'Yes, if the lighter box is closer to the middle'], ok: 1, shows: 'Not only the force counts, but also how far from the middle it acts. A small force far away turns as strongly as a big force near the middle.' },
+  goals: [['w', 'Change only the weight of the blue box'], ['p', 'Change only the place of the blue box'], ['bal', 'Find two different blue boxes that hold the red box in balance']],
+  how: 'The red box always stays: it pushes down with 300 newtons (N), 2 meters from the middle. You choose the blue box and its place. The board itself is in balance.',
+  setup(c) {
+    const fit = new Set(), X = 380, Y = 238, K = 98, get = () => ({ w: +$('#ww').value, p: +$('#pp').value }), L = lab({ vars: [{ k: 'w', n: 'weight', col: 0 }, { k: 'p', n: 'place', col: 1 }], start: { w: 200, p: 2 }, run: (q) => ({ d: P.turn(q.w, q.p) }), cap: 'The blue box against the red box (300 N, 2 m)', head: ['Blue box (N)', 'From the middle (m)', 'Force × distance (N·m)', 'What happens'], row: (l) => [l.w, l.p, `<b>${l.w * l.p}</b>`, l.d ? (l.d > 0 ? 'blue goes down' : 'red goes down') : '<b>balance</b>'] });
+    const box = (x, w, c1) => { const s = 30 + w / 14; return `<rect x="${(x - s / 2).toFixed(1)}" y="${(-7 - s).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="4" fill="${c1}" stroke="${INK}" stroke-width="2.5"/>${T(x, -s / 2 - 1, w, big, '#fff')}`; };
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`A seesaw. Red box: 300 newtons, 2 meters left of the middle. Blue box: ${q.w} newtons, ${q.p} meters right of the middle.`, `<rect width="760" height="400" fill="#c4e4f7"/><path d="M0 322H760V400H0Z" fill="#7fa565"/><path d="M${X} ${Y}L${X + 40} 324H${X - 40}Z" fill="#6d7590" stroke="${INK}" stroke-width="2.5"/><g id="bd"><rect x="${-3.4 * K}" y="-7" width="${6.8 * K}" height="14" rx="4" fill="#8a5526" stroke="${INK}" stroke-width="2"/>${[-3, -2, -1, 1, 2, 3].map((m) => `<path d="M${m * K} 7v10" stroke="${INK}" stroke-width="2.5"/>${T(m * K, 34, Math.abs(m) + ' m', mid)}`).join('')}${box(-2 * K, 300, RED)}${box(q.p * K, q.w, BLUE)}</g><circle cx="${X}" cy="${Y}" r="7" fill="#fff" stroke="${INK}" stroke-width="2.5"/>${T(X, 72, 'The numbers on the boxes are forces in newtons.', mid)}<text id="ck" x="${X}" y="40" font-size="20" ${big} fill="${INK}"></text>`); pose(0); return q; };
+    const pose = (a) => $('#bd').setAttribute('transform', `translate(${X} ${Y}) rotate(${a.toFixed(2)})`);
+    c.ctl.innerHTML = sel('ww', 'Blue box', [200, 300, 400, 600].map((v) => [v, v + ' N'])) + sel('pp', 'Place', [1, 1.5, 2, 3].map((v) => [v, v + ' m from the middle'])) + '<button class="go" id="go">Let go</button>'; $('#pp').value = 2;
+    $('#ww').onchange = $('#pp').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const q = draw(), d = P.turn(q.w, q.p); let a = 0, v = 0, t = 0; anim((dt) => { t += dt; if (!d) { pose(1.2 * Math.exp(-2 * t) * Math.sin(5 * t)); return t < 2; } v += d / 9 * dt; a += v * dt; if (Math.abs(a) > 11) { a = 11 * Math.sign(a); v *= -.25; } pose(a); return t < 2.2; },
+      () => { pose(d ? 11 * Math.sign(d) : 0); beep(d ? 260 : 780); $('#ck').textContent = d ? (d > 0 ? 'The blue side goes down.' : 'The red side goes down.') : 'Balance!'; const z = L.add(q, { d }); c.read(z.html, d ? (d > 0 ? 'The blue side goes down.' : 'The red side goes down.') : 'Balance.'); if (z.k === 'w') c.goal('w'); if (z.k === 'p') c.goal('p'); if (!d) fit.add(q.w); if (fit.size > 1) c.goal('bal'); }); };
+  },
+  questions() { const [W, d, w, x] = pick([[300, 2, 200, 3], [400, 1.5, 300, 2], [600, 1, 200, 3], [500, 2, 400, 2.5]]), F = pick([20, 30, 40]), r = pick([.8, .9, .7]); return [
+    { ask: `On the left a box of ${W} N sits ${d} m from the middle. Where must a box of ${w} N sit on the right for balance?`, unit: 'm', ans: x, why: `Left: ${W} × ${d} = ${W * d} N·m. Right: ${W * d} ÷ ${w} = ${x} m.`, bad: [[d * w / W, 'The lighter box must sit farther from the middle, not closer.'], [d, 'At the same distance the heavier box wins.'], [W * d, 'This is force × distance. Now divide it by the force on the right.']], hint: 'In balance, force × distance is the same on both sides.' },
+    { ask: `You push a door with ${F} N at the handle, ${f(r, 1)} m from the hinges. How big is the turning effect?`, unit: 'N·m', ans: F * r, why: `Force × distance from the turning point: ${F} × ${f(r, 1)} = ${f(F * r, 0)} N·m. This is called torque.`, bad: [[F, 'This is only the force. How far from the hinges does it act?'], [F / r, 'Multiply, do not divide. Farther from the hinges the door turns more easily.']], hint: 'Do the same as on the seesaw: multiply the force by the distance.' },
+    { ask: 'A screw sits very tight. You have a short wrench and a long one. Which one is better, and why?', why: 'With the long wrench your force acts farther from the screw, so its torque is bigger.', opts: [{ t: 'The long one: the same force gives a bigger torque', ok: 1 }, { t: 'The short one: it is easier to hold', no: 'Remember the light box that won because it was far from the middle.' }, { t: 'Both are equal: the screw feels only the force', no: 'On the seesaw the same box had a different effect at different places.' }] }]; },
+  know: 'turning depends on force × distance from the turning point. This is called torque. In balance, the torques on both sides are equal.', breaks: 'balance is easy now. But what happens when the torques are not equal, and a body starts to turn? Does every body turn equally easily?',
+  home: 'try to close a door with one finger: first near the handle, and then very close to the hinges. Feel the difference.', fact: 'Archimedes wrote down the law of the lever in Sicily more than 2,200 years ago.',
+};
+
+/* ---------- Room 2 ---------- */
+const SHN = { ring: 'ring', disc: 'solid cylinder', ball: 'solid ball' };
+const r2 = {
+  id: 'race', name: 'The Rolling Race', sub: 'Who is first at the bottom?',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M10 28L230 80V92H10Z" fill="#c98b4a" stroke="${INK}" stroke-width="2"/><circle cx="62" cy="22" r="15" fill="none" stroke="#6d7590" stroke-width="7"/><circle cx="122" cy="37" r="16" fill="#8a5526" stroke="${INK}" stroke-width="2"/><circle cx="184" cy="52" r="16" fill="url(#mt)" stroke="${INK}"/>`),
+  predict: { ask: 'A ring and a solid ball have the same mass and the same radius. They roll down the same ramp. Which one is first at the bottom?', opts: ['The ring', 'The ball', 'Both arrive together'], ok: 1, shows: 'The ring has all its mass far from its middle. It is harder to spin, so more energy goes into spinning, and it rolls more slowly.' },
+  goals: [['s', 'Change only the shape'], ['m', 'Change only the mass'], ['r', 'Change only the radius']],
+  how: 'On the upper ramp a block of ice slides without friction. It does not spin. On the lower ramp your body rolls without slipping. Both ramps are 2 m long.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 's', n: 'shape', col: 0 }, { k: 'm', n: 'mass', col: 1 }, { k: 'r', n: 'radius', col: 2 }], start: { s: 'ring', m: 1, r: 5 }, run: (q) => ({ t: P.time(q.s) }), cap: 'Time for 2 m. The ice needs ' + f(P.time('ice')) + ' s.', head: ['Shape', 'Mass (kg)', 'Radius (cm)', 'Time (s)'], row: (l) => [SHN[l.s], l.m, l.r, `<b>${f(l.t)}</b>`] }), get = () => ({ s: $('#ss').value, m: +$('#mm').value, r: +$('#rr').value }), a = Math.PI / 18, X = 70, W = 560, Y = [62, 250], C = Math.cos(a), S = Math.sin(a);
+    const body = (s, r, m) => (s === 'ring' ? `<circle r="${r - 3.5}" fill="none" stroke="${INK}" stroke-width="9.5"/><circle r="${r - 3.5}" fill="none" stroke="${m > 1 ? '#f0b030' : '#a3abc9'}" stroke-width="6"/>` : `<circle r="${r}" fill="${s === 'ball' ? 'url(#mt)' : m > 1 ? '#6d7590' : '#c98b4a'}" stroke="${INK}" stroke-width="2.5"/>`) + `<path d="M0 ${-r + 1}V${s === 'ring' ? -r + 7 : 0}" stroke="${s === 'ball' ? '#fff' : INK}" stroke-width="4"/>${s === 'ring' ? '' : '<circle r="2.500" fill="#fff"/>'}`;
+    const ramp = (y) => `<path d="M${X - 30} ${y - 30 * S / C}L${X + W * C + 20} ${y + (W * C + 20) * S / C}V${y + W * S + 12}H${X - 30}Z" fill="#c98b4a" stroke="${INK}" stroke-width="2"/><path d="M${X + W * C} ${y + W * S}v-62" stroke="${RED}" stroke-width="4"/>`;
+    const at = (i, s, h) => [X + s * C + h * S, Y[i] + s * S - h * C];
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`Two ramps. On the upper one a block of ice slides, on the lower one a ${SHN[q.s]} with ${q.m} kilograms and a radius of ${q.r} centimeters rolls.`, `<rect width="760" height="400" fill="#f7ead0"/>${ramp(Y[0])}${ramp(Y[1])}<g id="A"><rect x="-19" y="-28" width="38" height="28" rx="4" fill="#cfeefc" stroke="${INK}" stroke-width="2.5"/></g><g id="B">${body(q.s, q.r * 2.8, q.m)}</g>${T(250, 44, 'ice, slides', bold)}${T(250, 236, SHN[q.s] + ', rolls', bold)}<text id="t1" x="646" y="106" font-size="20" font-weight="bold" fill="${INK}">0.00 s</text><text id="t2" x="646" y="294" font-size="20" font-weight="bold" fill="${INK}">0.00 s</text>`); pose(q, 0); return q; };
+    const pose = (q, t) => { const d = (s) => Math.min(W, P.acc(s) * t * t / 2 / 2 * W), r = q.r * 2.8, u = d('ice'), v = d(q.s), p = at(0, u, 0), b = at(1, v, r); $('#A').setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(10)`); $('#B').setAttribute('transform', `translate(${b[0].toFixed(1)} ${b[1].toFixed(1)}) rotate(${(v / r * 180 / Math.PI + 10).toFixed(1)})`); $('#t1').textContent = f(Math.min(t, P.time('ice'))) + ' s'; $('#t2').textContent = f(Math.min(t, P.time(q.s))) + ' s'; };
+    c.ctl.innerHTML = sel('ss', 'Shape', Object.entries(SHN)) + sel('mm', 'Mass', [[1, '1 kg'], [4, '4 kg']]) + sel('rr', 'Radius', [[5, '5 cm'], [10, '10 cm']]) + '<button class="go" id="go">Let them go</button>'; ['ss', 'mm', 'rr'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const q = draw(), E = P.time(q.s); let t = 0; anim((dt) => { t = Math.min(E, t + dt); pose(q, t); return t < E; }, () => { pose(q, E); beep(560); const z = L.add(q, { t: E }); c.read(z.html, `The ${SHN[q.s]} needs ${f(E)} seconds.`); if (z.k) c.goal(z.k); }); };
+  },
+  questions() { const E = pick([12, 30, 60, 90]); return [
+    { ask: `A solid cylinder rolls. One third of its energy of motion is in the spinning. It has ${E} J of energy of motion. How much is in the motion forward?`, unit: 'J', ans: E * 2 / 3, why: `Spinning: ${E} ÷ 3 = ${E / 3} J. The rest is forward: ${E} − ${E / 3} = ${E * 2 / 3} J.`, bad: [[E / 3, 'This is the energy of the spinning. How much is left?'], [E, 'A rolling body also spins, and spinning needs energy.']], hint: 'First find one third. Then subtract it.' },
+    { ask: 'A small heavy ball and a big light ball, both solid, roll down a ramp. Which one is first?', why: 'Your table shows that mass and radius do not change the time. Only the way the mass is spread counts: near the middle or far from it.', opts: [{ t: 'Both arrive together', ok: 1 }, { t: 'The heavy one', no: 'Compare 1 kg and 4 kg in your table.' }, { t: 'The big one', no: 'Compare 5 cm and 10 cm in your table.' }] },
+    { ask: 'Why do racing bicycles have very light rims and tires?', why: 'The rim is far from the middle of the wheel, so its mass is hard to spin up.', opts: [{ t: 'Mass at the rim must move forward and also spin, so it costs more energy', ok: 1 }, { t: 'Light rims roll without any friction', no: 'The friction does not disappear. Think of the ring in the race.' }, { t: 'A light rim is stronger', no: 'It is not. What did the mass far from the middle do to the ring?' }] }]; },
+  know: 'a rolling body needs energy to move forward and also to spin. The farther its mass is from the middle, the harder it is to spin. This property is called moment of inertia.', breaks: 'we only let gravity do the work. How do force and mass act together when we start a big wheel ourselves?',
+  home: 'let a full can of thick soup and an empty can without its lids race down a tilted board. Who wins?', fact: 'Galileo rolled balls down ramps because falling was too fast for his clocks. But a rolling ball is slower than a sliding one on the same ramp. He could not explain this difference.',
+};
+
+/* ---------- Room 3 ---------- */
+const r3 = {
+  id: 'merry', name: 'The Merry-Go-Round', sub: 'Hard to start, hard to stop',
+  art: mini(`<rect width="240" height="92" fill="#c4e4f7"/><path d="M0 74H240V92H0Z" fill="#7fa565"/><ellipse cx="120" cy="70" rx="98" ry="18" fill="#b8860b"/><ellipse cx="120" cy="64" rx="98" ry="18" fill="#d2452f" stroke="${INK}" stroke-width="2"/>${child(50, 66, .75, BLUE)}${child(190, 66, .75, '#17653a')}<path d="M120 62V20" stroke="${INK}" stroke-width="5"/>`),
+  predict: { ask: 'Two children sit in the middle of a merry-go-round. You pull a rope at the edge and start it. Then the children move to the edge, and you pull again with the same force. What changes?', opts: ['Nothing: the mass is the same', 'It speeds up more slowly', 'It speeds up faster'], ok: 1, shows: 'At the edge the same mass is much harder to turn. The distance from the middle counts two times: 2 times farther means 4 times harder.' },
+  goals: [['F', 'Change only the force'], ['r', 'Change only the place of the children'], ['n', 'Change only the number of children']],
+  how: 'The rope is wound around the edge, 1.5 m from the middle. You pull for 5 seconds. There is no friction. Moment of inertia tells us how hard it is to change the spinning. Its unit is kg·m².',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'F', n: 'force', col: 0 }, { k: 'n', n: 'number of children', col: 1 }, { k: 'r', n: 'place', col: 2 }], start: { F: 60, n: 2, r: .5 }, run: (q) => P.merry(q.F, q.n, q.r), cap: 'After 5 seconds', head: ['Force (N)', 'Children', 'From the middle (m)', 'Inertia (kg·m²)', 'Speed (turns/s)'], row: (l) => [l.F, l.n, l.r, f(l.I, 1), `<b>${f(l.w)}</b>`] }), get = () => ({ F: +$('#ff').value, n: +$('#nn').value, r: +$('#rr').value }), X = 236, Y = 226, K = 128, Q = .36, COLS = [BLUE, '#17653a', '#f0b030', '#6638ad'];
+    const pose = (q, a, v) => { const R = 1.5 * K, spots = Array.from({ length: q.n }, (_, i) => { const p = a + i * TAU / q.n + .4; return [X + q.r * K * Math.cos(p), Y + q.r * K * Q * Math.sin(p), COLS[i]]; }).sort((m, n) => m[1] - n[1]), post = `<path d="M${X} ${Y}V${Y - 92}" stroke="#6d7590" stroke-width="10"/><circle cx="${X}" cy="${Y - 96}" r="9" fill="#f0b030" stroke="${INK}" stroke-width="2"/>`;
+      $('#mg').innerHTML = `<ellipse cx="${X}" cy="${Y}" rx="${R}" ry="${R * Q}" fill="#f6dfa8" stroke="${INK}" stroke-width="3"/><path d="${Array.from({ length: 6 }, (_, i) => { const p = a + i * TAU / 6; return `M${X} ${Y}L${(X + R * Math.cos(p)).toFixed(1)} ${(Y + R * Q * Math.sin(p)).toFixed(1)}`; }).join('')}" stroke="${RED}" stroke-width="5"/>` + spots.filter((s) => s[1] < Y).map((s) => child(s[0], s[1], .95, s[2])).join('') + post + spots.filter((s) => s[1] >= Y).map((s) => child(s[0], s[1], .95, s[2])).join(''); if (v !== undefined) $('#ck').textContent = f(v); };
+    const draw = () => { const q = get(), R = 1.5 * K; c.sc.innerHTML = svg(`A merry-go-round with ${q.n} children, ${q.r} meters from the middle. A rope pulls at the edge with ${q.F} newtons.`, `<rect width="760" height="400" fill="#c4e4f7"/><path d="M0 180H760V400H0Z" fill="#7fa565"/><path d="M${X - R} ${Y}V${Y + 20}A${R} ${R * Q} 0 0 0 ${X + R} ${Y + 20}V${Y}Z" fill="#d2452f" stroke="${INK}" stroke-width="3"/><g id="mg"></g><path d="M${X} ${Y + R * Q + 10}H${470}" stroke="#fff" stroke-width="5"/>${arrow(470, Y + R * Q + 10, q.F * .75, 0, INK, 7)}<rect x="462" y="${Y + R * Q + 24}" width="196" height="30" rx="6" fill="#fff"/>${T(474, Y + R * Q + 45, `you pull: ${q.F} N`, bold)}${dial(526, 16, 'Turns each second', 'ck', '0.00')}<rect x="500" y="100" width="244" height="158" rx="8" fill="#fff"/>${T(516, 124, 'Speed', bold)}<path d="M524 134V234H732" fill="none" stroke="${INK}" stroke-width="2"/>${T(730, 251, '5 s', 'text-anchor="end"')}<path id="gr" fill="none" stroke="${RED}" stroke-width="4"/>`); pose(q, 0); return q; };
+    c.ctl.innerHTML = sel('ff', 'Your force', [[60, '60 N'], [120, '120 N']]) + sel('nn', 'Children', [[2, '2'], [4, '4']]) + sel('rr', 'They sit', [[.5, '0.5 m from the middle'], [1, '1 m from the middle'], [1.5, '1.5 m: at the edge']]) + '<button class="go" id="go">Pull for 5 seconds</button>'; ['ff', 'nn', 'rr'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const q = draw(), z = P.merry(q.F, q.n, q.r), g = []; let t = 0; anim((dt) => { t = Math.min(5, t + dt); const v = z.w * t / 5; pose(q, TAU * v * t / 2, v); g.push([524 + t / 5 * 204, 234 - v / 1.2 * 96]); $('#gr').setAttribute('d', line([[524, 234], ...g])); return t < 5; },
+      () => { beep(560); const r = L.add(q, z); c.read(r.html, `Moment of inertia ${f(z.I, 1)}. Speed ${f(z.w)} turns each second.`); if (r.k) c.goal(r.k); }); };
+  },
+  questions() { const [m, r, I] = pick([[2, 3, 18], [5, 3, 45], [4, 3, 36], [3, 4, 48]]), [v, k] = pick([[.6, 3], [.8, 2], [1.2, 4], [.9, 3]]); return [
+    { ask: `A small ball of ${m} kg moves in a circle, ${r} m from the middle. Its moment of inertia is mass × distance × distance. How big is it?`, unit: 'kg·m²', ans: I, why: `${m} × ${r} × ${r} = ${I} kg·m².`, bad: [[m * r, 'The distance counts two times: multiply by it again.'], [m * r * 2, 'Multiply by the distance twice. Do not multiply by 2.']], hint: 'Mass × distance, and then × distance one more time.' },
+    { ask: `You pull a wheel for some time, and it reaches ${f(v, 1)} turns each second. A second wheel has a ${k} times bigger moment of inertia. You pull it with the same force for the same time, at the same distance from its middle. What speed does it reach?`, unit: 'turns/s', ans: v / k, why: `${k} times harder to turn means ${k} times less speed: ${f(v, 1)} ÷ ${k} = ${f(v / k, 1)}.`, bad: [[v * k, 'A bigger moment of inertia makes the wheel slower, not faster.'], [v, 'The second wheel is harder to turn.']], hint: 'It is like mass: 2 times the mass, half the speed.' },
+    { ask: 'A person walks on a rope high above the ground with a very long pole in the hands. How does the pole help?', why: 'The ends of the pole are far from the middle, so the moment of inertia is big. The person tips over slowly and has time to correct it. A low, bending pole also brings the weight down.', opts: [{ t: 'Person and pole tip over more slowly, so there is time to correct', ok: 1 }, { t: 'The pole makes the person lighter', no: 'The pole adds weight. What does its length do?' }, { t: 'The pole pushes against the air', no: 'The air is much too thin for that. Think of children at the edge.' }] }]; },
+  know: 'a torque changes the speed of spinning, just as a force changes the speed of motion. The moment of inertia plays the part of the mass. For each piece of mass it is mass × distance².', breaks: 'the children can climb to another place while the wheel turns. Nobody pulls the rope then. Does the speed stay the same?',
+  home: 'hold a broom in the middle and turn it quickly left and right. Then do the same with two equal books held close together. The broom resists more.', fact: 'Leonhard Euler gave the moment of inertia its name and wrote the laws of turning bodies in the 1750s and 1760s. In his last years he was almost blind, and he still wrote hundreds of papers.',
+};
+
+/* ---------- Room 4 ---------- */
+const r4 = {
+  id: 'chair', name: 'The Spinning Chair', sub: 'Pull in your arms',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><g stroke="${INK}" stroke-width="2"><path d="M52 34H16M72 34H108" stroke="#d9a06b" stroke-width="7"/><circle cx="14" cy="34" r="8" fill="#3b4257"/><circle cx="110" cy="34" r="8" fill="#3b4257"/><path d="M50 62V32H74V62Z" fill="${BLUE}"/><circle cx="62" cy="20" r="10" fill="#d9a06b"/><path d="M44 62H80V68H44Z" fill="#6d7590"/><path d="M62 68V86" stroke-width="6"/><path d="M160 62V32H184V62Z" fill="${BLUE}"/><circle cx="172" cy="20" r="10" fill="#d9a06b"/><circle cx="164" cy="42" r="8" fill="#3b4257"/><circle cx="180" cy="42" r="8" fill="#3b4257"/><path d="M154 62H190V68H154Z" fill="#6d7590"/><path d="M172 68V86" stroke-width="6"/></g><path d="M140 78Q172 96 204 78m-12 -4l12 4l-4 12" fill="none" stroke="${RED}" stroke-width="4"/>`),
+  predict: { ask: 'You sit on a chair that turns without friction. You hold your arms wide open and spin slowly. Then you pull your hands to your chest. What happens?', opts: ['You spin faster', 'You spin at the same speed', 'You stop'], ok: 0, shows: 'Nothing from outside turns you. Your moment of inertia gets smaller, so your speed must get bigger. The product of both stays the same.' },
+  goals: [['r', 'Change only the place where your hands end'], ['m', 'Change only the weights'], ['n', 'Change only the speed at the start']],
+  how: 'You start with your hands 80 cm from the middle. After a moment you pull them in. In each hand you can hold a weight. We write moment of inertia as I.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'm', n: 'weights', col: 0 }, { k: 'r', n: 'place of the hands', col: 1 }, { k: 'n', n: 'starting speed', col: 2 }], start: { m: 2, r: .4, n: .5 }, run: (q) => P.chair(q.m, q.r, q.n), cap: 'Turns each second, and moment of inertia I (kg·m²)', head: ['Each hand (kg)', 'Hands end at (cm)', 'Start speed', 'I at the start', 'End speed', 'I at the end'], row: (l) => [l.m, l.r * 100, `<b>${f(l.n)}</b>`, f(l.a), `<b>${f(l.n2)}</b>`, f(l.b)] }), get = () => ({ m: +$('#mm').value, r: +$('#rr').value, n: +$('#nn').value }), X = 200, X2 = 540, Y2 = 142, K = 150;
+    const pose = (q, r, a, v) => { const w = q.m ? 7 + q.m * 1.4 : 0, h = (s) => { const x = s * r * K * Math.cos(a), z = s * Math.sin(a), y = 176 + 14 * z * r; return `<path d="M${(X + s * 22 * Math.cos(a)).toFixed(1)} 150Q${(X + x * .6).toFixed(1)} ${(168 + 8 * (1 - r)).toFixed(1)} ${(X + x).toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M${(X + s * 22 * Math.cos(a)).toFixed(1)} 150Q${(X + x * .6).toFixed(1)} ${(168 + 8 * (1 - r)).toFixed(1)} ${(X + x).toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#d9a06b" stroke-width="11" stroke-linecap="round"/>${w ? `<circle cx="${(X + x).toFixed(1)}" cy="${y.toFixed(1)}" r="${w}" fill="#3b4257" stroke="${INK}" stroke-width="2"/>` : ''}`; }, back = Math.sin(a) > 0 ? -1 : 1;
+      $('#bk').innerHTML = h(back); $('#fr').innerHTML = h(-back); $('#fc').setAttribute('transform', `translate(${(13 * Math.sin(a)).toFixed(1)} 0)`); $('#fc').setAttribute('opacity', Math.cos(a - Math.PI / 2) > -2 && Math.cos(a) > -.2 ? 1 : 0);
+      $('#tp').innerHTML = `<g transform="translate(${X2} ${Y2}) rotate(${(a * 180 / Math.PI).toFixed(1)})"><path d="M${-r * K} 0H${r * K}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${-r * K} 0H${r * K}" stroke="#d9a06b" stroke-width="9" stroke-linecap="round"/>${w ? [-1, 1].map((s) => `<circle cx="${s * r * K}" r="${w}" fill="#3b4257" stroke="${INK}" stroke-width="2"/>`).join('') : ''}<ellipse rx="30" ry="19" fill="${BLUE}" stroke="${INK}" stroke-width="2.5"/><circle r="13" fill="#3a2a1a" stroke="${INK}" stroke-width="2"/><path d="M-5 -12L0 -20L5 -12Z" fill="#d9a06b" stroke="${INK}" stroke-width="1.5"/></g>`; $('#ck').textContent = f(v); $('#ci').textContent = f(P.arms(q.m, r)); };
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`A person on a turning chair, from the front and from above. ${q.m ? `A weight of ${q.m} kilograms in each hand.` : 'No weights.'} The hands are 80 centimeters from the middle.`, ROOM + `${T(X, 28, 'from the front', big)}<g id="bk"></g><path d="M${X} 262V340" stroke="${INK}" stroke-width="10"/><path d="M${X - 52} 352Q${X} 326 ${X + 52} 352" fill="none" stroke="${INK}" stroke-width="9"/><path d="M${X - 34} 240H${X + 34}V256H${X - 34}Z" fill="#6d7590" stroke="${INK}" stroke-width="2"/><path d="M${X - 26} 240V214H${X + 26}V240Z" fill="#3b4257" stroke="${INK}" stroke-width="2"/><path d="M${X - 20} 254V304M${X + 20} 254V304" stroke="#3b4257" stroke-width="14"/><path d="M${X - 28} 222Q${X - 32} 134 ${X} 132T${X + 28} 222Z" fill="${BLUE}" stroke="${INK}" stroke-width="2.5"/><circle cx="${X}" cy="106" r="24" fill="#d9a06b" stroke="${INK}" stroke-width="2.5"/><path d="M${X - 25} 100Q${X - 20} 78 ${X} 78T${X + 25} 100Q${X} 88 ${X - 25} 100Z" fill="#3a2a1a"/><g id="fc"><circle cx="${X - 7}" cy="107" r="2.500" fill="${INK}"/><circle cx="${X + 7}" cy="107" r="2.500" fill="${INK}"/><path d="M${X - 6} 116q6 5 12 0" fill="none" stroke="${INK}" stroke-width="2"/></g><g id="fr"></g><rect x="372" y="6" width="296" height="268" rx="8" fill="#fff"/>${T(386, 28, 'from above', bold)}<circle cx="${X2}" cy="${Y2}" r="${.8 * K}" fill="none" stroke="#7a83ab" stroke-width="2" stroke-dasharray="6 6"/><g id="tp"></g>${dial(316, 306, 'Turns each second', 'ck', '0.00')}${dial(538, 306, 'I (kg·m²)', 'ci', '0.00')}`); pose(q, P.FAR, 0, 0); return q; };
+    c.ctl.innerHTML = sel('mm', 'Each hand holds', [[0, 'nothing'], [2, '2 kg'], [5, '5 kg']]) + sel('rr', 'Pull the hands to', [[.4, '40 cm'], [.15, '15 cm: the chest']]) + sel('nn', 'Start with', [[.25, '0.25 turns/s'], [.5, '0.5 turns/s']]) + '<button class="go" id="go">Spin and pull in</button>'; $('#mm').value = 2; $('#nn').value = .5; ['mm', 'rr', 'nn'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const q = draw(), z = P.chair(q.m, q.r, q.n); let t = 0, a = 0; anim((dt) => { t = Math.min(6, t + dt); const u = Math.max(0, Math.min(1, (t - 2) / .9)), r = P.FAR + (q.r - P.FAR) * u * u * (3 - 2 * u), v = q.n * z.a / P.arms(q.m, r); a += TAU * v * dt; pose(q, r, a, v); return t < 6; },
+      () => { pose(q, q.r, a, z.n2); beep(640); const r = L.add(q, z); c.read(r.html, `The speed went from ${f(q.n)} to ${f(z.n2)} turns each second.`); if (r.k) c.goal(r.k); }); };
+  },
+  questions() { const [I, n, J, N] = pick([[6, 1, 2, 3], [4, 1, 2, 2], [5, 1, 2, 2.5], [3, 2, 1.5, 4]]); return [
+    { ask: `A skater spins with ${n} turns each second. The moment of inertia is ${I} kg·m². The skater pulls in the arms, and now it is ${J} kg·m². How fast is the spin now?`, unit: 'turns/s', ans: N, why: `The product stays the same: ${I} × ${n} = ${I * n}. Then ${I * n} ÷ ${J} = ${N} turns each second.`, bad: [[n * J / I, 'A smaller moment of inertia means a faster spin.'], [n, 'Look at your table: did the speed stay the same?'], [I * n, 'This is the product. Now divide it by the new moment of inertia.']], hint: 'Multiply speed and I at the start in your table. Do the same at the end.' },
+    { ask: 'After you pull in your arms, you have more energy of motion than before. Who gave you this energy?', why: 'It is hard to pull in heavy weights while you spin. The work of your muscles becomes energy of motion.', opts: [{ t: 'Your own muscles', ok: 1 }, { t: 'Nobody: energy came from nothing', no: 'Energy is never made from nothing. Is it easy to pull the weights in?' }, { t: 'The chair', no: 'The chair only carries you and has no motor.' }] },
+    { ask: 'A diver turns over and over in the air with the knees at the chest. Just before the water, the diver stretches out. Why?', why: 'A stretched body has a big moment of inertia, so the turning becomes slow, and the diver goes in straight.', opts: [{ t: 'A long body turns slowly, so it is easier to go in straight', ok: 1 }, { t: 'A long body falls faster', no: 'The shape hardly changes the falling here. What does it do to the turning?' }, { t: 'A long body stops falling for a moment', no: 'Nothing can switch off gravity.' }] }]; },
+  know: 'moment of inertia × speed of spinning is called angular momentum. If no torque acts from outside, it stays the same. Smaller moment of inertia, faster spin.', breaks: 'we changed only how fast a body spins. But the axis of the spin also has a direction. What happens if a torque tries to tip this axis?',
+  home: 'sit on an office chair that turns easily, with a full water bottle in each hand. Open your arms, let a friend spin you slowly, and pull your hands in. Keep free space around you.', fact: 'some stars are only about 20 km wide and spin hundreds of times each second. They were once the centers of huge, slowly turning stars that fell together.',
+};
+
+/* ---------- Room 5 ---------- */
+// a wheel in space: the axis points along a (space vector: x right, y up, z to the viewer), looked at a little from above
+const eyeOf = (v) => [v[0], -v[1] * .94 - v[2] * .0 + v[2] * .34], TILT = 1;
+const r5 = {
+  id: 'gyro', name: 'The Wheel That Will Not Fall', sub: 'Hang it on one side',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M84 0V46" stroke="#8a5526" stroke-width="4"/><path d="M84 46H176" stroke="#6d7590" stroke-width="7"/><ellipse cx="156" cy="46" rx="13" ry="40" fill="none" stroke="${INK}" stroke-width="9"/><path d="M156 8V84M146 24L166 68M146 68L166 24" stroke="#7a83ab" stroke-width="2.5"/><path d="M52 76Q84 92 116 76m-13 -3l13 3l-6 12" fill="none" stroke="${RED}" stroke-width="4"/>`),
+  predict: { ask: 'A bicycle wheel spins fast. Its axle hangs on a rope, but only on one side. You let go of the other side. What does the wheel do?', opts: ['It tips over and hangs down', 'It stays upright and moves slowly around the rope', 'It flies away'], ok: 1, shows: 'Gravity pulls it down, but the spinning wheel does not tip. Its axis moves to the side, again and again, so it goes around the rope. Without spin it falls at once.' },
+  goals: [['no', 'Let go of a wheel that does not spin'], ['n', 'Change only the speed of the wheel'], ['d', 'Change only the distance between rope and wheel']],
+  how: 'We measure the time for one trip around the rope. The clock shows the real time, but the picture runs 3 times faster. The turning of the wheel is drawn slower than it is. There is no friction.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'n', n: 'speed of the wheel', col: 0 }, { k: 'd', n: 'distance', col: 1 }], start: { n: 4, d: .15 }, run: (q) => ({ t: P.trip(q.n, q.d) }), cap: 'One trip around the rope', head: ['Turns of the wheel each second', 'Rope to wheel (cm)', 'Time for one trip (s)'], row: (l) => [l.n, l.d * 100, l.n ? `<b>${f(l.t, 1)}</b>` : 'it falls'] }), get = () => ({ n: +$('#nn').value, d: +$('#dd').value }), X = 330, Y = 150, K = 330;
+    // p = place around the rope, b = angle below the horizontal, s = turn of the wheel
+    const pose = (q, p, b, s) => { const a = [Math.cos(b) * Math.cos(p), -Math.sin(b), Math.cos(b) * Math.sin(p)], u = [-Math.sin(p), 0, Math.cos(p)], w = [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]], S = (v, k = 1) => { const e = eyeOf(v); return [X + e[0] * K * k, Y + e[1] * K * k]; }, C = a.map((v) => v * q.d), R = .3 * .92, pt = (h, r = R) => S(C.map((v, i) => v + r * (u[i] * Math.cos(h) + w[i] * Math.sin(h)))), rim = Array.from({ length: 49 }, (_, i) => pt(i / 48 * TAU)), tip = S(a.map((v) => v * (q.d + .1))), o = S([0, 0, 0]), hub = S(C), front = a[2] > 0;
+      const wheel = `<path d="${line(rim)}Z" fill="#9fc3e0" fill-opacity=".25" stroke="${INK}" stroke-width="13"/><path d="${line(rim)}Z" fill="none" stroke="#7a83ab" stroke-width="5"/><path d="${Array.from({ length: 8 }, (_, i) => { const e = pt(s + i * TAU / 8); return `M${hub[0].toFixed(1)} ${hub[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}`; }).join('')}" stroke="#59618a" stroke-width="2.5"/>${(() => { const e = pt(s); return `<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="8" fill="#f0b030" stroke="${INK}" stroke-width="2"/>`; })()}`;
+      const rod = (m, n) => `<path d="M${m[0].toFixed(1)} ${m[1].toFixed(1)}L${n[0].toFixed(1)} ${n[1].toFixed(1)}" stroke="${INK}" stroke-width="10"/><path d="M${m[0].toFixed(1)} ${m[1].toFixed(1)}L${n[0].toFixed(1)} ${n[1].toFixed(1)}" stroke="#a3abc9" stroke-width="6"/>`; $('#gy').innerHTML = front ? rod(o, hub) + wheel + rod(hub, tip) : rod(hub, tip) + wheel + rod(o, hub); };
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`A bicycle wheel hangs on a rope at one end of its axle. ${q.n ? `It spins ${q.n} times each second.` : 'It does not spin.'} The rope is ${q.d * 100} centimeters from the wheel.`, ROOM.replace('M0 330H760V400H0Z', 'M0 350H760V400H0Z').replace('M0 330H760"', 'M0 350H760"') + `<path d="M${X - 60} 5H${X + 60}" stroke="${INK}" stroke-width="10"/><path d="M${X} 6V${Y}" stroke="#8a5526" stroke-width="6"/><ellipse cx="${X}" cy="${Y}" rx="${q.d * K}" ry="${q.d * K * .34}" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="7 6"/><g id="gy"></g><circle cx="${X}" cy="${Y}" r="6" fill="#8a5526" stroke="${INK}" stroke-width="2"/>${dial(530, 20, 'Clock', 'ck', '0.0 s')}${T(530, 122, `The wheel spins ${q.n} times`)}${T(530, 144, 'each second.')}${T(530, 176, `Rope to wheel: ${q.d * 100} cm`)}<text id="fl" x="530" y="222" font-size="17" font-weight="bold" fill="${RED}"></text>`); pose(q, 0, 0, 0); return q; };
+    c.ctl.innerHTML = sel('nn', 'Speed of the wheel', [[4, '4 turns each second'], [0, '0: it does not spin'], [3, '3 turns each second'], [8, '8 turns each second']]) + sel('dd', 'Rope to wheel', [[.15, '15 cm'], [.3, '30 cm']]) + '<button class="go" id="go">Let go</button>'; $('#nn').onchange = $('#dd').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const q = draw(), E = P.trip(q.n, q.d); let t = 0; anim((dt) => { if (!q.n) { t = Math.min(4, t + dt); pose(q, 0, Math.PI / 2 * (1 - Math.exp(-.9 * t) * Math.cos(4.2 * t)), 0); $('#ck').textContent = f(t, 1) + ' s'; return t < 4; } t = Math.min(E, t + dt * 3); pose(q, TAU * t / E, 0, -t / 3 * TAU * q.n * .12); $('#ck').textContent = f(t, 1) + ' s'; return t < E; },
+      () => { if (!q.n) { pose(q, 0, Math.PI / 2, 0); $('#fl').textContent = 'It falls!'; } beep(q.n ? 640 : 180); const z = L.add(q, { t: E }); c.read(z.html, q.n ? `One trip takes ${f(E, 1)} seconds.` : 'The wheel falls and hangs down.'); if (!q.n) c.goal('no'); else if (z.k === 'n' && z.all.filter((l) => l.n).length > 1) c.goal('n'); if (z.k === 'd' && q.n) c.goal('d'); }); };
+  },
+  questions() { const [t, k] = pick([[5, 2], [4, 3], [6, 2], [3, 4]]); return [
+    { ask: `A spinning wheel needs ${t} s for one trip around the rope. Now it spins ${k} times faster. How long does one trip take?`, unit: 's', ans: t * k, why: `${k} times more spin means ${k} times slower around the rope: ${t} × ${k} = ${t * k} s.`, bad: [[t / k, 'Look at your table: a faster wheel goes around the rope more slowly.'], [t, 'The spin changes the time. Compare two tests.']], hint: 'Compare 4 and 8 turns each second in your table.' },
+    { ask: 'A toy top spins on its tip and does not fall. After some time it slows down. What happens then?', why: 'With less spin the axis moves around faster and swings wider, until the top touches the floor.', opts: [{ t: 'It wobbles faster and wider, and then it falls', ok: 1 }, { t: 'It stands still and upright', no: 'What did the wheel without spin do?' }, { t: 'It wobbles more and more slowly', no: 'In your table the slower wheel went around in less time.' }] },
+    { ask: 'The Earth spins like a top. The Sun and the Moon pull a little at its thicker middle. So its axis slowly moves around, one time in about 26,000 years. What do people see?', why: 'The axis slowly points to other places in the sky. In about 12,000 years the bright star Vega will be near the north pole of the sky.', opts: [{ t: 'The North Star will not always show the north', ok: 1 }, { t: 'The Earth will tip over and fall', no: 'The spinning wheel did not tip over either.' }, { t: 'The days become much shorter', no: 'The direction of the axis changes, not the speed of the spin.' }] }]; },
+  know: 'angular momentum has a direction: the axis of the spin. A torque that tries to tip a spinning body moves this axis to the side. This slow motion is called precession. The faster the spin, the slower the precession.', breaks: 'here a rope and gravity acted on the wheel. What does a body do that spins quite freely, with no torque at all? Will it spin calmly forever?',
+  home: 'spin a coin on the table and watch it. Just before it falls, it wobbles faster and faster. You can also hear it.', fact: 'ships and airplanes used fast spinning wheels, called gyroscopes, to find their direction. Today phones and planes use tiny vibrating or light gyroscopes for the same job.',
+};
+
+/* ---------- Room 6 ---------- */
+const AX = { 0: 'long axis', 1: 'middle axis', 2: 'short axis' };
+const r6 = {
+  id: 'book', name: 'Landau\'s View', sub: 'The book that turns over', need: 3,
+  art: mini(`<rect width="240" height="92" fill="#161b42"/><g stroke="${INK}" stroke-width="2"><path d="M30 32L88 18L104 62L46 78Z" fill="#d2452f"/><path d="M46 78L104 62V72L46 88Z" fill="#fff"/></g><path d="M118 46h28m-9 -7l9 7l-9 7" fill="none" stroke="#f0b030" stroke-width="4"/><g stroke="${INK}" stroke-width="2"><path d="M160 62L176 18L230 34L214 78Z" fill="#0a5cad"/><path d="M160 62L214 78V88L160 72Z" fill="#fff"/></g>`),
+  predict: { ask: 'On a space station you spin a book in the air and let it go. No force turns it. You can choose three axes: the long one, the short one, or the one between. What happens?', opts: ['It spins calmly around every axis', 'Around two axes it spins calmly, but around one it turns over again and again', 'It always tumbles in all directions'], ok: 1, shows: 'The long and the short axis are calm. Around the middle axis the smallest error grows, and the book flips over, again and again.' },
+  goals: [['x', 'Change only the axis'], ['flip', 'Find the axis where the book turns over'], ['e', 'Around this axis, change only the error at the start']],
+  how: 'The book is 24 cm × 16 cm × 4 cm and spins about once each second. Nobody can start it perfectly: its axis is always tilted a little. This is the error. The yellow arrow is the angular momentum. It never changes. The graph shows how far the axis of the book tips away from it.',
+  setup(c) {
+    const D = [12, 8, 2], L = lab({ vars: [{ k: 'x', n: 'axis', col: 0 }, { k: 'e', n: 'error', col: 1 }], start: { x: 0, e: 1 }, run: (q) => P.spin(q.x, q.e), cap: '8 seconds of free spinning', head: ['Axis', 'Error at the start (°)', 'Biggest tilt (°)', 'First time upside down'], row: (l) => [AX[l.x], l.e, `<b>${f(l.top, l.top < 10 ? 1 : 0)}</b>`, l.flip ? `after <b>${f(l.flip, 1)} s</b>` : 'never'] }), get = () => ({ x: +$('#xx').value, e: +$('#ee').value }), X = 196, Y = 216, K = 9.2;
+    const FACE = [[0, 1, '#f3ecd6'], [0, -1, '#f3ecd6'], [1, 1, '#f3ecd6'], [1, -1, '#17653a'], [2, 1, '#d2452f'], [2, -1, '#0a5cad']];
+    const pose = (s) => { const pr = (v) => { const p = s.R.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]); return [X + K * p[0], Y - K * (p[1] * .94 - p[2] * .34), p[2] * .94 + p[1] * .34]; }; $('#bk').innerHTML = FACE.map(([a, sg, col]) => { const n = [0, 0, 0]; n[a] = sg; if (pr(n)[2] - pr([0, 0, 0])[2] <= 0) return ''; const b = (a + 1) % 3, d = (a + 2) % 3, q = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => { const v = [0, 0, 0]; v[a] = sg * D[a]; v[b] = i * D[b]; v[d] = j * D[d]; return pr(v); }), m = a === 2 ? [[.55, .7], [.55, -.7], [.35, -.7], [.35, .7]].map(([i, j]) => { const v = [0, 0, 0]; v[2] = sg * D[2]; v[0] = i * D[0]; v[1] = j * D[1]; return pr(v); }) : null; return `<path d="${line(q)}Z" fill="${col}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>${m ? `<path d="${line(m)}Z" fill="#fff" stroke="none"/>` : ''}`; }).join('');
+      const g = [0, 0, 0]; g[s.ax] = D[s.ax] + 5; const e = pr(g), o = pr([0, 0, 0]), z = e[2] < o[2]; $(z ? '#ab' : '#af').innerHTML = `<path d="M${o[0].toFixed(1)} ${o[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}" stroke="#7fd0ff" stroke-width="5"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="8" fill="#7fd0ff" stroke="${INK}" stroke-width="2"/>`; $(z ? '#af' : '#ab').innerHTML = ''; };
+    const draw = () => { const q = get(), s = P.book(q.x, q.e); c.sc.innerHTML = svg(`A book floats in space and will spin around its ${AX[q.x]}. The error at the start is ${q.e} degrees.`, SPACE + `${arrow(X, Y, 0, -186, '#f0b030', 6)}${T(X + 14, 44, 'angular momentum', '', '#fff')}<g id="ab"></g><g id="bk"></g><g id="af"></g><circle cx="28" cy="376" r="7" fill="#7fd0ff"/>${T(42, 382, 'the ' + AX[q.x] + ' of the book', '', '#fff')}<rect x="400" y="60" width="348" height="250" rx="8" fill="#fff"/>${T(416, 86, 'Tilt of the axis', bold)}<path d="M456 104V276H736M456 190H736M456 104H736" fill="none" stroke="#a3abc9" stroke-width="1.5"/><path d="M456 104V276H736" fill="none" stroke="${INK}" stroke-width="2"/>${T(450, 110, '180°', 'text-anchor="end"')}${T(450, 196, '90°', 'text-anchor="end"')}${T(450, 280, '0°', 'text-anchor="end"')}${T(736, 298, '8 s', 'text-anchor="end"')}<path id="gr" fill="none" stroke="${RED}" stroke-width="3.5"/><text id="ck" x="574" y="346" font-size="18" ${big} fill="#fff"></text>`); pose(s); return { q, s }; };
+    c.ctl.innerHTML = sel('xx', 'Spin around the', Object.entries(AX)) + sel('ee', 'Error at the start', [[5, '5°'], [1, '1°'], [.1, '0.1°']]) + '<button class="go" id="go">Spin and let go</button>'; $('#ee').value = 1; $('#xx').onchange = $('#ee').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const { q, s } = draw(), g = [], gp = () => g.push([456 + s.t / 8 * 280, 276 - P.tilt(s) / 180 * 172]); gp(); anim((dt) => { const d = Math.min(dt, 8 - s.t); if (d > 1e-6) for (let k = 0; k < Math.ceil(d / .05); k++) { P.bookStep(s, d / Math.ceil(d / .05)); gp(); } pose(s); $('#gr').setAttribute('d', line(g)); return s.t < 8 - 1e-6; },
+      () => { const z = P.spin(q.x, q.e); beep(z.flip ? 260 : 660); $('#ck').textContent = z.flip ? 'It turns over!' : 'It spins calmly.'; const r = L.add(q, z); c.read(r.html, z.flip ? `The book turns over after ${f(z.flip, 1)} seconds.` : 'The book spins calmly.'); if (r.k === 'x') c.goal('x'); if (z.flip) c.goal('flip'); if (r.k === 'e' && q.x === 1) c.goal('e'); }); };
+  },
+  questions() { return [
+    { ask: 'The book turned over, and nobody touched it. What stayed the same all the time?', why: 'With no torque and no friction, angular momentum and energy are both kept. The book moves only in such a way that both fit.', opts: [{ t: 'Its angular momentum and its energy', ok: 1 }, { t: 'The direction of its axis', no: 'The graph shows that this axis turned over.' }, { t: 'Nothing: the motion is by chance', no: 'If you repeat the test, you get exactly the same motion.' }] },
+    { ask: 'You make the error at the start 10 times smaller. What happens around the middle axis?', why: 'The error grows by the same factor again and again. A smaller error only needs a little more time.', opts: [{ t: 'The book still turns over, only a little later', ok: 1 }, { t: 'The book never turns over', no: 'Try 0.1° around the middle axis.' }, { t: 'The book turns over 10 times later', no: 'Compare the times for 1° and 0.1° in your table.' }] },
+    { ask: 'Which axes of the book are calm?', why: 'Around the long axis the moment of inertia is the smallest, around the short axis it is the biggest. Both are at an end of the list. The middle one has a path to both sides, and there the book escapes.', opts: [{ t: 'The ones with the smallest and with the biggest moment of inertia', ok: 1 }, { t: 'Only the one with the smallest', no: 'Look at the short axis in your table, too.' }, { t: 'All of them, if the book is heavy', no: 'The mass changes all three numbers in the same way.' }] }]; },
+  know: 'a free body keeps its angular momentum and its energy. Around the axes with the smallest and the biggest moment of inertia, small errors stay small. Around the middle axis they grow, and the body turns over. So we can say what must happen without following every step.',
+  breaks: 'our book is perfectly stiff. A real body bends a little inside and becomes warm, so it slowly loses energy of motion. But where does this energy go, and what is heat, really? That is the next game: The Atom Dance.',
+  fact: 'the first American satellite, Explorer 1, was made to spin around its long axis in 1958. Its thin antennas bent and took energy away. Within hours it turned around its short axis instead. Later satellites were built with this lesson in mind.',
+};
+
+start({ key: 'top', name: 'Euler\'s Top', title: 'Why does a spinning top not fall?', intro: '<p>A top that stands still falls at once. A top that spins stays up. What is so special about spinning? Here you will balance a seesaw, race rolling bodies, spin on a chair, hang a wheel on one side, and see a book turn over in space.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>
