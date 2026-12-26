@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#46586b;--gd:#1a2530;--gg:#7fc0ea"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bernoulli's River</title>
+<meta name="description" content="Bernoulli's River: a free physics game with experiments. Flowing water and air, wings, and a liquid without friction.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+main,dialog:not(#vid),.cap{zoom:var(--z,1)}header,.vh,#dock{zoom:var(--fit,1)}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:var(--main);background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:var(--deep);border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,calc(97vh/var(--z,1)));margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc text[font-size="13"]{font-size:calc(13px*var(--tz,1))}.sc text[font-size="14"]{font-size:calc(14px*var(--tz,1))}.sc text[font-size="15"]{font-size:calc(15px*var(--tz,1))}.sc text[font-size="16"]{font-size:calc(16px*var(--tz,1))}.sc text[font-size="17"]{font-size:calc(17px*var(--tz,1))}.sc text[font-size="18"]{font-size:calc(18px*var(--tz,1))}.sc text[font-size="19"]{font-size:calc(19px*var(--tz,1))}.sc text[font-size="20"]{font-size:calc(20px*var(--tz,1))}.sc text[font-size="22"]{font-size:calc(22px*var(--tz,1))}.sc text[font-size="24"]{font-size:calc(24px*var(--tz,1))}.sc text[font-size="26"]{font-size:calc(26px*var(--tz,1))}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl :is(label,button){max-width:100%}.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto;background:linear-gradient(90deg,transparent calc(100% - 26px),var(--card) calc(100% - 13px)) local,linear-gradient(270deg,rgba(60,70,120,.35),transparent 14px) no-repeat right/14px 100%}.msg p,.read,.card p{overflow-wrap:break-word}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,calc(84vh/var(--z,1)))}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+/* the free path: prediction card, optional experiments */
+h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10px 0 6px}
+.pvm{margin:0 0 8px;display:grid;gap:8px}.pvm div{border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--soft)}.pvm dt{font-weight:bold;font-size:14px;color:var(--mute)}.pvm dd{margin:0;overflow-wrap:break-word}.pvm div+div{border-width:2.500px;border-color:var(--btx)}
+.onward{margin:10px 0 0!important;padding-top:10px;border-top:1.5px solid var(--line)}.onward p{margin:6px 0 0;color:var(--mute);font-size:15px}.shown{display:block;font-size:15px}.near{margin:6px 0}.offer button{margin-top:6px;border-color:var(--tipl);color:var(--ink)}
+.onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
+.rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+/* the big picture */
+.stage.big{position:fixed;inset:0;z-index:30;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:12px}.big .top,.big .ctl,.big .read{flex:none}.big #sc{flex:1 0 auto;overflow-x:auto;display:flex}.stage.big svg.sc{width:min(100%,calc((100vh/var(--z,1) - 215px)*1.9));flex:none;margin:auto;touch-action:pan-x pan-y}
+.docked .stage.big{padding-bottom:90px}
+@media (orientation:portrait) and (max-width:760px){.stage.big svg.sc{width:max(100%,calc(86vh/var(--z,1)))}}
+@media (max-height:500px) and (min-width:560px){.stage.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,204px);grid-template-rows:auto auto 1fr;gap:0 10px;align-content:start}.big #sc{grid-column:1;grid-row:1/4;overflow:visible}.stage.big svg.sc{width:min(100%,calc((100vh - 24px)*1.9/var(--z,1)));margin:0 auto}.big .top{grid-column:2}.big .top h2{display:none}.big .ctl{grid-column:2;margin-top:4px;min-width:0}.big .ctl label{flex-wrap:wrap}.big .ctl :is(label,button,select){max-width:100%}.big .ctl button{padding:4px 9px;font-size:15px}.big .ctl input[type=range]{width:110px}.docked .stage.big{padding-bottom:66px}.big .read{grid-column:2}.big #pw{grid-column:1/3;grid-row:4}}
+html:has(.stage.big){overflow:hidden}
+/* the step of now, at the bottom of the screen */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;background:#12152f;color:#fff;border-top:4px solid var(--gold);padding:8px 14px;font-weight:bold}#dock .n{flex:none;width:27px;height:27px;border-radius:50%;background:#f0b030;color:#1b1c33;text-align:center;line-height:27px}#dock button{flex:none;border-color:#f0b030;background:#f0b030;color:#1b1c33}#dock button:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.docked main{padding-bottom:84px}html:has(.docked){scroll-padding-bottom:84px}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px),(min-width:1200px) and (min-aspect-ratio:3/2){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:calc(1180px*var(--fit,1));width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%;min-width:0}.demo .set{grid-template-columns:minmax(0,1fr)}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,calc(100vh/var(--z,1)))}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh/var(--z,1) - 20px);overflow:auto}#kcap{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px),(min-width:700px) and (max-width:900px) and (max-height:500px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px) and (min-height:501px),(max-width:699px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px) and (min-height:501px),(max-width:640px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#kcap{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+/* a phone on its side: a large picture on the left, the task on the right */
+@media (max-height:500px) and (min-width:700px){.set,.set.wc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stage{padding:6px 8px 8px}.stage svg.sc{width:min(100%,calc(178vh/var(--z,1)))}main{padding:6px}.top h2{font-size:17px}.top{margin-bottom:4px}.ctl{margin-top:6px}.hero svg{height:90px}.tools{gap:4px}.tools button{padding:1px 6px;font-size:13px}.steps li{font-size:12.5px;border-radius:12px}}
+@media (max-height:500px) and (max-width:699px){.stage svg.sc{width:min(100%,calc(150vh/var(--z,1)))}}
+@media (max-width:640px){.ctl select{font-size:16px}table{font-size:14px}th,td{padding:3px 5px}.tools{gap:5px}.tools button{padding:1px 7px;font-size:13.5px}h1{font-size:18px;flex-basis:100%}header{padding:5px 8px;gap:5px}header button,.hbtn{padding:2px 8px;font-size:14px}.steps{flex-wrap:wrap}.steps li{font-size:12.5px;border-radius:12px;padding:4px 2px;max-width:100%}.handle circle:first-child{r:36px}}
+/* fingers need larger buttons than a mouse */
+@media (pointer:coarse){button,.ctl label{min-height:44px}.tools button,header button,.hbtn,#gn{min-height:40px}.ctl select{min-height:38px}.goals [data-g]{min-height:44px}.keys button{min-height:42px}#bRead{min-height:40px;width:42px}fieldset label{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   A game with cards.js (PH.cards) gets the free path: a card that compares the prediction with the measurement, "Go to Find the law" after one
+   finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
+   PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
+     rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', big: '<path d="M3 3h7v2.500H5.500V10H3ZM14 3h7v7h-2.500V5.500H14ZM3 14h2.500v4.500H10V21H3ZM18.500 14H21v7h-7v-2.500h4.500Z"/>', back: '<path d="M15 4l-8 8 8 8 2-2-6-6 6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement, fit = Math.max(1, Math.min(innerWidth / 1366, innerHeight / 700, 3)); r.dataset.text = SET.text; r.dataset.look = SET.look; r.style.setProperty('--fit', fit.toFixed(3)); r.style.setProperty('--z', (fit * SET.text).toFixed(3)); };   // --fit: everything grows on a very large screen
+  addEventListener('resize', () => { dress(); letters(true); });
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); letters(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); COACH.off(); cur = null; rest(false); $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); flag = null; $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').hidden = !window.speechSynthesis; $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  // letters in a small picture grow as far as there is room: no text may touch another one, leave its box or leave the picture
+  let later = 0; const letters = (fresh, now) => {
+    clearTimeout(later);
+    const h = $('#sc'), g = $('#sc svg.sc'); if (!g || !cur) return; const F = g.getBoundingClientRect(), want = Math.min(1.7, 12.5 / (16 * F.width / 760)); if (fresh) cur.tz = 9;
+    h.style.setProperty('--tz', 1); $$('text', g).forEach((t) => { t.style.fontSize = ''; }); if (!F.width || want < 1.04) return;
+    const E = $$('text', g).filter((t) => t.textContent.trim()), box = () => E.map((t) => t.getBoundingClientRect()), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const inside = (a, b, m) => a.left >= b.left - m && a.right <= b.right + m && a.top >= b.top - m && a.bottom <= b.bottom + m;
+    const B = box(), R = $$('rect', g).map((r) => r.getBoundingClientRect()).filter((r) => r.width && r.width < F.width * .95), home = B.map((b) => R.filter((r) => inside(b, r, 1)).sort((p, q) => p.width * p.height - q.width * q.height)[0]), old = new Set();
+    B.forEach((a, i) => B.forEach((b, j) => { if (i < j && hit(a, b)) old.add(i + ',' + j); }));
+    const ok = () => { const N = box(); return N.every((a, i) => !a.width || ((inside(a, F, 0) || !inside(B[i], F, 0)) && (!home[i] || inside(a, home[i], 1)) && N.every((b, j) => i >= j || !b.width || !hit(a, b) || old.has(i + ',' + j)))); };
+    let z = Math.min(want, cur.tz || 9); for (; z > 1.04; z -= .08) { h.style.setProperty('--tz', z.toFixed(2)); if (ok()) break; }
+    if (z <= 1.04) { z = 1; h.style.setProperty('--tz', 1); } cur.tz = z;
+    // then every text alone: one tight label must not keep the others small
+    const each = () => { if (busy || !g.isConnected) return; E.forEach((t, i) => { if (!B[i].width) return; const s = +t.getAttribute('font-size') || 16, top = Math.min(1.9, want * 16 / s); for (const k of [top, (top + z) / 2, (top + 2 * z) / 3]) { if (k < z + .05) break; t.style.fontSize = (s * k).toFixed(1) + 'px'; if (ok()) return; } t.style.fontSize = ''; }); };
+    if (now) each(); else later = setTimeout(each, 150);
+  };
+  // the big picture: picture and controls fill the screen. On a narrow phone the picture can be moved with a finger
+  const rest = (v) => $$('header button, header a, #desk, #calc').forEach((e) => { e.inert = v; });   // the page behind the bigger picture
+  const isBig = () => !!$('.stage.big');
+  const big = (v) => {
+    const s = $('.stage'), b = $('#bBig'), h = $('#sc'); if (!s) return; s.classList.toggle('big', v); rest(v);
+    b.innerHTML = v ? ic('back') + 'Back to the task' : ic('big') + 'Bigger picture'; if (v) { h.tabIndex = 0; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Picture'); h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2; } else { h.removeAttribute('tabindex'); h.removeAttribute('role'); h.removeAttribute('aria-label'); }
+    letters(true); COACH.dock(); b.focus({ preventScroll: true });
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isBig()) big(false); });
+  const build = (i) => {
+    rest(false);
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true, got: {}, game: {}, shown: {}, tries: 0 };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button><button type="button" id="bBig">${ic('big')}Bigger picture</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(() => { words(); if (!busy) letters(); }).observe($('#sc'), { childList: true }); $('#bBig').onclick = () => big(!isBig());
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k, got) => { if (cur !== me || !k) return; note(k, got); if (me.goals[k]) return; me.goals[k] = 1; me.tries = 0; me.offer = me.chose = false; if (me.auto) me.shown[k] = 1; if (me.step === 1) experiment(k); },
+      fact: (k, got) => { if (cur !== me || me.got[k]) return; note(k, got); if (me.step === 1 && due()) experiment(); },
+      near: (k, t) => { if (!PH.cards || cur !== me || me.goals[k]) return; me.near = [k, t]; if (me.step !== 1) return; if (!me.chose && !onTrack()) me.sel = k; experiment(); }, room: me });
+    if (PH.cards && !DEMO) {   // count the tries without a new check mark
+      $('#ctl').addEventListener('click', (e) => { if (me.step === 1 && e.target.closest('button')) { me.tries++; me.near = null; me.guided = !!e.target.closest('.here'); } }, true);
+      $('#sc').addEventListener('pointerup', (e) => { if (me.step === 1 && e.target.closest('.handle')) { me.tries++; tried(); } }); $('#sc').addEventListener('keyup', (e) => { if (me.step === 1 && e.target.closest('.handle')) { me.tries += .1; tried(); } });
+    }
+    return me;
+  };
+  // ---- the free path (only with PH.cards) ----
+  const note = (k, got) => { if (got && !cur.got[k]) { cur.got[k] = got; if (cur.auto) cur.game[k] = 1; } };
+  const card = () => PH.cards && PH.cards[cur.R.id], due = () => !!card() && !cur.told && card().key.every((k) => cur.got[k]);
+  const onTrack = () => { const g = COACH.keep(); return !!g && !!(g.base || g.wait || cur.guided); };   // the student follows the live steps (guided: without motion the result comes before the guide sees the click)
+  const tried = () => { if (PH.cards && cur && cur.step === 1 && !cur.offer && cur.tries >= 3) { cur.offer = true; experiment(); } };
+  let flag = null; const wave = (text, q) => { flag = { text, q }; COACH.dock(); };   // a line at the bottom of the screen when the news is out of view
+  const glue = (t) => t.replace(/(\d) (mm|cm|km|nm|fm|\u00b5m|m\/s|km\/s|m|ns|\u00b5s|s|min|h|Hz|MHz|kg|g|\u00b5N|N|kN|nC|\u03a9|mA|A|mV|V|W|kW|eV|kJ|J|kPa|Pa|K|L|\u00b0C|D|\u00b5T)(?![A-Za-z])/g, '$1&nbsp;$2');   // a number and its unit stay on one line
+  const compare = () => {
+    const { R, guess } = cur, P = R.predict, C = card(), ok = guess === P.ok, own = C.key.every((k) => cur.got[k] && !cur.game[k]), all = C.key.every((k) => cur.got[k]); COACH.off(); cur.step = 1.5;
+    desk(1, `<h3>Your prediction and the experiment</h3><dl class="pvm"><div><dt class="rd">You predicted</dt><dd class="rd">${P.opts[guess]}</dd></div><div><dt class="rd">${own ? 'You measured' : 'The game measured'}</dt><dd class="rd">${glue(all ? C.key.map((k) => cur.got[k]).join(' ') : C.shown)}</dd></div></dl><div class="msg ${ok ? 'yes' : 'tip'} rd"><p><b>${ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment.'}</b> ${ok ? P.shows : ''}</p>${ok ? '' : `<p><b>Why it seemed right:</b> ${C.why[guess]}</p>`}</div>${ok ? '<button class="go big" id="nx">Go on</button>' : `<h4 class="rd">What would you say now?</h4><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-n="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o}</button></li>`).join('')}</ul><div id="msg" role="status"></div>`}`);
+    const go = () => { cur.told = true; if (cur.toLaw) law(); else { cur.step = 1; experiment(); head(); } };
+    if (ok) $('#nx').onclick = go;
+    $$('#desk [data-n]').forEach((b) => b.onclick = () => {
+      if (+b.dataset.n !== P.ok) { b.disabled = true; b.classList.add('bad'); const t = 'Read the measurement again. Does this answer match it?'; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t); return; }
+      $$('#desk [data-n]').forEach((x) => x.disabled = true); b.classList.add('good'); $('#msg').innerHTML = `<div class="msg yes"><p><b>Yes, this matches the experiment.</b> ${P.shows}</p></div><button class="go big" id="nx">Go on</button>`; if (SET.voice) speak(P.shows);
+      $('#nx').onclick = go; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' });
+    });
+    say(ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment. What would you say now?'); wave(ok ? 'Your prediction matches the experiment.' : 'Your prediction does not match the experiment.', '#desk h3');
+  };
+  const law = () => {
+    const { R, goals } = cur, C = card(), left = R.goals.filter(([k]) => !goals[k]); COACH.off();
+    if (!cur.told) { cur.toLaw = true; compare(); head(); return; }
+    cur.toLaw = false; if (!left.length || cur.read) { quiz(); return; }
+    cur.step = 1.5; desk(1, `<h3>What the other experiments show</h3><p class="rd">You did not do these. The questions can use their results.</p><ul class="rest rd">${left.map(([k, t]) => `<li><b>${t}.</b> ${glue(C.rest[k])}</li>`).join('')}</ul><div class="bar"><button class="go big" id="nx">Go to the questions</button><button id="bk">Back to the experiment</button></div>`);
+    $('#nx').onclick = () => { cur.read = true; quiz(); }; $('#bk').onclick = lab; head(); scrollTo(0, 0);
+  };
+  const quiz = () => { cur.step = 2; if (!cur.qs) { cur.qs = cur.R.questions(); cur.q = 0; } ask(); };
+  const lab = () => { cur.step = 1; experiment(); head(); };
+  // the game does one experiment on the student's own screen
+  const showMe = async ([k, t]) => {
+    const me = cur, C = card(), S = (C.show || {})[k], steps = typeof S === 'function' ? S(me) : S || PH.guide[me.R.id][k].filter((s) => Array.isArray(s) || s[0] === '#'), nap = (ms) => new Promise((r) => setTimeout(r, ms));
+    COACH.off(); stop(); me.auto = true; me.step = 1.5; $('#ctl').inert = true; desk(1, `<h3>The game does this experiment</h3><p class="rd">${t}. Watch the picture.</p>`); say('The game does this experiment: ' + t); $('.stage').scrollIntoView({ block: 'nearest' });
+    for (const s of steps) {
+      const press = !Array.isArray(s), e = $(press ? s.split('|')[0] : s[0]); (e.closest('label') || e).classList.add('here');
+      if (!reduced()) await nap(press ? 350 : 600); if (cur !== me) return;
+      if (press) e.click();
+      else if (e.classList.contains('handle')) for (let i = 0; i < 90 && Math.abs(+e.getAttribute('aria-valuenow') - s[1]) > .05; i++) e.dispatchEvent(new KeyboardEvent('keydown', { key: +e.getAttribute('aria-valuenow') < s[1] ? 'ArrowUp' : 'ArrowDown' }));
+      else { e.value = s[1]; const h = e.oninput || e.onchange; if (h) h.call(e, { target: e }); }
+      $$('.here').forEach((x) => x.classList.remove('here')); while (busy && cur === me) await nap(60); if (cur !== me) return;
+    }
+    me.auto = false; me.shown[k] = me.goals[k] = 1; me.tries = 0; me.offer = false; me.step = 1; $('#ctl').inert = false; experiment(k); if (me.step === 1) head();
+  };
+  const room = (i) => {
+    stop(); COACH.off(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    // the card comes right after the experiment that tests the prediction, but never in the middle of live steps
+    if (due()) { if (goals[cur.sel] || !onTrack()) { compare(); if (just) say('Done: ' + R.goals.find(([k]) => k === just)[1] + '. ' + $('#desk .msg b').textContent); return; } }
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    const F = card(), done = (k, s) => `<li class="on">${s}<span class="sr"> (done)</span>${F && cur.shown[k] ? `<span class="shown"><b>Shown by the game.</b> ${glue(F.rest[k])}</span>` : ''}</li>`;
+    if (all && F) {
+      desk(1, `<h3>All experiments done</h3><ul class="goals">${R.goals.map(([k, s]) => done(k, s)).join('')}</ul><button class="go big" id="nx">${cur.qs ? 'Back to the questions' : 'Find the law'}</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = law; wave('All experiments done. You can find the law now.', '#nx'); if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); if (isBig()) COACH.dock('All experiments'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p>${F && !none ? `<div class="onward top"><button type="button" class="go" id="law">${cur.qs ? 'Back to the questions' : 'Go to Find the law'}</button><p>The other experiments are optional. You can still get the star.</p></div>` : ''}<ul class="goals">${R.goals.map(([k, s]) => goals[k] ? done(k, s) : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p>${F && cur.near && cur.near[0] === k ? `<div class="msg tip near" role="status"><p>${cur.near[1]}</p></div>` : ''}${F && cur.offer ? '<div class="msg tip offer"><p>Is it hard to find? The game can do this experiment for you. You can still get the star.</p><button type="button" id="shw">Show me</button></div>' : ''}<div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}${F && cur.near && cur.near[0] === k && k !== t[0] ? `<div class="msg tip near" role="status"><p>${cur.near[1]}</p></div>` : ''}</li>`).join('')}</ul>${F && none ? '<p class="onward">Finish one experiment. Then you can go on to "Find the law".</p>' : ''}`);
+    if ($('#law')) $('#law').onclick = law; if ($('#shw')) $('#shw').onclick = () => showMe(t);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; cur.chose = true; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just && isBig()) COACH.dock(R.goals.find(([k]) => k === just)[1]);
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => { COACH.done(); tried(); };
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; dress(); COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  // the dock: a line at the bottom of the screen with the step of now, when the list of steps is out of view (phones, bigger picture)
+  const seen = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; };
+  const dock = (doneText) => {
+    const d = $('#dock'), full = !!$('.stage.big'); if (!d) return; const li = $('#gd .at');
+    if (doneText && full) { d.innerHTML = '<span class="n" aria-hidden="true">✓</span><span><b>Done:</b> ' + doneText + '.</span><button type="button" id="dkb">Back to the task</button>'; d.hidden = false; d.dataset.k = 'done'; $('#dkb').onclick = () => PH.big(false); document.body.classList.add('docked'); return; }
+    if (d.dataset.k === 'done' && full && !g) return;
+    const N = PH.flag(), to = !g && N && $(N.q);   // news in the task card that the student cannot see now
+    if (to) { const on = full || !seen(to); d.hidden = !on; document.body.classList.toggle('docked', on); if (on && d.dataset.k !== N.text) { d.dataset.k = N.text; d.innerHTML = '<span class="n" aria-hidden="true">✓</span><span>' + N.text + '</span><button type="button" id="dkb">Show</button>'; $('#dkb').onclick = () => { if ($('.stage.big')) PH.big(false); const e = $(N.q); if (e.matches('h3')) e.tabIndex = -1; e.scrollIntoView({ block: e.matches('h3') ? 'start' : 'center' }); e.focus({ preventScroll: true }); }; } if (!on) d.dataset.k = ''; return; }
+    const show = g && li && (full || !seen(li)); d.hidden = !show; document.body.classList.toggle('docked', !!show); if (!show) { d.dataset.k = ''; return; }
+    const at = active().at, s = g.steps[at], k = kind(s), mark = $('.here'), act = k === 'look' ? 'Next' : k !== 'you' && mark && !seen(mark) ? 'Show' : k === 'you' && full ? 'Back to the task' : '', key = at + act + words(s); if (d.dataset.k === key) return; d.dataset.k = key;
+    d.innerHTML = '<span class="n" aria-hidden="true">' + (at + 1) + '</span><span>' + (k === 'you' ? '<b>Your turn.</b> ' : '') + words(s) + '</span>' + (act ? '<button type="button" id="dkb">' + act + '</button>' : '');
+    if (act) $('#dkb').onclick = () => { if (act === 'Next') { g.base = at + 1; draw(); if ($('#dkb')) $('#dkb').focus({ preventScroll: true }); } else if (act === 'Show') { const e = $('.here'); e.scrollIntoView({ block: 'center' }); const c = e.matches('button') ? e : e.querySelector('select,input') || e; c.focus({ preventScroll: true }); } else PH.big(false); };
+  };
+  addEventListener('scroll', () => dock(), { passive: true }); addEventListener('resize', () => dock());
+  const off = () => { clear(); g = null; if ($('#dock')) { $('#dock').hidden = true; $('#dock').dataset.k = ''; document.body.classList.remove('docked'); } const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    dock();
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="kcap" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="ktry" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#ktry').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#kcap').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#kcap').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#ktry').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { dock, guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_sky)\"/><circle cx=\"1080\" cy=\"40\" r=\"100\" fill=\"url(#k_halo)\"/><path d=\"M0 128Q300 104 620 132T1200 124V176H0Z\" fill=\"url(#k_grass)\"/><path d=\"M-10 122Q120 112 210 134T330 144Q420 138 500 128L640 176H-10Z\" fill=\"url(#k_water)\" stroke=\"#fff\" stroke-width=\"3\"/><path d=\"M30 146h46m-13 -10l13 10l-13 10M230 158h84m-15 -11l15 11l-15 11\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"4\" opacity=\".9\"><path d=\"M330 30Q560 -20 720 26T960 70M330 56Q470 50 520 30M330 104Q560 112 720 104T960 126\"/></g><path d=\"M470 78Q476 40 556 48L800 112Q640 112 530 100Q472 94 470 78Z\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"4\"/><path d=\"M620 60V12m-12 14l12 -14l12 14\" fill=\"none\" stroke=\"#a92318\" stroke-width=\"8\"/><g transform=\"translate(1040 74) rotate(-10)\" stroke=\"#1b1c33\" stroke-width=\"3\"><path d=\"M-78 0Q-70 -18 -30 -18H60Q92 -14 98 0Q90 14 60 14H-40Q-72 12 -78 0Z\" fill=\"#fff\"/><path d=\"M-78 -2L-96 -44H-72L-46 -16Z\" fill=\"url(#k_red)\"/><path d=\"M20 2L-24 46H0L58 4Z\" fill=\"url(#k_blue)\"/><path d=\"M66 -14Q84 -10 90 -3H66Z\" fill=\"#dff1fb\"/></g><circle cx=\"1010\" cy=\"74.224\" r=\"5\" fill=\"#1b1c33\"/><circle cx=\"1030\" cy=\"70.704\" r=\"5\" fill=\"#1b1c33\"/><circle cx=\"1050\" cy=\"67.184\" r=\"5\" fill=\"#1b1c33\"/><circle cx=\"1070\" cy=\"63.664\" r=\"5\" fill=\"#1b1c33\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  river: {
+    goals: { Q: ['Keep the narrow part. Change only "Flow".'], A: ['Keep the flow. Change only "Narrow part".'], same: ['Two times the flow makes the water faster. Which area makes it slower again?', 'Look at your table. Double the flow, and choose a narrow part that is two times as big.'] },
+    q: [['First multiply area and speed in the wide part.', 'The product is the same in the narrow part. Divide it by the smaller area.'], ['Does falling water keep its speed?', 'Area × speed is the same at every height. What must the area do when the speed grows?'], ['What does your thumb do to the area of the opening?', 'What did a smaller area do to the speed in your table?']],
+  },
+  press: {
+    goals: { Q: ['Keep the narrow part. Change only "Flow".'], A: ['Keep the flow. Change only "Narrow part".'], zero: ['The pressure drops where the water gets faster. In which pipe does it not get faster?'] },
+    q: [['Look at two tests with the same pipe, but with flow 1 and flow 2.', 'The number of times counts twice: multiply by it, and then multiply again.'], ['Where does the air move fast: between the sheets or outside?', 'Is the pressure of fast air higher or lower? Which side pushes more?'], ['Which part has the higher pressure: the wide or the narrow one?', 'A push over a distance is work.']],
+  },
+  wing: {
+    goals: { a: ['Keep the wind. Change only "Angle of the wing".'], v: ['Keep the angle, but not 0°. Change only "Wind".'], stall: ['Test bigger and bigger angles with the same wind.', 'Compare 10° and 20°.'] },
+    q: [['How many times bigger is the speed?', 'In your table, 2 times the wind gives more than 2 times the lift. How many times?'], ['Set the angle to 10° and press "Slow motion".', 'Follow one column of dots. Which dots are first behind the wing?'], ['What does your table say about 10° and 20°?', 'What does the air above the wing do at 20°?']],
+  },
+  tube: {
+    goals: { d: ['Keep length and liquid. Change only "Width inside".'], L: ['Keep width and liquid. Change only "Length".'], q: ['Keep width and length. Change only "Liquid".'] },
+    q: [['Look at your tests with two different widths. Divide the bigger amount by the smaller one.', 'Half the width does the opposite: divide by the same number.'], ['Is it harder or easier to press water through a long tube?', 'Compare 1 m and 2 m in your table.'], ['Which control changed the amount the most?', 'Is a small change of the width really small for the flow?']],
+  },
+  wild: {
+    goals: { v: ['Keep pipe and liquid. Change only "Speed".'], d: ['Keep speed and liquid. Change only "Pipe".'], q: ['Keep speed and pipe. Change only "Liquid".'] },
+    q: [['The Reynolds number is speed × width ÷ thickness. The air is the same.', 'The width gets smaller. What must the speed do, so that the product stays the same?'], ['How wide is a river, compared with your pipe?', 'What does a big width do to the Reynolds number?'], ['Is honey thick or thin?', 'What did the thick oil do to the Reynolds number in your table?']],
+  },
+  helium: {
+    goals: { hold: ['Choose the cup. Try the highest temperature.'], leak: ['Choose the cup. Go below 2.17 K.'], disc: ['Choose the discs. Use two different temperatures below 2.17 K.'] },
+    q: [['Look at the blue dots in the picture with the discs.', 'What could the discs use to pull the liquid with them?'], ['Compare two tests with the discs at different temperatures.', 'Does the percentage grow or shrink when it gets colder?'], ['Friction takes energy out of the flow. Where does this energy go?', 'What if this smallest portion is too expensive for a slow flow?']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  river: {
+    Q: [["#qq",1],["#aa",10],"#go",["#qq",2],"#go"],
+    A: [["#qq",1],["#aa",10],"#go",["#aa",5],"#go"],
+    same: [["#qq",1],["#aa",10],"#go","Remember the speed in the narrow part.",">Now set the flow to 2 liters each second. Find the area that gives the same speed again."],
+  },
+  press: {
+    Q: [["#qq",1],["#aa",10],"#go",["#qq",2],"#go"],
+    A: [["#qq",2],["#aa",10],"#go",["#aa",8],"#go"],
+    zero: [["#qq",1],["#aa",10],"#go","The right tube is lower: the water is faster there.",">Now find a pipe where the water does not get faster."],
+  },
+  wing: {
+    a: [["#aa",5],["#vv",30],"#go",["#aa",10],"#go"],
+    v: [["#aa",5],["#vv",30],"#go",["#vv",60],"#go"],
+    stall: [["#aa",10],["#vv",60],"#go","A bigger angle gave more lift until now.",">Keep the wind and make the wing steeper. Is the lift still growing?"],
+  },
+  tube: {
+    d: [["#dd",2],["#ll",1],["#qq","water"],"#go",["#dd",4],"#go"],
+    L: [["#dd",2],["#ll",1],["#qq","water"],"#go",["#ll",2],"#go"],
+    q: [["#dd",4],["#ll",1],["#qq","water"],"#go",["#qq","oil"],"#go"],
+  },
+  wild: {
+    v: [["#vv",0.1],["#dd",1],["#qq","water"],"#go",["#vv",0.3],"#go"],
+    d: [["#vv",0.1],["#dd",1],["#qq","water"],"#go",["#dd",3],"#go"],
+    q: [["#vv",1],["#dd",3],["#qq","water"],"#go",["#qq","oil"],"#go"],
+  },
+  helium: {
+    hold: [["#xx","cup"],["#tt",2.5],"#go"],
+    leak: [["#xx","cup"],["#tt",2.5],"#go","The cup holds the helium.",">Now cool the helium below 2.17 K and start again."],
+    disc: [["#xx","disc"],["#tt",2],"#go",["#tt",1.2],"#go"],
+  },
+};
+
+/* The prediction card and the optional experiments (format: see the top of _kit/kit.js). */
+PH.cards = {
+  river: {
+    key: ['fast'], shown: 'The speed was 0.5 m/s in the wide part and 1.0 m/s in the narrow part of 10 cm².',
+    why: { 0: 'In a narrow door people do slow down and wait. But water in a full pipe cannot wait: the water behind it pushes on.', 2: 'If the speed stayed the same, less water would leave the narrow part than comes in. The rest would have no place to go.' },
+    rest: { Q: 'Two times the flow makes the water two times as fast, in the wide part and in the narrow part.', A: 'Half the area makes the water two times as fast.', same: 'Two times the flow through two times the area gives the same speed. The speed is flow ÷ area.' },
+    show: { same: [['#qq', 1], ['#aa', 10], '#go', ['#qq', 2], ['#aa', 20], '#go'] },
+  },
+  press: {
+    key: ['low'], shown: 'The water stood 40 cm high on the wide part and 36.2 cm high on the narrow part of 10 cm².',
+    why: { 0: 'It feels right that a narrow place squeezes the water. But the water gets faster when it goes in, so something must push from behind: the higher pressure is in the wide part.', 2: 'The pressure would be the same if the water did not change its speed. Here it gets faster.' },
+    rest: { Q: 'Two times the flow gives four times the difference between the tubes.', A: 'A narrower part makes the water faster, and the difference grows.', zero: 'In a pipe with the same width everywhere, the water keeps its speed. Both tubes show the same height.' },
+    show: { zero: [['#aa', 20], '#go'] },
+  },
+  wing: {
+    key: ['a'], shown: 'At 5° and 30 m/s the lift was 3.7 kN, and at 10° it was 7.4 kN. The air left the wing downward.',
+    why: { 0: 'A balloon does float because it is lighter than the air around it. But a wing is made of metal, and it lifts only when it moves.', 2: 'The engine is important: it gives the speed. But it pulls forward, not up. A glider flies without any engine.' },
+    rest: { a: 'A bigger angle turns the air down more and gives more lift. A level wing of this shape gives none.', v: 'Two times the speed gives four times the lift.', stall: 'At 20° the lift is smaller than at 10°. The air lets go of the top of the wing.' },
+    show: { stall: [['#vv', 60], ['#aa', 10], '#go', ['#aa', 20], '#go'] },
+  },
+  tube: {
+    key: ['d'], shown: 'The tube of 2 mm gave 11.8 mL, and the tube of 4 mm gave 188.5 mL.',
+    why: { 0: 'With a wide river and a wider river, this would be nearly right. But in a tube the area grows in two directions: across and up.', 1: 'The area is 4 times bigger, that is right. But the water in a wide tube is also farther from the wall, so it flows 4 times faster.' },
+    rest: { d: 'Two times the width gives 16 times the amount.', L: 'Two times the length gives half the amount.', q: 'Oil that is 100 times as thick gives 100 times less.' },
+  },
+  wild: {
+    key: ['wild'], shown: 'At 0.3 m/s in a pipe of 1 cm, the red line broke up and mixed with the water.',
+    why: { 0: 'In slow water the line does stay straight. But above some speed, friction can no longer calm the small disturbances.', 2: 'The line does get a little thinner when the water is faster. But then something much stronger happens.' },
+    rest: { v: 'With water in a pipe of 1 cm, the flow is calm at 0.1 m/s and wild at 0.3 m/s.', d: 'A wider pipe makes the same slow water wild.', q: 'In thick oil the line stays straight, even at 1 m/s in the wide pipe.' },
+  },
+  helium: {
+    key: ['leak'], shown: 'At 2 K the helium ran out through the fine holes. At 2.5 K the cup held it.',
+    why: { 0: 'For every normal liquid this is right: the friction in such fine holes is too big. But below 2.17 K this helium has no friction.', 2: 'Most liquids do become solid when they are cold. Helium is different: at normal pressure it stays liquid at any temperature.' },
+    rest: { hold: 'Above 2.17 K helium is a normal liquid. It is stopped by the friction in the fine holes.', leak: 'Below 2.17 K the helium runs out through the finest holes.', disc: 'At 2 K the discs turn 55% of the helium, and at 1.2 K only 3%. The rest feels no friction.' },
+    show: { leak: [['#xx', 'cup'], ['#tt', 2], '#go'] },
+  },
+};
+
+'use strict';
+/* Bernoulli's River: flowing water and air. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  // rooms 1 and 2: a pipe, wide part 20 cm2, narrow part A cm2, flow Q liters each second. Speeds in m/s
+  WIDE: 20, v: (Q, A) => 10 * Q / A,
+  // the area at the place x (0 to 1) of the pipe, with smooth steps
+  area(x, A) { const s = (a, b) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }; return this.WIDE + (A - this.WIDE) * (s(.3, .42) - s(.66, .8)); },
+  // room 2: difference of the two water columns in cm (Bernoulli, no friction)
+  drop(Q, A) { const a = this.v(Q, this.WIDE), b = this.v(Q, A); return (b * b - a * a) / (2 * 9.81) * 100; },
+  // room 3: a wing of 16 m2 (7 times longer than wide), air 1.2 kg/m3, v in m/s, angle in degrees. Above about 15 degrees the air lets go (measured kind of value). Lift in kN
+  coef: (a) => a > 15 ? .7 : 2 * Math.PI / (1 + 2 / 7) * a * Math.PI / 180, lift(v, a) { return .5 * 1.2 * v * v * 16 * this.coef(a) / 1000; },
+  // the flow around the wing (Joukowski). The wing goes from about -2 to 2; far away the speed is 1. a in radians, k = part of the full circulation
+  E: .1, wing(n = 60) { const R = 1 + this.E; return Array.from({ length: n + 1 }, (_, i) => { const t = 2 * Math.PI * i / n, x = -this.E + R * Math.cos(t), y = R * Math.sin(t), q = x * x + y * y; return [x + x / q, y - y / q]; }); },
+  path(y0, a, k = 1, dt = .04, x0 = -6.6, x1 = 6.7) {
+    const R = 1 + this.E, c = Math.cos(a), s = Math.sin(a), out = [];
+    const back = (X, Y) => { const x = X * c - Y * s, y = X * s + Y * c, p = x * x - y * y - 4, q = 2 * x * y, m = Math.hypot(p, q); let u = Math.sqrt((m + p) / 2), w = Math.sqrt((m - p) / 2) * (q < 0 ? -1 : 1); if (u * x + w * y < 0) { u = -u; w = -w; } return [(x + u) / 2, (y + w) / 2]; };
+    const rate = ([x, y]) => { const X = x + this.E, q = X * X + y * y, ix = X / q, iy = -y / q, sx = ix * ix - iy * iy, sy = 2 * ix * iy, G = 2 * R * s * k;   // 1/(z - z0) and its square
+      const wx = c - R * R * (c * sx - s * sy) - G * iy, wy = -s - R * R * (c * sy + s * sx) + G * ix, r = (x * x + y * y) ** 2, fx = 1 - (x * x - y * y) / r, fy = 2 * x * y / r, h = Math.max(fx * fx + fy * fy, 1e-3); return [wx / h, -wy / h]; };
+    let z = back(x0, y0); for (let i = 0; i < 700; i++) { const q = z[0] * z[0] + z[1] * z[1], X = z[0] + z[0] / q, Y = z[1] - z[1] / q, u = X * c + Y * s, v = Y * c - X * s; out.push([u, v]); if (u > x1) break; const H = Math.abs(u) < 3 ? dt / 6 : dt, N = Math.abs(u) < 3 ? 6 : 1; for (let j = 0; j < N; j++) { const m = rate(z), n = rate([z[0] + m[0] * H / 2, z[1] + m[1] * H / 2]); z = [z[0] + n[0] * H, z[1] + n[1] * H]; } }
+    return out; },
+  // room 4: a thin tube, pressure 500 Pa, d = inside width in mm, L in m, eta in Pa s. mL in one minute
+  ETA: { water: .001, oil: .1 }, tube(d, L, q) { return Math.PI * 500 * (d / 2000) ** 4 / (8 * this.ETA[q] * L) * 6e7; },
+  // room 5: Reynolds number. v in m/s, d in cm, nu in m2/s
+  NU: { water: 1e-6, oil: 1e-4 }, re(v, d, q) { return Math.round(v * d / 100 / this.NU[q]); }, LIMIT: 2300,
+  // room 6: helium, part of the liquid that is turned by the discs in % (measured values, rounded)
+  LAMBDA: 2.17, HE: { 1.2: 3, 1.6: 17, 2: 55, 2.5: 100 },
+};
+{
+const { $, pick, f, anim, stop, beep, start } = PH, { svg, T, ROOM, SKY, sel, lab, mini, line } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', INK = '#1b1c33', bold = 'font-weight="bold"', big = 'text-anchor="middle" font-weight="bold"', mid = 'text-anchor="middle"', TAU = 2 * Math.PI, WALL = '<rect width="760" height="400" fill="url(#k_wall)"/>';
+const arrow = (x, y, dx, dy, c, w = 6) => { const l = Math.hypot(dx, dy) || 1, u = dx / l, v = dy / l; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${dx.toFixed(1)} ${dy.toFixed(1)}m${(-12 * u - 8 * v).toFixed(1)} ${(-12 * v + 8 * u).toFixed(1)}L${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)}l${(-12 * u + 8 * v).toFixed(1)} ${(-12 * v - 8 * u).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}"/>`; };
+const plate = (x, y, w, t, id) => `<rect x="${x}" y="${y}" width="${w}" height="30" rx="6" fill="#fff"/><text ${id ? `id="${id}"` : ''} x="${x + w / 2}" y="${y + 21}" font-size="16" ${big} fill="${INK}">${t}</text>`;
+const rnd = (i, k) => Math.abs(Math.sin(i * 12.9 + k * 78.2) * 43758.5) % 1;
+// many dots as one shape: this is much faster than one circle for each dot
+const dotsAt = (p, r, c, w, fill = '#fff') => `<path d="${p.map(([x, y]) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join('')}" fill="${fill}" stroke="${c}" stroke-width="${w}"/>`;
+// the pipe of rooms 1 and 2: from x = 40 to 720, drawn by its width
+const X0 = 40, LEN = 680, half = (a, h) => h * Math.sqrt(a / P.WIDE);
+const pipe = (A, y, h) => { const p = Array.from({ length: 86 }, (_, i) => [X0 + i * 8, half(P.area(i / 85, A), h)]); return { d: line([...p.map(([x, r]) => [x, y - r]), ...p.reverse().map(([x, r]) => [x, y + r])]) + 'Z', top: line([...p].reverse().map(([x, r]) => [x, y - r])), low: line([...p].map(([x, r]) => [x, y + r])) }; };
+const drawPipe = (A, y, h) => { const p = pipe(A, y, h); return `<path d="${p.d}" fill="#8ec9ee"/><g id="wt"></g><path d="${p.top}" fill="none" stroke="${INK}" stroke-width="7"/><path d="${p.low}" fill="none" stroke="${INK}" stroke-width="7"/>`; };
+// water moves so that equal volumes pass: volume -> place. The pipe is 60 cm long in the model
+const TAB = {}, flowOf = (A) => TAB[A] = TAB[A] || makeFlow(A), makeFlow = (A) => { const n = 240, c = [0]; for (let i = 0; i < n; i++) c.push(c[i] + P.area((i + .5) / n, A) * 60 / n); return { all: c[n], at: (V) => { let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (c[m] <= V) a = m; else b = m; } return (a + (V - c[a]) / (c[b] - c[a])) / n; } }; };
+const water = (A, y, h, V, slugs) => { const F = flowOf(A), x = (v) => F.at(Math.max(0, Math.min(F.all - 1e-6, v))); let s = '';
+  if (slugs) for (const k of [0, 1, 2]) { const a = (V + k * F.all / 3) % F.all, b = Math.min(F.all, a + 90), n = 14, p = Array.from({ length: n + 1 }, (_, i) => { const u = x(a + (b - a) * i / n); return [X0 + LEN * u, half(P.area(u, A), h) - 4]; }); s += `<path d="${line([...p.map(([u, r]) => [u, y - r]), ...p.reverse().map(([u, r]) => [u, y + r])])}Z" fill="#ff9d3c" stroke="#7a3a00" stroke-width="2"/>`; }
+  return s + dotsAt(Array.from({ length: 64 }, (_, i) => { const u = x((V + rnd(i, 1) * F.all) % F.all), g = (rnd(i, 2) * 2 - 1) * .86; return [X0 + LEN * u, y + g * half(P.area(u, A), h)]; }), 3, '#0a5cad', 1); };
+
+/* ---------- Room 1 ---------- */
+const r1 = {
+  id: 'river', name: 'The Narrow River', sub: 'Wide and slow, narrow and ...?',
+  art: mini(`<rect width="240" height="92" fill="#a9c48a"/><path d="M0 14Q60 14 90 34T150 34Q180 14 240 14V80Q180 80 150 60T90 60Q60 80 0 80Z" fill="#6fb4e0" stroke="#fff" stroke-width="3"/><path d="M20 47h26m-9 -7l9 7l-9 7M92 47h52m-10 -8l10 8l-10 8M190 47h26m-9 -7l9 7l-9 7" fill="none" stroke="#fff" stroke-width="5"/>`),
+  predict: { ask: 'Water flows through a wide pipe. Then the pipe becomes narrow. What does the water do in the narrow part?', opts: ['It flows more slowly, because there is less room', 'It flows faster', 'It keeps the same speed'], ok: 1, shows: 'The same amount of water must pass every place in each second. In the narrow part it can do this only if it is faster.' },
+  goals: [['Q', 'Change only the flow'], ['A', 'Change only the narrow part'], ['same', 'Find two different setups with the same speed in the narrow part']],
+  how: 'The wide parts always have an area of 20 cm². "Flow" is how many liters pass each second (L/s). Each orange piece is the same amount of water. The picture runs 10 times slower than real water.',
+  setup(c) {
+    const seen = {}, Y = 190, H = 84, L = lab({ vars: [{ k: 'Q', n: 'flow', col: 0 }, { k: 'A', n: 'narrow part', col: 1 }], start: { Q: 1, A: 10 }, run: (q) => ({ v: P.v(q.Q, q.A) }), cap: 'Speed of the water', head: ['Flow (L/s)', 'Narrow part (cm²)', 'Speed in the wide part (m/s)', 'Speed in the narrow part (m/s)'], row: (l) => [l.Q, l.A, f(P.v(l.Q, 20), 1), `<b>${f(l.v, 1)}</b>`] }), get = () => ({ Q: +$('#qq').value, A: +$('#aa').value });
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`Water flows from left to right through a pipe. The wide part has an area of 20 square centimeters, the part in the middle ${q.A} square centimeters. The flow is ${q.Q} liters each second.`, WALL + drawPipe(q.A, Y, H) + `${T(130, 84, 'wide: 20 cm²', big)}${T(400, 84, q.A === 20 ? 'also 20 cm²' : `narrow: ${q.A} cm²`, big)}${T(664, 84, 'wide: 20 cm²', big)}${plate(60, 312, 140, '? m/s', 's1')}${plate(330, 312, 140, '? m/s', 's2')}${T(130, 368, 'speed here', mid)}${T(400, 368, 'speed here', mid)}`); $('#wt').innerHTML = water(q.A, Y, H, 0, 1); return q; };
+    c.ctl.innerHTML = sel('qq', 'Flow', [[1, '1 liter each second'], [2, '2 liters each second']]) + sel('aa', 'Narrow part', [[10, '10 cm²'], [5, '5 cm²'], [20, '20 cm²: not narrow']]) + '<button class="go" id="go">Open the tap</button>'; $('#qq').onchange = $('#aa').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const q = draw(); let t = 0; anim((dt) => { t += dt; $('#wt').innerHTML = water(q.A, Y, H, t * q.Q * 100, 1); return t < 4; },
+      () => { const v = P.v(q.Q, q.A), w = P.v(q.Q, 20); beep(560); $('#s1').textContent = f(w, 1) + ' m/s'; $('#s2').textContent = f(v, 1) + ' m/s'; const z = L.add(q, { v }), got = `The speed was ${f(w, 1)} m/s in the wide part and ${f(v, 1)} m/s in the narrow part of ${q.A} cm².`; c.read(z.html, got); if (q.A < 20) c.fact('fast', got); if (z.k) c.goal(z.k, got); const s = seen[v] = seen[v] || new Set(); s.add(q.Q + ' ' + q.A); if (s.size > 1) c.goal('same'); else c.near('same', `This speed is ${f(v, 1)} m/s. Now change flow and narrow part, and try to get the same speed again.`); }); };
+  },
+  questions() { const [A, v, B, w] = pick([[12, 1, 4, 3], [10, 2, 5, 4], [15, .5, 3, 2.5], [8, 1.5, 4, 3]]); return [
+    { ask: `Water flows with ${v} m/s through a pipe of ${A} cm². How fast is it in a part of ${B} cm²?`, unit: 'm/s', ans: w, why: `Area × speed is the same everywhere: ${A} × ${v} = ${A * v}. Then ${A * v} ÷ ${B} = ${w} m/s.`, bad: [[v * B / A, 'In the narrow part the water is faster, not slower.'], [v, 'The same water must pass a smaller area. Can it keep its speed?']], hint: 'Multiply area and speed in the wide part. In the narrow part the product is the same.' },
+    { ask: 'A thin stream of water falls calmly from a tap. Lower down, the stream is thinner. Why?', why: 'The same water passes every height in each second. Lower down it is faster, so a smaller area is enough.', opts: [{ t: 'The water gets faster when it falls, so it needs less area', ok: 1 }, { t: 'Some of the water disappears in the air', no: 'In such a short time almost nothing dries. Is the speed the same at the top and lower down?' }, { t: 'The air presses the water together', no: 'Water can hardly be pressed together. Think of area × speed.' }] },
+    { ask: 'You water a garden with a hose and cover half of its opening with your thumb. Why does the water fly farther?', why: 'The opening is smaller, so the water must leave it faster. (The flow also gets a little smaller, because your thumb blocks the water a little.)', opts: [{ t: 'The water leaves the smaller opening faster', ok: 1 }, { t: 'More water comes out each second', no: 'Your thumb does not add water. What changes at the opening?' }, { t: 'The water becomes lighter', no: 'Its mass does not change. Look at your table: what does a small area do?' }] }]; },
+  know: 'water cannot disappear or pile up in a full pipe. So area × speed is the same at every place: where the pipe is narrow, the water is fast.', breaks: 'in the narrow part the water is faster. But a thing speeds up only if a force pushes it. What pushes the water into the narrow part?',
+  home: 'stand on a bridge over a small river and drop a leaf on each side of a narrow place. Compare the speeds.', fact: 'about 500 years ago Leonardo da Vinci watched rivers and wrote that a river runs faster where it is narrower.',
+};
+
+/* ---------- Room 2 ---------- */
+const r2 = {
+  id: 'press', name: 'The Secret of the Narrow Part', sub: 'Fast water, high or low pressure?',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M50 60V20h12V60M114 66V44h12V66M178 60V20h12V60" fill="#8ec9ee" stroke="${INK}" stroke-width="3"/><path d="M0 52H70Q92 52 100 62H140Q148 52 170 52H240V90H170Q148 90 140 78H100Q92 90 70 90H0Z" fill="#6fb4e0" stroke="${INK}" stroke-width="3"/>`),
+  predict: { ask: 'Two thin glass tubes stand on the pipe. The water in them shows the pressure: higher water means more pressure. Where is the pressure lower?', opts: ['In the wide part', 'In the narrow part', 'It is the same in both'], ok: 1, shows: 'The fast water in the narrow part has less pressure. The higher pressure in the wide part pushes the water into the narrow part and makes it faster.' },
+  goals: [['Q', 'Change only the flow'], ['A', 'Change only the narrow part'], ['zero', 'Find a pipe where the water stands equally high in both tubes']],
+  how: 'A pump keeps the water in the left tube 40 cm high. You read the height in the right tube. Flow is measured in liters each second (L/s). Our water has no friction.',
+  setup(c) {
+    const Y = 300, H = 50, K = 4.4, L = lab({ vars: [{ k: 'Q', n: 'flow', col: 0 }, { k: 'A', n: 'narrow part', col: 1 }], start: { Q: 1, A: 10 }, run: (q) => ({ h: P.drop(q.Q, q.A) }), cap: 'Height of the water in the tubes', head: ['Flow (L/s)', 'Narrow part (cm²)', 'Speed there (m/s)', 'Left tube (cm)', 'Right tube (cm)', 'Difference (cm)'], row: (l) => [l.Q, l.A, f(P.v(l.Q, l.A), 1), 40, f(40 - l.h, 1), `<b>${f(l.h, 1)}</b>`] }), get = () => ({ Q: +$('#qq').value, A: +$('#aa').value });
+    const tube = (x, r, id, h) => `<rect x="${x - 13}" y="${Y - 50 * K}" width="26" height="${50 * K - r + 4}" fill="#eef4fb" stroke="${INK}" stroke-width="3"/><rect id="${id}" x="${x - 11}" y="${Y - h * K}" width="22" height="${h * K - r + 8}" fill="#4691c3"/>`;
+    const draw = () => { const q = get(), r = half(q.A, H); c.sc.innerHTML = svg(`A pipe with two glass tubes on it, one on the wide part and one on the middle part of ${q.A} square centimeters. The flow is ${q.Q} liters each second.`, WALL + `<path d="M60 ${Y - 40 * K}H560" stroke="${RED}" stroke-width="2.5" stroke-dasharray="8 6"/>${T(74, Y - 40 * K - 10, '40 cm', bold)}` + tube(180, H, 'c1', 40) + tube(400, r, 'c2', 40) + drawPipe(q.A, Y, H) + `<rect x="520" y="16" width="226" height="86" rx="8" fill="#fff"/>${T(536, 44, `Flow: ${q.Q} L/s`)}<text id="ck" x="536" y="76" font-size="18" ${bold} fill="${RED}"></text>${T(180, 382, 'wide', big)}${T(400, 382, q.A === 20 ? 'also wide' : 'narrow', big)}`); $('#wt').innerHTML = water(q.A, Y, H, 0, 0); return q; };
+    const level = (q, h) => { const r = half(q.A, H), e = $('#c2'); e.setAttribute('y', (Y - h * K).toFixed(1)); e.setAttribute('height', Math.max(0, h * K - r + 8).toFixed(1)); };
+    c.ctl.innerHTML = sel('qq', 'Flow', [[1, '1 liter each second'], [2, '2 liters each second']]) + sel('aa', 'Narrow part', [[10, '10 cm²'], [8, '8 cm²'], [20, '20 cm²: not narrow']]) + '<button class="go" id="go">Open the tap</button>'; $('#qq').onchange = $('#aa').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const q = draw(), h = P.drop(q.Q, q.A); let t = 0; anim((dt) => { t += dt; $('#wt').innerHTML = water(q.A, Y, H, t * q.Q * 100, 0); level(q, 40 - h * (1 - Math.exp(-2.4 * t) * Math.cos(5 * t))); return t < 3.5; },
+      () => { level(q, 40 - h); beep(h ? 420 : 620); $('#ck').textContent = h ? `${f(h, 1)} cm lower` : 'equally high'; const z = L.add(q, { h }), got = `The water stood 40 cm high on the wide part and ${f(40 - h, 1)} cm high on the narrow part of ${q.A} cm².`; c.read(z.html, h ? got : 'Both tubes show 40 centimeters.'); if (h) c.fact('low', got); if (z.k) c.goal(z.k, got); if (!h) c.goal('zero'); }); };
+  },
+  questions() { const [d, k] = pick([[3, 2], [2, 3], [5, 2], [4, 3]]); return [
+    { ask: `The tubes on a pipe show a difference of ${d} cm. Now the flow is ${k} times bigger. How big is the difference?`, unit: 'cm', ans: d * k * k, why: `${k} times the speed means ${k} × ${k} = ${k * k} times the difference: ${d} × ${k * k} = ${d * k * k} cm.`, bad: [[d * k, 'Compare flow 1 and flow 2 in your table. Is the difference only 2 times bigger?'], [d, 'Your table shows that the flow changes the difference.']], hint: 'Compare two tests with flow 1 and 2. How many times bigger is the difference?' },
+    { ask: 'Hold two sheets of paper close together and blow between them. What do they do?', why: 'Your breath is fast between the sheets, and its pressure is lower there. The still air outside pushes the sheets together.', opts: [{ t: 'They move together', ok: 1 }, { t: 'They fly apart', no: 'Many people think so. Try it! Where is the air fast, and what is its pressure there?' }, { t: 'They stay where they are', no: 'The air between them moves, the air outside does not. Are the pressures equal?' }] },
+    { ask: 'The water in the narrow part has more energy of motion. Where does this energy come from?', why: 'The higher pressure in the wide part does work on the water: it pushes with a force over a distance. So the pressure is lower where the speed is higher.', opts: [{ t: 'The pressure behind it does work on the water', ok: 1 }, { t: 'Narrow pipes make energy', no: 'Energy is never made from nothing. What pushes from the wide part?' }, { t: 'The water becomes cooler and uses its heat', no: 'This plays no part here. Compare the pressures before the narrow part and inside it.' }] }]; },
+  know: 'along a stream without friction, the pressure is low where the speed is high. Two times the speed gives four times the pressure difference. This is Bernoulli\'s law. It is the law of energy for flowing water and air.', breaks: 'air also flows, and it obeys the same law. Can flowing air carry something as heavy as an airplane?',
+  home: 'hold one strip of paper just below your lips and blow over it. The strip rises.', fact: 'Daniel Bernoulli published his law in 1738. He was a doctor and a mathematician, and he also thought about the flow and the pressure of blood.',
+};
+
+/* ---------- Room 3 ---------- */
+const SC = 56, CX = 366, CY = 206, WINGW = P.wing(), xy = ([x, y]) => [CX + x * SC, CY - y * SC], turnW = (a) => WINGW.map(([x, y]) => xy([x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)]));
+const r3 = {
+  id: 'wing', name: 'The Wing', sub: 'What holds an airplane up?',
+  art: mini(`<rect width="240" height="92" fill="#c4e4f7"/><path d="M0 22Q100 -4 160 26T240 46M0 40Q60 34 90 24T170 44T240 62M0 66Q90 72 150 72T240 84" fill="none" stroke="#fff" stroke-width="4"/><path d="M70 40Q72 24 98 32L190 66Q120 62 82 54Q70 50 70 40Z" fill="#6d7590" stroke="${INK}" stroke-width="3"/>`),
+  predict: { ask: 'An airplane weighs many tons. Why does the wing hold it up in the air?', opts: ['The wing is lighter than the air', 'The wing turns the air down, and the air pushes the wing up', 'The engine pulls the airplane up'], ok: 1, shows: 'The air comes in level and leaves the wing downward. The wing pushes the air down, so the air pushes the wing up. This force is called lift.' },
+  goals: [['a', 'Change only the angle of the wing'], ['v', 'Change only the speed of the wind'], ['stall', 'Find an angle where a steeper wing gives less lift']],
+  how: 'The wing stands in a wind tunnel, a room with strong wind. Its area is 16 m². White dots that start in one column show how the air moves. Lift is measured in kilonewtons: 1 kN lifts about 100 kg.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'v', n: 'speed', col: 0 }, { k: 'a', n: 'angle', col: 1 }], start: { v: 30, a: 5 }, run: (q) => ({ F: P.lift(q.v, q.a) }), cap: 'Lift of the wing', head: ['Wind (m/s)', 'Angle (°)', 'Lift (kN)', 'The air behind the wing'], row: (l) => [l.v, l.a, `<b>${f(l.F, 1)}</b>`, l.a > 15 ? 'wild' : l.a ? 'goes down' : 'level'] }), get = () => ({ v: +$('#vv').value, a: +$('#aa').value }), YS = [-3.1, -2.6, -2.1, -1.6, -1.1, -.6, -.15, .35, .85, 1.35, 1.85, 2.35, 2.85]; let paths = [];
+    const wild = (t) => { const a = 20 * Math.PI / 180, n = xy([-2 * Math.cos(a), 2 * Math.sin(a)]), e = xy([2 * Math.cos(a), -2 * Math.sin(a)]); return `<path d="M${n[0].toFixed(0)} ${n[1].toFixed(0)}C${n[0] + 60} ${n[1] - 46} ${e[0] + 40} ${n[1] - 40} 752 ${n[1] - 10}V${e[1] + 26}L${e[0].toFixed(0)} ${e[1].toFixed(0)}Z" fill="#9db4c8"/>` + [0, 1, 2, 3, 4, 5].map((i) => { const x = 330 + (i * 82 + t * 60) % 400, y = CY - 26 + (i % 2 ? 26 : -12) + (x - 330) * .04, r = 15 + i % 3 * 4, p = Array.from({ length: 22 }, (_, k) => { const g = k * .5 + (i % 2 ? -1 : 1) * t * 5, m = r * k / 21; return [x + m * Math.cos(g), y + m * Math.sin(g) * .8]; }); return `<path d="${line(p)}" fill="none" stroke="#fff" stroke-width="3"/>`; }).join(''); };
+    const dots = (q, t) => { const s = q.v / 30 * 2.1, gap = 1.6; const o = []; paths.forEach((p) => { const all = p.length * .04; for (let m = (t * s) % gap; m < all; m += gap) { if (m > t * s) break; const z = p[Math.min(p.length - 1, Math.floor(m / .04))], [x, y] = xy(z); if (x > 6 && x < 754 && y > 6 && y < 394) o.push([x, y]); } }); $('#ai').innerHTML = dotsAt(o, 4.5, INK, 1.5); if (q.a > 15) $('#wl').innerHTML = wild(t); };
+    const draw = () => { const q = get(), a = q.a * Math.PI / 180; paths = YS.map((y) => P.path(y, a, q.a > 15 ? .5 : 1)); c.sc.innerHTML = svg(`A wing in the wind, seen from its end. The wind comes from the left with ${q.v} meters per second. The angle of the wing is ${q.a} degrees.`, `<rect width="760" height="400" fill="#c4e4f7"/><g fill="none" stroke="#5b8fb5" stroke-width="1.8" opacity=".8">${paths.map((p) => `<path d="${line(p.filter((_, i) => i % 4 === 0).map(xy))}"/>`).join('')}</g><g id="wl">${q.a > 15 ? wild(0) : ''}</g><g id="ai"></g><path d="${line(turnW(a))}Z" fill="#6d7590" stroke="${INK}" stroke-width="3"/><g id="fo"></g>${plate(14, 14, 190, `wind ${q.v} m/s`)}${plate(14, 50, 190, `angle ${q.a}°`)}`); return q; };
+    c.ctl.innerHTML = sel('aa', 'Angle of the wing', [[5, '5°'], [0, '0°: level'], [10, '10°'], [20, '20°']]) + sel('vv', 'Wind', [[30, '30 m/s'], [60, '60 m/s']]) + '<button class="go" id="go">Start the wind</button>'; $('#aa').onchange = $('#vv').onchange = () => { stop(); draw(); }; draw();
+    const seen = new Set();
+    $('#go').onclick = () => { const q = draw(), F = P.lift(q.v, q.a); let t = 0; anim((dt) => { t += dt; dots(q, t); return t < 5.5; },
+      () => { beep(q.a > 15 ? 220 : 560); $('#fo').innerHTML = (F ? arrow(CX - 40, CY - 6, 0, -30 - F * 3.6, RED, 9) : '') + plate(F ? CX - 18 : CX - 75, F ? 24 : 100, 150, `lift ${f(F, 1)} kN`) + (q.a && q.a < 15 ? arrow(640, 236, 0, 20 + q.a * 6, BLUE, 9) + plate(534, 352, 212, 'the air goes down') : ''); const z = L.add(q, { F }), got = `At ${q.a}° and ${q.v} m/s the lift was ${f(F, 1)} kN${q.a > 15 ? ', and the air behind the wing was wild' : q.a ? ', and the air left the wing downward' : ', and the air stayed level'}.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); seen.add(q.v + ' ' + q.a); if (seen.has(q.v + ' 10') && seen.has(q.v + ' 20')) c.goal('stall'); else if (q.a >= 10) c.near('stall', `Now test ${q.a === 10 ? 20 : 10}° with the same wind and compare.`); }); };
+  },
+  questions() { const [L, a, b, x] = pick([[8, 50, 100, 32], [5, 40, 80, 20], [6, 30, 60, 24], [4, 40, 120, 36]]); return [
+    { ask: `At ${a} m/s a wing gives a lift of ${L} kN. The angle stays the same. How big is the lift at ${b} m/s?`, unit: 'kN', ans: x, why: `The speed is ${b / a} times bigger, so the lift is ${b / a} × ${b / a} = ${(b / a) ** 2} times bigger: ${L} × ${(b / a) ** 2} = ${x} kN.`, bad: [[L * b / a, 'Compare 30 m/s and 60 m/s in your table. Is the lift only 2 times bigger?'], [L, 'Your table shows that the speed changes the lift.']], hint: 'How many times bigger is the speed? Compare two tests with different wind in your table.' },
+    { ask: 'You may read: "The air above the wing must meet the air below it again at the back edge, so it must be faster." Watch the columns of dots. Is this true?', why: 'The dots above the wing do not wait for the dots below. They reach the back edge earlier. The air above is faster because the wing bends the stream, not because it must be on time.', opts: [{ t: 'No: the air above arrives earlier', ok: 1 }, { t: 'Yes: both arrive together', no: 'Set the angle to 10° and use slow motion. Look at one column of dots before and after the wing.' }, { t: 'No: the air above arrives later', no: 'Use slow motion and look at one column of dots after the wing.' }] },
+    { ask: 'An airplane flies slowly, and the pilot pulls the nose up more and more. Suddenly the airplane drops. What happened?', why: 'If the angle is too big, the air cannot follow the top of the wing. It lets go, and the lift gets smaller. Pilots call this a stall. They push the nose down to get out of it.', opts: [{ t: 'The angle was too big, and the air let go of the wing', ok: 1 }, { t: 'The engine stopped', no: 'A stall also happens with a running engine. Compare 10° and 20° in your table.' }, { t: 'The airplane became heavier', no: 'Its weight did not change. What did the lift do?' }] }]; },
+  know: 'a wing turns the air down, and the air pushes the wing up. Above the wing the air is faster and its pressure is lower, just as Bernoulli\'s law says. More speed or a bigger angle gives more lift, until the air lets go.', breaks: 'our air slides over the wing without friction. In a real liquid each layer rubs against the next one. How strong is this friction in a thin tube?',
+  home: 'let a grown-up drive a car slowly, and hold your flat hand near the open window, inside the car. Tilt it a little and feel the push. Never put your arm far out of a car.', fact: 'the Wright brothers built a small wind tunnel in 1901 and tested about 200 wing shapes. Two years later their airplane flew.',
+};
+
+/* ---------- Room 4 ---------- */
+const LIQ = { water: 'water', oil: 'thick oil' };
+const r4 = {
+  id: 'tube', name: 'The Thin Tube', sub: 'A little wider, a lot more',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><rect x="10" y="10" width="54" height="46" fill="#6fb4e0" stroke="${INK}" stroke-width="3"/><path d="M64 44H166V54H64Z" fill="#6fb4e0" stroke="${INK}" stroke-width="2.5"/><path d="M160 60V88H206V60" fill="none" stroke="${INK}" stroke-width="4"/><rect x="163" y="72" width="40" height="14" fill="#6fb4e0"/><path d="M168 50Q182 52 182 72" fill="none" stroke="#4691c3" stroke-width="5"/>`),
+  predict: { ask: 'Water is pressed through a thin tube. You take a tube that is 2 times as wide, with the same length and the same pressure. How much more water comes out in one minute?', opts: ['2 times as much', '4 times as much', '16 times as much'], ok: 2, shows: 'The area is 4 times bigger. And most of the water is now far from the slow layer at the wall, so it is also 4 times faster. Together this makes 16 times.' },
+  goals: [['d', 'Change only the width of the tube'], ['L', 'Change only the length'], ['q', 'Change only the liquid']],
+  how: 'A pump presses with 500 pascals (Pa) all the time. We collect for one minute. The picture shows this minute in 4 seconds. At the wall the liquid sticks, and in the middle it is fastest.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'q', n: 'liquid', col: 0 }, { k: 'd', n: 'width', col: 1 }, { k: 'L', n: 'length', col: 2 }], start: { q: 'water', d: 2, L: 1 }, run: (q) => ({ m: P.tube(q.d, q.L, q.q) }), cap: 'What comes out in one minute', head: ['Liquid', 'Width inside (mm)', 'Length (m)', 'Amount (mL)'], row: (l) => [LIQ[l.q], l.d, l.L, `<b>${num(l.m)}</b>`] }), num = (m) => f(m, m < .1 ? 3 : m < 1 ? 2 : 1), get = () => ({ q: $('#qq').value, d: +$('#dd').value, L: +$('#ll').value }), Y = 196;
+    const draw = () => { const q = get(), C = q.q === 'oil' ? '#e0a92e' : '#6fb4e0', X = 176 + q.L * 200, w = 4 + q.d * 3.4; c.sc.innerHTML = svg(`A tank with ${LIQ[q.q]}, a tube ${q.d} millimeters wide and ${q.L} meters long, and a measuring glass at its end.`, WALL + `<rect x="36" y="${Y - 90}" width="140" height="124" rx="6" fill="${C}" stroke="${INK}" stroke-width="4"/><path d="M106 ${Y - 90}V${Y - 118}" stroke="${INK}" stroke-width="8"/><path d="M64 ${Y - 120}H148" stroke="${INK}" stroke-width="10"/>${plate(56, Y - 60, 100, '500 Pa')}<rect x="176" y="${Y - w / 2}" width="${X - 176}" height="${w}" fill="${C}" stroke="${INK}" stroke-width="3"/><g id="dr"></g>${T(176 + q.L * 100, Y - 22, `${q.L} m long, ${q.d} mm wide`, big)}<rect id="lv" x="${X - 26}" y="384" width="92" height="0" fill="${C}"/><path d="M${X - 28} 222V386H${X + 68}V222" fill="none" stroke="${INK}" stroke-width="4"/>${[50, 100, 150].map((m) => `<path d="M${X + 68} ${384 - m * .78}h-14" stroke="${INK}" stroke-width="2.5"/>${T(X + 76, 390 - m * .78, m + ' mL')}`).join('')}<rect x="470" y="12" width="278" height="136" rx="8" fill="#fff"/>${T(484, 36, 'Inside the tube', bold)}<path d="M490 48H700M490 132H700" stroke="${INK}" stroke-width="4"/>${[-3, -2, -1, 0, 1, 2, 3].map((i) => arrow(496, 90 + i * 11.5, 4 + 150 * (1 - (i / 3.6) ** 2), 0, BLUE, 3)).join('')}${plate(36, 300, 190, '', 'ck')}`); return q; };
+    c.ctl.innerHTML = sel('dd', 'Width inside', [[2, '2 mm'], [1, '1 mm'], [4, '4 mm']]) + sel('ll', 'Length', [[1, '1 m'], [2, '2 m']]) + sel('qq', 'Liquid', Object.entries(LIQ)) + '<button class="go" id="go">Collect for 1 minute</button>'; ['dd', 'll', 'qq'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw(); $('#ck').textContent = 'time 0 s';
+    $('#go').onclick = () => { const q = draw(), m = P.tube(q.d, q.L, q.q), X = 176 + q.L * 200, C = q.q === 'oil' ? '#c98a12' : '#4691c3'; let t = 0; const show = (t) => { const h = m * t / 4 * .78; $('#lv').setAttribute('y', (384 - h).toFixed(1)); $('#lv').setAttribute('height', h.toFixed(1)); $('#ck').textContent = `time ${f(t * 15, 0)} s`; $('#dr').innerHTML = m > 100 && t < 4 ? `<path d="M${X} ${Y}Q${X + 20} ${Y + 2} ${X + 20} ${Y + 40}V${384 - h}" fill="none" stroke="${C}" stroke-width="${2 + q.d * 1.6}"/>` : t < 4 ? [0, 1, 2].slice(0, m > 5 ? 3 : 1).map((i) => { const u = (t * (m > 5 ? 1.6 : .5) + i / 3) % 1; return `<circle cx="${X + 6}" cy="${(Y + 8 + u * u * (170 - h)).toFixed(1)}" r="${m > 5 ? 5 : 3.5}" fill="${C}"/>`; }).join('') : ''; };
+      anim((dt) => { t = Math.min(4, t + dt); show(t); return t < 4; }, () => { show(4); beep(560); $('#ck').textContent = num(m) + ' mL'; const z = L.add(q, { m }), o = z.all.length > 1 ? z.all[z.all.length - 2] : null, got = o && z.k === 'd' ? `The tube of ${o.d} mm gave ${num(o.m)} mL, and the tube of ${q.d} mm gave ${num(m)} mL.` : `It gave ${num(m)} mL.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); }); };
+  },
+  questions() { const [m, x] = pick([[160, 10], [320, 20], [48, 3], [80, 5]]), [n, k] = pick([[60, 3], [90, 3], [40, 4], [50, 5]]); return [
+    { ask: `A tube gives ${m} mL of water in one minute. You take a tube that is only half as wide. How much does it give?`, unit: 'mL', ans: x, why: `Half the width means 2 × 2 × 2 × 2 = 16 times less: ${m} ÷ 16 = ${x} mL.`, bad: [[m / 2, 'Compare 2 mm and 4 mm in your table. Is the amount only 2 times different?'], [m / 4, 'The area is 4 times smaller. But the water is slower, too.']], hint: 'Compare two tests with 2 mm and 4 mm. How many times does the amount change?' },
+    { ask: `A tube gives ${n} mL in one minute. You take a tube that is ${k} times as long, with the same width and pressure. How much does it give?`, unit: 'mL', ans: n / k, why: `${k} times the length means ${k} times the friction: ${n} ÷ ${k} = ${n / k} mL.`, bad: [[n * k, 'A longer tube has more friction. Does more or less come out?'], [n, 'Compare 1 m and 2 m in your table.']], hint: 'Compare 1 m and 2 m in your table.' },
+    { ask: 'A blood vessel becomes a little narrower. Why must the heart work much harder?', why: 'If a vessel loses only one fifth of its width, then at the same pressure less than half of the blood gets through. The heart must press much harder to move the same blood.', opts: [{ t: 'A small change of the width changes the flow a lot', ok: 1 }, { t: 'Narrow vessels make the blood heavier', no: 'The blood does not change. What did the width do in your table?' }, { t: 'Narrow vessels are longer', no: 'The length stays the same. Which control changed the amount the most?' }] }]; },
+  know: 'in a thin tube the liquid sticks to the wall, and the layers rub against each other. This inner friction is called viscosity. Two times the width gives 16 times the flow. Two times the length gives half of it.', breaks: 'here all the layers slid calmly past each other. If you open a water tap fully, the water is wild. When does calm flow become wild?',
+  home: 'drink water through a normal straw, and then through a very thin one. You can also try a thick milkshake. Feel how much harder you must work.', fact: 'the French doctor Jean Poiseuille wanted to understand how blood flows. Around 1840 he measured the flow in glass tubes thinner than a hair and found this law.',
+};
+
+/* ---------- Room 5 ---------- */
+const r5 = {
+  id: 'wild', name: 'Calm or Wild?', sub: 'A line of color in the water',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><rect x="-6" y="12" width="252" height="66" fill="#8ec9ee" stroke="${INK}" stroke-width="4"/><path d="M0 45H104Q116 30 126 48T148 40Q156 66 168 42T190 60Q200 20 212 46T244 34" fill="none" stroke="${RED}" stroke-width="5"/>`),
+  predict: { ask: 'Water flows slowly through a glass pipe. A thin line of red color flows in its middle. Now you open the tap more and more. What does the red line do?', opts: ['It always stays a straight line', 'At some speed it breaks up and mixes with the water', 'It only gets thinner'], ok: 1, shows: 'Slow water flows in calm layers. Fast water makes eddies of all sizes, and they mix the color into the water. This wild flow is called turbulence.' },
+  goals: [['v', 'Change only the speed'], ['d', 'Change only the width of the pipe'], ['q', 'Change only the liquid']],
+  how: 'We send a thin line of color into the pipe. The game also calculates one number: speed × width ÷ thickness of the liquid. It is called the Reynolds number and has no unit. Thick oil is 100 times as thick as water.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'q', n: 'liquid', col: 0 }, { k: 'v', n: 'speed', col: 1 }, { k: 'd', n: 'width', col: 2 }], start: { q: 'water', v: .1, d: 1 }, run: (q) => ({ R: P.re(q.v, q.d, q.q) }), cap: 'Calm or wild', head: ['Liquid', 'Speed (m/s)', 'Width of the pipe (cm)', 'Reynolds number', 'Flow'], row: (l) => [LIQ[l.q], l.v, l.d, `<b>${l.R.toLocaleString('en-US')}</b>`, l.R > P.LIMIT ? '<b>wild</b>' : 'calm'] }), get = () => ({ q: $('#qq').value, v: +$('#vv').value, d: +$('#dd').value }), Y = 200;
+    const thread = (q, t, j) => { const R = P.re(q.v, q.d, q.q), H = q.d === 3 ? 96 : 44, end = Math.min(640, t * 330), p = []; for (let x = 0; x <= end; x += 5) { let y = 0; if (R > P.LIMIT) { const s = Math.max(60, 190 - R / 300), g = Math.max(0, Math.min(1, (x - s) / (R > 8000 ? 90 : 200))), u = x / 30 - t * 6; y = g * H * .8 * (.45 * Math.sin(u * 1.1 + j * 2.1) + .3 * Math.sin(u * 2.3 + j * 3.7 + t) + .25 * Math.sin(u * 4.1 - t * 2 + j * 5.3)) + g * H * .3 * Math.sin(j * 2.4 + x / 90); y = Math.max(-H + 6, Math.min(H - 6, y)); } p.push([90 + x, Y + y]); } return line(p); };
+    const show = (q, t) => { const wild = P.re(q.v, q.d, q.q) > P.LIMIT; $('#th').innerHTML = (wild ? [1, 2, 3, 4, 5] : []).map((j) => `<path d="${thread(q, t, j)}" fill="none" stroke="#c0392b" stroke-width="3" opacity=".45"/>`).join('') + `<path d="${thread(q, t, 0)}" fill="none" stroke="${RED}" stroke-width="5"/>`; };
+    const draw = () => { const q = get(), H = q.d === 3 ? 96 : 44; c.sc.innerHTML = svg(`A glass pipe ${q.d} centimeters wide with ${LIQ[q.q]}. The speed is ${q.v} meters per second. A needle brings red color into the middle.`, WALL + `<rect x="24" y="${Y - H}" width="712" height="${2 * H}" fill="${q.q === 'oil' ? '#f1d58a' : '#8ec9ee'}"/><path d="M20 ${Y - H}H740M20 ${Y + H}H740" stroke="${INK}" stroke-width="7"/><g id="th"></g><path d="M8 ${Y}H86" stroke="${INK}" stroke-width="10"/><path d="M8 ${Y}H84" stroke="#a3abc9" stroke-width="5"/>${T(26, 44, `${LIQ[q.q]}, ${q.v} m/s`, bold)}${T(26, 72, `pipe ${q.d} cm wide`)}${plate(440, 24, 290, 'Reynolds number: ?', 'ck')}<text id="st" x="380" y="350" font-size="22" ${big} fill="${INK}"></text>${arrow(300, 376, 160, 0, INK, 5)}`); return q; };
+    c.ctl.innerHTML = sel('vv', 'Speed', [[.1, '0.1 m/s'], [.3, '0.3 m/s'], [1, '1 m/s']]) + sel('dd', 'Pipe', [[1, '1 cm wide'], [3, '3 cm wide']]) + sel('qq', 'Liquid', Object.entries(LIQ)) + '<button class="go" id="go">Send the color</button>'; ['vv', 'dd', 'qq'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const q = draw(), R = P.re(q.v, q.d, q.q), wild = R > P.LIMIT; let t = 0; anim((dt) => { t += dt; show(q, t); return t < 4.5; },
+      () => { show(q, t); beep(wild ? 240 : 640); $('#ck').textContent = 'Reynolds number: ' + R.toLocaleString('en-US'); $('#st').textContent = wild ? 'Wild!' : 'Calm'; const z = L.add(q, { R }), got = `At ${q.v} m/s in a pipe of ${q.d} cm with ${LIQ[q.q]}, the line ${wild ? 'broke up and mixed' : 'stayed straight'}.`; c.read(z.html, got); if (wild) c.fact('wild', got); if (z.k) c.goal(z.k, got); }); };
+  },
+  questions() { const [v, k] = pick([[25, 4], [20, 3], [15, 5], [30, 2]]); return [
+    { ask: `Engineers test a model of a car in a wind tunnel. The model is ${k} times smaller than the real car. The real car drives at ${v} m/s. How fast must the wind be, so that the Reynolds number is the same?`, unit: 'm/s', ans: v * k, why: `The width is ${k} times smaller, so the speed must be ${k} times bigger: ${v} × ${k} = ${v * k} m/s.`, bad: [[v / k, 'Then the number becomes smaller twice: less width and less speed.'], [v, 'With the same speed and a smaller width, the number is smaller.']], hint: 'Speed × width must stay the same.' },
+    { ask: 'Almost every river is wild inside, even when it is slow. Why?', why: 'A river is many meters wide and deep. So speed × width ÷ thickness is far above the limit.', opts: [{ t: 'It is very wide and deep, so its Reynolds number is huge', ok: 1 }, { t: 'River water is thinner than other water', no: 'It is normal water. Which other part of the Reynolds number is big in a river?' }, { t: 'The fish mix it', no: 'Rivers without fish are wild, too. Compare 1 cm and 3 cm in your table.' }] },
+    { ask: 'You pour honey from a spoon. It flows in a smooth, clear stream. Why is it not wild?', why: 'Honey is about 10,000 times as thick as water. Its Reynolds number is tiny, and friction calms every small eddy.', opts: [{ t: 'Honey is very thick, so its Reynolds number is tiny', ok: 1 }, { t: 'Honey is sweet', no: 'The taste does not matter. What did the oil do in your test?' }, { t: 'Honey is heavier than water', no: 'It is only a little heavier. Which property is thousands of times bigger?' }] }]; },
+  know: 'one number decides: speed × width ÷ thickness of the liquid. If it is small, friction keeps the flow calm. In a pipe the flow becomes wild above about 2,300. The same number works for water, oil and air.', breaks: 'every liquid here had some friction. Is there a liquid with no friction at all?',
+  home: 'open a tap a little: the stream is clear like glass. Open it more: suddenly it is white and noisy.', fact: 'Osborne Reynolds did this experiment with a line of color in 1883. Even today nobody can fully calculate turbulence from the basic laws. It is one of the big open problems of physics.',
+};
+
+/* ---------- Room 6 ---------- */
+const r6 = {
+  id: 'helium', name: 'Landau\'s View', sub: 'The liquid without friction', need: 3,
+  art: mini(`<rect width="240" height="92" fill="#161b42"/><path d="M40 14V60H104V14" fill="none" stroke="#a3abc9" stroke-width="5"/><rect x="43" y="32" width="58" height="26" fill="#7fc0ea"/><path d="M50 66v6M62 70v8M74 66v6M86 72v8M96 66v6" stroke="#7fd0ff" stroke-width="4"/><g stroke="#fff" stroke-width="2"><path d="M178 6V80" stroke-width="4"/><ellipse cx="178" cy="30" rx="36" ry="7" fill="#a3abc9"/><ellipse cx="178" cy="50" rx="36" ry="7" fill="#a3abc9"/><ellipse cx="178" cy="70" rx="36" ry="7" fill="#a3abc9"/></g>`),
+  predict: { ask: 'Liquid helium is extremely cold. A cup has such fine holes in its bottom that the helium stays inside. Now you cool it below 2.17 kelvins (K). That is 2.17 degrees above the coldest possible temperature. What happens?', opts: ['Nothing: the holes are too fine', 'It runs out through the holes', 'It becomes solid'], ok: 1, shows: 'Below 2.17 K the helium flows through the finest holes without any friction. It is now a superfluid. Lev Landau explained why.' },
+  goals: [['hold', 'Find a temperature where the cup holds the helium'], ['leak', 'Find a temperature where the helium runs out'], ['disc', 'Turn the discs at two temperatures below 2.17 K']],
+  how: 'There are two experiments. In the first one, helium stands in a cup with very fine holes. In the second one, a pile of thin discs turns back and forth in the helium. We measure how much of the helium turns with the discs.',
+  setup(c) {
+    const cold = new Set(), L = lab({ vars: [{ k: 'x', n: 'experiment', col: 0 }, { k: 'T', n: 'temperature', col: 1 }], start: { x: 'cup', T: 2.5 }, run: (q) => ({ p: P.HE[q.T] }), cap: 'Liquid helium', head: ['Experiment', 'Temperature (K)', 'Result'], row: (l) => [l.x === 'cup' ? 'cup' : 'discs', l.T, l.x === 'cup' ? (l.T > P.LAMBDA ? 'the cup holds it' : '<b>it runs out</b>') : `<b>${l.p}%</b> turns with the discs`] }), get = () => ({ x: $('#xx').value, T: +$('#tt').value });
+    const cup = (t, run) => { const h = run ? Math.max(0, 118 * (1 - t / 3.4)) : 118; return `<rect x="184" y="${(212 - h).toFixed(1)}" width="192" height="${h.toFixed(1)}" fill="#6fb4e0"/>${run && t > 0 && h > 0 ? Array.from({ length: 27 }, (_, i) => { const u = (t * 1.7 + rnd(i, 3)) % 1; return `<path d="M${194 + i % 9 * 21.5} ${(238 + u * u * 96).toFixed(1)}v9" stroke="#7fd0ff" stroke-width="4" stroke-linecap="round"/>`; }).join('') : ''}<rect x="150" y="${(352 - (118 - h) * .72).toFixed(1)}" width="260" height="${((118 - h) * .72).toFixed(1)}" fill="#6fb4e0"/>`; };
+    const discs = (a, p) => { const dots = (front) => Array.from({ length: 90 }, (_, i) => { const row = i % 6, g = rnd(i, 5) * TAU, r = 40 + rnd(i, 6) * 66, me = i / 90 * 100 < p, h = g + (me ? a : 0), z = Math.sin(h); if (z > 0 !== front) return ''; return `<circle cx="${(280 + r * Math.cos(h)).toFixed(1)}" cy="${(110 + row * 40 + r * z * .17).toFixed(1)}" r="5" fill="${me ? '#ff9d3c' : '#7fd0ff'}" stroke="${INK}" stroke-width="1.5"/>`; }).join(''); return `<rect x="150" y="62" width="260" height="290" fill="#6fb4e0" opacity=".35"/><path d="M280 20V352" stroke="#a3abc9" stroke-width="7"/>${dots(false)}${[0, 1, 2, 3, 4, 5].map((i) => { const y = 90 + i * 40, m = 1.1 + a; return `<ellipse cx="280" cy="${y}" rx="112" ry="19" fill="#c9cfe0" stroke="${INK}" stroke-width="2.5"/><path d="M280 ${y}L${(280 + 112 * Math.cos(m)).toFixed(1)} ${(y + 19 * Math.sin(m)).toFixed(1)}" stroke="${RED}" stroke-width="5"/>`; }).join('')}${dots(true)}`; };
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(q.x === 'cup' ? `A cup with very fine holes in its bottom. It is filled with liquid helium at ${q.T} kelvins.` : `A pile of thin discs on a rod hangs in liquid helium at ${q.T} kelvins.`, `<rect width="760" height="400" fill="#161b42"/><path d="M146 40V356H414V40" fill="none" stroke="#7a83ab" stroke-width="7"/><g id="mv"></g>${q.x === 'cup' ? '<path d="M180 74V216H380V74" fill="none" stroke="#fff" stroke-width="6"/><path d="M184 222H376" stroke="#a3abc9" stroke-width="12" stroke-dasharray="5 3"/>' : ''}<rect x="450" y="40" width="290" height="${q.x === 'cup' ? 128 : 206}" rx="8" fill="#fff"/>${T(468, 70, 'Temperature', bold)}<text x="468" y="106" font-size="28" font-weight="bold" fill="${q.T > P.LAMBDA ? RED : BLUE}">${q.T} K</text>${T(468, 146, q.T > P.LAMBDA ? 'above 2.17 K' : 'below 2.17 K')}${q.x === 'disc' ? `<circle cx="478" cy="182" r="7" fill="#ff9d3c" stroke="${INK}"/>${T(494, 188, 'turns with the discs')}<circle cx="478" cy="216" r="7" fill="#7fd0ff" stroke="${INK}"/>${T(494, 222, 'stays still')}` : ''}<text id="ck" x="450" y="300" font-size="20" ${bold} fill="#fff"></text>`); $('#mv').innerHTML = q.x === 'cup' ? cup(0, false) : discs(0, P.HE[q.T]); return q; };
+    c.ctl.innerHTML = sel('xx', 'Experiment', [['cup', 'the cup with fine holes'], ['disc', 'the turning discs']]) + sel('tt', 'Temperature', [[2.5, '2.5 K'], [2, '2 K'], [1.6, '1.6 K'], [1.2, '1.2 K']]) + '<button class="go" id="go">Start</button>'; $('#xx').onchange = $('#tt').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const q = draw(), run = q.T < P.LAMBDA, p = P.HE[q.T], E = q.x === 'cup' ? 3.6 : 5; let t = 0; anim((dt) => { t = Math.min(E, t + dt); $('#mv').innerHTML = q.x === 'cup' ? cup(t, run) : discs(.7 * Math.sin(t * TAU / 2.5), p); return t < E; },
+      () => { beep(run ? 700 : 300); $('#ck').textContent = q.x === 'cup' ? (run ? 'It runs out!' : 'The cup holds it.') : p + '% turns'; const z = L.add(q, { p }), got = q.x === 'cup' ? `At ${q.T} K the ${run ? 'helium ran out through the fine holes' : 'cup held the helium'}.` : `At ${q.T} K, ${p}% of the helium turned with the discs.`; c.read(z.html, got); if (q.x === 'cup') c.goal(run ? 'leak' : 'hold', got); else if (run) { cold.add(q.T); if (cold.size > 1) c.goal('disc'); else c.near('disc', '1 of 2 temperatures done. Now choose another temperature below 2.17 K.'); } else c.near('disc', 'This is above 2.17 K. Choose a lower temperature.'); }); };
+  },
+  questions() { return [
+    { ask: 'At 1.6 K only 17% of the helium turns with the discs. What does the other part do?', why: 'The other part has no friction, so the discs cannot turn it. Landau described cold helium as two liquids in one: a normal part and a part without friction.', opts: [{ t: 'It stays still, because it feels no friction', ok: 1 }, { t: 'It becomes solid', no: 'Then the discs could not turn at all.' }, { t: 'It leaves the glass', no: 'All the helium is still there. Look at the blue dots in the picture.' }] },
+    { ask: 'You cool the helium more and more. What happens to the normal part?', why: 'Your table shows it: the colder it is, the less helium turns with the discs. Close to 0 K almost all of it flows without friction.', opts: [{ t: 'It becomes smaller and almost disappears', ok: 1 }, { t: 'It becomes bigger', no: 'Compare the discs at 2 K and at 1.2 K.' }, { t: 'It always stays the same', no: 'Compare the discs at two different temperatures in your table.' }] },
+    { ask: 'Landau asked: when can a wall slow down a flowing liquid? The wall must take energy out of the flow and make a small wave in the liquid. Why can it not do this in cold, slow helium?', why: 'In cold helium even the smallest possible wave costs more than a slow flow can pay. So the flow cannot lose energy, and there is no friction. If the flow is fast enough, friction comes back.', opts: [{ t: 'Even the smallest wave needs more than the slow flow can give', ok: 1 }, { t: 'There is no wall in the experiment', no: 'The fine holes have walls everywhere, and they are very close.' }, { t: 'Helium has no atoms', no: 'It has atoms like every material. Think about what a wave costs.' }] }]; },
+  know: 'friction needs small waves that take energy out of the flow. In helium below 2.17 K a slow flow cannot make them, so it runs without friction. The rest of the helium is normal, and it disappears when it gets colder.', breaks: 'why does the normal part grow when it gets warmer? Heat makes small waves and motion inside. But what is heat, really? That is the next game: The Atom Dance.',
+  fact: 'Pyotr Kapitsa in Moscow, and John Allen and Don Misener in Cambridge, found this strange flow around the end of 1937. Landau explained it in 1941. For his work on such liquids he got the Nobel Prize in 1962.',
+};
+
+start({ key: 'flow', name: 'Bernoulli\'s River', title: 'Why does an airplane fly?', intro: '<p>Water and air can flow, turn, push and even carry a heavy airplane. Here you will follow a river into a narrow pipe, find its secret, test a wing in the wind, press oil through thin tubes, make calm water wild, and meet a liquid without friction.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>
