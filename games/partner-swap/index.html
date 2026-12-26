@@ -421,6 +421,86 @@ body.fitted .prof{flex:0 0 88px;width:88px;height:110px}
 @media (max-width:360px){.eq,.oneline,.opts.eqo .btn{white-space:normal;overflow-x:visible}.ions.oneline,.coefq{flex-wrap:wrap}
  .add{white-space:normal;line-height:1.15;padding:2px 3px}}   /* "+ C2H3O2−" was wider than its button: axe label-content-name-mismatch */
 #stage .done .medal{justify-content:center;margin:8px auto}</style>
+<style id="learnCss">/*LEARN-CSS*/
+/* ===== THINK FIRST, PLAY, EXPLAIN IT + DISPLAY SETTINGS (edit _active_learning\learn.css, then run apply_learn.js) ===== */
+.lrn{width:min(720px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);margin:auto;padding:0;overflow:auto;border:0;border-radius:18px;background:#fffdf8;color:#1b1b1b;font:16px/1.5 "Segoe UI",Calibri,Arial,sans-serif;box-shadow:0 0 0 4px #0c6469,0 20px 50px #0009}
+.lrn::backdrop{background:#04191bb8}
+.lrn *{box-sizing:border-box}
+.lrn .hd{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(120deg,#0a4b50,#0c6469 60%,#157a78);color:#fff}
+.lrn .hd svg{flex:none;width:58px;height:58px}
+.lrn .hd h2{margin:0;font-size:23px;line-height:1.2;color:#fff}
+.lrn .hd p{margin:2px 0 0;font-size:15px;color:#fff}
+.lrn ol.rail{display:flex;gap:6px;margin:0;padding:9px 18px;list-style:none;background:#e3f1f0;border-bottom:1px solid #b9d6d4}
+.lrn .rail li{flex:1;margin:0;padding:3px 6px;border-radius:99px;text-align:center;font-size:14px;font-weight:600;color:#25494b}
+.lrn .rail li.now{background:#0c6469;color:#fff}
+.lrn .bd{padding:14px 18px 18px}
+.lrn .bd>:first-child{margin-top:0}
+.lrn .bd p{margin:0 0 10px}
+.lrn h3{margin:18px 0 8px;font-size:18px;line-height:1.3;color:#0a4b50}
+.lrn fieldset{margin:0 0 12px;padding:0;border:0;min-width:0}
+.lrn legend{padding:0;margin:0 0 10px;font-size:18px;font-weight:600;line-height:1.4}
+.lrn .op{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:9px 14px;min-height:48px;border:2px solid #7ba6a6;border-radius:12px;background:#fff;cursor:pointer;font-size:17px}
+.lrn .op:hover{background:#eef8f7}
+.lrn .op:has(:checked){border-color:#0c6469;background:#dff1ef;box-shadow:inset 5px 0 0 #0c6469}
+.lrn .op:focus-within{outline:3px solid #0b3fd6;outline-offset:2px}
+.lrn .op input{flex:none;width:20px;height:20px;margin:0;accent-color:#0c6469}
+.lrn .was{margin-left:auto;flex:none;padding:1px 9px;border-radius:99px;background:#fff1c9;border:1px solid #8a6a10;color:#4a3800;font-size:13px;font-weight:600}
+.lrn textarea{display:block;width:100%;min-height:92px;padding:10px 12px;border:2px solid #5d7f80;border-radius:12px;background:#fff;color:#1b1b1b;font:inherit;resize:vertical}
+.lrn .fb{margin:0 0 12px;padding:10px 14px;border-radius:12px;border-left:6px solid #1c6b34;background:#eaf6ed}
+.lrn .fb.not{border-left-color:#8a5a00;background:#fff5dc}
+.lrn .fb:empty{display:none}
+.lrn .sample{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:2px dashed #0c6469;background:#f1faf9}
+.lrn .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.lrn button,.lrn-end button{min-height:44px;padding:8px 20px;border:2px solid #0c6469;border-radius:12px;background:#fff;color:#0c6469;font:600 16px/1.25 "Segoe UI",Calibri,Arial,sans-serif;cursor:pointer}
+.lrn button:hover{background:#e1f0f0}
+.lrn button.main,.lrn-end button{background:#0c6469;color:#fff;box-shadow:0 3px 0 #063a3d}
+.lrn button.main:hover,.lrn-end button:hover{background:#094c50}
+.lrn button[aria-pressed=true]{background:#0c6469;color:#fff}
+.lrn button[aria-pressed=true]::before{content:"\2713\00a0"}
+.lrn .tip{font-size:15px;color:#3d3d3d}
+.lrn button:focus-visible,.lrn textarea:focus-visible,.lrn-end button:focus-visible{outline:3px solid #0b3fd6;outline-offset:3px}
+.lrn h2:focus,.lrn h3:focus{outline:0}
+.lrn dl{margin:0}.lrn dt{margin-top:10px;font-weight:700;color:#0a4b50}.lrn dd{margin:2px 0 0}
+.lrn .idea{margin:0 0 12px;padding:10px 14px;border:1px solid #9dbfbf;border-radius:12px;background:#fff}
+.lrn .idea h3{margin:0 0 4px}
+/* the card on the end screen of a level */
+.lrn-end{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:10px auto;padding:8px 16px;border:2px solid #0c6469;border-radius:14px;background:#e6f4f2;color:#12383a;font:16px/1.4 "Segoe UI",Calibri,Arial,sans-serif;text-align:left}
+.lrn-end svg{flex:none;width:44px;height:44px}
+.lrn-end button{display:inline-block!important;width:auto!important;flex:none!important;margin:0!important}
+.lrn-end b{display:block;font-size:17px;color:#0a4b50}
+.lrn-end.mini{display:inline-flex;margin:0 0 0 8px;padding:0;border:0;background:none}
+.lrn-set{margin:6px 0 0;padding:10px 0 0;border:0;border-top:1px solid #c9c4ba;width:100%}
+.lrn-set legend{float:left;width:100%;margin:0 0 4px;padding:0;font-weight:700}
+.lrn-set legend+*{clear:both}
+.lrn-set label{display:flex;align-items:center;gap:8px;min-height:32px}
+@media (max-width:560px){.lrn .hd{padding:10px 14px}.lrn .hd svg{width:44px;height:44px}.lrn .hd h2{font-size:20px}.lrn .rail{padding:8px 10px}.lrn .rail li{font-size:13px;padding:3px 2px}.lrn .bd{padding:12px 14px 16px}.lrn .op{flex-wrap:wrap}.lrn .op span:not(.was){flex:1 1 60%}}
+/* ----- text size: the page is bigger and scrolls ----- */
+body.lrn-t1:not(.fitted) .fitstage{zoom:1.2}body.lrn-t2:not(.fitted) .fitstage{zoom:1.4}
+@media (max-width:699px){body.lrn-t2:not(.fitted) .fitstage{zoom:1.25}}
+body.lrn-t1 dialog>*{zoom:1.15}body.lrn-t2 dialog>*{zoom:1.3}
+/* ----- wide spacing ----- */
+.lrn-sp :is(p,li,h2,h3,h4,button,label,legend,dt,dd,td,th,.bubble,#msg,textarea):not(svg *,.kc *){letter-spacing:.05em;word-spacing:.14em}
+.lrn-sp :is(p,li,dd,#msg,.bubble):not(svg *,.kc *){line-height:1.7}
+/* ----- high contrast: black on white, clear borders. Pictures (svg) keep their colors ----- */
+body.lrn-hc,body.lrn-hc.fit{background:#fff!important;color:#000!important}
+.lrn-hc>:is(#sky,#scene,.hall),.lrn-hc :is(#deep,#menuBg),body.lrn-hc::before,body.lrn-hc::after{display:none!important}
+.lrn-hc :is(header,main,section,aside,div,span,p,ul,ol,li,dl,dt,dd,h1,h2,h3,h4,b,strong,i,em,small,label,legend,fieldset,table,tbody,thead,tr,td,th,summary,a,button,input,textarea,dialog,sub,sup):not(svg *,.cell,.cellpic,.art,.dock i,.sw){color:#000!important;background-color:transparent!important;background-image:none!important;border-color:#000!important;text-shadow:none!important;box-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+.lrn-hc :is(dialog,button,input,textarea,.panel,.note,.bubble,.box,.card,.task,.fithead,.lrn-end,.idea,.op,.top,.honesty,.fm,.role,h1,h2,h3):not(svg *,.cell){background-color:#fff!important}
+.lrn-hc #msg{background-color:#fff!important;border:2px solid #000!important}
+body.lrn-hc .hit:not(svg *,.cell):not(.zz){background-color:transparent!important}body.lrn-hc button.hit:not(svg *,.cell):not(:disabled):hover{background-color:#fff3a855!important;outline:3px solid #000}
+.lrn-hc #bubble{background-color:#fff!important;border:2px solid #000!important}
+.lrn-hc .bk:not(.f){background-color:#c9c9c9!important}
+.lrn-hc :is(.tix,#tix) svg *{stroke:#000!important}
+.lrn-hc .task svg *{fill:#000}
+.lrn-hc :is(button,.panel,.note,.bubble,.box,.card,.op,.lrn-end,.fb,.sample):not(svg *,.cell){border:2px solid #000!important}
+.lrn-hc :is(button,label.op):not([aria-disabled=true],:disabled,.cell):hover{background-color:#fff3a8!important}
+.lrn-hc :is(button[aria-pressed=true],button.main,.lrn button,.lrn-end button,.rail .now,.op:has(:checked)):is([aria-pressed=true],.main,.now,.op),.lrn-hc :is(button[aria-pressed=true],button.main,.op:has(:checked)) *:not(svg *,.was){background-color:#000!important;color:#fff!important}
+.lrn-hc :is(button:disabled,button[aria-disabled=true]){border-style:dashed!important}
+.lrn-hc :is(button,input,textarea,a,[tabindex]):focus-visible{outline:4px solid #0b3fd6!important;outline-offset:2px!important}
+.lrn-hc .lrn{border:4px solid #000!important}
+.lrn-hc .lrn .rail{border-bottom:2px solid #000}
+@media (forced-colors:active){.lrn,.lrn .op,.lrn-end,.lrn .rail .now{border:2px solid canvastext}.lrn .op:has(:checked){border:4px solid Highlight}}
+/*END-LEARN-CSS*/</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gCat" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#ffb184"/><stop offset=".55" stop-color="#e0622c"/><stop offset="1" stop-color="#a83d10"/></radialGradient><radialGradient id="gAn" cx=".35" cy=".28" r=".9"><stop offset="0" stop-color="#9cc9ff"/><stop offset=".55" stop-color="#3f7fd6"/><stop offset="1" stop-color="#1d4e9c"/></radialGradient><radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b4bfe8"/><stop offset="1" stop-color="#5c62a6"/></radialGradient></defs></svg>
@@ -581,6 +661,148 @@ window.MEDAL=(function(){
 
 (function(){var b=document.querySelector('.fitbar'),a=document.createElement('a');a.href='../../introductory.html';a.className='fitbtn';a.style.textDecoration='none';a.textContent='\u2190 All games';b.prepend(a);if(!b.closest('main')){var h=document.createElement('div');h.setAttribute('role','banner');b.before(h);h.append(b)}FIT.fresh()})();
 /*END-FIT-JS*/</script>
+<script id="learnScript">/*LEARN-JS*/
+/* ===== THINK FIRST, PLAY, EXPLAIN IT + DISPLAY SETTINGS (edit _active_learning\learn.js, then run apply_learn.js) =====
+   1. Before a level: one question. The student chooses a first idea. The game does not say yet if it is right.
+   2. The level is played as before. Nothing in the game itself is changed.
+   3. After the level: the same question again, then "explain it in your own words," a sample explanation, and a self-check.
+   Nothing here is graded, sent, or counted. It is saved only in this browser. "Skip" is always possible.
+   It listens for real clicks on the start buttons (a click made by a script goes straight to the game, so test players still work). */
+(function () {
+  var D = {"store":"psw_","unit":"Level","lv":[["Which salts always dissolve well in water in this course?",["Salts with sodium, potassium, or nitrate ions","All salts, because table salt dissolves","Only white salts"],"Table salt is only one example. Many other salts, such as silver chloride, stay solid in water.","What happens to the ions when a salt dissolves?","The crystal comes apart. The positive and negative ions separate and move freely between the water molecules. That is what (aq) means. In an insoluble salt, the ions stay together as a solid."],["Ca<sup>2+</sup> takes Cl<sup>−</sup> as a new partner. What is the formula?",["CaCl<sub>2</sub>","CaCl","Ca<sub>2</sub>Cl"],"One 2+ needs two 1−. Then the charges add up to zero.","Why do we take more of one ion in a formula such as CaCl<sub>2</sub>?","A compound has no total charge. Calcium has 2+, and each chloride has only 1−. So two chlorides are needed for one calcium."],["You mix two clear solutions. Both new pairs are soluble. What happens?",["No reaction","A solid always forms","A gas always forms"],"All the ions still swim in the water, the same as before. Nothing new is made.","How can you predict if a solid will form?","I swap the partners and write the two new compounds. Then I check both with the solubility rules. If one of them is insoluble, it falls out as a solid. It is called a precipitate."],["Hydrochloric acid meets sodium hydroxide. What forms besides a salt?",["Water","A gas","A solid that sinks"],"H<sup>+</sup> from the acid and OH<sup>−</sup> from the base join and make water.","Why do you see bubbles when an acid meets a carbonate?","The swap makes carbonic acid, H<sub>2</sub>CO<sub>3</sub>. It breaks up at once into water and carbon dioxide. The bubbles are carbon dioxide gas."],["NaCl(aq) and AgNO<sub>3</sub>(aq) make solid AgCl. Which ions only watch?",["Na<sup>+</sup> and NO<sub>3</sub><sup>−</sup>","Ag<sup>+</sup> and Cl<sup>−</sup>","None of them"],"Na<sup>+</sup> and NO<sub>3</sub><sup>−</sup> swim in the water before and after. They do not change, so they are spectator ions.","Why can we leave the spectator ions out of the net ionic equation?","They are the same on both sides, so nothing happens to them. The net ionic equation shows only the ions that really change."],[null,null,null,"Two solutions are mixed. Explain how you find out what happens.","I write the ions in each solution and swap the partners. I write the new formulas with zero total charge. Then I look for a solid, water, or a gas. If I find one, there is a reaction, and I balance it. If not, there is no reaction."]]}, KEY = D.store + 'learn', UNIT = D.unit, st = {}, pend = null;
+  function q(s, r) { return (r || document).querySelector(s); }
+  function mk(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  function get(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  st = get(KEY); function mine(n) { return st[n] || (st[n] = {}); } function keep() { put(KEY, st); }
+  var BULB = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#fff" opacity=".14"/><path d="M32 9a17 17 0 0 0-10 31c2 2 3 4 3 6h14c0-2 1-4 3-6A17 17 0 0 0 32 9z" fill="#ffd95a" stroke="#fff" stroke-width="2"/><path d="M27 31l5 5 5-5M32 36v9" fill="none" stroke="#7a5600" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 49h12M27.500 53h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 25l5 1M56 25l-5 1M13 10l4 4M51 10l-4 4" stroke="#ffd95a" stroke-width="2.500" stroke-linecap="round"/></svg>';
+  var TALK = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0c6469"/><path d="M14 17h30a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H29l-9 8v-8h-6a5 5 0 0 1-5-5V22a5 5 0 0 1 5-5z" fill="#fff"/><path d="M17 25h24M17 32h17" stroke="#0c6469" stroke-width="3" stroke-linecap="round"/><path d="M44 47l4 4 8-10" fill="none" stroke="#ffd95a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- the window ---------- */
+  function win(pic, title, sub, step) {
+    var d = mk('dialog', 'lrn'), h = mk('div', 'hd', pic + '<div><h2 id="lrnH" tabindex="-1" autofocus>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>'), b = mk('div', 'bd');
+    d.setAttribute('aria-labelledby', 'lrnH'); d.append(h);
+    if (step) d.append(mk('ol', 'rail', ['Think first', 'Play', 'Explain it'].map(function (t, i) { return '<li' + (i + 1 === step ? ' class="now" aria-current="step"' : '') + '>' + (i + 1) + '. ' + t + '</li>'; }).join('')));
+    d.append(b); d.addEventListener('close', function () { d.remove(); }); document.body.append(d); d.showModal(); d.scrollTop = 0; return { d: d, b: b };
+  }
+  function btn(t, main, f) { var b = mk('button', main ? 'main' : '', t); b.type = 'button'; b.onclick = f; return b; }
+  function choices(n, was) {   // the right choice is number 0 in the list; it is shown in a mixed order
+    var L = D.lv[n - 1], o = [0, 1, 2].sort(function () { return Math.random() - .5; });
+    return mk('fieldset', '', '<legend>' + L[0] + '</legend>' + o.map(function (k) {
+      return '<label class="op"><input type="radio" name="lrnO" value="' + k + '"><span>' + L[1][k] + '</span>' + (was === k ? '<span class="was">your first idea</span>' : '') + '</label>'; }).join(''));
+  }
+  function picked(b) { var r = q('input[name=lrnO]:checked', b); return r ? +r.value : null; }
+
+  /* ---------- 1. think first ---------- */
+  function think(n, go) {
+    var w = win(BULB, 'Think first', UNIT + ' ' + n + '. A guess is fine. You will check it after you play.', 1), m = mk('div', 'fb not'), row = mk('div', 'row');
+    function start() { w.d.close(); go(); }
+    m.setAttribute('role', 'status');
+    row.append(btn('Keep my idea and play', 1, function () {
+      var k = picked(w.b); if (k == null) { m.textContent = 'Choose one idea first. A wrong idea is a good start too.'; q('input', w.b).focus(); return; }
+      mine(n).p = k; keep(); start(); }), btn('Skip and play', 0, function () { mine(n).s = 1; keep(); start(); }));
+    w.b.append(choices(n), m, mk('p', 'tip', 'Do you play with a partner? Say <b>why</b> you think so before you choose.'), row);
+  }
+  function ask(n) { var L = D.lv[n - 1], m = st[n]; return !!(L && L[0] && !(m && (m.p != null || m.s))); }
+
+  /* ---------- 3. explain it ---------- */
+  function explain(n) {
+    var L = D.lv[n - 1]; if (!L) return; var m = mine(n), w = win(TALK, 'Now explain it', UNIT + ' ' + n + '. Only you can see this. It is not graded.', 3), b = w.b;
+    if (L[0]) {
+      var f = choices(n, m.p), fb = mk('div', 'fb'), r1 = mk('div', 'row'), part = mk('div'), miss = 0; fb.setAttribute('role', 'status');
+      b.append(mk('p', '', m.p != null ? 'This was the question before you played. What would you say <b>now</b>?' : 'Start with this question.'), f);
+      r1.append(btn('Check my answer', 1, function () {
+        var k = picked(b); if (k == null) { fb.className = 'fb not'; fb.textContent = 'Choose one answer first.'; return; }
+        m.f = k; keep(); fb.className = 'fb' + (k ? ' not' : '');
+        fb.innerHTML = k ? (++miss < 2 ? '<b>Not yet.</b> Think of what you saw in the game. Then choose again.' : '<b>Not yet.</b> ' + L[2] + ' Now choose again.') : '<b>Right.</b> ' + (m.p > 0 ? 'You changed your first idea. That is learning. ' : '') + L[2];
+        if (!k) { r1.style.display = 'none'; [].forEach.call(f.querySelectorAll('input'), function (i) { i.disabled = true; }); words(part, true); }
+      })); b.append(fb, r1, part);
+    } else words(b, false);
+    function words(box, later) {
+      var h = mk('h3', '', L[3]), id = 'lrnT', ta = mk('textarea'), out = mk('div'), row = mk('div', 'row'); h.id = 'lrnQ'; h.tabIndex = -1; ta.id = id; ta.value = m.t || ''; ta.setAttribute('aria-labelledby', 'lrnQ'); ta.setAttribute('aria-describedby', 'lrnTip');
+      var tip = mk('p', 'tip', 'Write one or two sentences, or say them out loud to a partner. Then compare.'); tip.id = 'lrnTip';
+      ta.oninput = function () { m.t = ta.value; keep(); };
+      row.append(btn('Compare with a sample', 1, function () {
+        if (out.firstChild) return; var sh = mk('h3', '', 'A sample explanation'), c = mk('div', 'row'), res = mk('p', 'tip'); sh.tabIndex = -1; res.setAttribute('role', 'status');
+        c.setAttribute('role', 'group'); c.setAttribute('aria-labelledby', 'lrnC');
+        [['yes', 'Yes'], ['part', 'A part of it'], ['no', 'Not yet']].forEach(function (x) { var y = btn(x[1], 0, function () { m.c = x[0]; keep(); mark();
+          res.textContent = x[0] === 'yes' ? 'Good. Tomorrow, try to explain it again without looking.' : 'Good to know. Read the sample once more, close it, and say it in your own words. Or play the ' + UNIT.toLowerCase() + ' again.'; }); y.dataset.c = x[0]; c.append(y); });
+        function mark() { [].forEach.call(c.children, function (y) { y.setAttribute('aria-pressed', String(y.dataset.c === m.c)); }); }
+        mark(); var qh = mk('p', '', '<b>Does your explanation have the same main idea?</b> The words can be different.'); qh.id = 'lrnC';
+        var last = mk('div', 'row'); last.append(btn('Done', 1, function () { w.d.close(); }));
+        out.append(sh, mk('div', 'sample', L[4]), qh, c, res, last); row.hidden = true; row.style.display = 'none'; sh.focus();
+      })); row.append(btn('Close', 0, function () { w.d.close(); }));
+      box.append(h, tip, ta, row, out); if (later) h.focus();
+    }
+    if (L[0]) { var x = btn('Close', 0, function () { w.d.close(); }); q('.row', b).append(x); }
+  }
+
+  /* ---------- which level is it? ---------- */
+  function num(t) { var m = /(?:level|case)\s*(\d)/i.exec(t || ''); return m ? +m[1] : 0; }
+  function cur() { var v = q('#lvView'), e = v && !v.hidden ? q('#lvH') : q('#stamp') || q('#lvl'); return e ? num(e.textContent) : 0; }
+  function target(e) {
+    var b = e.target.closest && e.target.closest('button,a'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true' || b.classList.contains('locked')) return null;
+    var n = 0;
+    if (b.id === 'go' && b.closest('#coverBox')) n = cur(); else if (b.id === 'nx') n = cur() + 1; else if (b.id === 'goBtn') n = num(b.textContent);
+    else if (b.matches('#map .lv')) n = [].indexOf.call(document.querySelectorAll('#map .lv'), b) + 1; else if (b.matches('.folder')) n = num(b.textContent);
+    else if (b.closest('.closed') && /\u2192/.test(b.textContent)) n = num(b.textContent); else if (D.pick && b.matches('.lvbtn')) n = num(b.textContent);
+    return n ? { b: b, n: n } : null;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted) return; var t = target(e); if (!t || !ask(t.n)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); think(t.n, function () { t.b.click(); });
+  }, true);
+
+  /* ---------- the card on the end screen ---------- */
+  function endCard() {
+    var h = q('#doneH'), box = null, at = null, mini = false;
+    if (h) { box = h.closest('.done') || h.parentNode; at = q('.row', box); }
+    else if ((h = q('#coverBox #re'))) { box = q('#coverBox'); at = h.closest('p') || h; }
+    else if ((h = q('#stage .closed'))) { box = h; at = q('.row', h); }
+    else if (D.pick) { h = q('#msg'); at = q('#again'); if (h && h.classList.contains('won') && at) { box = at.parentNode; mini = true; } else { h = q('.lrn-end'); if (h) h.remove(); } }
+    if (!box || q('.lrn-end', box)) return; var n = cur(); if (!D.lv[n - 1]) return;
+    var c = mk(mini ? 'span' : 'div', 'lrn-end' + (mini ? ' mini' : ''), mini ? '' : TALK + '<span><b>One more step</b> ' + (st[n] && st[n].p != null && D.lv[n - 1][0] ? 'Was your first idea right?' : 'Say it in your own words.') + '</span>');
+    c.append(btn('Explain it', 1, function () { explain(n); }));
+    if (h.id === 'doneH' && at && !q('#goBtn') && q('.passmark', box) && q('#map') && (n < 5 || (n === 5 && /is open/.test(box.textContent)))) {   // two games had no button for the next level
+      var g = btn('Go to Level ' + (n + 1) + ' \u2192', 0, function () { q('#mapBtn').click(); q('#map').querySelectorAll('.lv')[n].click(); }); g.id = 'goBtn'; g.className = 'btn go'; at.prepend(g);
+    }
+    if (mini) at.after(c); else if (at) at.before(c); else box.append(c);
+  }
+  new MutationObserver(endCard).observe(document.body, { childList: true, subtree: true });
+  if (D.pick && q('#msg')) new MutationObserver(endCard).observe(q('#msg'), { attributes: true, attributeFilter: ['class'] });
+
+  /* ---------- my ideas ---------- */
+  function ideas() {
+    var w = win(BULB, 'My ideas', 'What you thought first, and what you think now. Saved only in this browser.', 0), any = false;
+    D.lv.forEach(function (L, i) {
+      var n = i + 1, m = st[n]; if (!m || (m.p == null && m.f == null && !m.t && !m.c)) return; any = true;
+      var a = mk('section', 'idea', '<h3>' + UNIT + ' ' + n + '</h3>' + (L[0] ? '<p>' + L[0] + '</p>' : '')), dl = mk('dl');
+      function add(t, h, plain) { var d = mk('dd'); if (plain) d.textContent = h; else d.innerHTML = h; dl.append(mk('dt', '', t), d); }
+      if (L[0] && m.p != null) add('First idea', L[1][m.p]); if (L[0] && m.f != null) add('Later', L[1][m.f] + (m.f ? ' (not right yet)' : ' (right)')); if (m.t) add('My explanation', m.t, true);
+      var r = mk('div', 'row'); r.append(btn('Explain ' + UNIT + ' ' + n + (m.t || m.c ? ' again' : ''), 0, function () { w.d.close(); explain(n); })); a.append(dl, r); w.b.append(a);
+    });
+    if (!any) w.b.append(mk('p', '', 'Nothing here yet. Start a ' + UNIT.toLowerCase() + ' and choose your first idea.'));
+    var r = mk('div', 'row'); r.append(btn('Close', 1, function () { w.d.close(); })); w.b.append(r);
+  }
+  var sb = q('#fitb_settings'), ib = btn('My ideas', 0, ideas); ib.className = 'fitbtn'; ib.id = 'lrnIdeas'; ib.setAttribute('aria-haspopup', 'dialog'); if (sb) sb.before(ib);
+
+  /* ---------- display settings: the same for all the games ---------- */
+  var DK = 'chem101.display', S = { t: 0, hc: window.matchMedia && matchMedia('(prefers-contrast:more)').matches ? 1 : 0, sp: 0 }, sv = get(DK), k; for (k in sv) S[k] = sv[k];
+  var fs = mk('fieldset', 'lrn-set', '<legend>Easier to read</legend><label><input type="checkbox" id="lrnHc"> High contrast (black on white)</label><label><input type="checkbox" id="lrnSp"> Wide spacing between letters, words, and lines</label>'),
+    ts = mk('fieldset', 'lrn-set', '<legend>Text size</legend>' + ['Fit the screen', 'Large (the page scrolls)', 'Extra large (the page scrolls)'].map(function (t, i) { return '<label><input type="radio" name="lrnTs" value="' + i + '"> ' + t + '</label>'; }).join('')), fit = q('#optFit');
+  function show() {
+    document.body.classList.toggle('lrn-hc', !!S.hc); document.body.classList.toggle('lrn-sp', !!S.sp); document.body.classList.toggle('lrn-t1', S.t === 1); document.body.classList.toggle('lrn-t2', S.t === 2);
+    q('#lrnHc').checked = !!S.hc; q('#lrnSp').checked = !!S.sp; [].forEach.call(ts.querySelectorAll('input'), function (r) { r.checked = +r.value === S.t; });
+    if (fit && S.t && fit.checked) { fit.checked = false; fit.onchange(); } if (window.FIT) FIT.fresh();
+  }
+  var bar = q('.bar'); if (bar) {
+    bar.append(fs, ts); q('#lrnHc').onchange = function () { S.hc = +this.checked; put(DK, S); show(); }; q('#lrnSp').onchange = function () { S.sp = +this.checked; put(DK, S); show(); };
+    ts.onchange = function (e) { S.t = +e.target.value; put(DK, S); if (!S.t && fit && !fit.checked) { fit.checked = true; fit.onchange(); } show(); };
+    if (fit) fit.addEventListener('change', function () { if (fit.checked && S.t) { S.t = 0; put(DK, S); show(); } });
+    show();
+  }
+})();
+/*END-LEARN-JS*/</script>
 <script>
 
 (function () {
@@ -911,7 +1133,7 @@ function showRank(){const n=load('total',0),r=rankOf(n),nx=RANKS.find(x=>x[0]>n)
 
 
 const EC_MIN=4,EC_PTS=2,TRIPS=5;   /* TRIPS: dances in Level 6 */
-const SALT=(function(){const s='UlUEVQRXUFYLBFVVB11dAwwBUgNWAgdU',k='43e1fdd536dd6d80';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
+const SALT=(function(){const s='VlBTAVoLBAIMVlVQVFhcAwgEBVcIXlMA',k='062e880a4ddaea90';if(!s)return 'dev-only-salt';const b=atob(s);let o='';for(let i=0;i<b.length;i++)o+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return o;})();
 const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function normName(s){s=String(s||'').toLowerCase();return s.replace(/[^a-z]/g,'')||s.normalize('NFC').replace(/[^\p{L}\p{M}]/gu,'');}
