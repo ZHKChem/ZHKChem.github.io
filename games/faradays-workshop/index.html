@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#6638ad;--gd:#2a1656;--gg:#e08a2c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faraday's Workshop</title>
+<meta name="description" content="Faraday's Workshop: a free physics game with experiments. Electricity and magnetism.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+[data-text="1.2"] main,[data-text="1.2"] dialog:not(#vid),[data-text="1.2"] .cap{zoom:1.2}[data-text="1.45"] main,[data-text="1.45"] dialog:not(#vid),[data-text="1.45"] .cap{zoom:1.45}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,97vh);margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,58vh)}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:1180px;width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%}.demo .set{grid-template-columns:1fr}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,100vh)}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement; r.dataset.text = SET.text; r.dataset.look = SET.look; };
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); cur = null; $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  const build = (i) => {
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(words).observe($('#sc'), { childList: true });
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  const off = () => { clear(); g = null; const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_wall)\"/><path d=\"M0 146H1200V176H0Z\" fill=\"url(#wd)\"/><g fill=\"none\" stroke=\"#6638ad\" stroke-width=\"2.500\" opacity=\".5\"><path d=\"M330 94C370 42 90 42 130 94M330 94C370 146 90 146 130 94\"/><path d=\"M330 94C410 -10 50 -10 130 94M330 94C410 198 50 198 130 94\"/><path d=\"M330 94C450 -62 10 -62 130 94M330 94C450 250 10 250 130 94\"/></g><rect x=\"130\" y=\"74\" width=\"100\" height=\"42\" fill=\"url(#k_blue)\" stroke=\"#1b1c33\" stroke-width=\"3\"/><rect x=\"230\" y=\"74\" width=\"100\" height=\"42\" fill=\"url(#k_red)\" stroke=\"#1b1c33\" stroke-width=\"3\"/><g font-family=\"Arial\" font-size=\"24\" font-weight=\"bold\" fill=\"#fff\"><text x=\"170\" y=\"104\">S</text><text x=\"272\" y=\"104\">N</text></g><path d=\"M350 95h60m-14 -12l14 12l-14 12\" fill=\"none\" stroke=\"#1b1c33\" stroke-width=\"6\"/><g fill=\"none\" stroke=\"#c06a1c\" stroke-width=\"7\"><ellipse cx=\"480\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"495\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"510\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"525\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"540\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"555\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"570\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"585\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"600\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"615\" cy=\"94\" rx=\"13\" ry=\"50\"/><ellipse cx=\"630\" cy=\"94\" rx=\"13\" ry=\"50\"/></g><path d=\"M480 146V160H780V134M630 146V152H760V134\" fill=\"none\" stroke=\"#1b1c33\" stroke-width=\"4\"/><circle cx=\"770\" cy=\"80\" r=\"110\" fill=\"url(#k_halo)\"/><circle cx=\"770\" cy=\"80\" r=\"36\" fill=\"#fffbe0\" stroke=\"#1b1c33\" stroke-width=\"3\"/><path d=\"M752 92l9 -26l9 22l9 -22l9 26\" fill=\"none\" stroke=\"#b36b00\" stroke-width=\"3.500\"/><rect x=\"752\" y=\"113\" width=\"36\" height=\"26\" rx=\"3\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><g transform=\"translate(1010 86)\"><circle r=\"56\" fill=\"url(#k_brass)\" stroke=\"#1b1c33\" stroke-width=\"3\"/><circle r=\"46\" fill=\"#fff\"/><path d=\"M0 -40L9 0H-9Z\" fill=\"url(#k_red)\" transform=\"rotate(38)\"/><path d=\"M0 40L9 0H-9Z\" fill=\"url(#k_steel)\" transform=\"rotate(38)\"/><circle r=\"5\" fill=\"#1b1c33\"/></g></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  coul: {
+    goals: { same: ['Choose a + charge for both balls and press "Move it there".'], opp: ['Choose a − charge for the right ball.'], r: ['Keep both charges. Change only "Distance" and test again.'], q: ['Go back to one of your tests. Keep the distance and one ball. Give the other ball 40 nC instead of 20 nC.'] },
+    q: [['Look at your table: what did 2 times the distance do to the force?', 'Multiply the number of times by itself. Then divide the force by the result.'], ['First give more charge only to the left ball. How does the force change?', 'Then do the same with the right ball. The force changes one more time.'], ['What is inside every atom, + or − or both?', 'What happens if a push and a pull are equally strong?']],
+  },
+  field: {
+    goals: { one: ['Set "Right charge" to "none" and press "Let it go".'], dip: ['Set "Right charge" to −10 nC and press "Let it go".'], zero: ['Choose +10 nC on the right. Both charges lie at y = 20 cm, so set y to 20 cm.', 'The left charge is at x = 17 cm and the right one at x = 59 cm. Which x is just as far from both?'] },
+    q: [['The field tells you the force for each nC.', 'You have more nC. Multiply.'], ['Which kind of test charge did we use to draw the arrows?', 'If a + charge is pushed to the right, what happens to a − charge?'], ['Try it: choose +40 nC and move the test charge along the line y = 20 cm. Watch the field meter.', 'The weak charge must be helped. Should the test charge be close to it or far from it?']],
+  },
+  oersted: {
+    goals: { on: ['Press "Switch on".'], rev: ['Change "Direction" and switch on again.'], r: ['Keep the current and the direction. Change only "Compasses at".'] },
+    q: [['Find two tests with the same current in your table: one at 5 cm and one at 10 cm.', '2 times the distance made the field 2 times weaker. Use the same rule here.'], ['Compare the needles for "up" and "down".', 'Turn your right hand around, so that the thumb points the other way. What do the fingers do?'], ['You want many pieces of wire close to one place.', 'How can a long wire fit into a small space?']],
+  },
+  coil: {
+    goals: { rest: ['Set "Magnet" to "rest inside" and press "Do it".'], out: ['Do "push in" one time and "pull out" one time.'], v: ['Repeat one of your tests. Change only the speed.'], n: ['Repeat one of your tests. Change only the number of turns.'] },
+    q: [['First think only about the turns. How does the voltage change?', 'Then multiply by the number for the speed, too.'], ['Does anything change in the coil during this hour?', 'Look at your test "rest inside".'], ['There must be a voltage in the phone without a wire. What makes a voltage in a coil?', 'It needs a magnetic field that changes. Which answer has a change in it?']],
+  },
+  gen: {
+    goals: { free: ['Set "Lamps on" to 0 and turn the crank.'], load: ['Keep the same speed as before. Set "Lamps on" to 1.'], fast: ['Keep the same number of lamps, 1 or 2. Change the speed.'] },
+    q: [['One watt means one joule in each second.', 'How many seconds are there? Multiply.'], ['What flows in the coil only when a lamp is on?', 'What does a magnet do to a wire with a current?'], ['Compare what you give and what the lamps get in your table. Is one of them ever bigger?', 'A real machine also has friction and gets warm. Where does this energy come from?']],
+  },
+  one: {
+    goals: { still: ['Choose "charge: stand still" and press "Start".'], fly: ['Do both: 60% and 80% of light speed.'], coil: ['Do both: "the magnet moves" and "the coil moves".'] },
+    q: [['Calculate E × E and (c × B) × (c × B) for your own instrument. Subtract.', 'Your friend gets the same number, but has no B. Which E gives this number when multiplied by itself?'], ['Is there one observer who is "really" at rest?', 'Think of the crash that was seen from two trains. Was one of the observers wrong?'], ['Look at your two tests with the coil. What was the same in both?', 'If you sit on the magnet, what do you see the coil do?']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  coul: {
+    same: [["#a",20],["#b",20],["#r",20],"#go"],
+    opp: [["#a",20],["#b",-20],["#r",20],"#go"],
+    r: [["#a",20],["#b",20],["#r",10],"#go",["#r",20],"#go"],
+    q: [["#a",20],["#b",20],["#r",10],"#go",["#b",40],"#go"],
+  },
+  field: {
+    one: [["#b",0],["#x",26,"Move the test charge: set x to 26 cm."],["#y",14,"Set y to 14 cm."],"#go"],
+    dip: [["#b",-10],["#x",26,"Move the test charge: set x to 26 cm."],["#y",14,"Set y to 14 cm."],"#go"],
+    zero: [["#b",10],["#x",30,"Move the test charge: set x to 30 cm."],["#y",20,"Set y to 20 cm."],"#go","The green test charge moved, so the two pushes were not equal here.",">Change x and try again. Look for the place where both charges push equally."],
+  },
+  oersted: {
+    on: [["#i",20],["#d",1],["#r",10],"#go"],
+    rev: [["#i",20],["#d",1],["#r",10],"#go",["#d",-1],"#go"],
+    r: [["#i",20],["#d",1],["#r",10],"#go",["#r",5],"#go"],
+  },
+  coil: {
+    rest: [["#a","rest"],"#go"],
+    out: [["#a","in"],["#v",1],["#n",500],"#go",["#a","out"],"#go"],
+    v: [["#a","in"],["#v",1],["#n",500],"#go",["#v",2],"#go"],
+    n: [["#a","in"],["#v",1],["#n",500],"#go",["#n",1000],"#go"],
+  },
+  gen: {
+    free: [["#n",0],["#w",1],"#go"],
+    load: [["#n",0],["#w",1],"#go",["#n",1],"#go"],
+    fast: [["#n",1],["#w",1],"#go",["#w",2],"#go"],
+  },
+  one: {
+    still: [["#m","0"],"#go"],
+    fly: [["#m",".6"],"#go",["#m",".8"],"#go"],
+    coil: [["#m","cm"],"#go",["#m","cc"],"#go"],
+  },
+};
+
+'use strict';
+/* Faraday's Workshop. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  // room 1: charges in nC, distance in cm, force in micronewtons (+ = push apart)
+  coulomb: (q1, q2, r) => 90 * q1 * q2 / r / r,
+  // room 2: charges on a smooth table, places in cm, field in kN/C (= micronewtons for each nC). Test charge +1 nC, 0.05 g
+  A: [17, 20], B: [59, 20],
+  charges(b) { const l = [[...this.A, 10]]; if (b) l.push([...this.B, b]); return l; },
+  field(L, x, y) { let a = 0, b = 0; for (const [u, v, q] of L) { const d = (x - u) ** 2 + (y - v) ** 2, k = 90 * q / d / Math.sqrt(d); a += k * (x - u); b += k * (y - v); } return [a, b]; },
+  energy(L, s) { return (s.vx ** 2 + s.vy ** 2) / 2 + L.reduce((e, [u, v, q]) => e + 180 * q / Math.hypot(s.x - u, s.y - v), 0); },
+  probe: (x, y) => ({ x, y, vx: 0, vy: 0, t: 0, end: '' }),
+  probeStep(L, s, dt) { const n = Math.ceil(dt / .0002), h = dt / n; for (let i = 0; i < n && !s.end; i++) { let [a, b] = this.field(L, s.x, s.y); if (!s.t && Math.hypot(a, b) < 1e-6) { s.end = 'stay'; return; } s.vx += a * h; s.vy += b * h; s.x += s.vx * h; s.y += s.vy * h; [a, b] = this.field(L, s.x, s.y); s.vx += a * h; s.vy += b * h; s.t += h; if (L.some(([u, v]) => Math.hypot(s.x - u, s.y - v) < 1.8)) s.end = 'hit'; else if (s.x < 0 || s.x > 76 || s.y < 0 || s.y > 40) s.end = 'out'; else if (s.t > 8) s.end = 'time'; } },
+  // room 3: long straight wire; I in A (+ = toward you), r in cm, field in microtesla. The field of the Earth is 20 to the north
+  EARTH: 20, wire: (I, r) => 20 * I / r,
+  needle(I, r, p) { const b = this.wire(I, r); return Math.atan2(-Math.sin(p) * b, Math.cos(p) * b + this.EARTH) * 180 / Math.PI; },
+  // room 4: small strong magnet (5 A m2) on the axis of a coil with radius 3 cm; x in cm, v in m/s
+  flux(N, x) { const a = .03, z = x / 100; return N * 4e-7 * Math.PI * 5 * a * a / 2 / (a * a + z * z) ** 1.5; },
+  emf(N, v, x) { const a = .03, z = x / 100; return -N * 4e-7 * Math.PI * 5 * a * a * 1.5 * z * v / (a * a + z * z) ** 2.5; },
+  // room 5: 3 V for each turn per second, lamps of 12 ohm, handle 10 cm long, no friction
+  gen(f, n) { const V = 3 * f, P = n * V * V / 12; return { V, P, F: P / (2 * Math.PI * .1 * f) }; },
+  // room 6: charge at distance 1; the observer flies past with speed b (part of the speed of light); x = place of the charge seen by the observer
+  E0: 12, gamma: (b) => 1 / Math.sqrt(1 - b * b),
+  seen(b, x) { const g = this.gamma(b), k = this.E0 * g / (g * g * x * x + 1) ** 1.5; return { E: k * Math.hypot(x, 1), B: b * k }; },
+};
+{
+const { $, pick, noise, f, anim, stop, beep, start } = PH, { svg, T, ROOM, sel, range, table, lab, mini, line, put } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', INK = '#1b1c33', PAPER = '<rect width="760" height="400" fill="#eef1fb"/>';
+const sg = (q) => (q > 0 ? '+' : '−') + Math.abs(q);
+const charge = (id, q, r) => `<g id="${id}"><circle r="${r}" fill="${q > 0 ? RED : BLUE}" stroke="${INK}" stroke-width="2"/><path d="M-8 0H8${q > 0 ? 'M0 -8V8' : ''}" stroke="#fff" stroke-width="4"/></g>`;
+const magnet = (id) => `<g id="${id}"><rect x="-48" y="-17" width="48" height="34" fill="${BLUE}" stroke="${INK}" stroke-width="2"/><rect y="-17" width="48" height="34" fill="${RED}" stroke="${INK}" stroke-width="2"/>${T(-24, 6, 'S', 'text-anchor="middle" font-weight="bold"', '#fff')}${T(24, 6, 'N', 'text-anchor="middle" font-weight="bold"', '#fff')}</g>`;
+const lamp = (id, x, y) => `<g transform="translate(${x} ${y})"><circle id="${id}" r="46" fill="#ffd21f" opacity="0"/><circle r="19" fill="#fffbe6" stroke="${INK}" stroke-width="2.5"/><path d="M-8 6L-4 -6L0 4L4 -6L8 6" fill="none" stroke="${INK}" stroke-width="2"/><rect x="-9" y="18" width="18" height="16" fill="#6d7590" stroke="${INK}" stroke-width="2"/></g>`;
+const coil = (n, w) => { const at = Array.from({ length: n }, (_, i) => -w / 2 + w * i / (n - 1)), arc = (s) => at.map((x) => `M${x.toFixed(1)} -52A11 52 0 0 ${s} ${x.toFixed(1)} 52`).join(''); return ['0', '1'].map((s) => `<path d="${arc(s)}" fill="none" stroke="${s === '0' ? '#8a4a10' : '#c06a1c'}" stroke-width="3.5"/>`); };
+const arrow = (x, y, dx, c) => { const s = Math.sign(dx); return `<path d="M${x} ${y}h${dx}m${-9 * s} -7l${9 * s} 7l${-9 * s} 7" fill="none" stroke="${c}" stroke-width="5"/>`; };
+
+/* ---------- Room 1 ---------- */
+const r1 = {
+  id: 'coul', name: 'The Invisible Push', sub: 'Two charged balls',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M0 80H240V92H0Z" fill="#d9b887"/><path d="M84 46V80M156 46V80" stroke="#7a83ab" stroke-width="6"/><circle cx="84" cy="38" r="17" fill="${RED}"/><circle cx="156" cy="38" r="17" fill="${RED}"/><path d="M76 38h16M84 30v16M148 38h16M156 30v16" stroke="#fff" stroke-width="4"/><path d="M58 38H26m9-8l-9 8 9 8M182 38h32m-9-8l9 8-9 8" fill="none" stroke="${INK}" stroke-width="4"/>`),
+  predict: { ask: 'Two charged balls push each other. You move them 2 times farther apart. What happens to the force?', opts: ['It stays the same', 'It becomes 2 times smaller', 'It becomes 4 times smaller'], ok: 2, shows: 'Two times the distance gives 4 times less force. Three times the distance gives 9 times less.' },
+  goals: [['same', 'Test two charges with the same sign'], ['opp', 'Test two charges with opposite signs'], ['r', 'Change only the distance'], ['q', 'Change only the size of one charge']],
+  how: 'Charge is measured in nanocoulombs (nC). The left ball sits on a very sensitive scale. It shows the force in micronewtons (µN).',
+  setup(c) {
+    const X = 150, Y = 232, K = 12, L1 = lab({ vars: [{ k: 'a', n: 'charge of the left ball', col: 0 }, { k: 'b', n: 'size of the right charge', col: 1, v: (l) => Math.abs(l.b) }, { k: 's', n: 'sign of the right charge', col: 1, v: (l) => Math.sign(l.b) }, { k: 'r', n: 'distance', col: 2 }], start: { a: 20, b: 20, r: 10 }, run: (q) => ({ F: Math.abs(P.coulomb(q.a, q.b, q.r)) * (1 + noise(.004)) }), cap: 'Your tests', head: ['Left (nC)', 'Right (nC)', 'Distance (cm)', 'Force (µN)', 'The balls'], row: (l) => [sg(l.a), sg(l.b), l.r, `<b>${f(l.F, 0)}</b>`, l.b > 0 ? 'push apart' : 'pull together'] }), get = () => ({ a: +$('#a').value, b: +$('#b').value, r: +$('#r').value });
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`Two charged balls on stands. Left ${sg(q.a)} nanocoulombs, right ${sg(q.b)} nanocoulombs.`, ROOM + `<path d="M${X} ${Y}V318" stroke="#7a83ab" stroke-width="8"/><rect x="${X - 50}" y="306" width="100" height="26" rx="5" fill="#6d7590" stroke="${INK}" stroke-width="2"/>${charge('A', q.a, 24).replace('<g', `<g transform="translate(${X} ${Y})"`)}<g id="Bs"><path d="M0 0V318" stroke="#7a83ab" stroke-width="8" transform="translate(0 0) scale(1 .3)"/><rect x="-34" y="92" width="68" height="8" fill="#6d7590" stroke="${INK}"/>${charge('B', q.b, 24)}</g><g id="ar"></g>${[0, 10, 20, 30, 40].map((d) => `<path d="M${X + d * K} 334v10" stroke="${INK}" stroke-width="2"/>` + T(X + d * K, 364, d + ' cm', 'text-anchor="middle"')).join('')}<rect x="24" y="22" width="190" height="62" rx="8" fill="#1d2350"/>${T(40, 44, 'Scale', '', '#fff')}<text id="fv" x="40" y="72" font-size="22" font-weight="bold" fill="#fff">0 µN</text>`); put('Bs', 690, Y); };
+    c.ctl.innerHTML = sel('a', 'Left ball', [[20, '+20 nC'], [40, '+40 nC']]) + sel('b', 'Right ball', [[20, '+20 nC'], [40, '+40 nC'], [-20, '−20 nC'], [-40, '−40 nC']]) + sel('r', 'Distance', [[10, '10 cm'], [20, '20 cm'], [30, '30 cm'], [40, '40 cm']]) + '<button class="go" id="go">Move it there</button>';
+    ['a', 'b', 'r'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), F = P.coulomb(q.a, q.b, q.r); let t = 0; anim((dt) => { t = Math.min(1.6, t + dt); const u = t / 1.6, r = 45 + (q.r - 45) * u * (2 - u), n = P.coulomb(q.a, q.b, r), L = 14 + Math.abs(n) * .018, s = Math.sign(n); put('Bs', X + r * K, Y); $('#fv').textContent = f(Math.abs(n), 0) + ' µN'; $('#ar').innerHTML = arrow(X, Y - 42, -s * L, INK) + arrow(X + r * K, Y - 42, s * L, INK); return t < 1.6; },
+      () => { beep(F > 0 ? 330 : 520); const z = L1.add(q, { F: Math.abs(F) * (1 + noise(.004)) }); c.read(z.html, `Force ${f(Math.abs(F), 0)} micronewtons. The balls ${F > 0 ? 'push apart' : 'pull together'}.`); c.goal(F > 0 ? 'same' : 'opp'); if (z.k === 'r') c.goal('r'); if (z.k === 'a' || z.k === 'b') c.goal('q'); }); };
+  },
+  questions() { const [F, k] = pick([[360, 2], [360, 3], [720, 3], [800, 4]]), G = pick([30, 50, 70]); return [
+    { ask: `Two charges push each other with ${F} µN. You move them ${k} times farther apart. What is the force now?`, unit: 'µN', ans: F / k / k, why: `${k} times the distance means ${k} × ${k} = ${k * k} times less force: ${F} ÷ ${k * k} = ${F / k / k} µN.`, bad: [[F / k, `The force falls faster than that. Divide by ${k} two times.`], [F * k * k, 'Farther apart means a weaker force.']], hint: 'The force falls like 1 ÷ (distance × distance).' },
+    { ask: `Two balls push each other with ${G} µN. Now each ball gets 3 times more charge. The distance stays the same. What is the force?`, unit: 'µN', ans: 9 * G, why: `3 times more from the first ball and 3 times more from the second: ${G} × 3 × 3 = ${9 * G} µN.`, bad: [[3 * G, 'This is right if only one ball gets more charge. Here both do.'], [6 * G, 'Multiply 3 × 3, do not add.']], hint: 'The force grows with the first charge and also with the second charge.' },
+    { ask: 'All atoms contain charges, and their force is huge. Why does a chair not pull you strongly?', why: 'The pushes and pulls of + and − cancel almost exactly. We see the force only when a body has a little too much of one kind.', opts: [{ t: 'You and the chair have equal amounts of + and −', ok: 1 }, { t: 'Only metal has charges', no: 'Every atom has + in its nucleus and − in its electrons.' }, { t: 'The chair is too heavy', no: 'The electric force does not depend on the mass.' }] }]; },
+  know: 'equal signs push apart, opposite signs pull together. The force grows with both charges and falls as 1/r². This is Coulomb\'s law, and it looks just like the law of gravity.', breaks: 'nothing is between the balls. How does one ball know that the other one is there?',
+  home: 'rub a balloon on your hair and hold it near a thin stream of water from the tap. The water bends!', fact: 'Charles Coulomb measured this force in 1785 with a rod on a very thin wire. A tiny force was enough to twist the wire.',
+};
+
+/* ---------- Room 2 ---------- */
+const r2 = {
+  id: 'field', name: 'The Map of Forces', sub: 'Every place has an arrow',
+  art: mini(`<rect width="240" height="92" fill="#eef1fb"/><g fill="none" stroke="#5a6aa8" stroke-width="2.5"><path d="M78 46H162M78 40Q120 6 162 40M78 52Q120 86 162 52M54 46H16M186 46H224"/></g><circle cx="66" cy="46" r="13" fill="${RED}"/><circle cx="174" cy="46" r="13" fill="${BLUE}"/><path d="M59 46h14M66 39v14M167 46h14" stroke="#fff" stroke-width="3"/>`),
+  predict: { ask: 'Two equal + charges lie on a table. You put a small + charge exactly in the middle between them and let it go. What does it do?', opts: ['It flies to one of the charges', 'It stays there', 'It turns in a circle'], ok: 1, shows: 'In the middle the two pushes cancel. The field is zero there, and the small charge stays.' },
+  goals: [['one', 'Let the test charge go near a single + charge'], ['dip', 'Do it with a + and a − charge'], ['zero', 'Find a place between two + charges where the test charge stays']],
+  how: 'You look down on a smooth table. Each arrow shows how a small + test charge would be pushed at this place. All arrows together are the electric field.',
+  setup(c) {
+    let L, s; const get = () => ({ b: +$('#b').value, x: +$('#x').value, y: +$('#y').value });
+    const here = () => { const [a, b] = P.field(L, s.x, s.y), E = Math.hypot(a, b), near = L.some(([u, v]) => Math.hypot(s.x - u, s.y - v) < 3); $('#A').setAttribute('transform', `translate(${s.x * 10} ${s.y * 10})`); if (!s.t) { const k = E < 1e-6 ? 0 : Math.min(60, 14 + E * 5) / E; $('#pu').setAttribute('d', k ? `M${s.x * 10} ${s.y * 10}l${a * k} ${b * k}` : ''); $('#ck').textContent = near ? 'too close to a charge' : `field here: ${f(E, 1)} kN/C`; } return near; };
+    const draw = () => { const q = get(); L = P.charges(q.b); s = P.probe(q.x, q.y); let g = ''; for (let x = 2; x < 76; x += 4) for (let y = 2; y < 40; y += 4) { if (L.some(([u, v]) => Math.hypot(x - u, y - v) < 3)) continue; const [a, b] = P.field(L, x, y), E = Math.hypot(a, b); if (E < .02) continue; g += `<path d="M-10 0H10M4 -5L10 0L4 5" transform="translate(${x * 10} ${y * 10}) rotate(${(Math.atan2(b, a) * 180 / Math.PI).toFixed(1)})" opacity="${(.22 + .78 * Math.min(1, E / 6)).toFixed(2)}"/>`; }
+      c.sc.innerHTML = svg(`A table from above with ${L.length} fixed ${L.length > 1 ? 'charges' : 'charge'} and arrows of the electric field. A small test charge lies at ${q.x} and ${q.y} centimeters.`, PAPER + `<g fill="none" stroke="#3d4c8f" stroke-width="2">${g}</g><path id="tr" fill="none" stroke="#17653a" stroke-width="3" stroke-dasharray="6 4"/>${L.map(([x, y, v], i) => charge('Q' + i, v, v === 40 ? 26 : 18).replace('<g', `<g transform="translate(${x * 10} ${y * 10})"`) + T(x * 10, y * 10 + 46, sg(v) + ' nC', `text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#eef1fb" stroke-width="5"`)).join('')}<path id="pu" stroke="#17653a" stroke-width="5"/><circle id="A" r="8" fill="#17653a" stroke="#fff" stroke-width="2"/><rect x="10" y="8" width="226" height="30" rx="6" fill="#fff"/><text id="ck" x="20" y="29" font-size="16" font-weight="bold" fill="${INK}"></text>`); here(); };
+    c.ctl.innerHTML = sel('b', 'Right charge', [[0, 'none'], [-10, '−10 nC'], [10, '+10 nC'], [40, '+40 nC']]) + range('x', 'Test charge, x', 2, 74, 1, 26, ' cm') + range('y', 'y', 2, 38, 1, 14, ' cm') + '<button class="go" id="go">Let it go</button>';
+    ['x', 'y'].forEach((i) => $('#' + i).oninput = () => { stop(); $(`#${i}_o`).textContent = $('#' + i).value + ' cm'; draw(); }); $('#b').onchange = () => { stop(); draw(); }; draw(); c.read('The green ball is the test charge, +1 nC. The green line shows the push at its place.');
+    $('#go').onclick = () => { draw(); if (here()) { c.read('Move the test charge a little away from the fixed charge first.'); return; } const q = get(), tr = [[s.x * 10, s.y * 10]]; $('#pu').setAttribute('d', ''); anim((dt) => { P.probeStep(L, s, dt); tr.push([s.x * 10, s.y * 10]); $('#tr').setAttribute('d', line(tr)); here(); $('#ck').textContent = s.end === 'stay' ? 'field here: 0.0 kN/C' : `speed: ${f(Math.hypot(s.vx, s.vy), 0)} cm/s`; return !s.end; },
+      () => { beep(s.end === 'stay' ? 780 : 420); c.read(s.end === 'stay' ? '<b>It stays!</b> Here the two pushes cancel exactly, and the field is zero.' : s.end === 'hit' ? (q.b < 0 ? '<b>It flew to the − charge.</b>' : '<b>It got so much speed from one charge that it hit the other one.</b>') : s.end === 'out' ? '<b>It was pushed off the table.</b>' : 'The push is very weak here, so it moves slowly.'); if (!q.b) c.goal('one'); if (q.b < 0) c.goal('dip'); if (q.b > 0 && s.end === 'stay') c.goal('zero'); }); };
+  },
+  questions() { const E = pick([4, 6, 8]), q = pick([3, 5]); return [
+    { ask: `At one place a field pushes a charge of 1 nC with ${E} µN. What is the force on a charge of ${q} nC at the same place?`, unit: 'µN', ans: E * q, why: `The field gives ${E} µN for each nC: ${E} × ${q} = ${E * q} µN.`, bad: [[E, 'More charge feels a bigger push.'], [E / q, 'More charge means more force, not less.']], hint: 'Force = field × charge.' },
+    { ask: 'You put a small negative charge into the field. Which way is it pushed?', why: 'The arrows are drawn for a + charge. For a − charge every push is reversed.', opts: [{ t: 'Against the arrows', ok: 1 }, { t: 'Along the arrows', no: 'The arrows are made for a + test charge.' }, { t: 'It feels nothing', no: 'Every charge feels the field.' }] },
+    { ask: 'A + charge of 10 nC is on the left and a + charge of 40 nC is on the right. Where is the field zero?', why: 'The weaker charge can win only if it is closer. The two pushes are equal where the distance to the 40 nC is 2 times the distance to the 10 nC.', opts: [{ t: 'Between them, closer to the 10 nC', ok: 1 }, { t: 'Exactly in the middle', no: 'There the charge of 40 nC pushes 4 times harder.' }, { t: 'Between them, closer to the 40 nC', no: 'There the strong charge is even closer, so it wins.' }] }]; },
+  know: 'a charge changes the space around it: it makes a field. Another charge feels the field at its own place. The fields of many charges simply add up, arrow by arrow.', breaks: 'charges at rest make an electric field. What do moving charges make?',
+  home: 'lay a sheet of paper over a magnet and sprinkle iron powder on it. You can see that magnets have a field too.', fact: 'the idea of the field came from Michael Faraday. He was the son of a blacksmith and never learned higher mathematics, so he thought in pictures of lines.',
+};
+
+/* ---------- Room 3 ---------- */
+const r3 = {
+  id: 'oersted', name: 'The Nervous Compass', sub: 'A wire moves a needle',
+  art: mini(`<rect width="240" height="92" fill="#e8d3ad"/><circle cx="120" cy="46" r="34" fill="none" stroke="#5a6aa8" stroke-width="2" stroke-dasharray="6 5"/><circle cx="120" cy="46" r="8" fill="#c06a1c" stroke="${INK}" stroke-width="2"/><g stroke="${INK}" stroke-width="2" fill="#fff"><circle cx="66" cy="46" r="17"/><circle cx="174" cy="46" r="17"/></g><path d="M66 33L71 46H61Z" fill="${RED}" transform="rotate(180 66 46)"/><path d="M174 33L179 46H169Z" fill="${RED}"/>`),
+  predict: { ask: 'Compasses stand around a thick copper wire. Copper is not magnetic. You switch on a strong current in the wire. What do the needles do?', opts: ['Nothing: copper is not magnetic', 'They all point to the wire', 'They turn so that they point around the wire in a circle'], ok: 2, shows: 'The current makes a magnetic field that goes around the wire in circles.' },
+  goals: [['on', 'Switch on a current and watch the needles'], ['rev', 'Reverse the current'], ['r', 'Change only the distance']],
+  how: 'You look down on a table. The wire goes straight through it. Without current all needles point north, because the Earth has a magnetic field of about 20 microtesla (µT) here.',
+  setup(c) {
+    const X = 200, Y = 200, K = 15, N = 8, L = lab({ vars: [{ k: 'I', n: 'current', col: 0 }, { k: 'd', n: 'direction of the current', col: 1 }, { k: 'r', n: 'distance', col: 2 }], start: { I: 20, d: 1, r: 10 }, run: (q) => ({ B: P.wire(q.I, q.r) }), cap: 'Magnetic field of the wire', head: ['Current (A)', 'Direction', 'Distance (cm)', 'Field of the wire (µT)'], row: (l) => [l.I, l.d > 0 ? 'up' : 'down', l.r, `<b>${f(l.B, 0)}</b>`] }), get = () => ({ I: +$('#i').value, d: +$('#d').value, r: +$('#r').value });
+    const turn = (a) => a.forEach((z, i) => $('#n' + i).setAttribute('transform', `rotate(${z.toFixed(1)})`));
+    const draw = () => { const q = get(), up = q.d > 0; c.sc.innerHTML = svg(`Eight compasses around a wire, ${q.r} centimeters from it, seen from above.`, `<rect width="760" height="400" fill="#e8d3ad"/><circle cx="${X}" cy="${Y}" r="${q.r * K}" fill="none" stroke="#5a6aa8" stroke-width="2" stroke-dasharray="7 6"/>${Array.from({ length: N }, (_, i) => { const p = i * Math.PI / 4; return `<g transform="translate(${(X + Math.cos(p) * q.r * K).toFixed(1)} ${(Y - Math.sin(p) * q.r * K).toFixed(1)})"><circle r="25" fill="#fff" stroke="${INK}" stroke-width="2"/><g id="n${i}"><path d="M0 -21L6 0H-6Z" fill="${RED}"/><path d="M0 21L6 0H-6Z" fill="#6d7590"/></g></g>`; }).join('')}<circle cx="${X}" cy="${Y}" r="14" fill="#c06a1c" stroke="${INK}" stroke-width="3"/>${up ? `<circle cx="${X}" cy="${Y}" r="4" fill="${INK}"/>` : `<path d="M${X - 7} ${Y - 7}l14 14m0 -14l-14 14" stroke="${INK}" stroke-width="3"/>`}<path d="M28 60V22m-7 11l7 -11l7 11" fill="none" stroke="${INK}" stroke-width="3"/>${T(28, 80, 'N', 'text-anchor="middle" font-weight="bold"')}
+        <rect x="412" y="14" width="336" height="372" rx="8" fill="#fff" stroke="#7a83ab"/>${T(428, 40, 'The same wire from the side', 'font-weight="bold"')}<g id="rb" opacity="0">${[110, 180, 250].map((y) => `<path d="M${580 - 90} ${y}A90 24 0 0 1 ${580 + 90} ${y}" fill="none" stroke="#3d4c8f" stroke-width="2" opacity=".45"/>`).join('')}</g><path d="M580 60V300" stroke="#c06a1c" stroke-width="13"/><g id="rg" opacity="0">${[110, 180, 250].map((y) => `<path d="M${580 - 90} ${y}A90 24 0 0 0 ${580 + 90} ${y}" fill="none" stroke="#3d4c8f" stroke-width="3"/><path d="M${up ? 572 : 588} ${y + 14}l${up ? 16 : -16} 10l${up ? -16 : 16} 10" fill="none" stroke="#3d4c8f" stroke-width="4"/>`).join('')}</g><path d="M640 ${up ? 98 : 58}v${up ? -40 : 40}m-8 ${up ? 12 : -12}l8 ${up ? -12 : 12}l8 ${up ? 12 : -12}" fill="none" stroke="${RED}" stroke-width="4"/>${T(654, 84, 'current')}${T(428, 334, 'Right hand: the thumb shows the current,')}${T(428, 356, 'the fingers show the direction of the field.')}<text id="ck" x="380" y="386" font-size="17" font-weight="bold" text-anchor="end" fill="${INK}">current off</text>`); };
+    c.ctl.innerHTML = sel('i', 'Current', [[10, '10 A'], [20, '20 A'], [40, '40 A']]) + sel('d', 'Direction', [[1, 'up (toward you)'], [-1, 'down (away from you)']]) + sel('r', 'Compasses at', [[5, '5 cm'], [10, '10 cm']]) + '<button class="go" id="go">Switch on</button>'; $('#i').value = 20; $('#r').value = 10;
+    ['i', 'd', 'r'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), to = Array.from({ length: N }, (_, i) => P.needle(q.I * q.d, q.r, i * Math.PI / 4)), B = P.wire(q.I, q.r); let t = 0; $('#ck').textContent = 'current on'; $('#rg').setAttribute('opacity', 1); $('#rb').setAttribute('opacity', 1); anim((dt) => { t = Math.min(2.6, t + dt); turn(to.map((z) => z * (1 - Math.exp(-2.2 * t) * Math.cos(8 * t)))); return t < 2.6; },
+      () => { turn(to); beep(520); const z = L.add(q, { B }); c.read(z.html, `The field of the wire is ${f(B, 0)} microtesla.`); c.goal('on'); if (z.k === 'd') c.goal('rev'); if (z.k === 'r') c.goal('r'); }); };
+  },
+  questions() { const [B, k] = pick([[60, 2], [60, 3], [80, 4], [90, 3]]); return [
+    { ask: `At 5 cm from a long wire the magnetic field is ${B} µT. What is the field at ${5 * k} cm, with the same current?`, unit: 'µT', ans: B / k, why: `The distance is ${k} times bigger, so the field is ${k} times weaker: ${B / k} µT. For a long wire the field falls as 1/r, not as 1/r².`, bad: [[B / k / k, 'This is the rule for a single charge. Look at your table for the wire: 5 cm and 10 cm.'], [B * k, 'Farther away the field is weaker.']], hint: 'Compare 5 cm and 10 cm in your table. How many times weaker does the field become?' },
+    { ask: 'You reverse the current. What happens to the field?', why: 'The circles stay, but the direction around them is reversed.', opts: [{ t: 'It goes around the wire in the opposite direction', ok: 1 }, { t: 'It disappears', no: 'There is still a current, so there is still a field.' }, { t: 'Nothing changes', no: 'Compare the needles in your two tests.' }] },
+    { ask: 'How can you make a strong magnet from a wire?', why: 'Inside a coil the fields of all the turns add up. With iron inside it becomes much stronger. This is an electromagnet, and you can switch it off.', opts: [{ t: 'Wind it into a coil with many turns and send a current through it', ok: 1 }, { t: 'Make the wire very long and straight', no: 'Far parts of a straight wire help very little.' }, { t: 'Heat the wire', no: 'The current makes the field, not the heat.' }] }]; },
+  know: 'electric current makes a magnetic field that goes around the wire in circles. Electricity and magnetism belong together.', breaks: 'electricity makes magnetism. Can magnetism also make electricity?',
+  home: 'wind 50 turns of thin insulated wire around an iron nail. Connect the ends to an AA battery for a few seconds only, because the wire gets warm. The nail picks up paper clips.', fact: 'Hans Christian Oersted saw a compass needle move near a wire in 1820. Within a few months scientists in several countries were working on it.',
+};
+
+/* ---------- Room 4 ---------- */
+const ACT = { in: 'push in', out: 'pull out', rest: 'rest inside' };
+const vGraph = (x0, y0, w, h, max, title) => `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#7a83ab"/>${T(x0 + 12, y0 + 22, title, 'font-weight="bold"')}<path d="M${x0 + 44} ${y0 + 32}V${y0 + h - 10}M${x0 + 44} ${y0 + 32 + (h - 42) / 2}H${x0 + w - 12}" stroke="${INK}" stroke-width="2"/>${T(x0 + 38, y0 + 44, '+' + max, 'text-anchor="end"')}${T(x0 + 38, y0 + 37 + (h - 42) / 2, '0', 'text-anchor="end"')}${T(x0 + 38, y0 + h - 12, '−' + max, 'text-anchor="end"')}`;
+const r4 = {
+  id: 'coil', name: 'The Magnet and the Lamp', sub: 'Make light without a battery',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><g fill="none" stroke="#c06a1c" stroke-width="4"><ellipse cx="136" cy="44" rx="8" ry="30"/><ellipse cx="148" cy="44" rx="8" ry="30"/><ellipse cx="160" cy="44" rx="8" ry="30"/></g><rect x="30" y="34" width="34" height="22" fill="${BLUE}"/><rect x="64" y="34" width="34" height="22" fill="${RED}"/><circle cx="208" cy="40" r="24" fill="#ffd21f" opacity=".6"/><circle cx="208" cy="40" r="12" fill="#fffbe6" stroke="${INK}" stroke-width="2"/>`),
+  predict: { ask: 'A lamp is connected to a coil of wire. There is no battery. When does the lamp light up?', opts: ['When a strong magnet lies still inside the coil', 'Only while the magnet moves', 'Never, because there is no battery'], ok: 1, shows: 'Only a change makes a voltage. A magnet at rest gives nothing, even a very strong one.' },
+  goals: [['rest', 'Let the magnet rest inside the coil'], ['out', 'Push the magnet in and also pull it out'], ['v', 'Change only the speed'], ['n', 'Change only the number of turns']],
+  how: 'The picture is in slow motion, 10 times slower. The lamp needs about 1 V to glow and 3 V to shine fully.',
+  setup(c) {
+    const X = 470, Y = 112, K = 15, done = new Set(), top = (q) => { let m = 0; for (let i = 0; i <= 400 && q.a !== 'rest'; i++) { const V = P.emf(q.N, q.a === 'in' ? q.v : -q.v, -20 * i / 400); if (Math.abs(V) > Math.abs(m)) m = V; } return m; }, L = lab({ vars: [{ k: 'a', n: 'movement of the magnet', col: 0 }, { k: 'v', n: 'speed', col: 1 }, { k: 'N', n: 'number of turns', col: 2 }], same: (a, b, k) => k === 'v' && (a.a === 'rest' || b.a === 'rest'), start: { a: 'in', v: 1, N: 500 }, run: (q) => ({ m: top(q) }), cap: 'Your tests', head: ['Magnet', 'Speed (m/s)', 'Turns', 'Highest voltage (V)'], row: (l) => [ACT[l.a], l.a === 'rest' ? '0' : f(l.v, 1), l.N.toLocaleString('en-US'), `<b>${l.a === 'rest' ? '0' : f(l.m, 1)}</b>`] }), get = () => ({ a: $('#a').value, v: +$('#v').value, N: +$('#n').value }), at = (q, t) => q.a === 'in' ? -20 + q.v * 100 * t : q.a === 'out' ? -q.v * 100 * t : 0;
+    const draw = () => { const q = get(), [b, fr] = coil({ 250: 5, 500: 9, 1000: 17 }[q.N], 80); c.sc.innerHTML = svg(`A magnet and a coil with ${q.N} turns. The coil is connected to a lamp. Below is a graph of the voltage.`, ROOM.replace('M0 330H760V400H0Z', 'M0 206H760V400H0Z').replace('M0 330H760"', 'M0 206H760"') + `<path d="M${X - 40} 164V186H590V290M${X + 40} 164V176H650V290" fill="none" stroke="${INK}" stroke-width="3"/><g transform="translate(${X} ${Y})">${b}</g>${magnet('A')}<g transform="translate(${X} ${Y})">${fr}</g>${lamp('gl', 620, 282)}<path d="M590 290V308H612M650 290V308H628" fill="none" stroke="${INK}" stroke-width="3"/><text id="ck" x="620" y="372" font-size="20" font-weight="bold" text-anchor="middle" fill="${INK}">0.0 V</text>${vGraph(12, 214, 470, 178, 6, 'Voltage (V)')}${T(470, 384, 'time', 'text-anchor="end"')}<path id="gr" fill="none" stroke="${RED}" stroke-width="3.5"/>${T(X, 32, q.N.toLocaleString('en-US') + ' turns', 'text-anchor="middle" font-weight="bold"')}`); put('A', X + at(q, 0) * K, Y); };
+    c.ctl.innerHTML = sel('a', 'Magnet', Object.entries(ACT)) + sel('v', 'Speed', [[.5, '0.5 m/s'], [1, '1 m/s'], [2, '2 m/s']]) + sel('n', 'Coil', [[250, '250 turns'], [500, '500 turns'], [1000, '1,000 turns']]) + '<button class="go" id="go">Do it</button>'; $('#v').value = 1; $('#n').value = 500;
+    ['a', 'v', 'n'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), D = q.a === 'rest' ? .3 : .2 / q.v, g = [], s = q.a === 'in' ? q.v : q.a === 'out' ? -q.v : 0; let t = 0, m = 0; anim((dt) => { const e = Math.min(D, t + dt / 10); for (let i = 1; i <= 4; i++) { const u = t + (e - t) * i / 4, V = P.emf(q.N, s, at(q, u)); if (Math.abs(V) > Math.abs(m)) m = V; g.push([56 + u / .4 * 412, 314 - V / 6 * 66]); } t = e; const V = P.emf(q.N, s, at(q, t)); put('A', X + at(q, t) * K, Y); $('#gr').setAttribute('d', line(g)); $('#ck').textContent = f(V, 1) + ' V'; $('#gl').setAttribute('opacity', (Math.min(1, Math.max(0, (Math.abs(V) - .7) / 2.3) ** .7) * .9).toFixed(2)); return t < D; },
+      () => { $('#gl').setAttribute('opacity', 0); beep(q.a === 'rest' ? 200 : 620); const z = L.add(q, { m }); c.read(z.html, `Highest voltage ${f(m, 1)} volts.`); done.add(q.a); if (q.a === 'rest') { c.goal('rest'); return; } if (done.has('in') && done.has('out')) c.goal('out'); if (z.k === 'v') c.goal('v'); if (z.k === 'N') c.goal('n'); }); };
+  },
+  questions() { const V = pick([.5, .8, 1.5]), k = pick([2, 4]), j = pick([3, 5]); return [
+    { ask: `A magnet moves into a coil and gives ${f(V, 1)} V. Now you take a coil with ${k} times more turns, and you move the magnet ${j} times faster. What is the voltage?`, unit: 'V', ans: V * k * j, why: `${f(V, 1)} × ${k} × ${j} = ${f(V * k * j, 1)} V.`, bad: [[V * k, 'You forgot the speed.'], [V * j, 'You forgot the turns.'], [V * (k + j), 'Multiply the two numbers, do not add them.']], hint: 'The voltage grows with the turns and also with the speed.' },
+    { ask: 'A very strong magnet lies inside a coil for one hour. How much voltage does it give?', why: 'The field is strong, but it does not change. No change means no voltage.', opts: [{ t: 'None', ok: 1 }, { t: 'A small voltage all the time', no: 'Look at your test with the magnet at rest.' }, { t: 'A high voltage, because the magnet is strong', no: 'Strength alone is not enough. Something must change.' }] },
+    { ask: 'A phone can charge on a pad without a cable. How does the energy get into the phone?', why: 'The current in the pad changes direction many thousand times each second. Its changing field makes a voltage in the coil of the phone.', opts: [{ t: 'A coil in the pad makes a changing magnetic field, and a coil in the phone feels it', ok: 1 }, { t: 'A strong magnet at rest in the pad pushes the current', no: 'A magnet at rest gives no voltage.' }, { t: 'Electrons jump through the air into the phone', no: 'No charge crosses the gap. Only the field does.' }] }]; },
+  know: 'a changing magnetic field makes a voltage. Faster change and more turns make it bigger. This is called electromagnetic induction.', breaks: 'the lamp gives light, and light is energy. But we have no battery. So who pays for the light?',
+  home: 'if you have a flashlight that you shake or wind up, look inside: there is a magnet and a coil of copper wire.', fact: 'Michael Faraday discovered this in 1831. He had been looking for it for about ten years.',
+};
+
+/* ---------- Room 5 ---------- */
+const r5 = {
+  id: 'gen', name: 'Who Pays for the Light?', sub: 'Turn the crank',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><circle cx="50" cy="46" r="30" fill="none" stroke="#6d7590" stroke-width="6"/><path d="M50 46L72 24" stroke="${INK}" stroke-width="6"/><circle cx="72" cy="24" r="7" fill="${RED}"/><rect x="104" y="20" width="18" height="52" fill="${RED}"/><rect x="160" y="20" width="18" height="52" fill="${BLUE}"/><rect x="128" y="28" width="26" height="36" fill="none" stroke="#c06a1c" stroke-width="4"/><circle cx="210" cy="44" r="22" fill="#ffd21f" opacity=".6"/><circle cx="210" cy="44" r="11" fill="#fffbe6" stroke="${INK}" stroke-width="2"/>`),
+  predict: { ask: 'You turn the crank of a small generator. A friend switches on a lamp that is connected to it. You keep the same speed. What do you feel?', opts: ['Nothing changes', 'The crank becomes harder to turn', 'The crank becomes easier to turn'], ok: 1, shows: 'The current pushes back on you. Your arm pays for the light.' },
+  goals: [['free', 'Turn the crank with no lamp'], ['load', 'Keep the speed and switch on a lamp'], ['fast', 'Keep the lamps and turn faster']],
+  how: 'A coil turns between two magnets. This generator has no friction, so all your work goes into electricity. Power (in watts) is energy in each second.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'n', n: 'number of lamps', col: 0 }, { k: 'w', n: 'speed', col: 1 }], start: { n: 0, w: 1 }, run: (q) => P.gen(q.w, q.n), cap: 'Who gives and who gets?', head: ['Lamps', 'Turns each second', 'Your force (N)', 'You give (W)', 'The lamps get (W)'], row: (l) => [l.n, l.w, f(l.F, 1), `<b>${f(l.F * 2 * Math.PI * .1 * l.w)}</b>`, `<b>${f(l.P)}</b>`] }), get = () => ({ n: +$('#n').value, w: +$('#w').value });
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`A crank turns a coil between two magnets. ${q.n} lamps are switched on. Below is a graph of the voltage.`, ROOM.replace('M0 330H760V400H0Z', 'M0 232H760V400H0Z').replace('M0 330H760"', 'M0 232H760"') + `<path d="M120 120H330" stroke="#6d7590" stroke-width="10"/><circle cx="120" cy="120" r="62" fill="none" stroke="#6d7590" stroke-width="5"/><g id="cr"><path d="M0 0H62" stroke="${INK}" stroke-width="9"/><circle cx="62" r="11" fill="${RED}" stroke="${INK}" stroke-width="2"/><g id="fo"></g></g><rect x="244" y="56" width="42" height="128" fill="${RED}" stroke="${INK}" stroke-width="2"/><rect x="394" y="56" width="42" height="128" fill="${BLUE}" stroke="${INK}" stroke-width="2"/>${T(265, 126, 'N', 'text-anchor="middle" font-weight="bold"', '#fff')}${T(415, 126, 'S', 'text-anchor="middle" font-weight="bold"', '#fff')}<g id="co"><rect x="-46" y="-48" width="92" height="96" fill="none" stroke="#c06a1c" stroke-width="8"/></g><path d="M330 172V214H676M350 172V196H664" fill="none" stroke="${INK}" stroke-width="3"/>${[0, 1].map((i) => `<path d="M${534 + i * 130} 150V196M${546 + i * 130} 150V${i < q.n ? 214 : 166}${i < q.n ? '' : `M${546 + i * 130} 184V214M${546 + i * 130} 184l12 -15`}" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="${534 + i * 130}" cy="196" r="4.5" fill="${INK}"/><circle cx="${546 + i * 130}" cy="214" r="4.5" fill="${INK}"/>` + lamp('l' + i, 540 + i * 130, 118) + T(540 + i * 130, 48, i < q.n ? 'on' : 'off', 'text-anchor="middle" font-weight="bold"')).join('')}<text id="fc" x="120" y="222" font-size="17" font-weight="bold" text-anchor="middle" fill="${INK}">your force: 0.0 N</text>${vGraph(12, 244, 736, 148, 9, 'Voltage (V)')}${T(736, 384, 'time', 'text-anchor="end"')}<path id="gr" fill="none" stroke="${RED}" stroke-width="3"/>`); pose(0); };
+    const pose = (a) => { $('#cr').setAttribute('transform', `translate(120 120) rotate(${(a * 360 - 90).toFixed(1)})`); $('#co').setAttribute('transform', `translate(340 120) scale(${Math.cos(a * 2 * Math.PI).toFixed(3)} 1)`); };
+    c.ctl.innerHTML = sel('n', 'Lamps on', [[0, 0], [1, 1], [2, 2]]) + sel('w', 'Speed', [[1, '1 turn each second'], [2, '2 turns each second']]) + '<button class="go" id="go">Turn the crank</button>'; $('#n').onchange = $('#w').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = P.gen(q.w, q.n), g = []; let t = 0; if (r.F) $('#fo').innerHTML = `<path d="M62 14v${14 + r.F * 9}m-8 -10l8 10l8 -10" fill="none" stroke="#17653a" stroke-width="5"/>`; $('#fc').textContent = `your force: ${f(r.F, 1)} N`; for (let i = 0; i < q.n; i++) $('#l' + i).setAttribute('opacity', (.2 + .22 * r.P / q.n).toFixed(2)); anim((dt) => { const e = Math.min(4, t + dt); for (let i = 1; i <= 3; i++) { const u = t + (e - t) * i / 3; g.push([56 + u / 4 * 640, 329 - r.V * Math.SQRT2 * Math.sin(2 * Math.PI * q.w * u) / 9 * 51]); } t = e; pose(q.w * t); $('#gr').setAttribute('d', line(g)); return t < 4; },
+      () => { beep(520); const z = L.add(q, r); c.read(z.html, `Your force is ${f(r.F, 1)} newtons. You give ${f(r.P)} watts.`); if (!q.n) c.goal('free'); if (z.k === 'n' && z.all.some((l) => !l.n !== !q.n)) c.goal('load'); if (z.k === 'w' && q.n) c.goal('fast'); }); };
+  },
+  questions() { const p = pick([5, 10, 20]), t = pick([30, 40, 60]); return [
+    { ask: `A lamp needs ${p} W. How much energy must you give to keep it on for ${t} seconds, if nothing is lost?`, unit: 'J', ans: p * t, why: `${p} W means ${p} J in each second: ${p} × ${t} = ${p * t} J.`, bad: [[p, 'This is the energy for one second only.'], [p + t, 'Multiply, do not add.']], hint: 'Energy = power × time. One watt is one joule in each second.' },
+    { ask: 'Why does the crank become harder to turn when the lamp is on?', why: 'The current in the coil feels the magnets, and this force always works against the motion. If it helped the motion, we would get energy for nothing.', opts: [{ t: 'The current in the coil makes a force against the motion', ok: 1 }, { t: 'The lamp makes the coil heavier', no: 'The mass did not change.' }, { t: 'The magnets become stronger', no: 'The magnets are the same. What is new in the coil when the lamp is on?' }] },
+    { ask: 'You connect a generator to a motor, and the motor turns the generator. You give one push to start. What happens?', why: 'The generator can never give more energy than it gets. A real machine also loses some energy as heat, so it stops.', opts: [{ t: 'It slows down and stops', ok: 1 }, { t: 'It runs forever and also lights a lamp', no: 'Then the light would cost nothing. Look at the last two columns of your table.' }, { t: 'It becomes faster and faster', no: 'Where would the energy come from?' }] }]; },
+  know: 'a generator does not make energy. It only changes your work into electricity. The current always works against the change that makes it: this is Lenz\'s rule.', breaks: 'you move the magnet, or you move the coil: the lamp lights up in both cases. Is this just luck?',
+  home: 'if you have a bicycle with a small generator for the light, turn the wheel by hand with the light on and then off. Feel the difference.', fact: 'soon after Faraday\'s discovery, in 1832, Hippolyte Pixii in Paris built a machine with a crank that turned a magnet near coils. Big power stations still use the same idea, usually with steam, water or wind instead of a hand.',
+};
+
+/* ---------- Room 6 ---------- */
+const OB = { 0: 'at rest', .6: '60% of light speed', .8: '80% of light speed' };
+const r6 = {
+  id: 'one', name: 'Landau\'s View', sub: 'Two fields or one?', need: 3,
+  art: mini('<rect width="240" height="92" fill="#161b42"/><g stroke="#8fa3e8" stroke-width="2.5"><path d="M84 46V8M84 46V84M84 46L60 12M84 46L108 12M84 46L60 80M84 46L108 80M84 46L44 34M84 46L124 34M84 46L44 58M84 46L124 58"/></g><circle cx="84" cy="46" r="11" fill="#d2452f"/><path d="M150 46h66m-14 -12l14 12l-14 12" fill="none" stroke="#f0b030" stroke-width="5"/>'),
+  predict: { ask: 'A single charge lies still. Around it there is only an electric field. You fly past it very fast. What do your instruments show?', opts: ['Only an electric field: the charge did not change', 'An electric and also a magnetic field', 'Only a magnetic field'], ok: 1, shows: 'For you the charge moves, and a moving charge makes a magnetic field. It depends on who is looking.' },
+  goals: [['still', 'Stand next to the charge'], ['fly', 'Fly past it at both speeds'], ['coil', 'Compare: the magnet moves, and the coil moves']],
+  how: 'Choose what you do. The two graphs show what your instrument measures. We write the magnetic field as c × B (c is the speed of light). Then both fields have the same unit, volts per meter (V/m).',
+  setup(c) {
+    const rows = new Map(), done = {}, gx = (i, t) => (i ? 440 : 56) + t / 5 * 290, gy = (v) => 380 - v * 6.2;
+    const graphs = (a, b) => `<rect x="12" y="216" width="356" height="176" rx="8" fill="#fff"/><rect x="392" y="216" width="356" height="176" rx="8" fill="#fff"/>${T(24, 238, a, 'font-weight="bold"')}${T(404, 238, b, 'font-weight="bold"')}`;
+    const lines = (g) => Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8 + .0001, x = Math.cos(a), y = g * Math.sin(a), l = Math.hypot(x, y); return `M${(x / l * 15).toFixed(1)} ${(y / l * 15).toFixed(1)}L${(x / l * 62).toFixed(1)} ${(y / l * 62).toFixed(1)}`; }).join('');
+    const draw = () => { const m = $('#m').value; if (m[0] === 'c') { const [b, fr] = coil(9, 80); c.sc.innerHTML = svg(m === 'cm' ? 'The magnet moves into a coil that stands still.' : 'The coil moves over a magnet that stands still.', '<rect width="760" height="400" fill="#e3e7f6"/><rect width="760" height="206" fill="#f7ead0"/>' + `<g id="cb">${b}</g>${magnet('A')}<g id="cf">${fr}</g>${T(20, 28, m === 'cm' ? 'The magnet moves' : 'The coil moves', 'font-weight="bold"')}${graphs('Voltage in the coil (V)', 'What pushes the electrons?')}<path d="M56 250V340H350" fill="none" stroke="${INK}" stroke-width="2"/>${T(48, 260, '1.5', 'text-anchor="end"')}${T(48, 345, '0', 'text-anchor="end"')}${(m === 'cm' ? ['You sit on the coil. The electrons rest.', 'The magnetic field changes in time.', 'This makes an electric field,', 'and it pushes the electrons.'] : ['You sit on the magnet. Its field is constant.', 'The electrons move with the coil', 'through the magnetic field.', 'A magnetic force pushes them.']).map((s, i) => T(404, 272 + i * 26, s)).join('')}<path id="g1" fill="none" stroke="${RED}" stroke-width="4"/>`); poseC(m, -20); return; }
+      const b = +m; c.sc.innerHTML = svg(`A charge with its field lines. The observer moves: ${OB[b]}. Two graphs show the electric and the magnetic field.`, `<rect width="760" height="400" fill="#e3e7f6"/><rect width="760" height="206" fill="#161b42"/>${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 197 + 31) % 760}" cy="${(i * 83 + 17) % 145}" r="1.5" fill="#c9d2f5"/>`).join('')}<g id="A"><path d="${lines(P.gamma(b))}" stroke="#8fa3e8" stroke-width="2.5"/>${charge('Q', 1, 13)}</g><rect x="354" y="176" width="52" height="24" rx="5" fill="#f0b030" stroke="#fff"/>${T(418, 194, 'your instrument', '', '#fff')}${T(20, 170, 'You: ' + OB[b], 'font-weight="bold"', '#fff')}${b ? arrow(20, 188, 44, '#f0b030') : ''}${graphs('Electric field E (V/m)', 'Magnetic field c × B (V/m)')}${[0, 12, 20].map((v) => `<path d="M56 ${gy(v)}H350M440 ${gy(v)}H734" stroke="${v ? '#c3c9e0' : INK}"/>` + T(48, gy(v) + 5, v, 'text-anchor="end"') + T(432, gy(v) + 5, v, 'text-anchor="end"')).join('')}<path id="g1" fill="none" stroke="${RED}" stroke-width="4"/><path id="g2" fill="none" stroke="${BLUE}" stroke-width="4"/>`); poseQ(b, 0); };
+    const poseQ = (b, t) => { const x = b * 1.6 * (2.5 - t); $('#A').setAttribute('transform', `translate(${(380 + x * 110).toFixed(1)} 78)`); return x; };
+    const poseC = (m, x) => { const u = (x + 20) * 13; put('A', 250 + (m === 'cm' ? u : 130), 112); const k = 510 + (m === 'cm' ? 0 : 130 - u); put('cb', k, 112); put('cf', k, 112); };
+    c.ctl.innerHTML = sel('m', 'Experiment', [['0', 'charge: stand still'], ['.6', 'charge: fly at 60% light speed'], ['.8', 'charge: fly at 80% light speed'], ['cm', 'coil: the magnet moves'], ['cc', 'coil: the coil moves']]) + '<button class="go" id="go">Start</button>'; $('#m').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const m = $('#m').value, g1 = [], g2 = []; let t = 0;
+      if (m[0] === 'c') { let top = 0; anim((dt) => { t = Math.min(3, t + dt); const x = -20 + 20 * t / 3, V = P.emf(500, 1, x); top = Math.max(top, V); g1.push([56 + t / 3 * 290, 340 - V / 1.5 * 84]); $('#g1').setAttribute('d', line(g1)); poseC(m, x); return t < 3; }, () => { beep(620); done[m] = 1; c.read(`Highest voltage: <b>${f(top, 1)} V</b>. ${done.cm && done.cc ? 'Both cases give exactly the same. Two different explanations, but one result: only the relative motion counts.' : 'Now try the other case: the ' + (m === 'cm' ? 'coil' : 'magnet') + ' moves.'}`, `Highest voltage ${f(top, 1)} volts.`); if (done.cm && done.cc) c.goal('coil'); }); return; }
+      const b = +m, z = P.seen(b, 0); anim((dt) => { t = Math.min(5, t + dt); const s = P.seen(b, poseQ(b, t)); g1.push([gx(0, t), gy(s.E)]); g2.push([gx(1, t), gy(s.B)]); $('#g1').setAttribute('d', line(g1)); $('#g2').setAttribute('d', line(g2)); return t < 5; },
+      () => { beep(520); rows.set(b, [OB[b], f(z.E, 0), f(z.B, 0), `${f(z.E ** 2, 0)} − ${f(z.B ** 2, 0)} = <b>${f(z.E ** 2 - z.B ** 2, 0)}</b>`]); c.read(table('When the charge is closest', ['You', 'E (V/m)', 'c × B (V/m)', 'E² − (c × B)²'], [...rows.keys()].sort().map((k) => rows.get(k))), `E is ${f(z.E, 0)}, c times B is ${f(z.B, 0)}. The difference of the squares is ${f(z.E ** 2 - z.B ** 2, 0)}.`); if (!b) c.goal('still'); if (rows.has(.6) && rows.has(.8)) c.goal('fly'); }); };
+  },
+  questions() { const [E, B, R] = pick([[5, 3, 4], [13, 5, 12], [10, 6, 8], [17, 8, 15]]); return [
+    { ask: `You fly past a charge and measure E = ${E} V/m and c × B = ${B} V/m. A friend rests next to the charge at the same place and measures no magnetic field. What electric field does the friend measure?`, unit: 'V/m', ans: R, why: `E² − (c × B)² is the same for both: ${E * E} − ${B * B} = ${R * R}. For the friend B = 0, so E = √${R * R} = ${R} V/m.`, bad: [[E - B, 'Subtract the squares, not the numbers. Then take the square root.'], [R * R, 'This is E². Now take the square root.'], [E, 'The two observers do not measure the same electric field.']], hint: 'E² − (c × B)² is the same for all observers.' },
+    { ask: 'You stand next to a charge and measure no magnetic field. A friend flies past and measures one. Who is right?', why: 'There is one electromagnetic field. How much of it looks electric and how much looks magnetic depends on the motion of the observer.', opts: [{ t: 'Both: each one measures a different side of the same field', ok: 1 }, { t: 'Only you, because you are at rest', no: 'At rest compared to what? The laws are the same for all steady observers.' }, { t: 'Only your friend, because the friend has a better instrument', no: 'Both instruments work well.' }] },
+    { ask: 'The magnet moves to the coil, or the coil moves to the magnet. Why is the voltage the same?', why: 'It cannot matter which one we call "at rest". Einstein started from this thought in 1905.', opts: [{ t: 'Only their motion compared to each other counts', ok: 1 }, { t: 'It is an accident', no: 'It works for every magnet, every coil and every steady speed.' }, { t: 'The coil always moves a little, too', no: 'In the first case the coil stands still, and there is still a voltage.' }] }]; },
+  know: 'the electric and the magnetic field are two sides of one electromagnetic field. Different observers divide it in different ways, but they agree on E² − (c × B)². If charges exist and all steady observers have the same laws, there must be magnetism.',
+  breaks: 'a changing magnetic field makes an electric field, and a changing electric field makes a magnetic field. So can the two carry each other through empty space, without any charge? Yes: we call it light. That is the next game: The Light House.',
+  fact: 'Einstein\'s paper of 1905 about relativity does not begin with rockets or clocks. It begins with a magnet and a wire that move past each other.',
+};
+
+start({ key: 'faraday', name: 'Faraday\'s Workshop', title: 'How can things push without touching?', intro: '<p>A magnet pulls a nail through empty air. A rubbed balloon lifts your hair. What is there, in the space between? Here you will measure the invisible force, draw its map, light a lamp without a battery, and see two forces become one.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>

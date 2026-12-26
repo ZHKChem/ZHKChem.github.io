@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#87309a;--gd:#2e1145;--gg:#2b7fd0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Quantum Door</title>
+<meta name="description" content="The Quantum Door: a free physics game with experiments. Photons, atoms and electrons.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+[data-text="1.2"] main,[data-text="1.2"] dialog:not(#vid),[data-text="1.2"] .cap{zoom:1.2}[data-text="1.45"] main,[data-text="1.45"] dialog:not(#vid),[data-text="1.45"] .cap{zoom:1.45}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,97vh);margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,58vh)}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:1180px;width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%}.demo .set{grid-template-columns:1fr}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,100vh)}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement; r.dataset.text = SET.text; r.dataset.look = SET.look; };
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); cur = null; $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  const build = (i) => {
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(words).observe($('#sc'), { childList: true });
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  const off = () => { clear(); g = null; const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_night)\"/><circle cx=\"610\" cy=\"72\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"708\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"86\" cy=\"147\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"363\" cy=\"151\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"404\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1124\" cy=\"131\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"287\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1166\" cy=\"90\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"897\" cy=\"152\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"762\" cy=\"157\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"49\" cy=\"116\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"60\" cy=\"38\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"871\" cy=\"43\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"993\" cy=\"34\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1073\" cy=\"168\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"121\" cy=\"13\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"568\" cy=\"71\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"389\" cy=\"29\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"167\" cy=\"116\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"242\" cy=\"126\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"675\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"496\" cy=\"120\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"469\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"185\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1139\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"338\" cy=\"176\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"570\" cy=\"161\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"329\" cy=\"92\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"621\" cy=\"128\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"819\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"751\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"375\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1002\" cy=\"21\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"908\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"304\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"416\" cy=\"19\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"43\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"691\" cy=\"143\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"560\" cy=\"67\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"823\" cy=\"54\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"297\" cy=\"160\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"176\" cy=\"32\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"101\" cy=\"139\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"915\" cy=\"74\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1081\" cy=\"9\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"439\" cy=\"35\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1032\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"474\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"196\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"158\" cy=\"65\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1111\" cy=\"138\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"94\" cy=\"66\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"872\" cy=\"75\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"377\" cy=\"57\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"230\" cy=\"173\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"309\" cy=\"91\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"614\" cy=\"22\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"900\" cy=\"81\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"961\" cy=\"30\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1120\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><g fill=\"none\" stroke-width=\"3\" opacity=\".85\"><path d=\"M0 78q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0q22.5 -34 45 0t45 0\" stroke=\"#7fd0ff\"/><path d=\"M690 78q22.5 -12 45 0t45 0q22.5 -12 45 0t45 0q22.5 -12 45 0t45 0q22.5 -12 45 0t45 0q22.5 -12 45 0t45 0q22.5 -12 45 0t45 0\" stroke=\"#7fd0ff\"/><path d=\"M0 92q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0q22.5 -26 45 0t45 0\" stroke=\"#5f9fe8\"/><path d=\"M690 92q22.5 -9 45 0t45 0q22.5 -9 45 0t45 0q22.5 -9 45 0t45 0q22.5 -9 45 0t45 0q22.5 -9 45 0t45 0q22.5 -9 45 0t45 0\" stroke=\"#5f9fe8\"/><path d=\"M0 106q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0q22.5 -18 45 0t45 0\" stroke=\"#4b70c8\"/><path d=\"M690 106q22.5 -6 45 0t45 0q22.5 -6 45 0t45 0q22.5 -6 45 0t45 0q22.5 -6 45 0t45 0q22.5 -6 45 0t45 0q22.5 -6 45 0t45 0\" stroke=\"#4b70c8\"/></g><circle cx=\"625\" cy=\"90\" r=\"150\" fill=\"url(#k_halo)\" opacity=\".55\"/><path d=\"M560 176V46A65 46 0 0 1 690 46V176Z\" fill=\"url(#wd)\" stroke=\"#f0b030\" stroke-width=\"6\"/><path d=\"M625 8V176M560 96H690\" stroke=\"#5a3513\" stroke-width=\"4\"/><circle cx=\"676\" cy=\"108\" r=\"6\" fill=\"url(#k_gold)\"/><g transform=\"translate(930 86)\" fill=\"none\" stroke=\"#f0b030\" stroke-width=\"3\"><ellipse rx=\"92\" ry=\"28\"/><ellipse rx=\"92\" ry=\"28\" transform=\"rotate(60)\"/><ellipse rx=\"92\" ry=\"28\" transform=\"rotate(-60)\"/><circle r=\"13\" fill=\"url(#k_red2)\" stroke=\"none\"/><circle cx=\"92\" cy=\"0\" r=\"8\" fill=\"#7fd0ff\" stroke=\"none\"/><circle cx=\"-46\" cy=\"-80\" r=\"8\" fill=\"#7fd0ff\" stroke=\"none\"/></g><circle cx=\"300\" cy=\"66\" r=\"14\" fill=\"#7fd0ff\"/><circle cx=\"296\" cy=\"62\" r=\"5\" fill=\"#fff\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  metal: {
+    goals: { b: ['Make one test. Then change only "Brightness".'], c: ['Keep the brightness and the metal. Change only "Light".'], no: ['Set the brightness to "very strong".', 'Look for a color whose photon has less energy than the metal needs.'] },
+    q: [['The electron gets the energy of one photon.', 'It must pay for leaving the metal. What is left?'], ['Does brightness change the energy of one photon, or the number of photons?', 'Compare two rows of your table with different brightness.'], ['Compare one photon of ultraviolet light with one red photon.', 'Which wavelength is shorter?']],
+  },
+  foil: {
+    goals: { back: ['Move "Aim" closer to 0. The core is exactly in the middle.', 'Try a distance of less than 20 fm.'], row: ['Atom: "with a tiny core". Press "Shoot a whole row".'], cl: ['Change the atom to "soft cloud" and press "Shoot a whole row".'] },
+    q: [['Multiply the width of the ball by 100,000. This gives centimeters.', '100 cm are 1 m, so divide by 100.'], ['How large is the core compared with the atom?', 'Is it easy or hard to hit?'], ['Test three shots: 90 fm, 30 fm and 5 fm.', 'When are the two charges closest to each other?']],
+  },
+  lines: {
+    goals: { red: ['All visible lines of hydrogen end on step 2.', 'Red photons have the least energy of the visible ones, so look for the shortest jump to step 2.'], three: ['Keep "to step 2" and change the step from which the electron jumps.'], uv: ['Ultraviolet photons have much energy. Which step is the deepest?', 'Let the electron jump down to step 1.'] },
+    q: [['The energy of the photon is the difference between the two steps.', 'Leave out the minus signs and take the smaller number away from the larger one.'], ['Think of stairs: can you stand between two steps?'], ['Each kind of atom has its own lines.', 'What arrives here from the star?']].map((q) => q.length < 2 ? [...q, 'What does it mean for the colors of the photons?'] : q),
+  },
+  single: {
+    goals: { one: ['Slits: "both open". Electrons: "one". Press "Send".'], str: ['Slits: "both open". Send 1,000 electrons and look at the yellow bars.'], wat: ['Slits: "both open, watched". Send 1,000 electrons.'] },
+    q: [['10% means 10 of every 100.', 'Multiply the number of electrons by the percent and divide by 100.'], ['Is there a second electron on the journey at the same time?', 'What happened when you covered one slit?'], ['Do all electrons still arrive on the screen?', 'What is the only new thing that we know now?']],
+  },
+  door: {
+    goals: { w: ['Make one test. Then change only "Wall".'], v: ['Keep the thickness. Change only "Height".'], thr: ['First send the electron. Then press "Look for 20 electrons".', 'The thinner the wall, the better your chance.'] },
+    q: [['Read the number for the thicker wall again.', 'Divide 1,000,000 by this number.'], ['Compare the mass of a ball with the mass of an electron, and a real wall with 0.2 nm.', 'Is a very, very small chance the same as "forbidden"?'], ['The force between the cores is like a wall.', 'What did the electron do when it could not climb over its wall?']],
+  },
+  paths: {
+    goals: { low: ['Try bends of 0.6 mm, 0.3 mm and 0.1 mm. In which direction does the number of turns become smaller?', 'Which path between A and B has no bend?'], el: ['Body: "electron". Press "Add all arrows".'], hv: ['Choose "hydrogen atom" or "grain of dust" and press "Add all arrows".'] },
+    q: [['Put the arrows one after the other in the same direction. How long is the sum?', 'Then multiply this length by itself.'], ['Look at the green and the gray part of the curve.', 'What do arrows do together when they point in all directions?'], ['Remember the last room of The Light House and the last room of Galileo\'s Ramp.', 'What did you add in this room?']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  metal: {
+    b: [["#c",400],["#b",1],["#m","pot"],"#go",["#b",3],"#go"],
+    c: [["#c",400],["#b",1],["#m","pot"],"#go",["#c",500],"#go"],
+    no: [["#c",400],["#b",9],["#m","pot"],"#go","Violet light frees many electrons. We look for light that frees none.",">Keep \"very strong\". Try the other colors."],
+  },
+  foil: {
+    back: [["#m","core"],["#b",90],"#go","The particle flew past the core and did not come back.",">Aim closer to the middle and shoot again."],
+    row: [["#m","core"],"#ro"],
+    cl: [["#m","cloud"],"#ro"],
+  },
+  lines: {
+    red: [["#a",4],["#z",3],"#go","This light is infrared. You cannot see it.",">Try jumps between other steps. Look for a red line on the black screen."],
+    three: [["#a",4],["#z",2],"#go","You made a visible line. It stays on the black screen.",">Change the step from which the electron jumps. Collect three different lines."],
+    uv: [["#a",5],["#z",3],"#go","This photon has little energy: it is infrared.",">Ultraviolet photons have much more energy. Look for a longer jump down."],
+  },
+  single: {
+    one: [["#s","both"],["#n",1],"#go"],
+    str: [["#s","both"],["#n",1000],"#go"],
+    wat: [["#s","watch"],["#n",1000],"#go"],
+  },
+  door: {
+    w: [["#w",0.2],["#v",4],"#go",["#w",0.1],"#go"],
+    v: [["#w",0.2],["#v",4],"#go",["#v",5],"#go"],
+    thr: [["#w",0.1],["#v",4],"#go","#lk"],
+  },
+  paths: {
+    low: [["#m","e"],["#a",0.6],"#go",["#a",0.3],"#go","Compare the two numbers in the table. A smaller bend turns the arrow less.",">Try other bends. Which path turns the arrow least?"],
+    el: [["#m","e"],"#all"],
+    hv: [["#m","h"],"#all"],
+  },
+};
+
+'use strict';
+/* The Quantum Door. PHYS is separate from the pictures, so tests.js can check it. Never use the ids sc, su, ea (they belong to the kit). */
+const PHYS = {
+  // room 1: energies in electron volts (eV), wavelength in nm; power = brightness
+  grain: (w) => 1239.84 / w, kick(w, hold) { return Math.max(0, this.grain(w) - hold); }, count(w, hold, b) { return this.grain(w) > hold ? Math.round(300 * b / this.grain(w)) : 0; },
+  // room 2: alpha particles with 5 MeV and a gold nucleus; lengths in femtometers (fm). D = closest distance of a head-on shot
+  D: 2 * 79 * 1.43996 / 5, RA: 130000, angle(b) { return b ? 2 * Math.atan(this.D / 2 / Math.abs(b)) * 180 / Math.PI : 180; },
+  shot(b, cloud) {
+    const F = (x, y) => { const r = Math.hypot(x, y), k = this.D / 2 / (cloud ? this.RA ** 3 : Math.max(r, .5) ** 3); return [k * x, k * y]; }, pts = []; let x = -6000, y = b, v = Math.sqrt(cloud ? 1 : 1 - this.D / 6000), w = 0;
+    for (let i = 0; i < 20000; i++) { const r = Math.hypot(x, y), h = Math.min(cloud ? 20 : r * .012, 40), a = F(x, y), vx = v + a[0] * h / 2, vy = w + a[1] * h / 2; x += vx * h; y += vy * h; const c = F(x, y); v = vx + c[0] * h / 2; w = vy + c[1] * h / 2; if (Math.abs(x) < 460 && Math.abs(y) < 230) pts.push([x, y]); if (r > 6100 && i > 20) break; }
+    return { pts, a: Math.abs(Math.atan2(w, v)) * 180 / Math.PI };
+  },
+  // room 3: hydrogen; energy in eV, wavelength in nm
+  step: (n) => -13.598 / n / n, line(a, b) { return 1239.84 / Math.abs(this.step(a) - this.step(b)); },
+  // room 4: chance along the screen, x in mm
+  one: (x) => { const z = Math.PI * x / 36; return Math.abs(z) < 1e-9 ? 1 : (Math.sin(z) / z) ** 2; }, chance(x, s) { return this.one(x) * (s === 'both' ? Math.cos(Math.PI * x / 10) ** 2 : 1); },
+  pick(s) { for (;;) { const x = Math.random() * 72 - 36; if (Math.random() < this.chance(x, s)) return x; } },
+  // room 5: a real wave of an electron (Schroedinger equation, Crank-Nicolson). nm, eV, femtoseconds
+  Q: .0380998, HB: .658212, N: 760, DX: 1 / 60, DT: .01, E: 3, X0: 3.2, XW: 6.3, SG: .8, END: 6.6,
+  wave(width, V) {
+    const { N, DX, DT, Q, HB } = this, r = Q * DT / (2 * HB * DX * DX), k = Math.sqrt(this.E / Q), a = Math.round(this.XW / DX), b = a + Math.round(width / DX), pot = (i) => i < a || i > b ? 0 : i === a || i === b ? V / 2 : V;
+    const R = new Float64Array(N), I = new Float64Array(N), g = new Float64Array(N), cr = new Float64Array(N), ci = new Float64Array(N), dr = new Float64Array(N), di = new Float64Array(N), mr = new Float64Array(N), mi = new Float64Array(N); let s = 0;
+    for (let i = 1; i < N - 1; i++) { const x = i * DX - this.X0, e = Math.exp(-x * x / (4 * this.SG ** 2)); R[i] = e * Math.cos(k * x); I[i] = e * Math.sin(k * x); s += e * e; g[i] = 2 * r + pot(i) * DT / (2 * HB); } s = Math.sqrt(s * DX); for (let i = 0; i < N; i++) { R[i] /= s; I[i] /= s; }
+    for (let i = 1; i < N - 1; i++) { const br = 1 - r * ci[i - 1], bi = g[i] + r * cr[i - 1], q = br * br + bi * bi; mr[i] = br / q; mi[i] = -bi / q; cr[i] = r * mi[i]; ci[i] = -r * mr[i]; }
+    const step = () => { for (let i = 1; i < N - 1; i++) { const sr = R[i - 1] + R[i + 1], si = I[i - 1] + I[i + 1], pr = R[i] + g[i] * I[i] - r * si - r * di[i - 1], pi = I[i] - g[i] * R[i] + r * sr + r * dr[i - 1]; dr[i] = pr * mr[i] - pi * mi[i]; di[i] = pr * mi[i] + pi * mr[i]; } for (let i = N - 2; i > 0; i--) { R[i] = dr[i] - cr[i] * R[i + 1] + ci[i] * I[i + 1]; I[i] = di[i] - cr[i] * I[i + 1] - ci[i] * R[i + 1]; } };
+    return { step, dens: (i) => R[i] * R[i] + I[i] * I[i], sum(u, v) { let z = 0; for (let i = u; i < v; i++) z += R[i] * R[i] + I[i] * I[i]; return z * DX; }, through() { return this.sum(b + 1, N); } };
+  },
+  memo: {}, door(w, V) { const k = w + ',' + V; if (!(k in this.memo)) { const z = this.wave(w, V); for (let i = 0; i < this.END / this.DT; i++) z.step(); this.memo[k] = z.through(); } return this.memo[k]; },
+  // room 6: paths x = a sin(pi t / T) around the straight line, T = 1 ms; mass in kg, a in m
+  H: 1.054572e-34, T: 1e-3, turn(a, m) { return Math.PI ** 2 * m * a * a / (4 * this.T * this.H); }, band(m) { return Math.sqrt(2 * this.T * this.H / Math.PI / m); },
+  sum(n = 240, z = 6) { const p = [[0, 0]], a = []; for (let i = 0; i < n; i++) { const u = ((i + .5) / n * 2 - 1) * z, f = Math.PI / 2 * u * u, q = p[i]; a.push({ u, f }); p.push([q[0] + Math.cos(f), q[1] + Math.sin(f)]); } return { p, a }; },
+};
+{
+const { $, pick, f, anim, stop, beep, start } = PH, { svg, T, ROOM, sel, range, table, lab, mini, line, put } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', GREEN = '#17653a', INK = '#1b1c33', DARK = '#10132e', bold = 'font-weight="bold"', mid = 'text-anchor="middle"', K = (v) => Math.round(v).toLocaleString('en-US');
+
+/* ---------- Room 1 ---------- */
+const COL = { 650: ['red', '#ff3b30'], 500: ['green', '#1fb84a'], 400: ['violet', '#8a3cff'], 250: ['ultraviolet', '#5b4bd6'] }, MET = { pot: ['potassium', 2.3, '#b9c0d4'], zinc: ['zinc', 4.3, '#8d9bb0'] }, BR = { 1: 'weak', 3: 'strong', 9: 'very strong' };
+const r1 = {
+  id: 'metal', name: 'Light Hits Metal', sub: 'Is light a wave or a rain?',
+  art: mini(`<rect width="240" height="92" fill="${DARK}"/><rect x="30" y="66" width="180" height="16" rx="3" fill="#b9c0d4"/><g fill="#8a3cff">${[0, 1, 2, 3].map((i) => `<circle cx="${50 + i * 24}" cy="${12 + i * 13}" r="6"/>`).join('')}</g><path d="M128 62L176 16M128 62L206 40" stroke="#7fd0ff" stroke-width="2" stroke-dasharray="4 4"/><circle cx="176" cy="16" r="6" fill="#7fd0ff"/><circle cx="206" cy="40" r="6" fill="#7fd0ff"/>`),
+  predict: { ask: 'Light can knock electrons out of a metal. Weak violet light works. Will very strong red light work, too?', opts: ['Yes: stronger light brings more energy', 'No: red light does not work, even if it is strong', 'Yes, but only after some time'], ok: 1, shows: 'Light arrives in small portions called photons. A red photon is too weak, and many weak ones do not add up.' },
+  goals: [['b', 'Change only the brightness'], ['c', 'Change only the color'], ['no', 'Send very strong light that frees no electrons']],
+  how: 'Electrons are tiny charged particles inside the metal. We measure their energy in electron volts (eV), a very small unit of energy. To leave, an electron needs 2.3 eV in potassium and 4.3 eV in zinc.',
+  setup(c) {
+    const run = (q) => ({ n: P.count(q.c, MET[q.m][1], q.b), e: P.kick(q.c, MET[q.m][1]) }), L = lab({ vars: [{ k: 'c', n: 'color', col: 0 }, { k: 'b', n: 'brightness', col: 1 }, { k: 'm', n: 'metal', col: 2 }], start: { c: 400, b: 1, m: 'pot' }, run, cap: 'What comes out of the metal?', head: ['Light', 'Brightness', 'Metal', 'Photon (eV)', 'Electrons', 'Fastest (eV)'], row: (l) => [COL[l.c][0], BR[l.b], MET[l.m][0], f(P.grain(l.c), 1), `<b>${l.n || 'none'}</b>`, l.n ? `<b>${f(l.e, 1)}</b>` : '-'] });
+    const get = () => ({ c: +$('#c').value, b: +$('#b').value, m: $('#m').value });
+    const draw = () => { const q = get(), [n, k] = COL[q.c]; c.sc.innerHTML = svg(`A lamp sends ${BR[q.b]} ${n} light to a plate of ${MET[q.m][0]}. A counter on the right catches electrons.`, `<rect width="760" height="400" fill="${DARK}"/><path d="M70 26L128 66L104 100L46 60Z" fill="#6d7590" stroke="#fff" stroke-width="2"/><path d="M128 66L104 100" stroke="${k}" stroke-width="8"/>${T(24, 128, n + ' light', bold, '#fff')}${q.c === 250 ? T(24, 150, '(you cannot see it)', '', '#fff') : ''}<rect x="180" y="320" width="330" height="40" rx="5" fill="${MET[q.m][2]}" stroke="#fff" stroke-width="2"/>${T(345, 346, `${MET[q.m][0]}: ${f(MET[q.m][1], 1)} eV to leave`, mid + ' ' + bold)}<rect x="700" y="40" width="14" height="250" fill="#c9cddd"/><path d="M714 165h24v170" fill="none" stroke="#c9cddd" stroke-width="4"/><rect x="548" y="322" width="196" height="40" rx="7" fill="#1d2350" stroke="#8fa3e8"/><text id="nm" x="646" y="348" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">electrons: 0</text><g id="ph"></g><g id="el"></g>`); };
+    c.ctl.innerHTML = sel('c', 'Light', Object.entries(COL).reverse().map(([k, v]) => [k, `${v[0]}, ${k} nm`])) + sel('b', 'Brightness', Object.entries(BR)) + sel('m', 'Metal', Object.entries(MET).map(([k, v]) => [k, v[0]])) + '<button class="go" id="go">Switch on the light</button>'; $('#c').value = 400;
+    ['c', 'b', 'm'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = run(q), col = COL[q.c][1], M = { 1: 5, 3: 12, 9: 28 }[q.b], D = Array.from({ length: M }, (_, i) => ({ t: i / M * 1.6, x: 215 + (i * 97 % 260), a: .35 + (i * 41 % 60) / 100, s: 150 + 190 * Math.sqrt(r.e) * (1 - (i * 7 % 10) / 25) })); let t = 0;
+      anim((dt) => { t += dt; let a = '', b = ''; for (const d of D) { const u = (t - d.t) / .7; if (u > 0 && u < 1) a += `<circle cx="${(116 + (d.x - 116) * u).toFixed(1)}" cy="${(83 + 237 * u).toFixed(1)}" r="6" fill="${col}" stroke="#fff"/>`; else if (u >= 1 && r.n) { const w = (t - d.t - .7) * d.s, x = d.x + w * Math.cos(d.a), y = 316 - w * Math.sin(d.a); if (x < 700 && y > 0) b += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#7fd0ff"/>`; } } $('#ph').innerHTML = a; $('#el').innerHTML = b; $('#nm').textContent = `electrons: ${Math.round(r.n * Math.max(0, Math.min(1, (t - .7) / 2.3)))}`; return t < 3; },
+      () => { $('#ph').innerHTML = $('#el').innerHTML = ''; $('#nm').textContent = `electrons: ${r.n}`; beep(r.n ? 560 : 220); const z = L.add(q, r); c.read(z.html, r.n ? `${r.n} electrons come out.` : 'No electrons come out.'); if (z.k === 'b') c.goal('b'); if (z.k === 'c') c.goal('c'); if (q.b === 9 && !r.n) c.goal('no'); }); };
+  },
+  questions() { const [g, h, e] = pick([[3.1, 2.3, .8], [5, 4.3, .7], [4, 2.5, 1.5], [3.6, 2.1, 1.5]]); return [
+    { ask: `One photon has ${f(g, 1)} eV. An electron needs ${f(h, 1)} eV to leave the metal. How much energy can it have outside?`, unit: 'eV', ans: e, tol: .02, why: `${f(g, 1)} − ${f(h, 1)} = ${f(e, 1)} eV. One photon gives all its energy to one electron.`, bad: [[+(g + h).toFixed(1), 'Leaving the metal costs energy.'], [g, 'A part of the energy is needed to leave the metal.']], hint: 'Energy of the photon minus the price for leaving.' },
+    { ask: 'You make violet light 3 times stronger. What happens to the electrons?', why: 'Stronger light of the same color means more photons, but each photon has the same energy.', opts: [{ t: 'More electrons come out, each with the same energy as before', ok: 1 }, { t: 'The same number comes out, but faster', no: 'Look at your table where only the brightness changed.' }, { t: 'Nothing changes', no: 'Look at the number of electrons in your table.' }] },
+    { ask: 'Ultraviolet light can burn your skin. Red light from a warm lamp does not, even if it is stronger. Why?', why: 'It is the same as in the metal: one strong photon can break something in the skin. Many weak photons only make it warm.', opts: [{ t: 'One ultraviolet photon has more energy than one red photon', ok: 1 }, { t: 'Ultraviolet light is faster', no: 'All light has the same speed.' }, { t: 'Red light cannot reach the skin', no: 'It does reach the skin, and you feel its warmth.' }] }]; },
+  know: 'light gives its energy in portions, the photons. The shorter the wavelength, the more energy one photon has. Brightness is only the number of photons.', breaks: 'light is a wave and also comes in portions. And what about matter? Let us look into an atom.',
+  home: 'take a sticker that glows in the dark. Shine red light on it, then blue light. Only the blue photons are strong enough to make it glow.', fact: 'Albert Einstein explained this in 1905, in the same year as his theory of slow clocks. He received the Nobel Prize for the light portions, not for the clocks.',
+};
+
+/* ---------- Room 2 ---------- */
+const r2 = {
+  id: 'foil', name: 'The Empty Atom', sub: 'Shooting at gold',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><g fill="none" stroke="${RED}" stroke-width="2.5"><path d="M0 12H240M0 26Q130 26 240 6M0 40Q120 40 176 0M0 46H126H0M0 58Q120 58 170 92M0 72Q130 72 240 90"/></g><circle cx="140" cy="48" r="7" fill="#d99a00" stroke="${INK}" stroke-width="2"/>`),
+  predict: { ask: 'You shoot fast, heavy particles at a very thin gold foil. What will happen?', opts: ['All of them get stuck', 'All of them fly through almost straight', 'Most fly through, but a few come back'], ok: 2, shows: 'Almost the whole atom is empty. But in its center sits a tiny, heavy core, the nucleus. Only a shot very close to it is thrown back.' },
+  goals: [['back', 'Aim one shot so that it comes back'], ['row', 'Shoot a whole row of particles at the atom with a core'], ['cl', 'Shoot a whole row at the "soft cloud" atom']],
+  how: 'We look at the very center of one gold atom. 1 femtometer (fm) is a millionth of a nanometer. At this scale the whole atom would not fit into a large house. The particles and the core both have positive charge and push each other away.',
+  setup(c) {
+    const X = 420, Y = 200, get = () => ({ b: +$('#b').value, m: $('#m').value }), xy = (p) => p.map(([x, y]) => [X + x, Y - y]);
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`The center of a gold atom, model: ${q.m === 'core' ? 'a tiny core' : 'a soft cloud'}. The next particle flies ${Math.abs(q.b)} femtometers ${q.b < 0 ? 'below' : 'above'} the center line.`, `<rect width="760" height="400" fill="${q.m === 'core' ? '#fdf6e6' : '#f6dfae'}"/><path d="M0 200H760" stroke="#8a94ad" stroke-dasharray="4 8"/><g id="tr" fill="none" stroke="${RED}" stroke-width="2"></g>${q.m === 'core' ? `<circle cx="${X}" cy="${Y}" r="7" fill="#d99a00" stroke="${INK}" stroke-width="2"/>${T(X + 14, Y - 10, 'core', bold)}` : `<rect x="396" y="8" width="358" height="30" rx="6" fill="#fff"/>` + T(746, 28, 'the charge is spread over the whole atom', 'text-anchor="end" ' + bold)}<path id="ai" d="M4 ${Y - q.b}h26m-9 -6l9 6l-9 6" fill="none" stroke="${BLUE}" stroke-width="3"/><circle id="al" cx="0" cy="0" r="6" fill="${RED}" stroke="${INK}" opacity="0"/><rect x="10" y="368" width="176" height="28" rx="6" fill="#fff" opacity=".92"/><path d="M20 384h100M20 378v12M120 378v12" stroke="${INK}" stroke-width="2"/>${T(130, 390, '100 fm')}`); };
+    c.ctl.innerHTML = range('b', 'Aim', -180, 180, 5, 90, ' fm from the middle') + sel('m', 'Atom', [['core', 'with a tiny core'], ['cloud', 'soft cloud']]) + '<button class="go" id="go">Shoot one</button><button id="ro">Shoot a whole row</button>';
+    $('#b').oninput = () => { stop(); $('#b_o').textContent = $('#b').value.replace('-', '−') + ' fm from the middle'; draw(); }; $('#m').onchange = () => { stop(); draw(); }; draw();
+    const word = (a) => a > 90 ? 'It comes back!' : a > 20 ? 'It is thrown to the side.' : a > 1 ? 'It is pushed a little to the side.' : 'It flies straight through.';
+    $('#go').onclick = () => { draw(); const q = get(), s = P.shot(q.b, q.m === 'cloud'), p = xy(s.pts); let t = 0; $('#tr').innerHTML = '<path id="t1"/>'; $('#al').setAttribute('opacity', 1); anim((dt) => { t = Math.min(1, t + dt / 1.8); const k = Math.max(1, Math.round(t * p.length)); $('#t1').setAttribute('d', line(p.slice(0, k))); put('al', ...p[k - 1]); return t < 1; }, () => { $('#al').setAttribute('opacity', 0); beep(s.a > 90 ? 700 : 420); c.read(`Aim: ${Math.abs(q.b)} fm from the middle. The particle changes its direction by <b>${s.a < .1 ? 'less than 0.1' : f(s.a, 0)}°</b>. ${word(s.a)}`); if (s.a > 90) c.goal('back'); }); };
+    $('#ro').onclick = () => { draw(); const cl = $('#m').value === 'cloud', S = Array.from({ length: 24 }, (_, i) => P.shot(i * 15 - 172.5, cl)), pp = S.map((s) => xy(s.pts)); $('#tr').innerHTML = pp.map((_, i) => `<path id="r${i}"/>`).join(''); let t = 0; anim((dt) => { t = Math.min(1, t + dt / 2.2); pp.forEach((p, i) => $('#r' + i).setAttribute('d', line(p.slice(0, Math.round(t * p.length))))); return t < 1; }, () => { beep(520); const n = S.filter((s) => s.a > 90).length; c.read(cl ? '<b>All 24 particles fly straight through.</b> A soft cloud cannot throw back a heavy, fast particle. But in the real experiment some came back! So the soft cloud is wrong.' : `<b>${n} of 24 come back.</b> But remember: we see only the center. For the whole atom, almost all particles pass so far from the core that they fly straight. In a real foil only about 1 of 20,000 comes back.`); c.goal(cl ? 'cl' : 'row'); }); };
+  },
+  questions() { const s = pick([1, 2, 3, 5]); return [
+    { ask: `An atom is about 100,000 times wider than its core. Imagine the core as a ball ${s} cm wide. How wide is the whole atom?`, unit: 'm', ans: 1000 * s, why: `${s} cm × 100,000 = ${K(100000 * s)} cm = ${K(1000 * s)} m. Between the core and the edge there are only the light electrons.`, bad: [[100000 * s, 'This is in centimeters. The question asks for meters.'], [100 * s, 'Check the change from centimeters to meters: 100 cm = 1 m.']], hint: 'Multiply first. Then change centimeters into meters.' },
+    { ask: 'Why do only very few particles come back from the foil?', why: 'The core is so tiny that a particle almost never meets it.', opts: [{ t: 'Because the core is very small, and most particles miss it', ok: 1 }, { t: 'Because most particles are too slow', no: 'They are all very fast, and most of them go through.' }, { t: 'Because gold is soft', no: 'A soft atom would not throw back any particle.' }] },
+    { ask: 'You aim closer and closer to the core. What happens to the change of direction?', why: 'The closer the charges come, the stronger they push each other away. This is the law from Faraday\'s Workshop.', opts: [{ t: 'It becomes larger, up to straight back', ok: 1 }, { t: 'It becomes smaller', no: 'Try 90 fm, 30 fm and 5 fm.' }, { t: 'It stays the same', no: 'Try 90 fm, 30 fm and 5 fm.' }] }]; },
+  know: 'an atom is almost empty. Nearly all its mass and its positive charge sit in a tiny nucleus. The electrons are around it.', breaks: 'an electron that runs around a nucleus should shine all the time, lose energy, and fall into it. Why do atoms not collapse?',
+  home: 'put a small object under a large flat book that stands on blocks. Roll marbles under it from different sides. Can you find the hidden shape without looking?', fact: 'Hans Geiger and Ernest Marsden did this experiment around 1909. Ernest Rutherford said it was as if you shot a large shell at a piece of tissue paper and it came back and hit you.',
+};
+
+/* ---------- Room 3 ---------- */
+const VIS = { 656: '#ff2a2a', 486: '#00c8ff', 434: '#6a6bff', 410: '#a04cff' };
+const r3 = {
+  id: 'lines', name: 'The Stairs of the Atom', sub: 'Reading the light of hydrogen',
+  art: mini(`<rect width="240" height="92" fill="${DARK}"/>${[[40, 410], [66, 434], [112, 486], [204, 656]].map(([x, k]) => `<rect x="${x}" y="12" width="5" height="68" fill="${VIS[k]}"/>`).join('')}`),
+  predict: { ask: 'You look at glowing hydrogen gas through a prism. What do you see?', opts: ['A full rainbow', 'Only a few thin colored lines', 'White light'], ok: 1, shows: 'The electron in the atom can only stand on certain steps. Each jump between two steps gives one color.' },
+  goals: [['red', 'Make the red line'], ['three', 'Make three different visible lines'], ['uv', 'Make an invisible line of ultraviolet light']],
+  how: 'The electron of a hydrogen atom stands on an energy step. When it jumps down, one photon carries the energy away. The picture of the steps is not to scale.',
+  setup(c) {
+    const Y = { 1: 356, 2: 236, 3: 164, 4: 114, 5: 78, 6: 50 }, got = new Map(), gx = (w) => 420 + (w - 380) / 320 * 316, get = () => [+$('#a').value, +$('#z').value], kind = (w) => w < 380 ? 'ultraviolet, invisible' : w > 700 ? 'infrared, invisible' : { 656: 'red', 486: 'blue-green', 434: 'blue-violet', 410: 'violet' }[Math.round(w)];
+    const draw = () => { const [a, z] = get(); c.sc.innerHTML = svg(`On the left the energy steps of hydrogen from 1 to 6, the electron stands on step ${a}. On the right the lines that you have made: ${[...got.keys()].join(', ') || 'none'}.`, `<rect width="760" height="400" fill="${DARK}"/>${Object.entries(Y).map(([n, y]) => `<path d="M90 ${y}H300" stroke="${+n === z ? '#f0b030' : '#8fa3e8'}" stroke-width="${+n === z ? 5 : 3}"/>` + T(80, y + 5, 'step ' + n, 'text-anchor="end"', '#fff') + T(310, y + 5, f(P.step(+n)) + ' eV', '', '#fff')).join('')}<path id="ar" d="M195 ${Y[a]}V${Y[z]}" stroke="#f0b030" stroke-width="2" stroke-dasharray="5 5"/><circle id="e1" r="10" fill="#7fd0ff" stroke="#fff" stroke-width="2"/><path id="ph" d="M-26 0q6.5 -14 13 0t13 0t13 0t13 0" fill="none" stroke-width="4" opacity="0"/>${T(420, 92, 'Light through the prism', bold, '#fff')}<rect x="420" y="104" width="316" height="110" fill="#000" stroke="#c9cddd" stroke-width="2"/>${[400, 500, 600, 700].map((w) => `<path d="M${gx(w)} 214v8" stroke="#fff" stroke-width="2"/>` + T(gx(w), 242, w, mid, '#fff')).join('')}${T(578, 266, 'wavelength (nm)', mid, '#fff')}${[...got].map(([w, k]) => VIS[w] ? `<rect x="${gx(w) - 2}" y="105" width="4" height="108" fill="${VIS[w]}"/>` : '').join('')}${T(420, 302, 'Invisible lines:', bold, '#fff')}${[...got].filter(([w]) => !VIS[w]).slice(-3).map(([w, k], i) => T(420, 326 + i * 24, `${K(w)} nm (${k.split(',')[0]})`, '', '#fff')).join('')}`); put('e1', 195, Y[a]); };
+    const o = [1, 2, 3, 4, 5, 6].map((n) => [n, 'step ' + n]); c.ctl.innerHTML = sel('a', 'Electron jumps from', o) + sel('z', 'to', o) + '<button class="go" id="go">Jump</button>'; $('#a').value = 4; $('#z').value = 3; $('#a').onchange = $('#z').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const [a, z] = get(); if (a === z) { c.read('This is the same step. Choose two different steps.'); return; } const w = P.line(a, z), W = Math.round(w), dE = Math.abs(P.step(a) - P.step(z)), up = z > a, ym = (Y[a] + Y[z]) / 2, col = VIS[W] || '#c9cddd'; let t = 0; $('#ph').setAttribute('stroke', col); $('#ph').setAttribute('opacity', 1);
+      anim((dt) => { t = Math.min(1.6, t + dt); if (up) { put('ph', Math.min(195, 20 + t / .8 * 175), ym); if (t > .8) $('#ph').setAttribute('opacity', 0); put('e1', 195, Y[a] + (Y[z] - Y[a]) * Math.max(0, Math.min(1, (t - .8) / .4))); } else { put('e1', 195, Y[a] + (Y[z] - Y[a]) * Math.min(1, t / .4)); put('ph', 195 + Math.max(0, t - .4) / 1.2 * 225, ym + (160 - ym) * Math.max(0, t - .4) / 1.2); } return t < 1.6; },
+      () => { beep(up ? 320 : 300 + 60 * dE); if (!up) got.set(W, kind(w)); draw(); put('e1', 195, Y[z]); $('#ph').setAttribute('opacity', 0); const n = [...got.keys()].filter((k) => VIS[k]).length;
+        c.read(up ? `To go up, the atom must catch a photon with exactly <b>${f(dE)} eV</b> (${K(w)} nm). A photon with any other energy flies on. This is why cold hydrogen leaves dark lines in white light.` : `${f(P.step(a))} − (${f(P.step(z))}) = <b>${f(dE)} eV</b>. One photon with a wavelength of <b>${K(w)} nm</b>: ${kind(w)}.${n ? ` Visible lines so far: ${n} of 4.` : ''}`); if (!up) { if (W === 656) c.goal('red'); if (n >= 3) c.goal('three'); if (w < 380) c.goal('uv'); } }); };
+  },
+  questions() { const [a, z, d] = pick([[-1.5, -3.4, 1.9], [-.85, -3.4, 2.55], [-3.4, -13.6, 10.2], [-1.5, -13.6, 12.1]]); return [
+    { ask: `An electron jumps from a step with ${f(a, a === -.85 ? 2 : 1)} eV down to a step with ${f(z, 1)} eV. How much energy does the photon get?`, unit: 'eV', ans: d, why: `The difference of the two steps: ${f(Math.abs(z), 1)} − ${f(Math.abs(a), a === -.85 ? 2 : 1)} = ${f(d, d === 2.55 ? 2 : 1)} eV.`, bad: [[+(-a - z).toFixed(2), 'Take the difference, not the sum.'], [-z, 'This is only the lower step. The electron already had some energy at the start.']], hint: 'The photon carries away the difference between the steps.' },
+    { ask: 'Why does glowing hydrogen gas not give a full rainbow?', why: 'Only certain steps exist, so only certain differences exist, and each difference is one color.', opts: [{ t: 'The electron can only stand on certain energy steps', ok: 1 }, { t: 'The gas is not hot enough', no: 'In a hotter gas you still see the same lines.' }, { t: 'The prism takes away the other colors', no: 'White light through the same prism gives a full rainbow.' }] },
+    { ask: 'Nobody has taken a piece of a distant star. How do we know that there is hydrogen in it?', why: 'Every kind of atom has its own lines, like a fingerprint. We find the lines of hydrogen in the light of the stars.', opts: [{ t: 'We find the lines of hydrogen in its light', ok: 1 }, { t: 'All shining things are made of hydrogen', no: 'A lamp shines, too, and has other atoms inside.' }, { t: 'We cannot know it', no: 'The light of the star brings a message. Which one?' }] }]; },
+  know: 'in an atom the electron can only have certain energies. This keeps the atom stable: below the lowest step there is no other step to fall to. Every kind of atom has its own set of lines.', breaks: 'why are there steps at all? A guitar string also has only certain tones, because it is a wave. Is the electron a wave?',
+  home: 'look at the reflection of an energy-saving lamp in an old CD. You may see separate colored bands. In the reflection of a candle the colors flow together.', fact: 'in 1868 astronomers saw a yellow line in the light of the sun that did not fit any known element. They had found helium, named after the Greek word for the sun.',
+};
+
+/* ---------- Room 4 ---------- */
+const SL = { both: 'both open', one: 'one covered', watch: 'both open, watched' };
+const r4 = {
+  id: 'single', name: 'Electron by Electron', sub: 'Can one particle make waves?',
+  art: mini(`<rect width="240" height="92" fill="${DARK}"/><path d="${Array.from({ length: 260 }, (_, i) => { const x = Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1, y = Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1; return `M${(18 + Math.floor(i % 6) * 36 + 6 + x * 16).toFixed(1)} ${(6 + y * 80).toFixed(1)}h.1`; }).join('')}" stroke="#7fd0ff" stroke-width="3" stroke-linecap="round"/>`),
+  predict: { ask: 'You send electrons through two thin slits, but only one electron at a time. Each one makes one small dot on the screen. What do you see after thousands of electrons?', opts: ['Two bright bands, one behind each slit', 'Many stripes, as with light', 'Dots everywhere, without any order'], ok: 1, shows: 'Each electron makes only one dot, but all dots together make the stripes of a wave.' },
+  goals: [['one', 'Send one single electron through the open slits'], ['str', 'Send 1,000 or more until you see stripes'], ['wat', 'Send 1,000 or more while a detector watches the slits']],
+  how: 'Between the slits and the screen nobody sees the electron. A detector at the slits tells which one it takes. The dots stay on the screen until you change the slits.',
+  setup(c) {
+    let dots = [], left = 0; const get = () => ({ s: $('#s').value, n: +$('#n').value }), gx = (x) => 380 + x * 9;
+    const paint = () => { $('#do').setAttribute('d', dots.map(([x, y]) => `M${gx(x).toFixed(1)} ${y.toFixed(1)}h.1`).join('')); const h = Array(48).fill(0); dots.forEach(([x]) => h[Math.min(47, Math.floor((x + 36) / 1.5))]++); const m = Math.max(4, ...h); $('#hi').setAttribute('d', h.map((v, i) => v ? `M${(gx(-36) + i * 13.5 + 1).toFixed(1)} 392v${(-v / m * 86).toFixed(1)}h11.5v${(v / m * 86).toFixed(1)}z` : '').join('')); $('#nn').textContent = `${K(dots.length)} electron${dots.length === 1 ? '' : 's'}`; };
+    const draw = () => { const { s } = get(); c.sc.innerHTML = svg(`An electron source, a plate with two slits (${SL[s]}) and a screen. Below: the screen from the front with ${dots.length} dots, and a bar chart of the dots.`, `<rect width="760" height="400" fill="${DARK}"/><rect x="20" y="52" width="76" height="42" rx="6" fill="#6d7590" stroke="#fff"/>${T(58, 78, 'source', mid + ' ' + bold, '#fff')}<path d="M300 10V48M300 58V88M300 98V136" stroke="#c9cddd" stroke-width="8"/>${s === 'one' ? '<rect x="290" y="86" width="12" height="14" fill="#f0b030"/>' : ''}${s === 'watch' ? `<path d="M318 53q12 -13 24 0q-12 13 -24 0M318 93q12 -13 24 0q-12 13 -24 0" fill="#fff" stroke="#f0b030" stroke-width="2"/><circle cx="330" cy="53" r="4" fill="${INK}"/><circle cx="330" cy="93" r="4" fill="${INK}"/>` + T(350, 126, 'detector', '', '#fff') : ''}<g id="wa" fill="none" stroke="#7fd0ff" stroke-width="2"></g><rect x="694" y="10" width="10" height="126" fill="#c9cddd"/>${T(684, 28, 'screen', 'text-anchor="end"', '#fff')}<circle id="e1" r="6" fill="#7fd0ff" stroke="#fff" opacity="0"/>${T(56, 162, 'The screen from the front', bold, '#fff')}<text id="nn" x="704" y="162" text-anchor="end" font-size="16" fill="#fff"></text><rect x="56" y="170" width="648" height="124" fill="#000" stroke="#c9cddd" stroke-width="2"/><path id="do" stroke="#7fd0ff" stroke-width="2.6" stroke-linecap="round"/><path id="hi" fill="#f0b030"/><path d="M56 393H704" stroke="#c9cddd" stroke-width="2"/>`); paint(); };
+    c.ctl.innerHTML = sel('s', 'Slits', Object.entries(SL)) + sel('n', 'Electrons', [[1, 'one'], [50, '50'], [1000, '1,000']]) + '<button class="go" id="go">Send</button>'; $('#s').onchange = () => { stop(); dots = []; left = 0; draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), add = Array.from({ length: q.n }, () => [P.pick(q.s), 176 + Math.random() * 112]), old = dots.slice(Math.max(0, dots.length + q.n - 6000)), E = q.n === 1 ? 1.8 : 3; if (q.s === 'watch') for (let i = 0; i < q.n; i++) left += Math.random() < .5; let t = 0; $('#e1').setAttribute('opacity', 1);
+      anim((dt) => { t = Math.min(E, t + dt); const u = (q.n === 1 ? t / E : t * 2 % 1), x = 100 + u * 2.2 * 190; $('#e1').setAttribute('opacity', x < 292 ? 1 : 0); put('e1', Math.min(x, 292), 73); const w = Math.max(0, u - .45) / .5 * 390; $('#wa').innerHTML = w && w < 390 ? (q.s === 'both' ? [53, 93] : q.s === 'one' ? [53] : [Math.floor(t * 2) % 2 ? 53 : 93]).map((y) => [0, 16, 32].map((k) => w > k ? `<path d="M${304 + (w - k) * .5} ${Math.max(12, y - (w - k) * .6).toFixed(0)}Q${304 + (w - k)} ${y} ${304 + (w - k) * .5} ${Math.min(134, y + (w - k) * .6).toFixed(0)}" opacity=".6"/>` : '').join('')).join('') : ''; if (q.n > 1) { dots = old.concat(add.slice(0, Math.round(t / E * q.n))); paint(); } return t < E; },
+      () => { dots = old.concat(add); $('#wa').innerHTML = ''; $('#e1').setAttribute('opacity', 0); paint(); beep(q.n === 1 ? 700 : 520); const n = dots.length;
+        c.read(q.s === 'watch' ? `The detector counted <b>${K(left)}</b> electrons in the lower slit and <b>${K(n - left)}</b> in the upper one.${n >= 1000 ? ' <b>The stripes are gone!</b> When we know which slit each electron takes, the two paths no longer work together.' : ''}` : q.n === 1 ? `One electron, <b>one dot</b> at ${f(add[0][0], 1)} mm from the middle. Nobody can say before where it will land. Send more!` : q.s === 'both' ? n >= 1000 ? '<b>Stripes!</b> Each electron came alone, but at some places almost none of them land.' : 'Do you see an order in these dots? Send more electrons.' : n >= 1000 ? 'With one slit there is one wide spot and no stripes.' : 'Send more electrons.'); if (q.n === 1 && q.s === 'both') c.goal('one'); if (q.s === 'both' && n >= 1000) c.goal('str'); if (q.s === 'watch' && n >= 1000) c.goal('wat'); }); };
+  },
+  questions() { const p = pick([5, 10, 20]), n = pick([400, 800, 2000]); return [
+    { ask: `An electron lands in a certain stripe with a chance of ${p}%. You send ${K(n)} electrons. About how many land in this stripe?`, unit: 'electrons', ans: n * p / 100, why: `${p}% of ${K(n)} = ${K(n * p / 100)}. We cannot predict one electron, but we can predict many of them very well.`, bad: [[n * p, `${p}% means ${p} of every 100. Divide by 100, too.`], [n, 'This is the number of all electrons.']], hint: 'Percent means "of every hundred".' },
+    { ask: 'The electrons come one at a time. What makes the stripes?', why: 'There is no other electron nearby. The wave of each single electron goes through both slits and tells how likely each place is.', opts: [{ t: 'The wave of each electron goes through both slits', ok: 1 }, { t: 'The electrons push each other', no: 'Only one electron is on its journey at a time.' }, { t: 'The electrons hit the edges of the slits', no: 'Then stripes would also appear with one slit. Try it.' }] },
+    { ask: 'You put a detector at the slits, and the stripes disappear. Why?', why: 'To find out which slit the electron takes, something must act on it. After that, the two parts of the wave cannot work together any more.', opts: [{ t: 'Finding out the path changes what happens', ok: 1 }, { t: 'The detector catches the electrons', no: 'All electrons still arrive on the screen.' }, { t: 'The electrons become slower', no: 'Slower electrons still make stripes. What do we know now that we did not know before?' }] }]; },
+  know: 'a wave tells us the chance to find a particle. For one particle we only know chances, for many we know the pattern. If we can know the path, the pattern of the two paths is gone.', breaks: 'if an electron is described by a wave, can it do something that no ball can do: get to the other side of a wall?',
+  home: 'throw a coin 10 times and count the heads. Then throw it 100 times. The more throws, the closer you come to one half, but the next throw is always a surprise.', fact: 'in 1989 Akira Tonomura and his team in Japan filmed single electrons that slowly built up the stripes, dot by dot.',
+};
+
+/* ---------- Room 5 ---------- */
+const r5 = {
+  id: 'door', name: 'The Quantum Door', sub: 'Through a closed wall',
+  art: mini(`<rect width="240" height="92" fill="#161b42"/><rect x="120" y="18" width="16" height="66" fill="#f0b030"/><path d="M8 84Q56 84 74 26Q92 84 120 78Q136 82 150 80Q172 82 184 64Q196 84 232 84Z" fill="#7fd0ff" opacity=".85"/>`),
+  predict: { ask: 'An electron has an energy of 3 eV. In front of it is a wall that needs 4 eV to climb over. Can the electron be found behind the wall?', opts: ['Never: it does not have enough energy', 'Yes, sometimes', 'Yes, always'], ok: 1, shows: 'The wave does not stop at once inside the wall, it only becomes weaker. If the wall is thin, a part of the wave comes out on the other side. This is called tunneling.' },
+  goals: [['w', 'Change only the thickness of the wall'], ['v', 'Change only the height of the wall'], ['thr', 'Look for 20 electrons and find at least one behind the wall']],
+  how: 'The blue hill shows where the electron can be found: the higher, the more likely. The game solves the real equation of quantum mechanics, the Schrödinger equation. The motion takes only a few millionths of a billionth of a second.',
+  setup(c) {
+    const run = (q) => ({ p: P.door(q.w, q.v) }), L = lab({ vars: [{ k: 'w', n: 'thickness of the wall', col: 0 }, { k: 'v', n: 'height of the wall', col: 1 }], start: { w: .2, v: 4 }, run, cap: 'The electron has 3 eV', head: ['Thickness (nm)', 'Height (eV)', 'Chance to be behind the wall'], row: (l) => [f(l.w, 1), l.v, `<b>${f(l.p * 100, l.p < .1 ? 2 : 1)}%</b>`] });
+    const S = 60, Y = 330, EV = 26, get = () => ({ w: +$('#w').value, v: +$('#v').value }), paint = (z) => { const p = []; for (let i = 0; i < P.N; i += 2) p.push([i, Math.max(6, Y - z.dens(i) * 120)]); $('#wv').setAttribute('d', `M0 ${Y}` + line(p).replace('M', 'L') + `L760 ${Y}Z`); };
+    let ready = null; const draw = () => { const q = get(), x = P.XW * S; ready = null; c.sc.innerHTML = svg(`An electron wave in front of a wall that is ${q.w} nanometers thick and ${q.v} electron volts high.`, `<rect width="760" height="400" fill="#161b42"/><path id="wv" fill="#7fd0ff" opacity=".85"/><rect x="${x}" y="${Y - q.v * EV}" width="${q.w * S}" height="${q.v * EV}" fill="#f0b030" opacity=".75" stroke="#fff"/><path d="M0 ${Y}H760" stroke="#fff" stroke-width="2"/><path d="M0 ${Y - 3 * EV}H760" stroke="#ff8a7a" stroke-width="2" stroke-dasharray="8 6"/>${T(752, Y - 3 * EV - 8, 'energy of the electron: 3 eV', 'text-anchor="end"', '#fff')}${T(x + q.w * S / 2, 60, `wall: ${q.v} eV`, mid + ' ' + bold, '#fff')}<g id="fo"></g><text id="lf" x="160" y="386" text-anchor="middle" font-size="16" fill="#fff">in front of the wall</text><text id="rt" x="590" y="386" text-anchor="middle" font-size="16" fill="#fff">behind the wall</text>`); paint(P.wave(q.w, q.v)); $('#lk').disabled = true; };
+    c.ctl.innerHTML = sel('w', 'Wall', [[.1, '0.1 nm thick'], [.2, '0.2 nm thick'], [.4, '0.4 nm thick']]) + sel('v', 'Height', [[4, '4 eV'], [5, '5 eV'], [8, '8 eV']]) + '<button class="go" id="go">Send the electron</button><button id="lk">Look for 20 electrons</button>'; $('#w').value = .2; $('#w').onchange = $('#v').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), z = P.wave(q.w, q.v), M = Math.round(P.END / P.DT); let n = 0, t = 0; anim((dt) => { t += dt; const m = Math.min(M, Math.round(t / 3.6 * M)); while (n < m) { z.step(); n++; } paint(z); return n < M; },
+      () => { beep(480); const r = { p: z.through() }; P.memo[q.w + ',' + q.v] = r.p; ready = r.p; $('#lk').disabled = false; const s = L.add(q, r); c.read(s.html, `The chance behind the wall is ${f(r.p * 100, 1)} percent.`); if (s.k) c.goal(s.k); }); };
+    $('#lk').onclick = () => { if (ready === null) return; let n = 0, s = ''; for (let i = 0; i < 20; i++) { const b = Math.random() < ready, k = b ? n++ : i - n; s += `<circle cx="${b ? 470 + k % 10 * 24 : 40 + k % 10 * 24}" cy="${348 + Math.floor(k / 10) * 15}" r="5.5" fill="#fff36b" stroke="${INK}"/>`; } $('#fo').innerHTML = s; beep(n ? 700 : 300); c.read(`We sent 20 equal electrons and looked: <b>${20 - n} in front of the wall, ${n} behind it.</b> We always find a whole electron, never a part of one.${n ? ' These electrons went through the wall without enough energy to climb over it!' : ' Try again, or use a thinner wall.'}`); if (n) c.goal('thr'); };
+  },
+  questions() { const k = pick([2, 3]), N = 1000000; return [
+    { ask: `A certain wall lets about 1 of 10 electrons through. A wall that is ${k} times thicker lets about 1 of ${K(10 ** k)} through. You send 1,000,000 electrons to the thicker wall. How many get through?`, unit: 'electrons', ans: N / 10 ** k, why: `1,000,000 ÷ ${K(10 ** k)} = ${K(N / 10 ** k)}. Each extra layer divides the chance by the same number. So a slightly thicker wall is much harder.`, bad: [[N / 10, 'This is for the thin wall.'], [Math.round(N / 10 / k), `It is not ${k} times less. Each layer divides by 10 again.`]], hint: 'Divide the electrons by the number for the thick wall.' },
+    { ask: 'Why do we never see a tennis ball go through a wall like this?', why: 'The chance falls extremely fast with the mass and the thickness. For a ball it is so small that you would wait much longer than the age of the universe.', opts: [{ t: 'The chance exists, but it is unimaginably small', ok: 1 }, { t: 'A ball is made of other matter', no: 'A ball is made of atoms with electrons, too.' }, { t: 'A ball is too slow', no: 'A faster ball does not help in practice. Think of its mass and the thickness of the wall.' }] },
+    { ask: 'The sun shines because the cores of hydrogen atoms join. They push each other away, and most of them do not have enough energy to come close. How is it possible?', why: 'They tunnel through the "wall" of the electric force. The chance is tiny, but the sun has a huge number of them. Without the quantum door the sun would not shine as it does.', opts: [{ t: 'Some of them tunnel through the wall', ok: 1 }, { t: 'The sun is so hot that no wall exists', no: 'The wall exists. Even in the sun most of them cannot climb over it.' }, { t: 'The cores have no charge there', no: 'They keep their charge and push each other away.' }] }]; },
+  know: 'the wave of a particle goes a little into a wall. Through a thin wall the particle can get to the other side, without the energy to climb over it. This is tunneling, and it depends very strongly on the thickness.', breaks: 'a wave goes everywhere: through both slits, into walls. But a ball flies along one clear path. How does one path come out of a wave?',
+  home: 'fill a glass with water, hold it, and look down through the water at the side of the glass. The side looks like a mirror. Press a wet finger on it: you see the lines of your finger, because light passes a very thin gap in a similar way.', fact: 'in 1981 Gerd Binnig and Heinrich Rohrer used tunneling to build a microscope that can show single atoms. The electrons jump through the gap between a sharp needle and the surface.',
+};
+
+/* ---------- Room 6 ---------- */
+const MA = { e: ['electron', 9.109e-31, 'less than <b>0.27 mm</b>'], h: ['hydrogen atom', 1.674e-27, 'less than <b>0.006 mm</b>'], d: ['grain of dust', 1e-12, '<b>much less than the size of an atom</b>'] };
+const r6 = {
+  id: 'paths', name: 'Landau\'s View', sub: 'All paths at once', need: 3,
+  art: mini(`<rect width="240" height="92" fill="#161b42"/><g fill="none" stroke="#8fa3e8" stroke-width="2" opacity=".7">${[-70, -46, -24, 24, 46, 70].map((a) => `<path d="M22 46Q120 ${46 + a * 1.3} 218 46"/>`).join('')}</g><path d="M22 46H218" stroke="#7fd0a0" stroke-width="6"/><circle cx="22" cy="46" r="7" fill="#fff36b"/><circle cx="218" cy="46" r="7" fill="#fff36b"/>`),
+  predict: { ask: 'In quantum mechanics a particle takes part in all paths at once. Why does a stone still fly along one path?', opts: ['A stone has no wave', 'For a heavy body all other paths cancel each other', 'Air holds the stone on its path'], ok: 1, shows: 'Each path gives an arrow. Its direction depends on the action. For heavy bodies the arrows of neighbor paths point in all directions and cancel. Only the path of least action is left.' },
+  goals: [['low', 'Find the path with the least action'], ['el', 'Add the arrows of all paths for the electron'], ['hv', 'Do it for a heavier body']],
+  how: 'A body moves from A to B in one thousandth of a second. We bend its path by a small distance. The action is the number from Galileo\'s Ramp that nature makes smallest. More action turns the arrow of the path farther.',
+  setup(c) {
+    const X = 40, W = 380, Y = 200, S = 150, get = () => ({ a: +$('#a').value, m: $('#m').value }), log = [], cur = (a, n = 40) => line(Array.from({ length: n + 1 }, (_, i) => [X + 24 + i / n * (W - 48), Y - a * S * Math.sin(Math.PI * i / n)])), turns = (q) => P.turn(q.a / 1000, MA[q.m][1]) / 2 / Math.PI, tt = (v) => v > 1e6 ? 'more than a million' : v > 100 ? K(v) : f(v);
+    let sent = false; const draw = () => { const q = get(), b = Math.min(1, P.band(MA[q.m][1]) * 1000), v = turns(q); c.sc.innerHTML = svg(`Points A and B with many possible paths. The chosen path is bent by ${f(q.a)} millimeters. On the right the arrow of this path and the arrows of all paths.`, `<rect width="760" height="400" fill="#e3e7f6"/><rect x="10" y="10" width="440" height="380" rx="8" fill="#161b42"/><path id="bd" d="" fill="#3fae6c" opacity="0"/><g fill="none" stroke="#8fa3e8" opacity=".45">${[-1, -.75, -.5, -.25, .25, .5, .75, 1].map((a) => `<path d="${cur(a)}"/>`).join('')}</g><path id="p1" d="${cur(q.a)}" fill="none" stroke="#f0b030" stroke-width="4"/><circle cx="${X + 24}" cy="${Y}" r="7" fill="#fff36b"/><circle cx="${X + W - 24}" cy="${Y}" r="7" fill="#fff36b"/>${T(X - 2, Y + 6, 'A', bold, '#fff')}${T(X + W - 8, Y + 6, 'B', bold, '#fff')}<circle id="bo" r="8" fill="#fff" stroke="${INK}" stroke-width="2" opacity="0"/><path d="M26 ${Y - S / 2}v${S}M20 ${Y - S / 2}h12M20 ${Y + S / 2}h12" stroke="#fff" stroke-width="2" opacity=".8"/>${T(22, Y - S / 2 - 10, '1 mm', '', '#fff')}<rect x="460" y="10" width="290" height="150" rx="8" fill="#fff"/>${T(472, 32, 'The arrow of this path', bold)}<circle cx="520" cy="96" r="44" fill="none" stroke="#a7aecb" stroke-width="2"/><g id="ar1" transform="translate(520 96)"><path d="M0 0H36M26 -8L38 0L26 8" fill="none" stroke="${RED}" stroke-width="4"/></g>${T(580, 80, 'extra action')}${T(580, 100, 'turns it by')}<text id="tu" x="580" y="124" font-size="16" font-weight="bold" fill="${INK}">?</text><rect x="460" y="170" width="290" height="220" rx="8" fill="#fff"/>${T(472, 192, 'The arrows of all paths', bold)}<g id="aw"></g><text id="ck" x="472" y="380" font-size="16" fill="${INK}"></text>`); if (sent) { $('#tu').textContent = tt(v) + ' turns'; turnTo(v); } };
+    const turnTo = (v) => $('#ar1').setAttribute('transform', `translate(520 96) rotate(${(-(v % 1) * 360).toFixed(1)})`);
+    c.ctl.innerHTML = range('a', 'Bend', -1, 1, .05, .6, ' mm') + sel('m', 'Body', Object.entries(MA).map(([k, v]) => [k, v[0]])) + '<button class="go" id="go">Try this path</button><button id="all">Add all arrows</button>'; $('#a').oninput = () => { stop(); sent = false; $('#a_o').textContent = f(+$('#a').value) + ' mm'; draw(); }; $('#m').onchange = () => { stop(); sent = false; log.length = 0; draw(); }; draw();
+    $('#go').onclick = () => { sent = false; draw(); const q = get(), v = turns(q); let t = 0; $('#bo').setAttribute('opacity', 1); anim((dt) => { t = Math.min(1, t + dt / 1.6); put('bo', X + 24 + t * (W - 48), Y - q.a * S * Math.sin(Math.PI * t)); turnTo(Math.min(v, 5 + v % 1) * t); return t < 1; }, () => { sent = true; draw(); beep(Math.abs(q.a) < .001 ? 760 : 420); if (!log.some((l) => l[0] === q.a)) log.push([q.a, v]); const l = log.slice(-4); c.read(table(`Paths of the ${MA[q.m][0]}`, ['Bend (mm)', ...l.map((x) => f(x[0]))], [['Turns of the arrow', ...l.map((x) => `<b>${tt(x[1])}</b>`)]]) + (Math.abs(q.a) < .001 ? '<b>The straight path has the least action.</b> A small bend changes almost nothing here, so its neighbors have almost the same arrow.' : 'Is there a path with less action?')); if (Math.abs(q.a) < .001) c.goal('low'); }); };
+    $('#all').onclick = () => { sent = false; draw(); const q = get(), [n, m, w] = MA[q.m], b = P.band(m) * 1000, { p, a } = P.sum(), s = 4.3, xs = p[p.length - 1], pt = p.map(([x, y]) => [604 + (x - xs[0] / 2) * s, 284 - (y - xs[1] / 2) * s]), i0 = a.findIndex((v) => Math.abs(v.u) <= 1), i1 = a.length - i0; let t = 0; anim((dt) => { t = Math.min(1, t + dt / 4.5); const k = Math.round(t * a.length); $('#p1').setAttribute('d', cur(Math.max(-1.2, Math.min(1.2, a[Math.max(0, k - 1)].u * b)))); $('#aw').innerHTML = `<path d="${line(pt.slice(0, k + 1))}" fill="none" stroke="#6d7590" stroke-width="2"/>${k > i0 ? `<path d="${line(pt.slice(i0, Math.min(k, i1) + 1))}" fill="none" stroke="${GREEN}" stroke-width="5"/>` : ''}`; return t < 1; },
+      () => { beep(620); $('#p1').setAttribute('d', cur(0)); $('#p1').setAttribute('stroke-width', 1.5); const B = Math.max(b, .012); $('#bd').setAttribute('d', cur(B) + 'L' + cur(-B).slice(1).split('L').reverse().join('L') + 'Z'); $('#bd').setAttribute('opacity', .75); $('#aw').insertAdjacentHTML('beforeend', `<path d="${line([pt[0], pt[pt.length - 1]])}" stroke="${RED}" stroke-width="3" stroke-dasharray="8 5"/>`); $('#ck').textContent = 'green: these arrows add up'; c.read(`The gray arrows turn in circles and cancel. Only the green ones add up: paths that are bent by ${w}. ${q.m === 'e' ? 'The electron has a wide band of paths. This is why it goes through two slits at once.' : q.m === 'h' ? 'For the atom the band is already very thin.' : 'For the grain of dust the band is just one line: the path of least action. This is how our everyday world comes out of the quantum world.'}`); c.goal(q.m === 'e' ? 'el' : 'hv'); }); };
+  },
+  questions() { const n = pick([3, 4, 5]); return [
+    { ask: `The chance to find a particle is the length of the sum of all arrows, squared. ${n} equal arrows point in the same direction. How many times larger is the chance than for one arrow alone?`, unit: 'times', ans: n * n, why: `The sum is ${n} times longer, and ${n}² = ${n * n}. If the arrows point against each other, the sum can also be zero: a dark stripe.`, bad: [[n, 'This is the length of the sum. The chance is the length squared.'], [2 * n, 'Squared means the number times itself, not times 2.']], hint: 'First the length of the sum, then the square.' },
+    { ask: 'Why do only the paths near the path of least action count for a heavy body?', why: 'At the lowest point of the action a small bend changes it hardly at all. So these arrows point the same way and add up. Everywhere else they cancel.', opts: [{ t: 'Only there the arrows of neighbor paths point in the same direction', ok: 1 }, { t: 'The other paths are forbidden', no: 'All paths take part. What do their arrows do together?' }, { t: 'The body looks for the best path before it starts', no: 'A stone cannot plan. The arrows do the work.' }] },
+    { ask: 'In what way are a ray of light, a thrown ball and an electron alike?', why: 'One idea explains all three: waves take all paths, and the paths with the same arrows survive. Light then takes the least time, a ball the least action, and an electron makes stripes.', opts: [{ t: 'For all three, arrows of all paths are added', ok: 1 }, { t: 'All three have the same mass', no: 'Light has no mass at all, and a ball has a large one.' }, { t: 'All three move at the speed of light', no: 'Only light does this.' }] }]; },
+  know: 'every path from A to B takes part. The action turns the arrow of each path, and all arrows are added. For light bodies we see waves, for heavy bodies one path: the path of least action. With this idea you have reached the center of modern physics.', breaks: 'here also the physics of today has open doors. Nobody knows yet how to join this picture with Einstein\'s gravity. Perhaps you will find out.',
+  fact: 'Richard Feynman worked out this picture of all paths in the 1940s. He started from a remark that Paul Dirac had written in 1933.',
+};
+
+start({ key: 'quantum', name: 'The Quantum Door', title: 'What is the world made of?', intro: '<p>Behind this door common sense stops working. Light becomes a rain of grains, atoms are almost empty, and an electron goes through a closed wall. Do the experiments yourself and see how our solid world comes out of it.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>

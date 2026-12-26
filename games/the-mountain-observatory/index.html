@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#4b3f8f;--gd:#1c1a46;--gg:#e0a23c"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Mountain Observatory</title>
+<meta name="description" content="The Mountain Observatory: a free physics game with experiments. The turning Earth, the air, atoms and the universe.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+[data-text="1.2"] main,[data-text="1.2"] dialog:not(#vid),[data-text="1.2"] .cap{zoom:1.2}[data-text="1.45"] main,[data-text="1.45"] dialog:not(#vid),[data-text="1.45"] .cap{zoom:1.45}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,97vh);margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,58vh)}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:1180px;width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%}.demo .set{grid-template-columns:1fr}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,100vh)}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement; r.dataset.text = SET.text; r.dataset.look = SET.look; };
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); cur = null; $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  const build = (i) => {
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(words).observe($('#sc'), { childList: true });
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  const off = () => { clear(); g = null; const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_night)\"/><circle cx=\"610\" cy=\"72\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"708\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"86\" cy=\"147\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"363\" cy=\"151\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"404\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1124\" cy=\"131\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"287\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1166\" cy=\"90\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"897\" cy=\"152\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"762\" cy=\"157\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"49\" cy=\"116\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"60\" cy=\"38\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"871\" cy=\"43\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"993\" cy=\"34\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1073\" cy=\"168\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"121\" cy=\"13\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"568\" cy=\"71\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"389\" cy=\"29\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"167\" cy=\"116\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"242\" cy=\"126\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"675\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"496\" cy=\"120\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"469\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"185\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1139\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"338\" cy=\"176\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"570\" cy=\"161\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"329\" cy=\"92\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"621\" cy=\"128\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"819\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"751\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"375\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1002\" cy=\"21\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"908\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"304\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"416\" cy=\"19\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"43\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"691\" cy=\"143\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"560\" cy=\"67\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"823\" cy=\"54\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"297\" cy=\"160\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"176\" cy=\"32\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"101\" cy=\"139\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"915\" cy=\"74\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1081\" cy=\"9\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"439\" cy=\"35\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1032\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"474\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"196\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"158\" cy=\"65\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1111\" cy=\"138\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"94\" cy=\"66\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"872\" cy=\"75\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"377\" cy=\"57\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"230\" cy=\"173\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"309\" cy=\"91\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"614\" cy=\"22\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"900\" cy=\"81\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"961\" cy=\"30\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1120\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"359\" cy=\"168\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"976\" cy=\"3\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"476\" cy=\"129\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"391\" cy=\"131\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"415\" cy=\"22\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"347\" cy=\"170\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"983\" cy=\"131\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"358\" cy=\"6\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1058\" cy=\"81\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"413\" cy=\"162\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"593\" cy=\"25\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"429\" cy=\"47\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"874\" cy=\"78\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"592\" cy=\"133\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"120\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"829\" cy=\"28\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1055\" cy=\"38\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"199\" cy=\"83\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"295\" cy=\"166\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1128\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"364\" cy=\"6\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"23\" cy=\"64\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"973\" cy=\"25\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"292\" cy=\"163\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"719\" cy=\"168\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"834\" cy=\"94\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"368\" cy=\"172\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"731\" cy=\"174\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"881\" cy=\"102\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"401\" cy=\"133\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1050\" cy=\"46\" r=\"60\" fill=\"url(#k_halo)\" opacity=\".5\"/><circle cx=\"1050\" cy=\"46\" r=\"20\" fill=\"#f3ecd2\"/><path d=\"M0 176L150 96L250 140L430 60L560 128L700 40L860 132L980 88L1200 160V176Z\" fill=\"#39406e\"/><path d=\"M0 176L240 128L420 154L640 82L820 82L1010 150L1200 132V176Z\" fill=\"#59618a\"/><path d=\"M640 82H820L846 92Q730 100 616 90Z\" fill=\"#e3e8f5\"/><rect x=\"690\" y=\"52\" width=\"84\" height=\"32\" fill=\"#e3e8f5\" stroke=\"#1b1c33\" stroke-width=\"2\"/><path d=\"M684 54A48 46 0 0 1 780 54Z\" fill=\"url(#k_rail)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><path d=\"M726 40L772 4L784 18L742 52Z\" fill=\"url(#k_gold)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><rect x=\"722\" y=\"64\" width=\"18\" height=\"20\" fill=\"url(#k_oak)\"/><g fill=\"none\" stroke=\"#ffd66e\" stroke-width=\"2\" opacity=\".8\"><ellipse cx=\"250\" cy=\"56\" rx=\"62\" ry=\"20\" transform=\"rotate(-20 250 56)\"/><ellipse cx=\"250\" cy=\"56\" rx=\"38\" ry=\"11\" transform=\"rotate(-20 250 56)\"/></g><circle cx=\"250\" cy=\"56\" r=\"9\" fill=\"#ffe98a\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  swing: {
+    goals: { h: ['Let it swing once. Then change only "Time".'], p: ['Keep the time. Change only "Place".'], zero: ['Compare the North Pole, Paris and Cairo. Where is the turn smaller?', 'Go on in the same direction on the globe.'] },
+    q: [['One full turn is 360° and takes 24 hours.', 'Find the turn in one hour, then multiply by the hours.'], ['Does any force push the ball to the side?', 'What do your feet stand on, and what does it do in 24 hours?'], ['Imagine that you look at a turning ball from above and then from below.', 'Is it the same turn? Does it look the same?']],
+  },
+  tube: {
+    goals: { a: ['Open the tube. Then change only "Place".'], t: ['Keep the place and the liquid. Change only "Tube".'], l: ['Keep the place and the tube. Change only "Liquid".'] },
+    q: [['Both columns must have the same weight.', 'A liquid that is 13.6 times lighter needs a column that is 13.6 times as high.'], ['How heavy is the wide column, compared with the thin one?', 'On which area does the air press?'], ['What does the pump do? Does it pull the water or only take the air away?', 'Look in your table: how high does water stand at the sea?']],
+  },
+  glow: {
+    goals: { T: ['Heat the piece. Then change only "Temperature".'], A: ['Keep the temperature. Change only "Surface".'], old: ['Press "Old theory" and look at the left side of the graph.'] },
+    q: [['You know the product of two numbers and one of them.', 'So you must divide.'], ['Which has shorter waves: blue or red light?', 'What happens to the strongest wave when a thing gets hotter?'], ['310 K is much cooler than red iron.', 'Is the strongest wave longer or shorter than red light? Can eyes see it?']],
+  },
+  drop: {
+    goals: { s: ['If the drop falls, take more volts. If it rises, take fewer.', 'Go to the middle between a voltage that is too low and one that is too high.'], m: ['Each drop needs its own voltage.', 'Hold a drop still, then choose another one. The table remembers them.'], e: ['Hold all four drops still.', 'The smallest number in the column "Charge" wins.'] },
+    q: [['The weight of the drop does not change.', 'Electrons × volts must be the same before and after.'], ['Try each portion: does it fit into all three numbers without a rest?', 'How many times does it fit into 3.2, and into 4.8?'], ['Which of the two can you see with a microscope?', 'What does the drop tell us about the electrons on it?']],
+  },
+  spin: {
+    goals: { a: ['Send the atoms. Then change only the angle.'], w: ['Keep the angle. Change only the beam that flies on.', 'At 90° both beams give about the same numbers. Another angle shows more.'], three: ['Press "Third magnet" and compare the numbers at the end.'] },
+    q: [['After the turned magnet only one half goes with its arrow.', 'The third magnet splits this half again.'], ['All the atoms were prepared in the same way.', 'Did all of them arrive at the same place?'], ['You ask the atoms the same question two times.', 'Look at your test with 0°.']],
+  },
+  decay: {
+    goals: { k: ['Start the clock. Then change only "Material".'], n: ['Keep the material. Change only "Atoms".'], h: ['Keep the material and the atoms. Change only "Temperature".'] },
+    q: [['How many half-lives fit into this time?', 'Take one half once for each half-life.'], ['Look at the points: is there an order in which they break?', 'Does an atom know how old it is?'], ['Compare the curves for 100 and for 400 atoms.', 'Which one is smoother?']],
+  },
+  chain: {
+    goals: { r: ['Start 10 steps. Then change only "Control rods".'], w: ['Keep the rods and the fuel. Change only "Water".'], b: ['With the rods all the way in the number falls. Almost out, it grows.', 'What is between these two?'] },
+    q: [['Each family gets the same part of the energy.', 'Divide, and count the zeros carefully.'], ['What does water do to the neutrons?', 'Which neutrons split uranium more easily: slow or fast ones?'], ['Each number is two times the number before.', 'Write down the row: 1, 2, 4, ...']],
+  },
+  order: {
+    goals: { t: ['Cool the iron. Then change only "Cool to".'], h: ['Keep the temperature. Change only "Helping magnet".'], both: ['Choose a temperature below 770 °C and no helping magnet.', 'Cool it again and again. Look at the last column.'] },
+    q: [['All magnets together are 100%.', 'Subtract the part that points down from the part that points up.'], ['Have you seen both directions without a helping magnet?', 'What happens if a few more magnets than half point up by accident?'], ['Look for a change where many small parts suddenly take an ordered place.', 'It happens at one exact temperature.']],
+  },
+  cosmos: {
+    goals: { m: ['Let space grow. Then change only "Matter".'], l: ['Keep the matter. Change only "Dark energy".'], back: ['Matter pulls together. Dark energy pushes apart.', 'Choose the strongest pull and no push.'] },
+    q: [['Each piece of space grows equally.', 'If the distance is 3 times as long, 3 times as much space grows.'], ['How long was the light on its journey?', 'What did the galaxy look like when the light started?'], ['What is the only thing that comes to us from there?', 'Think of the lines of color of hydrogen.']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  swing: {
+    h: [["#p","paris"],["#h",3],"#go",["#h",6],"#go"],
+    p: [["#p","paris"],["#h",3],"#go",["#p","pole"],"#go"],
+    zero: [["#p","cairo"],["#h",3],"#go","In Cairo the line turns more slowly than in Paris.",">Cairo is nearer to the equator than Paris. Which place should you try now?"],
+  },
+  tube: {
+    a: [["#a","sea"],["#t","thin"],["#l","hg"],"#go",["#a","obs"],"#go"],
+    t: [["#a","sea"],["#t","thin"],["#l","hg"],"#go",["#t","wide"],"#go"],
+    l: [["#a","sea"],["#t","thin"],["#l","hg"],"#go",["#l","water"],"#go"],
+  },
+  glow: {
+    T: [["#T",1000],["#A",1],"#go",["#T",3000],"#go"],
+    A: [["#T",1000],["#A",1],"#go",["#A",4],"#go"],
+    old: [["#T",6000],["#A",1],"#go","This is the real curve. Now compare it with the old theory.","#ol"],
+  },
+  drop: {
+    s: [["#k",1],["#u",200],"#go","The drop falls. The electric pull is too weak.",["#u",900],"#go","Now it rises. The pull is too strong.",">The right voltage is somewhere between these two. Try until the drop hangs still."],
+    m: [["#k",2],["#u",300],"#go","Too weak. Each drop needs its own voltage.",">Hold this drop still. Then do the same with other drops until your table has three."],
+    e: [["#k",3],["#u",300],"#go","Remember: the charge is written in the table when a drop hangs still.",">Hold all four drops still. Compare the charges in the table."],
+  },
+  spin: {
+    a: [["#a",0],["#w","up"],"#go",["#a",90],"#go"],
+    w: [["#a",60],["#w","up"],"#go",["#w","down"],"#go"],
+    three: ["#th"],
+  },
+  decay: {
+    k: [["#k","tc"],["#n",400],["#h0",20],"#go",["#k","io"],"#go"],
+    n: [["#k","tc"],["#n",400],["#h0",20],"#go",["#n",100],"#go"],
+    h: [["#k","tc"],["#n",400],["#h0",20],"#go",["#h0",500],"#go"],
+  },
+  chain: {
+    r: [["#r","in"],["#w","yes"],["#u","rich"],"#go",["#r","out"],"#go"],
+    w: [["#r","in"],["#w","yes"],["#u","rich"],"#go",["#w","no"],"#go"],
+    b: [["#r","out"],["#w","yes"],["#u","rich"],"#go","The number of neutrons grows. More of them must be swallowed.",">Change the control rods. The number must stay at 100 for all 10 steps."],
+  },
+  order: {
+    t: [["#t",1400],["#h","no"],"#go",["#t",460],"#go"],
+    h: [["#t",870],["#h","no"],"#go",["#h","up"],"#go"],
+    both: [["#t",460],["#h","no"],"#go","Look at the direction in the table. Now do exactly the same again.","#go","#go","#go"],
+  },
+  cosmos: {
+    m: [["#m",0.315],["#l",0.685],"#go",["#m",0.1],"#go"],
+    l: [["#m",0.315],["#l",0.685],"#go",["#l",0],"#go"],
+    back: [["#m",0.315],["#l",0.685],"#go","Our universe grows forever. Matter pulls together, dark energy pushes apart.",">Which of the two do you need more, and which less, so that everything falls back?"],
+  },
+};
+
+'use strict';
+/* The Mountain Observatory: nine experiments, from the turning Earth to the universe. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  // room 1: a swing turns by 360 degrees x sin(latitude) in one turn of the Earth (23.934 hours)
+  PLACE: { pole: ['North Pole', 90], paris: ['Paris', 48.9], cairo: ['Cairo', 30], quito: ['Quito, on the equator', 0], sydney: ['Sydney', -33.9] },
+  turn(p, h) { return 360 / 23.934 * Math.sin(this.PLACE[p][1] * Math.PI / 180) * h; },
+  // room 2: standard air; pressure in pascals, column in meters
+  AIR: { sea: ['at the sea', 0], obs: ['on our mountain, 3,000 m', 3000], top: ['on Mount Everest, 8,849 m', 8849] }, LIQ: { hg: ['mercury', 13595], water: ['water', 1000] },
+  press(a) { return 101325 * (1 - 2.25577e-5 * this.AIR[a][1]) ** 5.25588; }, column(a, l) { return this.press(a) / this.LIQ[l][1] / 9.80665; },
+  // room 3: a black body. T in kelvins, wavelength in nanometers, area in square centimeters
+  peak: (T) => 2897772 / T, watts: (T, A) => 5.670374e-8 * T ** 4 * A / 1e4, x: (w, T) => 14387769 / w / T,
+  planck(w, T) { return 1e15 / w ** 5 / Math.expm1(this.x(w, T)); }, old(w, T) { return 1e15 / w ** 5 / this.x(w, T); },
+  // room 4: K = volts that would hold the drop if it had one unit of charge; plates 5 mm apart
+  E: 1.602177e-19, DROP: { 1: [1200, 2], 2: [1200, 3], 3: [2000, 4], 4: [700, 1] }, need(k) { return this.DROP[k][0] / this.DROP[k][1]; }, weight(k) { return this.DROP[k][0] * this.E / .005; }, charge(k, U) { return this.weight(k) * .005 / U; },
+  // room 5: chance to go with the arrow of a magnet that is turned by a degrees
+  chance: (a, w) => { const c = Math.cos(a * Math.PI / 360) ** 2; return w === 'up' ? c : 1 - c; }, throwN: (n, p) => { let k = 0; for (let i = 0; i < n; i++) k += PH.rnd() < p; return k; },
+  // room 6: half-lives
+  MAT: { ba: ['barium-137m', 2.55, 'minutes'], tc: ['technetium-99m', 6.01, 'hours'], io: ['iodine-131', 8.02, 'days'] }, decay(k, n) { const T = this.MAT[k][1]; return Array.from({ length: n }, () => -Math.log(1 - PH.rnd()) / Math.LN2 * T); },
+  // room 7: simple model: how many of the new neutrons start another split, compared with the step before
+  k: (r, w, u) => ({ in: .9, half: 1, out: 1.1 })[r] * (w === 'yes' ? 1 : .5) * (u === 'rich' ? 1 : .75), after(q) { return 100 * this.k(q.r, q.w, q.u) ** 10; },
+  // room 8: 32 x 32 small magnets, each one feels its 4 neighbors. t = temperature / critical temperature (iron: 1,043 kelvins)
+  order: (t) => t >= 1 ? 0 : (1 - Math.sinh(2 / (2.269185 * t)) ** -4) ** .125, FIELD: { no: 0, up: .1, down: -.1 },
+  magnet(t, h) {
+    const N = 32, M = N * N, s = Int8Array.from({ length: M }, () => PH.rnd() < .5 ? 1 : -1), H = this.FIELD[h], nb = (i) => [(i + 1) % N + i - i % N, (i + N - 1) % N + i - i % N, (i + N) % M, (i + M - N) % M]; let clock = 0, owe = 0, sum = 0, cnt = 0;
+    const m = () => { let a = 0; for (const x of s) a += x; return a / M; };
+    const sweep = (T) => { for (let k = 0; k < M; k++) { const i = Math.floor(PH.rnd() * M), [a, b, c, d] = nb(i), e = 2 * s[i] * (s[a] + s[b] + s[c] + s[d] + H); if (e <= 0 || PH.rnd() < Math.exp(-e / T)) s[i] = -s[i]; } };
+    const cluster = (T) => { const p = 1 - Math.exp(-2 / T), i0 = Math.floor(PH.rnd() * M), v = s[i0], q = [i0]; s[i0] = -v; while (q.length) for (const j of nb(q.pop())) if (s[j] === v && PH.rnd() < p) { s[j] = -v; q.push(j); } };
+    return { s, N, m, now: 2, result: () => sum / cnt, step(dt) { clock += dt; owe += dt * 80; this.now = clock < 1.2 ? 2 + (t - 2) * clock / 1.2 : t; const T = 2.269185 * this.now; for (; owe >= 1; owe--) { sweep(T); if (!H && this.now < 1 && Math.abs(m()) < .6) cluster(T); if (clock > 2.4) { sum += m(); cnt++; } } return clock < 3.6; } };
+  },
+  // room 9: size of space a(t), today a = 1; matter m and dark energy l compared with the critical density; time in billions of years
+  H: 977.79 / 67.4, speed2: (a, m, l) => m / a + l * a * a + 1 - m - l,
+  grow(m, l, end = 60) {
+    // start today (a = 1), where everything is known exactly, and calculate back to the beginning and forward to the end
+    const H = this.H, acc = (x) => (-m / 2 / x / x + l * x) / H / H, go = (dir, stop) => { let a = 1, v = dir / H, t = 0; const p = []; while (a > .003 && a < 6 && t < stop) { const h = Math.min(.02, .01 * a / Math.abs(v || 1e-9)); v += acc(a) * h / 2; a += v * h; v += acc(a) * h / 2; t += h; if (t - (p.length ? p[p.length - 1][0] : 0) > .1) p.push([t, a]); } const zero = a <= .003; return { p, t: zero ? t + 2 / 3 * a / Math.abs(v) : t, zero }; };
+    const b = go(-1, 1e3), now = b.t, w = go(1, end - now), back = w.zero ? now + w.t : 0; return { p: [[0, 0], ...b.p.reverse().map(([t, a]) => [now - t, a]), [now, 1], ...w.p.map(([t, a]) => [now + t, a]), ...(back ? [[back, 0]] : [])], now, back };
+  },
+};
+{
+const { $, pick, f, anim, stop, beep, start, rnd } = PH, { svg, T, ROOM, SKY, HILLS, SPACE, sel, range, table, lab, mini, line, put } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', GREEN = '#17653a', INK = '#1b1c33', bold = 'font-weight="bold"', mid = 'text-anchor="middle"', W = '#fff', K = (v) => Math.round(v).toLocaleString('en-US'), RAD = Math.PI / 180;
+const opt = (o, i = 0) => Object.entries(o).map(([k, v]) => [k, v[i]]), panel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff"/>`, redrawOn = (ids, draw) => ids.forEach((i) => $('#' + i).onchange = () => { stop(); draw(); });
+
+/* ---------- Room 1: Foucault ---------- */
+const r1 = {
+  id: 'swing', name: 'The Turning Floor', sub: 'How do we see that the Earth turns?',
+  art: mini('<rect width="240" height="92" fill="#f7ead0"/><circle cx="120" cy="50" r="38" fill="#fff" stroke="#8a5526" stroke-width="4"/><path d="M120 14V86M108 16L132 84M97 21L143 79" stroke="#0a5cad" stroke-width="2"/><circle cx="143" cy="79" r="9" fill="url(#mt)"/>'),
+  predict: { ask: 'A heavy ball swings on a very long wire in Paris. Nobody touches it. What does its line on the floor do in the next hours?', opts: ['It always stays the same', 'It turns slowly', 'It jumps from side to side'], ok: 1, shows: 'The line turns slowly over the floor. In truth the floor turns, together with the whole Earth.' },
+  goals: [['h', 'Change only the time'], ['p', 'Change only the place'], ['zero', 'Find a place where the line does not turn']],
+  how: 'We look at the floor from above. The dashed line shows how the swing started. A real ball swings much more slowly, and here some hours pass in a few seconds.',
+  setup(c) {
+    const run = (q) => ({ a: P.turn(q.p, q.h) }), say = (a) => Math.abs(a) < .5 ? '0°' : `${f(Math.abs(a), 0)}° ${a > 0 ? 'clockwise' : 'counterclockwise'}`, L = lab({ vars: [{ k: 'p', n: 'place', col: 0 }, { k: 'h', n: 'time', col: 1 }], start: { p: 'paris', h: 3 }, run, cap: 'How far did the line turn?', head: ['Place', 'Time', 'The line turned by'], row: (l) => [P.PLACE[l.p][0], l.h + (l.h > 1 ? ' hours' : ' hour'), `<b>${say(l.a)}</b>`] });
+    const X = 220, Y = 196, R = 150, get = () => ({ p: $('#p').value, h: +$('#h').value });
+    const draw = () => { const q = get(), la = P.PLACE[q.p][1] * RAD, gy = 200 - 96 * Math.sin(la), gw = 96 * Math.cos(la); c.sc.innerHTML = svg(`The floor from above with a swinging ball. On the right the Earth with a red point: ${P.PLACE[q.p][0]}.`, `<rect width="760" height="400" fill="#2a2f5c"/><circle cx="${X}" cy="${Y}" r="${R + 22}" fill="#e8d3ad" stroke="#8a5526" stroke-width="8"/>${Array.from({ length: 24 }, (_, i) => `<path d="M${X + R * Math.sin(i * 15 * RAD)} ${Y - R * Math.cos(i * 15 * RAD)}L${X + (R + 12) * Math.sin(i * 15 * RAD)} ${Y - (R + 12) * Math.cos(i * 15 * RAD)}" stroke="${INK}" stroke-width="${i % 6 ? 1.5 : 4}"/>`).join('')}<path d="M${X} ${Y - R}V${Y + R}" stroke="${RED}" stroke-width="3" stroke-dasharray="7 7"/><path id="tr" fill="none" stroke="${BLUE}" stroke-width="1.5"/><path id="ln" stroke="${BLUE}" stroke-width="4"/><g id="bo"><circle r="15" fill="url(#mt)" stroke="${INK}"/></g><circle cx="590" cy="200" r="96" fill="url(#ea)"/><path d="M590 80V320" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/><ellipse cx="590" cy="${gy}" rx="${gw}" ry="${gw * .16}" fill="none" stroke="#ffd21f" stroke-width="2"/><circle cx="590" cy="${gy + gw * .16}" r="8" fill="#e0574a" stroke="#fff" stroke-width="2"/><path d="M556 74Q590 90 624 74M614 68L626 73L617 83" fill="none" stroke="#fff" stroke-width="3"/>${T(590, 54, 'the Earth turns', mid, W)}${T(590, 350, P.PLACE[q.p][0], mid + ' ' + bold, W)}<text id="tm" x="20" y="386" font-size="18" font-weight="bold" fill="#fff">0.0 hours</text>`); set(0, 0); };
+    const set = (th, ph) => { const s = Math.sin(th * RAD), k = Math.cos(th * RAD), z = Math.cos(ph) * (R - 6); put('bo', X + s * z, Y - k * z); $('#ln').setAttribute('d', `M${X - s * (R - 6)} ${Y + k * (R - 6)}L${X + s * (R - 6)} ${Y - k * (R - 6)}`); return [X + s * z, Y - k * z]; };
+    c.ctl.innerHTML = sel('p', 'Place', opt(P.PLACE)) + sel('h', 'Time', [[1, '1 hour'], [3, '3 hours'], [6, '6 hours']]) + '<button class="go" id="go">Let it swing</button>'; $('#p').value = 'paris'; $('#h').value = 3; redrawOn(['p', 'h'], draw); draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = run(q), D = 1.6 + q.h * .7, pts = []; let t = 0; anim((dt) => { t = Math.min(D, t + dt); pts.push(set(r.a * t / D, t * 7)); $('#tr').setAttribute('d', line(pts)); $('#tm').textContent = f(q.h * t / D, 1) + ' hours'; return t < D; }, () => { beep(520); const z = L.add(q, r); c.read(z.html, `The line turned by ${say(r.a)}.`); if (z.k) c.goal(z.k); if (q.p === 'quito') c.goal('zero'); }); };
+  },
+  questions() { const n = pick([2, 3, 5, 8]); return [
+    { ask: `At the North Pole the line makes one full turn, 360°, in about 24 hours. By how many degrees does it turn in ${n} hours?`, unit: '°', ans: 15 * n, why: `360° ÷ 24 = 15° in each hour. ${n} × 15° = ${15 * n}°.`, bad: [[15, 'This is the turn in only one hour.'], [360 / n, 'First find the turn in one hour, then multiply.']], hint: 'First divide 360° by 24.' },
+    { ask: 'You stand at the North Pole and watch the swing. What really turns?', why: 'No force turns the swing. The ice under your feet turns with the Earth, and you turn with it.', opts: [{ t: 'The Earth under the ball', ok: 1 }, { t: 'The wind turns the ball', no: 'The wind is not the same every day, but the line always turns equally.' }, { t: 'The wire twists the ball', no: 'A twisted wire would turn the ball around itself, not the line.' }] },
+    { ask: 'In Sydney the line turns counterclockwise. Why?', why: 'From above the North Pole the Earth turns counterclockwise. From above the South Pole the same turn looks clockwise. So the lines on the floor turn in opposite directions, too.', opts: [{ t: 'People there see the turn of the Earth from the other side', ok: 1 }, { t: 'The Earth turns the other direction there', no: 'The Earth is one ball. All of it turns together.' }, { t: 'Things fall upward there', no: 'Down is always toward the middle of the Earth.' }] }]; },
+  know: 'a swing keeps its direction, and the floor turns under it. So we can see that the Earth turns without looking at the sky. The turn is fastest at the poles and zero on the equator.', breaks: 'a real swing gets slower because of the air. Museums give the ball a small push at each swing.',
+  home: 'let a key swing on a thread. Hold the thread and slowly turn around yourself. The key goes on swinging along the same line in the room.', fact: 'in 1851 Léon Foucault hung a 28 kg ball on a 67 m wire in the Panthéon in Paris. Everybody could come and see the Earth turn.',
+};
+
+/* ---------- Room 2: Torricelli ---------- */
+const TUBE = { thin: ['thin', 14, 0], wide: ['wide', 40, 0], lean: ['thin, leaning', 14, .5] };
+const r2 = {
+  id: 'tube', name: 'The Sea of Air', sub: 'How can we weigh the air?',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M60 92L140 22L176 52L196 36L240 92Z" fill="#8fa0b8"/><path d="M122 38L140 22L158 37L148 42L138 36L130 44Z" fill="#fff"/><rect x="38" y="74" width="60" height="16" fill="#6d7590"/><rect x="62" y="8" width="12" height="70" fill="#fff" stroke="#1b1c33" stroke-width="2"/><rect x="64" y="34" width="8" height="46" fill="#525b76"/>'),
+  predict: { ask: 'A tube full of mercury stands upside down in a dish. The mercury stops at 76 cm. You carry everything up a mountain. What happens?', opts: ['The mercury stands higher', 'The mercury stands lower', 'Nothing changes'], ok: 1, shows: 'High on the mountain there is less air above you. It presses less on the dish, so it holds a shorter column.' },
+  goals: [['a', 'Change only the place'], ['t', 'Change only the tube'], ['l', 'Change only the liquid']],
+  how: 'The tube is closed at the top. The liquid falls until the air can hold it. Above the liquid there is almost nothing: a vacuum. Look at the marks: for water they are 1 meter apart, for mercury 10 cm.',
+  setup(c) {
+    const run = (q) => ({ h: P.column(q.a, q.l), p: P.press(q.a) }), show = (q, h) => q.l === 'hg' ? f(h * 100, 1) + ' cm' : f(h, 2) + ' m', L = lab({ vars: [{ k: 'a', n: 'place', col: 0 }, { k: 't', n: 'tube', col: 1 }, { k: 'l', n: 'liquid', col: 2 }], start: { a: 'sea', t: 'thin', l: 'hg' }, run, cap: 'How high does the liquid stand?', head: ['Place', 'Tube', 'Liquid', 'Height'], row: (l) => [P.AIR[l.a][0], TUBE[l.t][0], P.LIQ[l.l][0], `<b>${show(l, l.h)}</b>`] });
+    const get = () => ({ a: $('#a').value, t: $('#t').value, l: $('#l').value }), px = (q, h) => q.l === 'hg' ? h * 300 : h * 22, X = 210, B = 346, HT = 290;
+    const set = (q, h) => { const [, w, s] = TUBE[q.t]; $('#lq').setAttribute('d', `M${X - w / 2} ${B + 14}V${B}L${X - w / 2 + s * h} ${B - h}H${X + w / 2 + s * h}L${X + w / 2} ${B}V${B + 14}Z`); $('#mk').setAttribute('d', `M118 ${B - h}H${X - w / 2 + s * h}`); };
+    const draw = () => { const q = get(), [, w, s] = TUBE[q.t], col = q.l === 'hg' ? '#6b7280' : '#4691c3', st = q.l === 'hg' ? 30 : 22, r = run(q); c.sc.innerHTML = svg(`A dish with ${P.LIQ[q.l][0]} and a ${TUBE[q.t][0]} closed tube, ${P.AIR[q.a][0]}.`, `${q.a === 'sea' ? SKY + '<path d="M0 330H760V400H0Z" fill="#4691c3"/>' : `<rect width="760" height="400" fill="${q.a === 'top' ? '#5f8fc9' : '#a9cdec'}"/><path d="M0 400L90 300L170 350L330 ${q.a === 'top' ? 120 : 220}L470 330L590 ${q.a === 'top' ? 190 : 270}L760 400Z" fill="#8a97b0"/><path d="M${q.a === 'top' ? '286 183L330 120L385 202L352 190L332 206L310 186' : '300 252L330 220L364 246L340 254L326 244'}Z" fill="#fff"/>`}<path d="M0 372H470V400H0Z" fill="#c98b4a"/><rect x="60" y="40" width="58" height="${B - 40}" fill="#fff" stroke="${INK}"/>${Array.from({ length: Math.floor(HT / st) + 1 }, (_, i) => `<path d="M118 ${B - i * st}H${i % 5 ? 106 : 98}" stroke="${INK}" stroke-width="2"/>` + (i % 5 ? '' : T(66, B - i * st + 5, q.l === 'hg' ? i * 10 : i))).join('')}${T(64, 30, q.l === 'hg' ? 'cm' : 'm', bold)}<path d="M${X - w / 2} ${B}L${X - w / 2 + s * HT} ${B - HT}H${X + w / 2 + s * HT}L${X + w / 2} ${B}Z" fill="#fff" opacity=".75"/><path id="lq" fill="${col}"/><path d="M${X - w / 2} ${B + 12}V${B}L${X - w / 2 + s * HT} ${B - HT}H${X + w / 2 + s * HT}L${X + w / 2} ${B}V${B + 12}" fill="none" stroke="${INK}" stroke-width="3"/><path d="M140 ${B}H280V372H140Z" fill="${col}" opacity=".9"/><path d="M134 ${B - 14}V372H286V${B - 14}" fill="none" stroke="${INK}" stroke-width="4"/><path id="mk" stroke="${RED}" stroke-width="2.5" stroke-dasharray="6 4"/>${[156, 266].map((x) => { const n = r.p / 101325 * 60; return `<path d="M${x} ${B - 8 - n}V${B - 6}M${x - 6} ${B - 14}L${x} ${B - 5}L${x + 6} ${B - 14}" stroke="${RED}" stroke-width="4" fill="none"/>`; }).join('')}${panel(484, 40, 262, 118)}${T(500, 68, P.AIR[q.a][0], bold)}${T(500, 96, 'red arrows: the air presses', '', RED)}${T(500, 122, K(r.p / 101325 * 100) + '% of the air at the sea')}${T(500, 146, 'one mark = ' + (q.l === 'hg' ? '10 cm' : '1 m'))}`); set(q, HT); };
+    c.ctl.innerHTML = sel('a', 'Place', opt(P.AIR)) + sel('t', 'Tube', opt(TUBE)) + sel('l', 'Liquid', opt(P.LIQ)) + '<button class="go" id="go">Open the tube</button>'; redrawOn(['a', 't', 'l'], draw); draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = run(q), h = px(q, r.h); let t = 0; anim((dt) => { t += dt; set(q, Math.min(HT, h + (HT - h) * Math.exp(-2.4 * t) * Math.cos(5 * t))); return t < 2.6; }, () => { set(q, h); beep(480); const z = L.add(q, r); c.read(z.html, `The liquid stands at ${show(q, r.h)}.`); if (z.k) c.goal(z.k); }); };
+  },
+  questions() { const h = pick([.5, .6, .7, .75]); return [
+    { ask: `On some day the air holds ${f(h * 100, 0)} cm of mercury. Water is 13.6 times lighter than the same amount of mercury. How many centimeters of water can the air hold?`, unit: 'cm', ans: h * 1360, why: `${f(h * 100, 0)} × 13.6 = ${K(h * 1360)} cm. This is as high as a house.`, bad: [[h * 100 / 13.6, 'A lighter liquid stands higher, not lower.'], [h * 100, 'This would be true only if water were as heavy as mercury.']], hint: 'The column of water must weigh as much as the column of mercury.' },
+    { ask: 'A wide tube holds much more mercury than a thin one. Why is the height the same?', why: 'The wide column is heavier, but the air also presses on a wider area. Both grow together.', opts: [{ t: 'The air also presses on a wider area', ok: 1 }, { t: 'The glass carries the rest', no: 'The glass walls are smooth and straight. They cannot carry the liquid.' }, { t: 'Mercury is lighter in a wide tube', no: 'The same amount of mercury always weighs the same.' }] },
+    { ask: 'A farmer wants to suck water up from a well that is 15 m deep, with a pump at the top. Will it work?', why: 'A pump at the top only takes the air away. The outside air must push the water up, and it can hold only about 10 m. A pump at the bottom can push the water higher.', opts: [{ t: 'No, the air can push water up only about 10 m', ok: 1 }, { t: 'Yes, if the pump is strong enough', no: 'Even a perfect vacuum does not pull. What pushes the water up?' }, { t: 'Yes, if the pipe is very thin', no: 'Compare a wide and a thin tube in your table.' }] }]; },
+  know: 'we live at the bottom of a sea of air. Its weight holds 76 cm of mercury or about 10 m of water. Higher up there is less air above us, and it presses less. Such a tube is called a barometer.', breaks: 'with water, a little steam collects above the column. So real water stands a bit lower than our number.',
+  home: 'never play with mercury: it is poisonous. Instead fill a glass under water, turn it upside down and lift it slowly. The water stays in the glass until its edge leaves the water.', fact: 'Evangelista Torricelli did this experiment with mercury in 1643. In 1648 Florin Périer carried such tubes up the Puy de Dôme in France for Blaise Pascal, and the mercury stood lower at the top.',
+};
+
+/* ---------- Room 3: glowing iron ---------- */
+const HOT = { 1000: ['1,000 K, red iron', '#ff3800'], 1500: ['1,500 K, orange iron', '#ff6c00'], 3000: ['3,000 K, a lamp wire', '#ffb16e'], 6000: ['6,000 K, like the sun', '#fff3ea'] };
+const r3 = {
+  id: 'glow', name: 'The Color of Heat', sub: 'Why does hot iron glow?',
+  art: mini('<rect width="240" height="92" fill="#161b42"/><circle cx="58" cy="46" r="44" fill="#ff6c00" opacity=".3"/><rect x="24" y="34" width="70" height="24" rx="4" fill="#ff6c00"/><path d="M124 80C150 78 150 20 166 20S196 74 226 78" fill="none" stroke="#ffd66e" stroke-width="4"/><path d="M118 80H230" stroke="#fff" stroke-width="2"/>'),
+  predict: { ask: 'Red iron becomes hotter and hotter. How does its light change?', opts: ['It stays red, but brighter', 'Red, then orange, then white', 'First blue, then red'], ok: 1, shows: 'The light becomes much brighter, and its strongest part moves from the heat rays toward the blue. All colors together look white.' },
+  goals: [['T', 'Change only the temperature'], ['A', 'Change only the size of the piece'], ['old', 'Compare with the old theory']],
+  how: 'Scientists measure temperature in kelvins (K). 0 °C is 273 K, and 0 K is the coldest possible. The curve shows how strong each color of the light is. Its height always fills the picture, so read the power in the table.',
+  setup(c) {
+    const run = (q) => ({ w: P.peak(q.T), p: P.watts(q.T, q.A) }), L = lab({ vars: [{ k: 'T', n: 'temperature', col: 0 }, { k: 'A', n: 'size', col: 1 }], start: { T: 1000, A: 1 }, run, cap: 'The light of a hot piece', head: ['Temperature', 'Surface', 'Strongest light', 'Power'], row: (l) => [K(l.T) + ' K', l.A + ' cm²', K(l.w) + ' nm', `<b>${l.p < 100 ? f(l.p, 1) : K(l.p)} watts</b>`] });
+    const get = () => ({ T: +$('#T').value, A: +$('#A').value }), gx = (w) => 330 + w / 3200 * 390, Y = 330, HH = 220;
+    const curve = (fn, T, to, cap) => { const m = P.planck(P.peak(T), T), p = []; for (let w = 40; w <= 3200 * to; w += 20) { const v = fn.call(P, w, T) / m; if (v <= cap) p.push([gx(w), Y - v * HH]); } return line(p); };
+    const draw = (on = 0) => { const q = get(), s = q.A > 1 ? 74 : 37, C = HOT[q.T][1]; c.sc.innerHTML = svg(`A glowing piece at ${K(q.T)} kelvins and a graph of its light. The strongest light has ${K(P.peak(q.T))} nanometers.`, `<defs><linearGradient id="rb"><stop stop-color="#7a3cff"/><stop offset=".25" stop-color="#2f6bff"/><stop offset=".45" stop-color="#23b45a"/><stop offset=".6" stop-color="#ffe033"/><stop offset=".75" stop-color="#ff8a1f"/><stop offset="1" stop-color="#d9201a"/></linearGradient></defs><rect width="760" height="400" fill="#161b42"/>${on ? [1, 2, 3].map((k) => `<circle cx="150" cy="200" r="${s + k * 26}" fill="${C}" opacity="${.07 + q.T / 60000}"/>`).join('') : ''}<rect x="${150 - s}" y="${200 - s}" width="${2 * s}" height="${2 * s}" rx="6" fill="${on ? C : '#3b4257'}" stroke="#fff" stroke-width="1.5"/>${T(150, 330, on ? K(q.T) + ' K' : 'cold', mid + ' ' + bold, W)}${panel(300, 24, 446, 356)}<rect x="${gx(380)}" y="70" width="${gx(750) - gx(380)}" height="${Y - 70}" fill="url(#rb)" opacity=".55"/><path d="M330 ${Y}H728" stroke="${INK}" stroke-width="2"/>${[1000, 2000, 3000].map((w) => `<path d="M${gx(w)} ${Y}v6" stroke="${INK}" stroke-width="2"/>` + T(gx(w), Y + 22, K(w), mid)).join('')}${T(gx(565), 60, 'you can see', mid)}${T(620, 60, 'heat rays', mid)}${T(528, 372, 'length of the light wave (nm)', mid)}<path id="cv" fill="none" stroke="${INK}" stroke-width="4"/><path id="oc" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="8 5"/><text id="ot" x="484" y="92" font-size="16" font-weight="bold" fill="${RED}"></text>`); };
+    c.ctl.innerHTML = sel('T', 'Temperature', opt(HOT)) + sel('A', 'Surface', [[1, '1 cm²'], [4, '4 cm²']]) + '<button class="go" id="go">Heat it</button><button id="ol">Old theory</button>'; redrawOn(['T', 'A'], draw); draw();
+    $('#go').onclick = () => { draw(1); const q = get(), r = run(q); let t = 0; anim((dt) => { t = Math.min(1, t + dt / 1.6); $('#cv').setAttribute('d', curve(P.planck, q.T, t, 2)); return t < 1; }, () => { beep(500); const z = L.add(q, r); c.read(z.html, `${K(r.p)} watts. Strongest light at ${K(r.w)} nanometers.`); if (z.k) c.goal(z.k); }); };
+    $('#ol').onclick = () => { $('#T').value = 6000; draw(1); const q = get(); $('#cv').setAttribute('d', curve(P.planck, q.T, 1, 2)); let t = 1; anim((dt) => { t = Math.max(0, t - dt / 2); const a = curve(P.old, q.T, 1, 1.17), pts = a.split(/[ML]/).filter(Boolean); $('#oc').setAttribute('d', 'M' + pts.slice(Math.floor(pts.length * t)).join('L')); return t > 0; }, () => { $('#ot').textContent = 'old theory: no end!'; beep(300); c.read('<b>The old theory is wrong.</b> We compare at 6,000 K. For long waves both curves come together. But for short waves the old curve goes up without end: a warm stove would send out endless power! Max Planck found the way out in 1900: light carries energy only in small portions. For short waves one portion is large, and a hot thing can rarely pay for it.'); c.goal('old'); }); };
+  },
+  questions() { const [w, t] = pick([[580, 5000], [290, 10000], [725, 4000], [1160, 2500]]); return [
+    { ask: `There is a simple rule: strongest wave (in nm) × temperature (in K) = 2,900,000. The strongest light of a star has ${K(w)} nm. How hot is the star?`, unit: 'K', ans: t, why: `2,900,000 ÷ ${K(w)} = ${K(t)} K. So we can measure how hot a star is without going there.`, bad: [[2900000 * w, 'You multiplied. You know the product and one of the two numbers.'], [2900 / w, 'Count the zeros of 2,900,000 again.']], hint: 'Divide 2,900,000 by the length of the wave.' },
+    { ask: 'One star looks red, another one looks blue. Which one is hotter?', why: 'Hotter things have their strongest light at shorter waves, and blue light has shorter waves than red light.', opts: [{ t: 'The blue one', ok: 1 }, { t: 'The red one', no: 'Red iron is the coolest one in your table.' }, { t: 'The color says nothing', no: 'Compare the strongest light at 1,000 K and at 6,000 K.' }] },
+    { ask: 'Your body is about 310 K warm. Does it send out light?', why: 'It sends out heat rays with waves of about 9,000 nm. Your eyes cannot see them, but a heat camera can.', opts: [{ t: 'Yes, but only heat rays that eyes cannot see', ok: 1 }, { t: 'No, only glowing things do', no: 'Every warm thing does. The question is only: which light?' }, { t: 'Yes, weak red light', no: 'Then you could see people in the dark.' }] }]; },
+  know: 'everything warm sends out light. If it is 2 times hotter, it sends 16 times more power, and its strongest light has 2 times shorter waves. The curve is right only if light comes in portions.', breaks: 'portions of energy were only the beginning. In The Quantum Door you can see that light also arrives in portions.',
+  home: 'point the front of a TV remote at a phone camera and press a button. With many phones you see light on the screen that your eyes cannot see.', fact: 'Planck did not like his own idea at first and called it "an act of desperation". It started quantum physics.',
+};
+
+/* ---------- Room 4: the oil drop ---------- */
+const r4 = {
+  id: 'drop', name: 'The Smallest Charge', sub: 'Is there a smallest portion of electricity?',
+  art: mini('<rect width="240" height="92" fill="#f7ead0"/><rect x="30" y="10" width="180" height="10" fill="#a92318"/><rect x="30" y="72" width="180" height="10" fill="#0a5cad"/><circle cx="120" cy="46" r="11" fill="#f0b030" stroke="#1b1c33" stroke-width="2"/><path d="M160 58V32M153 39L160 31L167 39" fill="none" stroke="#17653a" stroke-width="4"/>'),
+  predict: { ask: 'We measure the electric charge of many tiny oil drops. What will we find?', opts: ['Every possible number', 'Always the same charge', 'Only 1, 2, 3, ... portions'], ok: 2, shows: 'The charges differ, but each one is a whole number of the same small portion. This portion is the charge of one electron.' },
+  goals: [['s', 'Hold one drop still'], ['m', 'Measure three different drops'], ['e', 'Find the drop with the smallest charge']],
+  how: 'Each drop has some extra electrons. The weight pulls it down, the electric plates pull it up. More volts pull more strongly. When the drop hangs still, both are equal, and the game calculates its charge.',
+  setup(c) {
+    const got = {}, X = 230, get = () => ({ k: +$('#k').value, u: +$('#u').value });
+    const draw = () => { const q = get(), r = 9 + 6 * (P.DROP[q.k][0] / 1200) ** (1 / 3); c.sc.innerHTML = svg(`An oil drop between two metal plates with ${q.u} volts.`, `<rect width="760" height="400" fill="#f7ead0"/><rect x="60" y="50" width="340" height="22" fill="${RED}" stroke="${INK}"/><rect x="60" y="328" width="340" height="22" fill="${BLUE}" stroke="${INK}"/>${T(230, 40, 'plus plate', mid + ' ' + bold)}${T(230, 374, 'minus plate', mid + ' ' + bold)}${Array.from({ length: 9 }, (_, i) => `<path d="M330 ${100 + i * 25}h${i === 4 ? 46 : 26}" stroke="#6d7590" stroke-width="2"/>`).join('')}<path d="M400 60H440V150M400 340H440V250" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="440" cy="200" r="50" fill="#fff" stroke="${INK}" stroke-width="3"/><text id="vv" x="440" y="206" font-size="18" font-weight="bold" text-anchor="middle" fill="${INK}">${q.u} V</text><g id="dr"><circle r="${r}" fill="#f0b030" stroke="${INK}" stroke-width="2"/><path d="M0 ${r + 4}V${r + 38}M-6 ${r + 30}L0 ${r + 39}L6 ${r + 30}" stroke="${RED}" stroke-width="4" fill="none"/><path id="fu" stroke="${GREEN}" stroke-width="4" fill="none"/></g>${panel(520, 60, 226, 120)}${T(536, 90, 'Drop ' + q.k, bold)}${T(536, 118, 'red: its weight', '', RED)}${T(536, 146, 'green: electric pull', '', GREEN)}<text id="ms" x="536" y="172" font-size="16" fill="${INK}"></text>`); const n = 35 * q.u / P.need(q.k); $('#fu').setAttribute('d', `M0 ${-r - 4}V${-r - 4 - n}M-6 ${-r + 4 - n}L0 ${-r - 5 - n}L6 ${-r + 4 - n}`); put('dr', X, 200); };
+    c.ctl.innerHTML = sel('k', 'Drop', [1, 2, 3, 4].map((k) => [k, 'drop ' + k])) + range('u', 'Voltage', 100, 900, 10, 200, ' volts') + '<button class="go" id="go">Let the drop go</button>'; $('#k').onchange = () => { stop(); draw(); }; $('#u').oninput = () => { stop(); $('#u_o').textContent = $('#u').value + ' volts'; draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), d = q.u / P.need(q.k) - 1, still = Math.abs(d) < .021; let y = 200, t = 0; anim((dt) => { t += dt; if (!still) y = Math.max(92, Math.min(306, y - 90 * d * dt)); put('dr', X, y); return t < 2.4 && y > 92 && y < 306; }, () => {
+      if (!still) { $('#ms').textContent = d > 0 ? 'It rises.' : 'It falls.'; beep(300); c.read(d > 0 ? '<b>The drop rises.</b> The electric pull is stronger than the weight. Take fewer volts.' : '<b>The drop falls.</b> The weight is stronger than the electric pull. Take more volts.', d > 0 ? 'The drop rises.' : 'The drop falls.'); return; }
+      $('#ms').textContent = 'It hangs still!'; beep(700); got[q.k] = P.need(q.k); const n = Object.keys(got).length, u = 1.6; c.read(table('Drops that you held still', ['Drop', 'Weight (10⁻¹⁵ N)', 'Voltage', 'Charge (10⁻¹⁹ C)', ...(n > 2 ? ['Portions of 1.6'] : [])], Object.keys(got).map((k) => [k, f(P.weight(k) * 1e15, 1), got[k] + ' volts', `<b>${f(P.charge(k, got[k]) * 1e19, 1)}</b>`, ...(n > 2 ? [P.DROP[k][1]] : [])])) + `<p>${n > 2 ? 'Each charge is a whole number of portions. A half portion never comes.' : 'C means coulomb, the unit of charge. Now hold another drop still and compare.'}</p>`, 'The drop hangs still.');
+      c.goal('s'); if (n > 2) c.goal('m'); if (q.k === 4) c.goal('e'); }); };
+  },
+  questions() { const [a, u, b] = pick([[2, 600, 3], [1, 800, 2], [3, 400, 4], [2, 450, 3]]); return [
+    { ask: `A drop with ${a} extra electron${a > 1 ? 's' : ''} hangs still at ${u} volts. Now it catches one more electron, so it has ${b}. How many volts hold it now?`, unit: 'volts', ans: u * a / b, why: `The weight is the same, so electrons × volts must stay the same: ${a} × ${u} = ${a * u}, and ${a * u} ÷ ${b} = ${u * a / b} volts.`, bad: [[u * b / a, 'With more charge the pull is stronger. Do you need more or fewer volts?'], [u, 'The pull is stronger now, and the drop would rise.']], hint: 'Electrons × volts stays the same.' },
+    { ask: 'You find drops with 3.2, 4.8 and 8.0 units of charge. What is the largest portion that can build all of them?', why: '1.6 fits 2 times, 3 times and 5 times.', opts: [{ t: '1.6', ok: 1 }, { t: '3.2', no: '3.2 does not fit into 4.8 without a rest.' }, { t: '0.5', no: '0.5 does not fit into 3.2 without a rest.' }] },
+    { ask: 'Why did we not simply measure the charge of one electron directly?', why: 'One electron is too small to see. The drop is large enough to watch in a microscope and small enough to feel one single electron.', opts: [{ t: 'We cannot see an electron, but we can see a drop', ok: 1 }, { t: 'Electrons have no charge outside of oil', no: 'Every electron always has the same charge.' }, { t: 'Oil makes the electrons larger', no: 'Oil only carries them.' }] }]; },
+  know: 'electric charge comes in portions. The smallest free portion is the charge of one electron: 1.6 × 10⁻¹⁹ coulomb. This is a very small number: 0.00000000000000000016.', breaks: 'inside protons there are quarks with 1/3 or 2/3 of this portion. But nobody has ever found a quark alone.',
+  fact: 'Robert Millikan and Harvey Fletcher watched such drops for hours, around 1909 to 1913 in Chicago. The story of the paper shows that science is also about people: only Millikan put his name on it.',
+};
+
+/* ---------- Room 5: Stern and Gerlach ---------- */
+const r5 = {
+  id: 'spin', name: 'The Forgetful Atoms', sub: 'What does a measurement do?',
+  art: mini('<rect width="240" height="92" fill="#161b42"/><path d="M20 46H92L200 20M92 46L200 72" fill="none" stroke="#cfd8f5" stroke-width="3" stroke-dasharray="3 6"/><path d="M80 12H128V30H80Z" fill="#a92318"/><path d="M80 62H128V80H80Z" fill="#0a5cad"/><circle cx="206" cy="20" r="8" fill="#ffd66e"/><circle cx="206" cy="72" r="8" fill="#ffd66e"/>'),
+  predict: { ask: 'Silver atoms are tiny magnets that point in all directions. They fly through a special magnet that pulls some up and some down. What do we see on the wall?', opts: ['One wide smear', 'One spot in the middle', 'Exactly two spots'], ok: 2, shows: 'There are only two spots: up and down, and nothing between them. Nature allows only two answers to this question.' },
+  goals: [['a', 'Change only the angle of the second magnet'], ['w', 'Change only the beam that flies on'], ['three', 'Add a third magnet']],
+  how: 'Magnet 1 splits the beam in two. We stop one part and send the other one into magnet 2. You can turn magnet 2. We count where 1,000 atoms arrive: with its arrow or against it.',
+  setup(c) {
+    const run = (q) => { const n = P.throwN(1000, P.chance(q.a, q.w)); return { n, o: 1000 - n }; }, L = lab({ vars: [{ k: 'a', n: 'angle', col: 0 }, { k: 'w', n: 'beam', col: 1 }], start: { a: 0, w: 'up' }, run, cap: 'Where do 1,000 atoms arrive?', head: ['Magnet 2 turned by', 'Beam', 'With the arrow', 'Against it'], row: (l) => [l.a + '°', l.w, `<b>${K(l.n)}</b>`, `<b>${K(l.o)}</b>`] });
+    const get = () => ({ a: +$('#a').value, w: $('#w').value }), dial = (x, a, n, y = 200) => `<g transform="translate(${x} ${y}) rotate(${a})"><circle r="44" fill="#3b4257" stroke="#fff" stroke-width="2"/><path d="M-26 -34H26V-16H-26Z" fill="${RED}"/><path d="M-26 34H26V16H-26Z" fill="${BLUE}"/><path d="M0 12V-10M-7 -3L0 -12L7 -3" stroke="#ffd66e" stroke-width="4" fill="none"/></g>${T(x, y + 66, n, mid, W)}`;
+    const oven = '<rect x="14" y="176" width="54" height="48" rx="6" fill="#c06a1c" stroke="#fff"/>' + T(41, 246, 'oven', mid, W);
+    const draw = () => { const q = get(), y = q.w === 'up' ? 160 : 240, s = Math.sin(q.a * RAD), k = Math.cos(q.a * RAD), A = [668 + 44 * s, 192 - 52 * k], B = [668 - 44 * s, 192 + 52 * k]; c.sc.innerHTML = svg(`Silver atoms fly from an oven through magnet 1. The ${q.w} beam goes on to magnet 2, which is turned by ${q.a} degrees, and then to a screen.`, `<rect width="760" height="400" fill="#161b42"/><path d="M68 200H150M194 188L300 160M194 212L300 240M300 ${y}L396 200" stroke="#8fa3e8" stroke-width="2" stroke-dasharray="4 6" fill="none"/>${oven}${dial(160, 0, 'magnet 1')}<rect x="298" y="${q.w === 'up' ? 214 : 134}" width="10" height="52" fill="#f0b030"/>${T(303, q.w === 'up' ? 290 : 122, 'stopped', mid, W)}${dial(420, q.a, 'magnet 2')}<rect x="584" y="96" width="168" height="208" rx="6" fill="#0a0c20" stroke="#fff" stroke-width="2"/>${T(668, 84, 'screen from the front', mid, W)}<g id="hit" fill="#cfd8f5"></g><g id="fl" fill="#fff"></g><text id="na" x="${A[0]}" y="${A[1] + 32}" font-size="16" font-weight="bold" text-anchor="middle" fill="#ffd66e"></text><text id="nb" x="${B[0]}" y="${B[1] + 32}" font-size="16" font-weight="bold" text-anchor="middle" fill="#ffd66e"></text>`); return { A, B, y }; };
+    c.ctl.innerHTML = sel('a', 'Turn magnet 2 by', [0, 60, 90, 120, 180].map((a) => [a, a + '°'])) + sel('w', 'Beam that flies on', [['up', 'up'], ['down', 'down']]) + '<button class="go" id="go">Send 1,000 atoms</button><button id="th">Third magnet</button>'; redrawOn(['a', 'w'], draw); draw();
+    $('#go').onclick = () => { const { A, B, y } = draw(), q = get(), r = run(q), at = Array.from({ length: 60 }, (_, i) => ({ t: -i * .045, to: i / 60 < r.n / 1000 ? A : B, dx: (rnd() - .5) * 28, dy: (rnd() - .5) * 28 })).sort(() => rnd() - .5); at.forEach((o, i) => { o.t = -i * .045; }); let t = 0, hits = '';
+      anim((dt) => { t += dt; let s = ''; for (const o of at) { const b = o.t; o.t += dt; if (o.t < 0 || b >= 1) continue; const u = o.t, seg = (x0, y0, x1, y1, v) => [x0 + (x1 - x0) * v, y0 + (y1 - y0) * v]; if (u >= 1) { hits += `<circle cx="${(o.to[0] + o.dx).toFixed(1)}" cy="${(o.to[1] + o.dy).toFixed(1)}" r="3"/>`; continue; } const p = u < .25 ? seg(68, 200, 160, 200, u * 4) : u < .45 ? seg(160, 200, 300, y, (u - .25) * 5) : u < .65 ? seg(300, y, 420, 200, (u - .45) * 5) : seg(420, 200, ...o.to, (u - .65) / .35); s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5"/>`; } $('#fl').innerHTML = s; $('#hit').innerHTML = hits; return t < 3.9; },
+      () => { $('#fl').innerHTML = ''; $('#na').textContent = K(r.n); $('#nb').textContent = K(r.o); beep(560); const z = L.add(q, r); c.read(z.html, `${r.n} atoms with the arrow, ${r.o} against it.`); if (z.k) c.goal(z.k); }); };
+    $('#th').onclick = () => { stop(); const a = P.throwN(1000, .5), b = P.throwN(a, .5), box = (x, y, t, n) => T(x, y, t, mid, W) + T(x, y + 24, K(n), mid + ' ' + bold, '#ffd66e'); c.sc.innerHTML = svg('Three magnets in a row: the first upright, the second turned by 90 degrees, the third upright again.', `<rect width="760" height="400" fill="#161b42"/><path d="M68 200H680M620 200L716 150M620 200L716 250M160 200L240 290M400 200L480 290" stroke="#8fa3e8" stroke-width="2" stroke-dasharray="4 6" fill="none"/>${oven}${dial(160, 0, 'magnet 1')}${dial(400, 90, 'magnet 2')}${dial(620, 0, 'magnet 3')}${box(280, 160, 'all "up"', 1000)}${box(510, 160, 'with arrow 2', a)}${T(262, 318, 'stopped', mid, W)}${T(500, 318, 'stopped', mid, W)}<g id="en" opacity="0">${box(716, 116, 'up', b)}${box(716, 272, 'down', a - b)}</g><g id="pt"><circle r="6" fill="#fff"/></g>`); let t = 0;
+      anim((dt) => { t = Math.min(1, t + dt / 2.6); put('pt', 68 + 552 * t, 200); return t < 1; }, () => { $('#en').setAttribute('opacity', 1); put('pt', -50, -50); beep(620); c.read(`<b>The atoms forgot!</b> After magnet 1 all of them were "up". Magnet 2 asked them another question. Now ${K(b)} of them are "up" and ${K(a - b)} are "down". The second measurement changed the atoms. It did not only look at them.`); c.goal('three'); }); };
+  },
+  questions() { const n = pick([600, 800, 2000, 5000]); return [
+    { ask: `${K(n)} atoms that are "up" fly into a magnet that is turned by 90°. Then the ones that go with its arrow fly into an upright magnet. About how many of them are "down" at the end?`, unit: 'atoms', ans: n / 4, why: `Half of ${K(n)} is ${K(n / 2)}. Half of these is ${K(n / 4)}. The atoms have forgotten that all of them were "up".`, bad: [[n / 2, 'This is the number after the second magnet. There is one more.'], [n, 'Look at the three magnets again.']], hint: 'Take one half, and then one half of the rest.' },
+    { ask: 'One "up" atom flies into a magnet that is turned by 90°. Can we say where it will arrive?', why: 'For one atom we know only the chance: 50 and 50. For many atoms we can say very exactly how many arrive on each side.', opts: [{ t: 'No, we only know the chance: 50 to 50', ok: 1 }, { t: 'Yes, if we know the atom well enough', no: 'All the atoms were prepared in the same way, but they arrive at different places.' }, { t: 'Yes, always with the arrow', no: 'Look at your numbers for 90°.' }] },
+    { ask: 'You send "up" atoms into a second upright magnet (0°). What do you find?', why: 'If you ask the same question again, you get the same answer.', opts: [{ t: 'All of them are "up" again', ok: 1 }, { t: 'Half are "up", half are "down"', no: 'This happens only if the magnet is turned by 90°.' }, { t: 'All of them are "down"', no: 'This happens only if the magnet is turned by 180°.' }] }]; },
+  know: 'some questions to nature have only two answers. A measurement can change the thing that we measure. For one atom we know only the chance, but the chances follow an exact law.', breaks: 'where is the border between a measurement and a normal event? Physicists still discuss this question.',
+  fact: 'Otto Stern and Walther Gerlach did the experiment in Frankfurt in 1922. The silver on the glass was too thin to see. The story says that it became dark because of the sulfur in the smoke of Stern\'s cheap cigars.',
+};
+
+/* ---------- Room 6: decay ---------- */
+const r6 = {
+  id: 'decay', name: 'The Clock Without Hands', sub: 'When does an atom break?',
+  art: mini(`<rect width="240" height="92" fill="#eef1fb"/>${Array.from({ length: 40 }, (_, i) => `<circle cx="${24 + i % 10 * 12}" cy="${22 + Math.floor(i / 10) * 16}" r="4.5" fill="${[1, 4, 6, 12, 13, 17, 20, 25, 28, 29, 31, 34, 36, 39].includes(i) ? '#a92318' : '#b9c0d8'}"/>`).join('')}<path d="M156 14Q172 66 226 74" fill="none" stroke="#0a5cad" stroke-width="4"/><path d="M154 10V80H228" fill="none" stroke="#1b1c33" stroke-width="2"/>`),
+  predict: { ask: 'Some atoms break by themselves. After 6 hours one half of them is left. How many are left after 12 hours?', opts: ['None', 'One quarter', 'Still one half'], ok: 1, shows: 'In each 6 hours one half of the REST breaks. An old atom is not weaker than a young one.' },
+  goals: [['k', 'Change only the material'], ['n', 'Change only the number of atoms'], ['h', 'Change only the temperature']],
+  how: 'Each point is one atom. Red atoms are still whole, gray ones are broken. Nobody can say which atom is the next one. We measure how long it takes until one half is gone: the half-life.',
+  setup(c) {
+    const run = (q) => { const t = P.decay(q.k, q.n), s = [...t].sort((a, b) => a - b), h = s[q.n / 2 - 1]; return { t, h, r: t.filter((x) => x > 2 * h).length }; }, un = (k) => P.MAT[k][2], L = lab({ vars: [{ k: 'k', n: 'material', col: 0 }, { k: 'n', n: 'number of atoms', col: 1 }, { k: 'h0', n: 'temperature', col: 2 }], start: { k: 'tc', n: 400, h0: 20 }, run, cap: 'How fast do the atoms break?', head: ['Material', 'Atoms', 'Temperature', 'Half are gone after', 'Left after 2 times this'], row: (l) => [P.MAT[l.k][0], l.n, l.h0 + ' °C', `<b>${f(l.h, 1)} ${un(l.k)}</b>`, l.r] });
+    const get = () => ({ k: $('#k').value, n: +$('#n').value, h0: +$('#h0').value }), Tm = 4;
+    const draw = () => { const q = get(), C = q.n === 400 ? 20 : 10, s = 300 / C, H = P.MAT[q.k][1], gx = (t) => 420 + t / H / Tm * 300; c.sc.innerHTML = svg(`${q.n} atoms of ${P.MAT[q.k][0]} as points, and a graph of how many are left.`, `<rect width="760" height="400" fill="#eef1fb"/>${panel(24, 40, 324, 324)}<g id="at" fill="${RED}">${Array.from({ length: q.n }, (_, i) => `<circle cx="${(36 + (i % C + .5) * s).toFixed(1)}" cy="${(52 + (Math.floor(i / C) + .5) * s).toFixed(1)}" r="${s * .36}"/>`).join('')}</g>${T(24, 28, P.MAT[q.k][0], bold)}<text id="lf" x="348" y="28" font-size="16" font-weight="bold" text-anchor="end" fill="${RED}">${q.n} left</text>${panel(372, 40, 374, 324)}${[1, .5, .25].map((v) => `<path d="M420 ${320 - 240 * v}H720" stroke="#a7aecb" stroke-dasharray="4 5"/>` + T(414, 325 - 240 * v, q.n * v, 'text-anchor="end"')).join('')}<path d="M420 70V320H726" fill="none" stroke="${INK}" stroke-width="2"/>${[1, 2, 3, 4].map((k) => `<path d="M${gx(k * H)} 320v6" stroke="${INK}" stroke-width="2"/>` + T(gx(k * H), 342, f(k * H, 1), mid)).join('')}${T(570, 360, un(q.k), mid)}<path id="cu" fill="none" stroke="${BLUE}" stroke-width="4"/>`); return gx; };
+    c.ctl.innerHTML = sel('k', 'Material', opt(P.MAT)) + sel('n', 'Atoms', [[100, '100'], [400, '400']]) + sel('h0', 'Temperature', [[20, '20 °C'], [500, '500 °C']]) + '<button class="go" id="go">Start the clock</button>'; $('#k').value = 'tc'; $('#n').value = 400; redrawOn(['k', 'n', 'h0'], draw); draw();
+    $('#go').onclick = () => { const gx = draw(), q = get(), r = run(q), H = P.MAT[q.k][1], dots = [...$('#at').children], pts = [[gx(0), 80]]; let t = 0; anim((dt) => { t = Math.min(Tm, t + dt * .9); let n = 0; r.t.forEach((x, i) => { if (x > t * H) n++; else if (dots[i] && !dots[i].dataset.x) { dots[i].dataset.x = 1; dots[i].setAttribute('fill', '#b9c0d8'); } }); pts.push([gx(t * H), 320 - 240 * n / q.n]); $('#cu').setAttribute('d', line(pts)); $('#lf').textContent = n + ' left'; return t < Tm; }, () => { beep(440); const z = L.add(q, r); c.read(z.html, `Half are gone after ${f(r.h, 1)} ${un(q.k)}.`); if (z.k) c.goal(z.k === 'h0' ? 'h' : z.k); }); };
+  },
+  questions() { const n = pick([800, 1600, 4000]), k = pick([2, 3, 4]), T0 = pick([5, 8, 10]); return [
+    { ask: `The half-life of a material is ${T0} days. You have ${K(n)} atoms. About how many are left after ${T0 * k} days?`, unit: 'atoms', ans: n / 2 ** k, why: `${T0 * k} days are ${k} half-lives. Take one half ${k} times: ${Array.from({ length: k + 1 }, (_, i) => K(n / 2 ** i)).join(' → ')}.`, bad: [[n / 2, 'This is true after only one half-life.'], [0, 'They never all break at the same time. Each time one half of the rest is left.'], ...(k > 2 ? [[n / 2 / k, 'Take one half again and again. Do not divide by the number of half-lives.']] : [])], hint: 'How many half-lives are this? Take one half each time.' },
+    { ask: 'You look at one single atom. Can you say when it will break?', why: 'No clock inside the atom tells it. The chance is the same in every minute, for a young atom and for an old one.', opts: [{ t: 'No, there is only a chance', ok: 1 }, { t: 'Yes, exactly after the half-life', no: 'Then all the atoms would break at the same moment.' }, { t: 'Yes, old atoms break first', no: 'Atoms do not get old. All of them have the same chance.' }] },
+    { ask: 'Your measured half-life is a little different each time. What makes it more exact?', why: 'With many atoms the good and the bad luck cancel each other.', opts: [{ t: 'More atoms', ok: 1 }, { t: 'More heat', no: 'Compare 20 °C and 500 °C in your table.' }, { t: 'A larger room', no: 'The room does nothing. What did you change to get a smoother curve?' }] }]; },
+  know: 'nobody can say when one atom breaks. But for many atoms there is an exact law: in each half-life one half of the rest breaks. Heat does not change it, because it happens deep inside the atom.', breaks: 'why does a very old rock still have such atoms? Because some half-lives are as long as billions of years.',
+  home: 'take 50 coins, throw them and take away all heads. Throw the rest again. Count the coins after each throw: this is the same law.', fact: 'with carbon-14 (half-life about 5,700 years) scientists can find out how old wood, bones and old cloth are.',
+};
+
+/* ---------- Room 7: chain reaction ---------- */
+const ROD = { in: ['all the way in', 1], half: ['half in', .5], out: ['almost out', .08] }, FUEL = { rich: ['reactor uranium'], nat: ['natural uranium'] };
+const r7 = {
+  id: 'chain', name: 'One Splits the Next', sub: 'How does a reactor stay calm?',
+  art: mini(`<rect width="240" height="92" fill="#6fb4e0"/><g fill="#17653a">${[40, 80, 120, 160, 200].map((x) => `<rect x="${x - 5}" y="34" width="10" height="54"/>`).join('')}</g><g fill="#3b4257">${[60, 100, 140, 180].map((x) => `<rect x="${x - 4}" y="0" width="8" height="52"/>`).join('')}</g><g fill="#fff36b"><circle cx="70" cy="66" r="4"/><circle cx="108" cy="74" r="4"/><circle cx="150" cy="62" r="4"/><circle cx="190" cy="76" r="4"/><circle cx="52" cy="78" r="4"/></g>`),
+  predict: { ask: 'A neutron (a tiny particle) splits a uranium atom. This sets 2 or 3 new neutrons free. How many of them must split another atom, so that the reactor runs evenly?', opts: ['All of them', 'Exactly one', 'None'], ok: 1, shows: 'If each split leads to exactly one new split, the power stays the same. More than one, and it grows. Less than one, and it stops.' },
+  goals: [['r', 'Change only the control rods'], ['w', 'Change only the water'], ['b', 'Keep the reactor in balance']],
+  how: 'Control rods swallow neutrons. Water makes neutrons slow, and slow neutrons split uranium more easily. We start with 100 neutrons and watch 10 steps. This is a simple model with rounded numbers.',
+  setup(c) {
+    const run = (q) => ({ k: P.k(q.r, q.w, q.u), n: P.after(q) }), L = lab({ vars: [{ k: 'r', n: 'control rods', col: 0 }, { k: 'w', n: 'water', col: 1 }, { k: 'u', n: 'fuel', col: 2 }], start: { r: 'in', w: 'yes', u: 'rich' }, run, cap: 'What becomes of 100 neutrons?', head: ['Control rods', 'Water', 'Fuel', 'After 1 step', 'After 10 steps'], row: (l) => [ROD[l.r][0], l.w, FUEL[l.u][0], f(l.k * 100, 0), `<b>${K(l.n)}</b>`] });
+    const get = () => ({ r: $('#r').value, w: $('#w').value, u: $('#u').value }), gx = (i) => 490 + i * 23, gy = (n) => 320 - n * .85;
+    const draw = () => { const q = get(), d = ROD[q.r][1]; c.sc.innerHTML = svg(`A reactor. The control rods are ${ROD[q.r][0]}. Water: ${q.w}. Fuel: ${FUEL[q.u][0]}.`, `<rect width="760" height="400" fill="#f7ead0"/><rect x="30" y="90" width="390" height="280" rx="10" fill="${q.w === 'yes' ? '#6fb4e0' : '#ffffff'}" stroke="#3b4257" stroke-width="10"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="${66 + i * 74}" y="130" width="22" height="220" rx="4" fill="${q.u === 'rich' ? '#17653a' : '#7fa565'}" stroke="${INK}"/>`).join('')}${[0, 1, 2, 3].map((i) => `<rect x="${106 + i * 74}" y="${-90 + 220 * d}" width="16" height="220" fill="#3b4257" stroke="${INK}"/>`).join('')}<g id="ne"></g>${panel(446, 24, 300, 352)}${T(460, 50, 'Number of neutrons', bold)}<path d="M490 70V320H728" fill="none" stroke="${INK}" stroke-width="2"/>${[0, 100, 200].map((n) => T(484, gy(n) + 5, n, 'text-anchor="end"')).join('')}<path d="M490 ${gy(100)}H726" stroke="${GREEN}" stroke-width="2" stroke-dasharray="6 5"/>${[5, 10].map((i) => T(gx(i), 342, i, mid)).join('')}${T(608, 366, 'steps', mid)}<path id="gr" fill="none" stroke="${RED}" stroke-width="4"/><text id="nn" x="728" y="50" text-anchor="end" font-size="18" font-weight="bold" fill="${RED}">100</text>`); dots(100); };
+    const dots = (n) => { let s = ''; for (let i = 0; i < Math.min(130, n / 2); i++) s += `<circle cx="${(44 + Math.random() * 362).toFixed(0)}" cy="${(136 + Math.random() * 220).toFixed(0)}" r="4.5" fill="#fff36b" stroke="${INK}"/>`; $('#ne').innerHTML = s; };
+    c.ctl.innerHTML = sel('r', 'Control rods', opt(ROD)) + sel('w', 'Water', [['yes', 'yes'], ['no', 'no']]) + sel('u', 'Fuel', opt(FUEL)) + '<button class="go" id="go">Start 10 steps</button>'; redrawOn(['r', 'w', 'u'], draw); draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = run(q), pts = [[gx(0), gy(100)]]; let t = 0, i = 0; anim((dt) => { t += dt; if (t > .32 * (i + 1)) { i++; const n = 100 * r.k ** i; pts.push([gx(i), gy(n)]); $('#gr').setAttribute('d', line(pts)); $('#nn').textContent = K(n); dots(n); } return i < 10; }, () => { const ok = Math.abs(r.k - 1) < .001; beep(ok ? 640 : 340); const z = L.add(q, r); c.read(z.html + `<p>${ok ? '<b>In balance:</b> the power stays the same.' : r.k > 1 ? '<b>The power grows.</b> A real reactor must push the rods in now.' : '<b>The reaction stops.</b> Too few neutrons are left.'}</p>`, `${K(r.n)} neutrons after 10 steps.`); if (z.k) c.goal(z.k === 'u' ? '' : z.k); if (ok) c.goal('b'); }); };
+  },
+  questions() { const [e, n] = pick([[2500, 10000], [4000, 6250], [10000, 2500], [12500, 2000]]); return [
+    { ask: `When atoms split, a little mass turns into energy. 1 gram of mass gives about 25,000,000 kilowatt-hours. A family uses ${K(e)} kilowatt-hours of electricity in a year. For how many families would 1 gram be enough for one year?`, unit: 'families', ans: n, why: `25,000,000 ÷ ${K(e)} = ${K(n)} families. This is Einstein\'s law: energy = mass × (speed of light)². A real power plant can turn only about one third of the heat into electricity.`, bad: [[n * 10, 'Count the zeros again.'], [n / 10, 'Count the zeros again.'], [25e6 * e, 'Divide the energy among the families.']], hint: 'Divide 25,000,000 by the use of one family.' },
+    { ask: 'The water of this reactor boils away. What happens to the chain reaction?', why: 'Without water the neutrons stay fast and split fewer atoms. So this type of reactor stops by itself. But the fuel stays hot for a long time and must still be cooled.', opts: [{ t: 'It becomes weaker and stops', ok: 1 }, { t: 'It becomes stronger', no: 'Look at your test without water.' }, { t: 'Nothing changes', no: 'Compare the tests with and without water.' }] },
+    { ask: 'Each split leads to 2 new splits. You start with 1. How many splits are there in step 4 (1, 2, 4, ...)?', why: 'Step 1: 1, step 2: 2, step 3: 4, step 4: 8. After 80 steps the number would have 24 digits!', opts: [{ t: '8', ok: 1 }, { t: '6', no: 'The number doubles each time. Do not add 2.' }, { t: '4', no: 'This is step 3.' }] }]; },
+  know: 'one split starts the next one. If each split starts exactly one new split, the reactor runs evenly. The energy comes from mass: a very small mass gives a very large energy.', breaks: 'a real reactor is not so simple. Some neutrons come seconds later, and this gives people and machines the time to control it.',
+  home: 'stand dominoes so that each one hits two others. Then build a line where each one hits only one. Which one is faster over?', fact: 'Lise Meitner and Otto Frisch explained the splitting of uranium at the end of 1938, during a walk in the snow in Sweden.',
+};
+
+/* ---------- Room 8: phase transition ---------- */
+const HEAT = { 460: ['460 °C', 733 / 1043], 720: ['720 °C', 993 / 1043], 870: ['870 °C', 1143 / 1043], 1400: ['1,400 °C', 1673 / 1043] }, NEAR = { no: ['none'], up: ['pulls up'], down: ['pulls down'] };
+const r8 = {
+  id: 'order', name: 'Order Appears', sub: 'How do many small things agree?',
+  art: mini(`<rect width="240" height="92" fill="#0a5cad"/><g fill="#f0b030">${Array.from({ length: 75 }, (_, i) => Math.sin(i * 12.9) * 43758 % 1 > .1 ? '' : `<rect x="${i % 15 * 8}" y="${Math.floor(i / 15) * 19}" width="8" height="19"/>`).join('')}<rect x="124" width="116" height="92"/></g><path d="M120 0V92" stroke="#fff" stroke-width="4"/>`),
+  predict: { ask: 'Hot iron is not a magnet. It cools down slowly. How does it become a magnet?', opts: ['A little more with each degree', 'Suddenly, below one temperature', 'It never becomes one'], ok: 1, shows: 'Above the critical temperature there is no order. Just below it, order appears suddenly and grows fast.' },
+  goals: [['t', 'Change only the temperature'], ['h', 'Change only the helping magnet'], ['both', 'Cool without a helping magnet until you have seen both "up" and "down"']],
+  how: 'Each small square is a tiny magnet: yellow = up, blue = down. Each one wants to point like its neighbors, but heat shakes it. Iron loses its order at 770 °C. This is a flat, simple model, so the numbers for real iron are different.',
+  setup(c) {
+    const ends = (m) => Math.abs(m) < .25 ? 'mixed' : (m > 0 ? 'up' : 'down'), run = (q) => { const g = P.magnet(HEAT[q.t][1], q.h); while (g.step(1 / 30)); return { m: g.result() }; }, seen = {}, L = lab({ vars: [{ k: 't', n: 'temperature', col: 0 }, { k: 'h', n: 'helping magnet', col: 1 }], start: { t: '1400', h: 'no' }, run, cap: 'How many small magnets agree?', head: ['Cooled to', 'Helping magnet', 'Order', 'Direction'], row: (l) => [HEAT[l.t][0], NEAR[l.h][0], `<b>${f(Math.abs(l.m) * 100, 0)}%</b>`, ends(l.m)] });
+    const get = () => ({ t: $('#t').value, h: $('#h').value }), S = 10;
+    const show = (g) => { let d = ''; for (let i = 0; i < g.s.length; i++) if (g.s[i] > 0) d += `M${40 + i % g.N * S} ${40 + Math.floor(i / g.N) * S}h${S}v${S}h-${S}Z`; $('#up').setAttribute('d', d); $('#te').textContent = K(g.now * 1043 - 273) + ' °C'; };
+    const energy = (m, t, h) => { const o = P.order(t), a = t < 1 ? -2 * o * o : (t - 1) * 3; return a * m * m + m ** 4 - P.FIELD[h] * 4 * m; }, bx = (m) => 575 + m * 125, by = (e) => 250 - e * 60;
+    const bowl = (m, t, h) => { $('#bw').setAttribute('d', line(Array.from({ length: 61 }, (_, i) => { const x = -1.2 + i * .04; return [bx(x), by(energy(x, t, h))]; }).filter((q) => q[1] >= 80))); put('bb', bx(m), by(energy(m, t, h)) - 11); };
+    const draw = (g = P.magnet(2, 'no')) => { const q = get(); c.sc.innerHTML = svg(`A field of ${32 * 32} small magnets. On the right a ball in a bowl: its place shows the order.`, `<rect width="760" height="400" fill="#eef1fb"/><rect x="40" y="40" width="320" height="320" fill="${BLUE}" stroke="${INK}" stroke-width="3"/><path id="up" fill="#ffc83d"/><text id="te" x="360" y="28" text-anchor="end" font-size="18" font-weight="bold" fill="${RED}"></text>${T(40, 28, 'yellow: up, blue: down')}${panel(404, 40, 342, 320)}${T(420, 68, 'Landau\'s bowl', bold)}<path d="M430 330H720M575 336V80" stroke="#a7aecb" stroke-width="2"/><path id="bw" fill="none" stroke="${INK}" stroke-width="4"/><g id="bb"><circle r="11" fill="#e0574a" stroke="${INK}" stroke-width="2"/></g>${T(434, 352, 'all down')}${T(575, 352, 'no order', mid)}${T(716, 352, 'all up', 'text-anchor="end"')}${q.h === 'no' ? '' : `<path d="M382 ${q.h === 'up' ? '260V140M372 154L382 138L392 154' : '140V260M372 246L382 262L392 246'}" fill="none" stroke="${GREEN}" stroke-width="6"/>`}`); show(g); bowl(0, 1.6, 'no'); };
+    c.ctl.innerHTML = sel('t', 'Cool to', Object.entries(HEAT).sort((a, b) => b[0] - a[0]).map(([k, v]) => [k, v[0]])) + sel('h', 'Helping magnet', opt(NEAR)) + '<button class="go" id="go">Cool it</button>'; $('#t').value = '1400'; redrawOn(['t', 'h'], () => draw()); draw();
+    $('#go').onclick = () => { const q = get(), t = HEAT[q.t][1], g = P.magnet(t, q.h); draw(g); let n = 0; anim((dt) => { const go = g.step(dt); if (!PH.reduced() || !go || n++ % 20 === 0) { show(g); bowl(g.m(), g.now, q.h); } return go; }, () => { const m = g.result(), w = ends(m); beep(w === 'mixed' ? 280 : 620); if (q.h === 'no' && w !== 'mixed') seen[w] = 1; const z = L.add(q, { m }); c.read(z.html + (seen.up && seen.down ? '<p><b>Both directions are equally good.</b> Pure chance decides which one wins.</p>' : seen.up || seen.down ? '<p>Cool it again without a helping magnet. Is it always the same direction?</p>' : ''), `Order ${f(Math.abs(m) * 100, 0)} percent, ${w}.`); if (z.k) c.goal(z.k); if (seen.up && seen.down) c.goal('both'); }); };
+  },
+  questions() { const n = pick([1000, 2000, 400]), p = pick([90, 80, 70]); return [
+    { ask: `Of ${K(n)} small magnets ${p}% point up and the others point down. The order is the part "up" minus the part "down". How many percent is the order?`, unit: '%', ans: 2 * p - 100, why: `${p}% are up, ${100 - p}% are down. ${p} − ${100 - p} = ${2 * p - 100}%.`, bad: [[p, 'Take away the magnets that point down.'], [100 - p, 'This is only the part that points down.']], hint: 'First find how many percent point down.' },
+    { ask: 'The law for "up" and "down" is exactly the same. Why does the cold iron still choose one of them?', why: 'A tiny accident at the critical temperature decides. Then the neighbors follow. We say: the symmetry is broken.', opts: [{ t: 'Chance decides, and then the neighbors follow', ok: 1 }, { t: 'Up is always a little better', no: 'Without a helping magnet you have seen both directions.' }, { t: 'The iron remembers its last direction', no: 'At high temperatures all the order was lost.' }] },
+    { ask: 'Which of these is also a sudden change of order?', why: 'In liquid water the molecules move around without order. Below 0 °C they suddenly build an ordered crystal.', opts: [{ t: 'Water freezes to ice', ok: 1 }, { t: 'A car becomes slower', no: 'This happens little by little, without a new order.' }, { t: 'A shadow becomes longer', no: 'This happens little by little, without a new order.' }] }]; },
+  know: 'above a critical temperature heat wins, and there is no order. Below it the neighbors win, and order appears suddenly. The law is the same for both directions, but the iron must choose one.', breaks: 'Landau\'s simple bowl is not exact very near the critical temperature, because there large and small groups change all the time. Later physicists found out how to calculate this.',
+  home: 'watch people clap after a concert. Often, without a leader, all of them suddenly clap together.', fact: 'in 1937 Lev Landau described such changes with one simple picture: a bowl that gets two valleys. The same idea helps to understand magnets, superconductors and even the early universe.',
+};
+
+/* ---------- Room 9: the universe ---------- */
+const MAT9 = { 0.1: ['little'], 0.315: ['as in our universe'], 3: ['very much'] }, DARK = { 0: ['none'], 0.685: ['as in our universe'] };
+const r9 = {
+  id: 'cosmos', name: 'Landau\'s View', sub: 'The same laws for everything', need: 3,
+  art: mini(`${'<rect width="240" height="92" fill="#161b42"/>'}<g fill="#cfd8f5">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 73) % 236}" cy="${(i * 37) % 90}" r="${1 + i % 3 * .6}"/>`).join('')}</g><path d="M20 80Q60 40 120 34T220 6" fill="none" stroke="#f0b030" stroke-width="4"/><path d="M20 80Q80 10 150 80" fill="none" stroke="#e0574a" stroke-width="3" stroke-dasharray="6 4"/>`),
+  predict: { ask: 'We look at galaxies far away. Almost all of them move away from us. What does this mean?', opts: ['We are in the middle of everything', 'Space itself is growing', 'They are afraid of us'], ok: 1, shows: 'Space grows everywhere. From every galaxy it looks the same: all the others move away. There is no middle.' },
+  goals: [['m', 'Change only the matter'], ['l', 'Change only the dark energy'], ['back', 'Build a universe that falls back']],
+  how: 'Matter pulls everything together and slows the growth. Dark energy pushes space apart. Nobody knows yet what it is. You choose how much of both there is. All your universes grow today as fast as ours.',
+  setup(c) {
+    const run = (q) => { const g = P.grow(+q.m, +q.l); return { ...g, end: g.back ? `falls back after ${f(g.back, 0)} billion years` : 'grows forever' }; }, L = lab({ vars: [{ k: 'm', n: 'matter', col: 0 }, { k: 'l', n: 'dark energy', col: 1 }], start: { m: '0.315', l: '0.685' }, run, cap: 'Your universes', head: ['Matter', 'Dark energy', 'Age today', 'What happens later'], row: (l) => [MAT9[l.m][0], DARK[l.l][0], `<b>${f(l.now, 1)} billion years</b>`, l.end] });
+    const get = () => ({ m: $('#m').value, l: $('#l').value }), gx = (t) => 440 + t * 4.7, gy = (a) => 330 - a * 50, GAL = Array.from({ length: 46 }, (_, i) => [Math.sin(i * 12.9 + 1) * 43758.5 % 1 * 230, Math.sin(i * 78.2 + 2) * 12543.1 % 1 * 230, .6 + i % 4 * .3, i % 3]);
+    const sky = (a) => { $('#ga').innerHTML = GAL.map(([x, y, s, k]) => { const X = 195 + x * a, Y = 200 + y * a; return X < 30 || X > 360 || Y < 36 || Y > 364 ? '' : `<ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${7 * s}" ry="${3.4 * s}" transform="rotate(${k * 50} ${X.toFixed(1)} ${Y.toFixed(1)})" fill="${['#cfd8f5', '#ffd9a0', '#a9ccff'][k]}"/>`; }).join(''); };
+    const draw = () => { c.sc.innerHTML = svg('Left: galaxies in space. Right: a graph of the size of space over time.', `${SPACE}<rect x="24" y="30" width="342" height="340" fill="#05060f" opacity=".55" stroke="#fff"/><g id="ga"></g>${panel(390, 30, 356, 340)}${T(404, 56, 'Size of space', bold)}<path d="M440 70V330H730" fill="none" stroke="${INK}" stroke-width="2"/>${[1, 2, 3, 4].map((a) => `<path d="M440 ${gy(a)}H728" stroke="#c5cbe2"/>` + T(434, gy(a) + 5, a, 'text-anchor="end"')).join('')}${[20, 40, 60].map((t) => T(gx(t), 350, t, mid)).join('')}${T(585, 366, 'billion years', mid)}${T(728, gy(1) - 6, 'today', 'text-anchor="end"', GREEN)}<path id="sz" fill="none" stroke="${RED}" stroke-width="4"/><text id="ag" x="36" y="358" font-size="17" font-weight="bold" fill="#fff"></text>`); sky(1); };
+    c.ctl.innerHTML = sel('m', 'Matter', opt(MAT9).sort((a, b) => a[0] - b[0])) + sel('l', 'Dark energy', opt(DARK).sort((a, b) => a[0] - b[0])) + '<button class="go" id="go">Let space grow</button>'; $('#m').value = '0.315'; $('#l').value = '0.685'; redrawOn(['m', 'l'], draw); draw();
+    $('#go').onclick = () => { draw(); const q = get(), r = run(q), p = r.p.filter((x) => x[1] <= 5), end = p[p.length - 1][0]; let t = 0, i = 0; anim((dt) => { t = Math.min(end, t + dt * 14); while (i < p.length - 1 && p[i + 1][0] <= t) i++; $('#sz').setAttribute('d', line(p.slice(0, i + 1).map(([x, a]) => [gx(x), gy(a)]))); sky(Math.max(.02, p[i][1])); $('#ag').textContent = f(t, 0) + ' billion years'; return t < end; }, () => { beep(r.back ? 260 : 560); const z = L.add(q, r); c.read(z.html, `Age today ${f(r.now, 1)} billion years. It ${r.end}.`); if (z.k) c.goal(z.k); if (r.back) c.goal('back'); }); };
+  },
+  questions() { const k = pick([2, 3, 5, 10]), v = pick([2000, 2200]); return [
+    { ask: `A galaxy at a distance of 100 million light-years moves away with about ${K(v)} km each second. Space grows everywhere equally. How fast does a galaxy move away that is ${k} times as far?`, unit: 'km/s', ans: v * k, why: `${k} times as much space lies between us, and all of it grows. So ${k} × ${K(v)} = ${K(v * k)} km each second.`, bad: [[v / k, 'More space between us grows more, not less.'], [v, 'Between us and this galaxy there is more growing space.']], hint: 'How much more growing space is between us?' },
+    { ask: 'The light of a galaxy needed 5 billion years to come to us. What do we see?', why: 'Light needs time. A telescope looks not only far away, but also back in time.', opts: [{ t: 'The galaxy as it was 5 billion years ago', ok: 1 }, { t: 'The galaxy as it is today', no: 'The light that leaves it today has not arrived yet.' }, { t: 'The galaxy as it will be in 5 billion years', no: 'Light cannot come from the future.' }] },
+    { ask: 'Why do we think that the same laws work in far galaxies?', why: 'Their atoms send out the same lines of color as the atoms in our laboratories, only shifted by the growth of space.', opts: [{ t: 'Their atoms send the same pattern of colors', ok: 1 }, { t: 'Somebody has been there', no: 'Even light needs millions of years for this journey.' }, { t: 'We only hope so', no: 'We can test it: light brings us messages from there.' }] }]; },
+  know: 'one law of gravity describes a falling apple, the Moon and the whole of space. Space grows. Our universe is about 13.8 billion years old, and dark energy makes it grow faster and faster.', breaks: 'we do not know what dark energy is, and we do not know what dark matter is. Here the known laws end. The next step may be yours.',
+  fact: 'Alexander Friedmann found in 1922, only with calculation, that space can grow. In 1929 Edwin Hubble showed that far galaxies move away faster than near ones.',
+};
+
+start({ key: 'observ', name: 'The Mountain Observatory', title: 'From the turning Earth to the whole universe', intro: '<p>You climb a mountain with an old observatory. Each room asks nature one question. Does the Earth turn? How heavy is the air? Why does iron glow? What is inside an atom? In the last room you look at everything at once.</p>', rooms: [r1, r2, r3, r4, r5, r6, r7, r8, r9] });
+}
+</script></body></html>

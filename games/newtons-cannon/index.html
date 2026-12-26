@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#1f5aa6;--gd:#0e2a58;--gg:#e07a5a"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Newton's Cannon</title>
+<meta name="description" content="Newton's Cannon: a free physics game with experiments. Force, mass and gravity.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+[data-text="1.2"] main,[data-text="1.2"] dialog:not(#vid),[data-text="1.2"] .cap{zoom:1.2}[data-text="1.45"] main,[data-text="1.45"] dialog:not(#vid),[data-text="1.45"] .cap{zoom:1.45}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,97vh);margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,58vh)}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:1180px;width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%}.demo .set{grid-template-columns:1fr}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,100vh)}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement; r.dataset.text = SET.text; r.dataset.look = SET.look; };
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); cur = null; $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  const build = (i) => {
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(words).observe($('#sc'), { childList: true });
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  const off = () => { clear(); g = null; const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_night)\"/><circle cx=\"610\" cy=\"72\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"708\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"86\" cy=\"147\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"363\" cy=\"151\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"404\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1124\" cy=\"131\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"287\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1166\" cy=\"90\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"897\" cy=\"152\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"762\" cy=\"157\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"49\" cy=\"116\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"60\" cy=\"38\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"871\" cy=\"43\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"993\" cy=\"34\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1073\" cy=\"168\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"121\" cy=\"13\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"568\" cy=\"71\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"389\" cy=\"29\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"167\" cy=\"116\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"242\" cy=\"126\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"675\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"496\" cy=\"120\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"469\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"185\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1139\" cy=\"13\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"338\" cy=\"176\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"570\" cy=\"161\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"329\" cy=\"92\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"621\" cy=\"128\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"819\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"751\" cy=\"165\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"375\" cy=\"107\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1002\" cy=\"21\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"908\" cy=\"4\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"304\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"416\" cy=\"19\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"43\" cy=\"137\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"691\" cy=\"143\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"560\" cy=\"67\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"823\" cy=\"54\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"297\" cy=\"160\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"176\" cy=\"32\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"101\" cy=\"139\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"915\" cy=\"74\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1081\" cy=\"9\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"439\" cy=\"35\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1032\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"474\" cy=\"17\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"196\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"158\" cy=\"65\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1111\" cy=\"138\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"94\" cy=\"66\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"872\" cy=\"75\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"377\" cy=\"57\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"230\" cy=\"173\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"309\" cy=\"91\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"614\" cy=\"22\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"900\" cy=\"81\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"961\" cy=\"30\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1120\" cy=\"52\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"359\" cy=\"168\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"976\" cy=\"3\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"476\" cy=\"129\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"391\" cy=\"131\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"415\" cy=\"22\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"347\" cy=\"170\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"983\" cy=\"131\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"358\" cy=\"6\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1058\" cy=\"81\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"413\" cy=\"162\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"593\" cy=\"25\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"429\" cy=\"47\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"874\" cy=\"78\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"592\" cy=\"133\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"278\" cy=\"120\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"829\" cy=\"28\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1055\" cy=\"38\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"199\" cy=\"83\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"295\" cy=\"166\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1128\" cy=\"117\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"364\" cy=\"6\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"23\" cy=\"64\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"973\" cy=\"25\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"292\" cy=\"163\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"719\" cy=\"168\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"834\" cy=\"94\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"368\" cy=\"172\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"731\" cy=\"174\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"881\" cy=\"102\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"401\" cy=\"133\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"485\" cy=\"12\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"13\" cy=\"80\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"967\" cy=\"155\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"482\" cy=\"170\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"205\" cy=\"70\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"86\" cy=\"22\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"556\" cy=\"68\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"439\" cy=\"6\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"614\" cy=\"156\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"917\" cy=\"60\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"1115\" cy=\"47\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1172\" cy=\"47\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"45\" cy=\"114\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"117\" cy=\"142\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"343\" cy=\"102\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"988\" cy=\"151\" r=\"1.9\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"563\" cy=\"73\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"774\" cy=\"25\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"177\" cy=\"27\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"966\" cy=\"91\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"332\" cy=\"54\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"931\" cy=\"3\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"524\" cy=\"62\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"406\" cy=\"98\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1127\" cy=\"98\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"957\" cy=\"63\" r=\"1.9\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1053\" cy=\"66\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"951\" cy=\"109\" r=\"1\" fill=\"#fff\" opacity=\"0.95\"/><circle cx=\"770\" cy=\"80\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"631\" cy=\"122\" r=\"1\" fill=\"#fff\" opacity=\"0.5\"/><circle cx=\"1090\" cy=\"52\" r=\"70\" fill=\"url(#k_halo)\" opacity=\".35\"/><circle cx=\"1090\" cy=\"52\" r=\"28\" fill=\"#e3e6ef\"/><circle cx=\"1080\" cy=\"44\" r=\"6\" fill=\"#c3c8d8\"/><circle cx=\"1098\" cy=\"60\" r=\"8\" fill=\"#c3c8d8\"/><circle cx=\"600\" cy=\"470\" r=\"380\" fill=\"url(#ea)\"/><path d=\"M360 176Q420 122 520 116Q560 130 540 150Q500 160 480 176ZM640 104Q740 100 800 150Q760 160 720 150Q690 130 640 120Z\" fill=\"#5fae6a\"/><path d=\"M572 96L600 42L628 96Z\" fill=\"#c9b48a\" stroke=\"#7a6a48\" stroke-width=\"2\"/><path d=\"M590 62L600 42L610 62L600 58Z\" fill=\"#fff\"/><g transform=\"translate(600 40)\"><path d=\"M-12 -7L30 -6V6L-12 7Z\" fill=\"url(#k_dark)\" stroke=\"#fff\"/></g><path d=\"M634 40Q760 44 850 150\" fill=\"none\" stroke=\"#ff9a8a\" stroke-width=\"3.500\" stroke-dasharray=\"9 7\"/><path d=\"M634 38Q880 30 1040 176\" fill=\"none\" stroke=\"#f0b030\" stroke-width=\"4\" stroke-dasharray=\"12 7\"/><circle cx=\"905\" cy=\"84\" r=\"9\" fill=\"url(#mt)\" stroke=\"#fff\"/><path d=\"M160 60q10 -14 20 0q4 14 -10 16q-14 -2 -10 -16Z\" fill=\"url(#k_red)\" transform=\"translate(-60 0) scale(1.500)\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  cart: {
+    goals: { f: ['Start the cart once. Then change only the force and start it again.'], m: ['Keep the force. Change only the cart mass and start again.'], eq: ['Double the force. What must you do with the mass so that the time stays the same?', 'Compare 1 N with 1 kg, and 2 N with 2 kg.'] },
+    q: [['Look in your table for two tests with the same force and different masses.', 'Is a heavy cart easier or harder to speed up?'], ['Acceleration = force ÷ mass.', 'Take the force in newtons and divide it by the mass in kilograms. Use the calculator if you like.'], ['Use acceleration = force ÷ mass for both stones.', 'The force is 10 times bigger. What about the mass?']],
+  },
+  two: {
+    goals: { a: ['Press "Drop and shoot" and wait until both balls land.'], b: ['Choose another "Speed of the shot" and press "Drop and shoot" again.'], l: ['After the balls land, press "Compare heights".'] },
+    q: [['Does the forward speed change the time of the fall? Look at your two shots.', 'The dropped ball and the shot ball start at the same height and time.'], ['Forward the ball keeps its speed.', 'Multiply the speed by the time of the fall.'], ['In which direction does gravity pull?', 'A force changes the speed only in its own direction.']],
+  },
+  aim: {
+    goals: { lo: ['Set the speed to 40 m/s and the angle to about 20°. Choose "no air" and fire.', 'Too short? Make the angle 1° or 2° bigger. Too far? Make it smaller. The arrow keys change it by 1°.'], hi: ['Keep the speed of your last hit.', 'The low angle and the high angle add up to 90°. Take 90° minus your low angle.'], max: ['Use the biggest speed, 40 m/s, and "no air".', 'The best angle is exactly in the middle between flat (0°) and straight up (90°).'], air: ['Repeat your longest shot with the same angle and speed. Change only "Air" to "with air (baseball)".'] },
+    q: [['Think of your low and your high shot at the castle.', 'Both angles together make 90°.'], ['A steep shot flies for a long time. What is missing?', 'Distance = forward speed × time. How big is the forward speed when the ball goes almost straight up?'], ['Air always pushes against the motion.', 'What happens to the speed of the ball on its way?']],
+  },
+  mount: {
+    goals: { land: ['Fire with a small speed, for example 4 km/s.'], circ: ['Make the speed bigger step by step. If the ball lands, it is still too slow.', 'Try speeds between 7 and 8 km/s. You can change the slider by 0.1 with the arrow keys.'], ell: ['Shoot faster than for the circle, but not too fast.', 'Try a speed between 8.5 and 10 km/s.'], esc: ['Make the speed even bigger, more than 10 km/s.', 'If the ball "will come back", add a little more speed.'] },
+    q: [['What did the ball do in your circle: did it stop falling?', 'Without gravity it would fly in a straight line.'], ['The ball falls 4.9 m in one second. How far away is the ground also 4.9 m lower?', 'It must fly this distance in one second. So the number of kilometers is also the speed in km/s.'], ['Is 9 km/s more or less than the speed for a circle? More or less than for escape?', 'Fire with 9 km/s in the experiment and look.']],
+  },
+  moon: {
+    goals: { w: ['Choose a law and press "Let the Moon go". Does the Moon follow the dashed circle in about 27 days?', 'If not, the law is wrong. Choose another one.'], r: ['One law pulls too strongly, and one is too weak. The right one is between them.', 'Test every law in the list. Only one follows the dashed circle.'], ap: ['Press the button "Apple and Moon".'] },
+    q: [['Which law worked for the Moon: 2 times farther means how many times weaker?', 'Multiply the number by itself.'], ['Remember Newton\'s cannonball in a circle.', 'The Moon falls, but how else does it move?'], ['Does a planet with more mass pull harder?', 'The size is the same, so only the mass counts. Compare the masses.']],
+  },
+  symm: {
+    goals: { ok: ['Choose "perfect world" and press "Let the planet go". Wait until the lines reach the right side.'], wind: ['Choose "space has a special direction" and let the planet go.'], time: ['Choose "gravity changes with time" and let the planet go.'] },
+    q: [['In which world did the angular momentum change?', 'What was special in that world?'], ['Distance × speed is the same at the nearest and at the farthest point.', 'First calculate nearest distance × speed. Then divide by the farthest distance.'], ['In which world did the energy change?', 'In that world the law was different at different times. Now think of the opposite.']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  cart: {
+    f: [["#fo",1],["#ma",1],"#go",["#fo",2],"#go"],
+    m: [["#fo",1],["#ma",1],"#go",["#ma",2],"#go"],
+    eq: [["#fo",1],["#ma",1],"#go","Remember the acceleration in the last column.",["#fo",2],">Now the force is 2 times bigger. Change the mass so that you get the same acceleration again."],
+  },
+  two: {
+    a: [["#sp",20],"#go"],
+    b: [["#sp",20],"#go",["#sp",30],"#go"],
+    l: [["#sp",20],"#go","#cmp"],
+  },
+  aim: {
+    lo: [["#ai",""],["#sp",40],["#an",14],"#go","The text says if the shot was too short or too far.",">Keep 40 m/s. Change the angle by a few degrees and fire again until you hit. Stay below 45°."],
+    hi: [["#ai",""],["#sp",40],["#an",80],"#go","A very steep shot goes high but not far.",">Keep 40 m/s. Make the angle a little smaller and fire again until you hit. Stay above 45°."],
+    max: [["#ai",""],["#sp",40],["#an",30],"#go","Read \"Your longest shot\".",">Keep 40 m/s. Try other angles. Which angle gives the longest shot?"],
+    air: ["First you need your longest shot without air. Keep its angle and its speed.",["#ai","1"],">Press \"Fire\" and compare the two distances."],
+  },
+  mount: {
+    land: [["#sp",4],"#go"],
+    circ: [["#sp",7],"#go","The ball lands. It is still a little too slow.",">Make the speed bigger in small steps of 0.1 km/s and fire again."],
+    ell: [["#sp",8],"#go","The ball comes back, and its path is not a circle any more.",">Shoot a little faster and make a much longer path."],
+    esc: [["#sp",9],"#go","The ball flies far away, but it still belongs to the Earth.",">Make the speed bigger step by step until the ball never comes back."],
+  },
+  moon: {
+    w: [["#lw",0],"#go",["#lw",1],"#go"],
+    r: [["#lw",1],"#go","The Moon leaves the dashed circle, so this law is wrong.",">Test the other laws. Look for the one that keeps the Moon on the dashed circle."],
+    ap: ["#ap"],
+  },
+  symm: {
+    ok: [["#wo","ok"],"#go"],
+    wind: [["#wo","wind"],"#go"],
+    time: [["#wo","time"],"#go"],
+  },
+};
+
+'use strict';
+/* Newton's Cannon. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  g: 9.81, vt: 43,                       // m/s2; fastest fall of a baseball in air, m/s
+  RE: 6371, GM: 398600, H: 1000,         // km, km3/s2, km (height of the imaginary mountain)
+  RM: 384400, VM: 1.022, TM: 27.3,       // Moon: distance (km), speed (km/s), month (days)
+  rk4(s, acc, h, t = 0) { const d = (q, u) => { const [ax, ay] = acc(q[0], q[1], u); return [q[2], q[3], ax, ay]; }, add = (q, k, c) => q.map((v, i) => v + k[i] * c); const a = d(s, t), b = d(add(s, a, h / 2), t + h / 2), c = d(add(s, b, h / 2), t + h / 2), e = d(add(s, c, h), t + h); return s.map((v, i) => v + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + e[i])); },
+  // shot over flat ground; s = [x, y, vx, vy]
+  shotStep(s, air, dt) { const q = air ? this.g / this.vt ** 2 : 0, n = Math.ceil(dt / .004), v = (a) => this.rk4(a, () => { const w = Math.hypot(a[2], a[3]) * q; return [-w * a[2], -this.g - w * a[3]]; }, dt / n); for (let i = 0; i < n; i++) { const p = s; s = v(s); if (s[1] <= 0 && s[3] < 0) { const u = p[1] / (p[1] - s[1]); return [p[0] + (s[0] - p[0]) * u, 0, s[2], s[3], 1]; } } return s; },
+  shot(v, deg, air) { const a = deg * Math.PI / 180; let s = [0, 0, v * Math.cos(a), v * Math.sin(a)]; while (!s[4]) s = this.shotStep(s, air, .01); return s[0]; },
+  // gravity toward the origin
+  pull: (GM) => (x, y) => { const r3 = Math.hypot(x, y) ** 3; return [-GM * x / r3, -GM * y / r3]; },
+  energy(s) { return (s[2] ** 2 + s[3] ** 2) / 2 - this.GM / Math.hypot(s[0], s[1]); },
+  days(E) { const a = -this.GM / 2 / E; return 2 * Math.PI * Math.sqrt(a ** 3 / this.GM) / 86400; },
+  orbitStart(v) { return { s: [0, this.RE + this.H, v, 0], t: 0, turn: 0, lo: this.RE + this.H, hi: this.RE + this.H, end: '' }; },
+  // moves the cannonball by about dt seconds (smaller steps near the Earth); sets end = land | round | far
+  orbitStep(o, dt) { while (dt > 0 && !o.end) { const r = Math.hypot(o.s[0], o.s[1]), h = Math.min(dt, .01 * Math.sqrt(r ** 3 / this.GM)); dt -= h; const p = o.s; o.s = this.rk4(p, this.pull(this.GM), h); o.t += h; const q = Math.hypot(o.s[0], o.s[1]); o.turn += Math.atan2(p[1] * o.s[0] - p[0] * o.s[1], p[0] * o.s[0] + p[1] * o.s[1]); o.lo = Math.min(o.lo, q); o.hi = Math.max(o.hi, q); if (q <= this.RE) o.end = 'land'; else if (o.turn >= 2 * Math.PI) o.end = 'round'; else if (q > 150000) o.end = 'far'; } },
+  // the Moon with gravity that falls like 1/r^n
+  moonAcc(n, r) { return this.g / 1000 * (this.RE / r) ** n; },
+  moonStart() { return { s: [this.RM, 0, 0, this.VM], t: 0, turn: 0, lo: this.RM, hi: this.RM, end: '' }; },
+  moonStep(o, n, dt) { while (dt > 0 && !o.end) { const r = Math.hypot(o.s[0], o.s[1]), h = Math.min(dt, .01 * Math.sqrt(r / this.moonAcc(n, r)), 20000); dt -= h; const p = o.s; o.s = this.rk4(p, (x, y) => { const R = Math.hypot(x, y), a = this.moonAcc(n, R); return [-a * x / R, -a * y / R]; }, h); o.t += h; const q = Math.hypot(o.s[0], o.s[1]); o.turn += Math.atan2(p[0] * o.s[1] - p[1] * o.s[0], p[0] * o.s[0] + p[1] * o.s[1]); o.lo = Math.min(o.lo, q); o.hi = Math.max(o.hi, q); if (q <= this.RE) o.end = 'land'; else if (q > 2.4 * this.RM) o.end = 'gone'; else if (o.turn >= 2 * Math.PI) o.end = 'round'; } },
+  // model planet, units: distance 1, GM 1. Worlds: ok; wind = extra constant force along x; time = gravity changes with time
+  WIND: .05, gm(w, t) { return w === 'time' ? 1 - .2 * Math.sin(2 * Math.PI * t / 5.5) : 1; },
+  planet0: () => [1, 0, 0, .78],
+  planetStep(s, w, t, dt) { const n = Math.ceil(dt / .002), h = dt / n; for (let i = 0; i < n; i++) s = this.rk4(s, (x, y, u) => { const k = this.gm(w, u) / Math.hypot(x, y) ** 3; return [-k * x + (w === 'wind' ? this.WIND : 0), -k * y]; }, h, t + i * h); return s; },
+  kept(s, w, t) { return { L: s[0] * s[3] - s[1] * s[2], E: (s[2] ** 2 + s[3] ** 2) / 2 - this.gm(w, t) / Math.hypot(s[0], s[1]) - (w === 'wind' ? this.WIND * s[0] : 0) }; },
+};
+{
+const { $, pick, int, noise, f, anim, stop, beep, start } = PH, { svg, T, SKY, HILLS, ROOM, SPACE, up, wheel, cannon, ball, put, sel, range, table, lab, mini, line } = DRAW;
+const big = (n) => Math.round(n).toLocaleString('en-US');
+
+/* ---------- Room 1: force and mass ---------- */
+const r1 = {
+  id: 'cart', name: 'Push the Cart', sub: 'What does a force do?',
+  art: mini('<rect width="240" height="92" fill="#f7ead0"/><path d="M0 70H240V92H0Z" fill="#7a83ab"/><rect x="60" y="42" width="66" height="20" rx="4" fill="#0a5cad"/><rect x="74" y="26" width="20" height="16" fill="#3b4257"/><circle cx="74" cy="64" r="6" fill="#1b1c33"/><circle cx="112" cy="64" r="6" fill="#1b1c33"/><path d="M136 50H196M184 40L198 50L184 60" stroke="#a92318" stroke-width="6" fill="none"/>'),
+  predict: { ask: 'A fan pushes a cart with the same force all the time. There is no friction. How does the cart move?', opts: ['At one constant speed', 'Faster and faster', 'Fast at first, then slower'], ok: 1, shows: 'A constant force gives a constant acceleration: the cart goes faster and faster.' },
+  goals: [['f', 'Test one cart mass with two different forces'], ['m', 'Test one force with two different masses'], ['eq', 'Find two different setups with the same acceleration']],
+  how: 'Choose a force and a mass, then start the cart. The gates measure the time for 2 m.',
+  setup(c) {
+    const go = (q) => { const t = Math.sqrt(4 * q.m / q.F) + noise(.0015); return { t, a: 4 / t / t }; };
+    const L = lab({ vars: [{ k: 'F', n: 'force', col: 0 }, { k: 'm', n: 'mass', col: 1 }], start: { F: 1, m: 1 }, run: go, cap: 'Your tests (acceleration = 2 × 2 m ÷ time²)', head: ['Force (N)', 'Mass (kg)', 'Time for 2 m (s)', 'Acceleration (m/s²)'], row: (l) => [f(l.F, 1), f(l.m, 1), f(l.t), f(l.a, 2)] });
+    const draw = () => { const F = +$('#fo').value, m = +$('#ma').value; c.sc.innerHTML = svg(`A cart of ${m} kilograms on an air track. A fan pushes it with ${F} newtons.`, ROOM + `<path d="M40 292H730V312H40Z" fill="#7a83ab" stroke="#1b1c33" stroke-width="2"/>${[0, .5, 1, 1.5, 2].map((d) => `<path d="M${130 + d * 270} 312v9" stroke="#1b1c33" stroke-width="2"/>` + T(130 + d * 270, 352, f(d, 1) + ' m', 'text-anchor="middle"')).join('')}<path d="M130 292V190M670 292V190" stroke="#a92318" stroke-width="4"/>${T(130, 182, 'start', 'text-anchor="middle"')}${T(670, 182, 'finish', 'text-anchor="middle"')}<g id="ca"><rect x="-84" y="-28" width="84" height="22" rx="4" fill="#0a5cad" stroke="#1b1c33" stroke-width="2"/>${Array.from({ length: m * 2 }, (_, i) => `<rect x="${-58 + i % 2 * 27}" y="${-46 - Math.floor(i / 2) * 18}" width="25" height="17" fill="#6d7590" stroke="#1b1c33"/>`).join('')}${wheel(-68, -4, 7)}${wheel(-16, -4, 7)}<path d="M-76 -28V-50" stroke="#1b1c33" stroke-width="4"/><ellipse class="fan" cx="-76" cy="-58" rx="5" ry="16" fill="#f0b030" stroke="#1b1c33" stroke-width="2"/><path d="M8 -17h${F * 24}m-10 -8l12 8l-12 8" stroke="#a92318" stroke-width="6" fill="none"/></g>${T(40, 44, `Force ${f(F, 1)} N, mass ${f(m, 1)} kg`, 'font-weight="bold"')}<text id="ck" x="720" y="44" font-size="20" font-weight="bold" text-anchor="end" fill="#1b1c33">0.0 s</text>`); put('ca', 130, 292); };
+    c.ctl.innerHTML = sel('fo', 'Force', [[.5, '0.5 N'], [1, '1 N'], [1.5, '1.5 N'], [2, '2 N']]) + sel('ma', 'Cart mass', [[.5, '0.5 kg'], [1, '1 kg'], [2, '2 kg']]) + '<button class="go" id="go">Start the cart</button>'; $('#fo').value = 1; $('#ma').value = 1;
+    $('#fo').onchange = $('#ma').onchange = () => { stop(); draw(); }; draw();
+    c.read('A newton (N) is the unit of force. One newton is about the weight of a small apple.');
+    $('#go').onclick = () => { const F = +$('#fo').value, m = +$('#ma').value, a = F / m, end = Math.sqrt(4 / a); let t = 0; anim((dt) => { t = Math.min(end, t + dt); put('ca', 130 + a * t * t / 2 * 270, 292); $('.fan').setAttribute('ry', 16 * Math.abs(Math.cos(t * 30)) + 1); $('#ck').textContent = f(t, 1) + ' s'; return t < end; },
+      () => { beep(600); const r = go({ F, m }), z = L.add({ F, m }, r), e = L.log.find((p) => p.F !== F && Math.abs(p.F * m - F * p.m) < 1e-9); c.read(z.html + (e ? `<p class="fair"><b>Test ${e.no} (${f(e.F, 1)} N, ${f(e.m, 1)} kg) has the same acceleration.</b></p>` : ''), `Acceleration ${f(r.a)} meters per second squared.`); if (z.k) c.goal(z.k === 'F' ? 'f' : 'm'); if (e) c.goal('eq'); }); };
+  },
+  questions() { const m = pick([2, 3, 4]), a = pick([3, 5, 6]), F = m * a, k = pick([2, 3]); return [
+    { ask: `The force stays the same, but the cart becomes ${k} times heavier. What happens to the acceleration?`, why: 'More mass means a smaller change of motion for the same force.', opts: [{ t: `It becomes ${k} times smaller`, ok: 1 }, { t: `It becomes ${k} times bigger`, no: 'Compare your tests with the same force and two masses.' }, { t: 'It stays the same', no: 'Mass did not matter for falling, but here the force does not grow with the mass.' }] },
+    { ask: `A force of ${F} N pushes a ${m} kg cart. There is no friction. What is the acceleration?`, unit: 'm/s²', ans: a, why: `${F} N ÷ ${m} kg = ${a} m/s².`, bad: [[F * m, 'You multiplied. A heavy cart should be harder to speed up, so divide.']], hint: 'Divide the force by the mass.' },
+    { ask: 'A 10 kg stone is pulled by gravity 10 times harder than a 1 kg stone. Why do they fall together?', why: 'Ten times the force on ten times the mass gives the same acceleration. This is the reason behind the first room of Galileo\'s Ramp.', opts: [{ t: 'It also needs 10 times more force for the same acceleration', ok: 1 }, { t: 'Gravity pulls both with the same force', no: 'The heavy stone is pulled 10 times harder. That is what "heavy" means.' }, { t: 'Air holds the heavy stone back', no: 'They fall together without air too.' }] }]; },
+  know: 'acceleration = force ÷ mass, or F = ma. This is Newton\'s second law.', breaks: 'here the force and the motion had the same direction. What if a ball flies sideways while gravity pulls it down?',
+  home: 'push an empty box and then a full box with the same force. Feel which one is harder to get moving.', fact: 'Isaac Newton published his laws of motion in 1687.',
+};
+
+/* ---------- Room 2: two motions at once ---------- */
+const r2 = {
+  id: 'two', name: 'Drop and Shoot', sub: 'Two motions at the same time',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M0 20H40V92H0Z" fill="#8a6a3c"/><g fill="#3b4257"><circle cx="54" cy="14" r="6"/><circle cx="54" cy="34" r="6"/><circle cx="54" cy="72" r="6"/></g><g fill="#a92318"><circle cx="110" cy="18" r="6"/><circle cx="160" cy="36" r="6"/><circle cx="210" cy="73" r="6"/></g>'),
+  predict: { ask: 'On a 20 m cliff you drop one ball. At the same moment a cannon shoots another ball straight forward. Which ball reaches the ground first?', opts: ['The dropped ball', 'The shot ball', 'Both at the same time'], ok: 2, shows: 'Both balls land at the same moment, no matter how fast the shot is.' },
+  goals: [['a', 'Shoot with one speed'], ['b', 'Shoot with another speed'], ['l', 'Press "Compare heights" after a shot']],
+  how: 'A picture is taken every 0.4 s. There is no air in this experiment.',
+  setup(c) {
+    const X = 120, Y = 70, K = 10, used = new Set(); let v = 20, done = 0;
+    const draw = () => { done = 0; $('#cmp').disabled = true; c.sc.innerHTML = svg('A cliff 20 meters high with a cannon. One ball is ready to drop and one is ready to shoot.', SKY + HILLS + `<path d="M0 ${Y + 10}H100L96 280H0Z" fill="#a58a62" stroke="#5a4426" stroke-width="3"/><path d="M0 280H760V400H0Z" fill="#6b8f52"/><g transform="translate(52 ${Y - 4})">${cannon(52)}</g>${wheel(54, Y + 2, 13)}${[0, 10, 20, 30, 40, 50, 60].map((d) => `<path d="M${X + d * K} 280v8" stroke="#fff" stroke-width="2"/>` + T(X + d * K, 308, d + ' m', 'text-anchor="middle"', '#fff')).join('')}<g id="ln"></g><g id="tr"></g>${ball('A', 9)}${ball('B', 9, '#d2452f')}`); put('A', X, Y); put('B', X, Y); };
+    c.ctl.innerHTML = sel('sp', 'Speed of the shot', [[10, '10 m/s'], [20, '20 m/s'], [30, '30 m/s']]) + '<button class="go" id="go">Drop and shoot</button><button id="cmp">Compare heights</button>'; $('#sp').value = 20;
+    $('#sp').onchange = () => { stop(); v = +$('#sp').value; draw(); }; draw();
+    $('#go').onclick = () => { draw(); const end = Math.sqrt(40 / PHYS.g); let t = 0, n = 1; c.read('Falling...'); anim((dt) => { t = Math.min(end, t + dt); while (n * .4 <= t) { const y = Y + PHYS.g / 2 * (n * .4) ** 2 * K; $('#tr').insertAdjacentHTML('beforeend', `<circle cx="${X}" cy="${y}" r="7" fill="#9aa3b5" opacity=".8"/><circle cx="${X + v * n * .4 * K}" cy="${y}" r="7" fill="#e58b7c" opacity=".9"/>`); n++; } const y = Y + PHYS.g / 2 * t * t * K; put('A', X, y); put('B', X + v * t * K, y); return t < end; },
+      () => { beep(420); done = 1; $('#cmp').disabled = false; c.read(`Dropped ball: <b>${f(end)} s</b>. Shot ball: <b>${f(end)} s</b>. The shot ball also flew ${f(v * end, 1)} m forward.`, `Both balls landed after ${f(end)} seconds.`); if (used.size && !used.has(v)) c.goal('b'); used.add(v); c.goal('a'); }); };
+    $('#cmp').onclick = () => { $('#ln').innerHTML = [1, 2, 3, 4, 5].map((n) => { const y = Y + PHYS.g / 2 * (n * .4) ** 2 * K; return `<path d="M${X} ${y}H${X + v * n * .4 * K}" stroke="#1b1c33" stroke-width="2" stroke-dasharray="6 5"/>`; }).join(''); c.read(`At every moment both balls are at the same height. The shot ball also moves the same distance forward each time: ${v} m/s × 0.4 s = ${f(v * .4, 0)} m.`); c.goal('l'); };
+  },
+  questions() { const t = pick([.4, .5, .6]), v = pick([5, 10, 20]); return [
+    { ask: `A ball that is dropped from a shelf needs ${f(t, 1)} s to reach the floor. Another ball is shot straight forward from the same shelf at ${v} m/s. There is no air. After what time does it reach the floor?`, unit: 's', ans: t, tol: .001, why: 'Moving forward does not change the falling.', bad: [[t / 2, 'The forward speed does not make the fall faster.'], [t * v, 'This is the distance forward. The question asks about time.']], hint: 'Compare the two landing times in your experiment.' },
+    { ask: `How far forward does this ball (${v} m/s, ${f(t, 1)} s) fly before it lands?`, unit: 'm', ans: v * t, why: `Forward the speed stays the same: ${v} m/s × ${f(t, 1)} s = ${f(v * t, 1)} m.`, bad: [[v, 'This is the distance for a whole second.']], hint: 'Forward: distance = speed × time.' },
+    { ask: 'Why does the forward speed stay the same, but the downward speed grow?', why: 'A force changes motion only in its own direction.', opts: [{ t: 'Gravity pulls only down', ok: 1 }, { t: 'The cannon keeps pushing the ball', no: 'After the ball leaves the cannon, the cannon cannot push it.' }, { t: 'Fast things feel less gravity', no: 'Both balls fell the same way.' }] }]; },
+  know: 'a flying ball does two things at once: it moves forward at constant speed, and it falls like any other body.', breaks: 'the cannon was flat. What happens if we point it up? And what does air do?',
+  home: 'put two coins at the edge of a table. Flick one away and push the other one just over the edge at the same moment. Listen: do you hear one sound or two?',
+};
+
+/* ---------- Room 3: aiming ---------- */
+const r3 = {
+  id: 'aim', name: 'Hit the Castle', sub: 'Angle, speed and air',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M0 80H240V92H0Z" fill="#6b8f52"/><path d="M20 80Q110 -40 196 80" fill="none" stroke="#a92318" stroke-width="4" stroke-dasharray="8 5"/><path d="M182 80V52h7v6h7v-6h7v6h7v-6h7V80Z" fill="#c9b48a" stroke="#5a4426" stroke-width="2"/><path d="M10 82L34 60" stroke="#3b4257" stroke-width="10"/>'),
+  predict: { ask: 'There is no air. You always shoot with the same speed. Which angle sends the ball farthest?', opts: ['30°', '45°', '60°'], ok: 1, shows: 'Without air 45° is the best angle: a good balance between flying long and flying fast forward.' },
+  goals: [['lo', 'Without air, hit the castle with an angle below 45°'], ['hi', 'Without air, hit the castle with an angle above 45°'], ['max', 'Without air, make the longest shot possible (more than 163 m)'], ['air', 'Shoot the longest shot again, with air']],
+  how: 'Set the angle and the speed, then fire. The old shots stay on the picture.',
+  setup(c) {
+    const X = 46, G = 352, K = 4, D = int(95, 125), old = []; let best = 0;
+    const draw = () => { const a = +$('#an').value; c.sc.innerHTML = svg(`A cannon at ${a} degrees. A castle stands ${D} meters away.`, SKY + HILLS + `<path d="M0 ${G}H760V400H0Z" fill="#6b8f52"/>${[0, 40, 80, 120, 160].map((d) => `<path d="M${X + d * K} ${G}v8" stroke="#fff" stroke-width="2"/>` + T(X + d * K, G + 28, d + ' m', 'text-anchor="middle"', '#fff')).join('')}${old.map((o) => `<path d="${o.d}" fill="none" stroke="${o.air ? '#0a5cad' : '#8a5a00'}" stroke-width="2" stroke-dasharray="${o.air ? '3 5' : '9 5'}" opacity=".8"/>`).join('')}<path d="M${X + D * K - 14} ${G}v-34h6v7h5v-7h6v7h5v-7h6v34Z" fill="#c9b48a" stroke="#5a4426" stroke-width="2"/>${T(X + D * K, G - 44, D + ' m', 'text-anchor="middle" font-weight="bold"')}<path id="tr" fill="none" stroke="#a92318" stroke-width="3"/><g transform="rotate(${-a} ${X} ${G - 6})"><g transform="translate(${X} ${G - 8})">${cannon(40)}</g></g>${wheel(X, G - 5, 12)}${ball('A', 7)}${T(20, 28, 'Brown: no air. Blue: with air.')}`); put('A', -50, -50); };
+    c.ctl.innerHTML = range('an', 'Angle', 10, 80, 1, 30, '°') + range('sp', 'Speed', 20, 40, 1, 30, ' m/s') + sel('ai', 'Air', [['', 'no air'], ['1', 'with air (baseball)']]) + '<button class="go" id="go">Fire</button>';
+    ['an', 'sp'].forEach((i) => $('#' + i).oninput = () => { stop(); $(`#${i}_o`).textContent = $('#' + i).value + (i === 'an' ? '°' : ' m/s'); draw(); }); $('#ai').onchange = () => { stop(); draw(); }; draw();
+    c.read(`The castle is <b id="tg">${D} m</b> away.`);
+    $('#go').onclick = () => { draw(); const a = +$('#an').value, v = +$('#sp').value, air = !!$('#ai').value, w = a * Math.PI / 180, p = [[X, G]]; let s = [0, 0, v * Math.cos(w), v * Math.sin(w)], t = 0; beep(140);
+      anim((dt) => { dt *= 1.6; s = PHYS.shotStep(s, air, dt); t += dt; p.push([X + s[0] * K, G - s[1] * K]); $('#tr').setAttribute('d', line(p)); put('A', X + s[0] * K, G - s[1] * K); return !s[4]; },
+      () => { const d = s[0], hit = Math.abs(d - D) <= 3; if (hit) beep(660); old.push({ d: line(p.filter((_, i) => i % 3 === 0).concat([p[p.length - 1]])), air }); if (old.length > 5) old.shift(); if (!air) best = Math.max(best, d); c.read(`${a}° at ${v} m/s, ${air ? 'with air' : 'no air'}: <b>${f(d, 1)} m</b>. ${hit ? '<b>You hit the castle!</b>' : d < D ? 'Too short.' : 'Too far.'} The castle is at <b id="tg">${D} m</b>. Your longest shot without air: ${f(best, 1)} m.`, `${f(d, 0)} meters. ${hit ? 'Hit!' : d < D ? 'Too short.' : 'Too far.'}`);
+        if (!air && hit) c.goal(a < 45 ? 'lo' : a > 45 ? 'hi' : ''); if (!air && d > 163) c.goal('max'); if (air && c.room.goals.max && v === 40 && Math.abs(a - 45) < 3) c.goal('air'); }); };
+  },
+  questions() { const a = pick([20, 25, 35, 40]); return [
+    { ask: `There is no air. A shot at ${a}° hits the target. Which other angle hits the same target with the same speed?`, unit: '°', ans: 90 - a, tol: .5, why: `The two angles add up to 90°: ${a}° + ${90 - a}° = 90°. One shot is low and quick, the other is high and slow.`, bad: [[45, '45° goes farther than this target.'], [180 - a, 'This shoots backward.'], [a * 2, 'Doubling the angle does not work in general. The two angles add up to 90°.']], hint: 'The two angles are equally far from 45°.' },
+    { ask: 'Why is a very steep shot (80°) short?', why: 'The ball stays in the air for a long time, but it hardly moves forward.', opts: [{ t: 'Almost all the speed goes up, and little goes forward', ok: 1 }, { t: 'The ball is in the air for too short a time', no: 'A steep shot flies the longest time.' }, { t: 'Gravity is stronger higher up', no: 'Gravity is almost the same here, and a little weaker higher up.' }] },
+    { ask: 'With air the same shot was much shorter. Why?', why: 'Air pushes against the motion all the time, so the path is no longer the same going up and coming down.', opts: [{ t: 'Air slows the ball all along its path', ok: 1 }, { t: 'Air makes the ball heavier', no: 'The mass of the ball does not change.' }, { t: 'Air pushes the ball down', no: 'Air pushes against the motion: forward motion is slowed most of all.' }] }]; },
+  know: 'without air, the path is a parabola, 45° goes farthest, and two different angles reach the same target.', breaks: 'we drew the ground flat. But the Earth is round. What if the shot is so fast that the ground curves away under the ball?',
+  home: 'point a garden hose at different angles and see where the water lands. Which angle reaches farthest?',
+};
+
+/* ---------- Room 4: Newton's mountain ---------- */
+const r4 = {
+  id: 'mount', name: 'Newton\'s Mountain', sub: 'Shoot so fast that it never lands',
+  art: mini('<rect width="240" height="92" fill="#0d1030"/><circle cx="120" cy="62" r="34" fill="#3d87c9"/><ellipse cx="120" cy="62" rx="50" ry="48" fill="none" stroke="#f0b030" stroke-width="3"/><path d="M120 14Q168 16 151 48" fill="none" stroke="#ff9a8a" stroke-width="3"/><path d="M114 30L120 14L126 30Z" fill="#c9b48a"/>'),
+  predict: { ask: 'A cannon stands on a mountain 1,000 km high, above the air. You shoot faster and faster. Can the ball fly around the whole Earth?', opts: ['No, gravity always brings it down to the ground', 'Yes, if it is fast enough. It keeps falling, but the ground curves away', 'Yes, because there is no gravity so high up'], ok: 1, shows: 'At about 7.4 km/s the ball falls exactly as fast as the ground curves away. It is in orbit.' },
+  goals: [['land', 'Make a shot that lands on the Earth'], ['circ', 'Make an orbit that is almost a circle'], ['ell', 'Make a long orbit (an ellipse)'], ['esc', 'Shoot a ball that never comes back']],
+  how: 'Change the speed and fire. The picture zooms out when the ball flies far. Start with a small speed.',
+  setup(c) {
+    const P = PHYS, K0 = 96 / P.RE; let k = K0, past = [], path = [], cur = null;
+    const at = (x, y) => [380 + x * k, 200 - y * k];
+    const paint = () => { const R = P.RE * k; $('#wd2').innerHTML = up(`<circle cx="380" cy="200" r="${R}" fill="url(#ea)"/><path d="M${380 - R * .1} ${200 - R * .99}L380 ${200 - (P.RE + P.H) * k}L${380 + R * .1} ${200 - R * .99}Z" fill="#c9b48a"/>${past.map((q) => `<path d="${line(q.map((p) => at(...p)))}" fill="none" stroke="#9db4e8" stroke-width="1.5" stroke-dasharray="5 5"/>`).join('')}<path d="${line(path.map((p) => at(...p)))}" fill="none" stroke="#f0b030" stroke-width="3"/>`); const q = cur || [0, P.RE + P.H]; put('A', ...at(q[0], q[1])); };
+    c.sc.innerHTML = svg('The Earth with a very high mountain and a cannon on top.', SPACE + '<g id="wd2"></g>' + ball('A', 6, '#ff8a75') + '<text id="ck" x="20" y="32" font-size="18" font-weight="bold" fill="#fff"></text>'); paint();
+    c.ctl.innerHTML = range('sp', 'Speed', 1, 12, .1, 4, ' km/s') + '<button class="go" id="go">Fire</button><button id="cl">Clear old shots</button>';
+    $('#sp').oninput = () => { stop(); $('#sp_o').textContent = f($('#sp').value, 1) + ' km/s'; }; $('#cl').onclick = () => { stop(); past = []; path = []; cur = null; k = K0; paint(); };
+    c.read('1 km/s means 1 kilometer every second. A passenger plane flies at about 0.25 km/s.');
+    $('#go').onclick = () => { if (path.length) past.push(path.filter((_, i) => i % 4 === 0)); if (past.length > 4) past.shift(); const v = +$('#sp').value, o = P.orbitStart(v); path = [[0, P.RE + P.H]]; k = K0; beep(140); c.read('Flying...');
+      anim((dt) => { const r = Math.hypot(o.s[0], o.s[1]); P.orbitStep(o, dt * 700 * Math.max(1, (r / (P.RE + P.H)) ** 1.5)); cur = o.s; path.push([o.s[0], o.s[1]]); k = Math.min(K0, 185 / o.hi); paint(); $('#ck').textContent = o.t < 7200 ? `${f(o.t / 60, 0)} min` : `${f(o.t / 3600, 1)} h`; return !o.end; },
+      () => { beep(o.end === 'land' ? 300 : 780); const E = P.energy(o.s), s = `Speed ${f(v, 1)} km/s: `; if (o.end === 'land') { c.read(`${s}the ball landed after <b>${f(o.t / 60, 0)} min</b>, after ${f(o.turn * 180 / Math.PI, 0)}° of the way around the Earth.`, 'The ball landed.'); c.goal('land'); }
+        else if (o.end === 'round') { const ci = o.hi / o.lo < 1.04; c.read(`${s}<b>${ci ? 'almost a circle' : 'an ellipse'}</b>. One trip around takes ${o.t < 7200 ? f(o.t / 60, 0) + ' min' : f(o.t / 3600, 1) + ' h'}. The height goes from ${big(o.lo - P.RE)} km to ${big(o.hi - P.RE)} km. With no air the ball would fly like this again and again.`, ci ? 'Almost a circle.' : 'An ellipse.'); c.goal(ci ? 'circ' : o.hi / o.lo > 1.5 ? 'ell' : ''); }
+        else if (E < 0) { c.read(`${s}the ball is 150,000 km away and slows down. It <b>will come back</b>, but the trip takes ${f(P.days(E), 1)} days.`, 'It will come back after a long trip.'); c.goal('ell'); }
+        else { c.read(`${s}the ball slows down but <b>never stops and never comes back</b>. Far away it still moves at ${f(Math.sqrt(2 * E), 1)} km/s.`, 'The ball never comes back.'); c.goal('esc'); } }); };
+  },
+  questions() { return [
+    { ask: 'A satellite flies around the Earth with its engine off. What is true?', why: 'Being in orbit means falling all the time and missing the ground. Astronauts float because they fall together with their ship.', opts: [{ t: 'It falls all the time, but the Earth curves away under it', ok: 1 }, { t: 'There is no gravity there', no: 'Without gravity it would fly away in a straight line.' }, { t: 'Something must push it forward', no: 'There is no air to slow it. Remember the endless road: motion needs no push.' }] },
+    { ask: 'Near the ground a body falls 4.9 m in the first second. The Earth\'s surface curves down 4.9 m for every 7.9 km. How fast must a ball fly (without air and mountains) to circle the Earth just above the ground?', unit: 'km/s', ans: 7.9, tol: .1, why: 'In one second it moves 7.9 km forward and falls 4.9 m, and the ground is also 4.9 m lower. The height does not change.', bad: [[4.9, 'This is how far it falls in meters. How far must it fly forward in that second?']], hint: 'In one second the ball falls 4.9 m. How far must it fly in this second?' },
+    { ask: 'On this mountain a circle needs about 7.4 km/s and escape needs about 10.4 km/s. What happens at 9 km/s?', why: 'Between the two speeds the ball flies in an ellipse and returns to the cannon.', opts: [{ t: 'The ball goes far out and comes back: an ellipse', ok: 1 }, { t: 'It lands on the Earth', no: 'That happens when the ball is much slower than the circle speed.' }, { t: 'It never comes back', no: 'For that it needs at least 10.4 km/s.' }] }]; },
+  know: 'an orbit is a fall that never ends. One law of gravity gives falling stones, circles, ellipses and escape.', breaks: 'we used gravity far above the ground. But how strong is gravity far away? Does it reach the Moon?',
+  fact: 'Newton imagined this cannon himself. The first artificial satellite, Sputnik 1, was launched on October 4, 1957. It went around the Earth in about 96 minutes.',
+};
+
+/* ---------- Room 5: the Moon ---------- */
+const LAWS = [[0, 'always the same strength', '1 (no change)'], [1, '2 times farther, 2 times weaker', '1/r'], [2, '2 times farther, 4 times weaker', '1/r²'], [3, '2 times farther, 8 times weaker', '1/r³']];
+const r5 = {
+  id: 'moon', name: 'The Falling Moon', sub: 'Find the law of gravity',
+  art: mini('<rect width="240" height="92" fill="#0d1030"/><circle cx="70" cy="50" r="24" fill="#3d87c9"/><circle cx="190" cy="34" r="12" fill="#d8d9df"/><path d="M176 46Q150 58 110 52" stroke="#f0b030" stroke-width="3" fill="none" stroke-dasharray="6 5"/><path d="M62 18q8-10 14 0q2 8-7 9q-9-1-7-9Z" fill="#d2452f"/>'),
+  predict: { ask: 'The Moon is 60 times farther from the Earth\'s center than an apple on a tree. How strong is the Earth\'s gravity there?', opts: ['The same as here', '60 times weaker', '60 × 60 = 3,600 times weaker', 'Zero: it does not reach the Moon'], ok: 2, shows: 'Only "2 times farther, 4 times weaker" gives almost exactly the real month of 27.3 days. At 60 times the distance, gravity is about 3,600 times weaker.' },
+  goals: [['w', 'Test two laws that fail'], ['r', 'Find the law that gives the real Moon'], ['ap', 'Press "Apple and Moon" to compare how they fall']],
+  how: 'Choose how gravity gets weaker with distance. The Moon starts with its real distance and its real speed, 1.02 km/s.',
+  setup(c) {
+    const P = PHYS, K = 118 / P.RM, wrong = new Set(); const at = (s) => [380 + s[0] * K, 200 - s[1] * K];
+    const base = (d = '') => { c.sc.innerHTML = svg('The Earth in the middle and the Moon at its real starting point. The dashed circle is the real path of the Moon.', SPACE + `<circle cx="380" cy="200" r="118" fill="none" stroke="#9db4e8" stroke-width="2" stroke-dasharray="6 6"/><path id="tr" d="${d}" fill="none" stroke="#f0b030" stroke-width="3"/><circle cx="380" cy="200" r="11" fill="url(#ea)"/>${ball('A', 8, '#e2e3ea')}${T(20, 30, 'Dashed: the real path of the Moon', '', '#fff')}${T(20, 384, 'The Earth and the Moon are drawn bigger than they are.', '', '#fff')}<text id="ck" x="740" y="30" font-size="18" font-weight="bold" text-anchor="end" fill="#fff"></text>`); put('A', ...at([P.RM, 0])); }; base();
+    c.ctl.innerHTML = sel('lw', 'Gravity:', LAWS.map((l) => [l[0], l[1]])) + '<button class="go" id="go">Let the Moon go</button><button id="ap">Apple and Moon</button>';
+    $('#lw').onchange = () => { stop(); base(); };
+    $('#ap').onclick = () => { stop(); const a = P.VM ** 2 / P.RM * 1000; c.read(table('In 1 s the Moon falls about 3,600 times less than the apple', ['Falling body', 'Distance from the Earth\'s center', 'Time', 'Falls'], [['Apple', '1 Earth radius', '1 s', f(P.g / 2, 1) + ' m'], ['Moon', '60 Earth radii', '1 s', f(a / 2 * 1000, 1) + ' mm'], ['Moon', '60 Earth radii', '60 s', f(a / 2 * 3600, 1) + ' m']]), 'In 1 second the apple falls 4.9 meters and the Moon about 1.4 millimeters.'); c.goal('ap'); };
+    $('#go').onclick = () => { base(); const n = +$('#lw').value, o = P.moonStart(), p = [at(o.s)]; c.read('Moving...'); let prev = null;
+      anim((dt) => { const left = dt * 4 * 86400, N = 6; for (let i = 0; i < N && !o.end; i++) { P.moonStep(o, n, left / N); p.push(at(o.s)); } $('#tr').setAttribute('d', line(p)); put('A', ...at(o.s)); $('#ck').textContent = f(o.t / 86400, 1) + ' days'; return !o.end; },
+      () => { const d = o.t / 86400; beep(n === 2 ? 780 : 300); if (n === 2) { c.read(`The Moon goes around in <b>${f(d, 1)} days</b>. The real Moon needs 27.3 days. <b>This law works!</b> The small difference comes mostly from the Moon\'s own mass.`, 'This law works.'); c.goal('r'); return; }
+        c.read(o.end === 'land' ? `The Moon crashes into the Earth after <b>${f(d, 1)} days</b>. This law is wrong.` : o.end === 'gone' ? `After ${f(d, 0)} days the Moon is far away and does not come back. Gravity is too weak: <b>this law is wrong</b>.` : `The Moon dives down to ${big(o.lo)} km and goes around in only <b>${f(d, 1)} days</b>. This law is wrong.`, 'This law is wrong.'); wrong.add(n); if (wrong.size > 1) c.goal('w'); }); };
+  },
+  questions() { const k = pick([3, 4, 5, 10]), k2 = pick([10, 20]); return [
+    { ask: `You fly to a point ${k} times farther from the Earth's center. How many times weaker is gravity there?`, unit: 'times', ans: k * k, tol: .01, why: `${k} × ${k} = ${k * k}.`, bad: [[k, `This is the law that failed for the Moon. Use ${k} × ${k}.`], [2 * k, `Use ${k} × ${k}, not ${k} × 2.`]], hint: 'Multiply the number by itself.' },
+    { ask: 'The Moon falls toward the Earth all the time. Why does it not hit the Earth?', why: 'It is Newton\'s cannonball: it falls, but it also moves sideways at about 1 km/s, so it always misses.', opts: [{ t: 'It also moves sideways, so it always misses', ok: 1 }, { t: 'The Moon is too light to fall', no: 'Mass does not matter for falling.' }, { t: 'Gravity ends before the Moon', no: 'Without gravity the Moon would fly away in a straight line.' }] },
+    { ask: `A planet has the same size as the Earth but ${k2 / 10 === 1 ? 'half' : 'twice'} the mass. How does an apple fall there?`, why: 'Gravity grows with the mass of the planet: F = G × M × m ÷ r².', opts: [{ t: k2 === 10 ? 'With half the acceleration' : 'With twice the acceleration', ok: 1 }, { t: 'The same way as on the Earth', no: 'The mass of the apple does not matter, but the mass of the planet does.' }, { t: k2 === 10 ? 'With twice the acceleration' : 'With half the acceleration', no: 'Think about which planet pulls harder.' }] }]; },
+  know: 'the same gravity pulls the apple and the Moon. It gets weaker as 1/r²: F = G × M × m ÷ r². This is Newton\'s law of universal gravitation.', breaks: 'the law tells us the force at every moment. Is there something in all these orbits that never changes?',
+  fact: 'Newton compared the Moon with a falling body and found that the numbers agree "pretty nearly". One law for the sky and the ground was a new idea.',
+};
+
+/* ---------- Room 6: symmetry ---------- */
+const W = { ok: 'perfect world', wind: 'space has a special direction', time: 'gravity changes with time' };
+const r6 = {
+  id: 'symm', name: 'Landau\'s View', sub: 'What never changes, and why', need: 3,
+  art: mini('<rect width="240" height="92" fill="#161b42"/><ellipse cx="110" cy="46" rx="86" ry="36" fill="none" stroke="#8fa3e8" stroke-width="3"/><path d="M66 46L24 40A86 36 0 0 0 26 56Z" fill="#f0b030"/><path d="M66 46L150 14A86 36 0 0 1 190 32Z" fill="#f0b030" opacity=".75"/><circle cx="66" cy="46" r="10" fill="#ffd34d"/>'),
+  predict: { ask: 'A planet flies around a star on a long ellipse. Its speed and its distance change all the time. Is there anything that stays exactly the same?', opts: ['No, everything changes', 'Yes, but only by luck', 'Yes, and there is a deep reason for it'], ok: 2, shows: 'Energy stays the same when the laws do not change with time. Angular momentum stays the same when no direction is special.' },
+  goals: [['ok', 'Run the perfect world and watch the two lines'], ['wind', 'Break the symmetry of directions'], ['time', 'Break the symmetry of time']],
+  how: 'Watch the two graphs. Angular momentum is the distance times the sideways speed (for 1 kg). The colored slices show the area that the planet sweeps in equal times.',
+  setup(c) {
+    const P = PHYS, K = 172, CX = 225, CY = 200, at = (s) => [CX + s[0] * K, CY - s[1] * K], TT = 11.4, gx = (t) => 480 + t / TT * 262, gE = (e) => 50 - (e + .45) * 140, gL = (l) => 242 - (l - .8) * 420;
+    const base = () => { const w = $('#wo').value; c.sc.innerHTML = svg('A star, a planet, and two graphs: energy and angular momentum against time.', SPACE + `<g id="sl"></g><path id="tr" fill="none" stroke="#9db4e8" stroke-width="2.5"/><circle cx="${CX}" cy="${CY}" r="15" fill="url(#su)"/>${w === 'wind' ? [70, 330].map((y) => `<path d="M30 ${y}h54m-13 -8l14 8l-14 8" stroke="#ff9a8a" stroke-width="4" fill="none"/>`).join('') + T(24, 360, 'an extra pull to the right', '', '#fff') : ''}${ball('A', 8, '#7fd0a0')}<rect x="456" y="12" width="296" height="178" rx="8" fill="#fff"/><rect x="456" y="204" width="296" height="178" rx="8" fill="#fff"/>${T(468, 34, 'Energy', 'font-weight="bold"')}${T(468, 226, 'Angular momentum', 'font-weight="bold"')}<path d="M480 ${gE(-.7)}H742M480 ${gL(.78)}H742" stroke="#b9c0dc" stroke-dasharray="4 4"/>${T(742, 182, 'time', 'text-anchor="end"')}${T(742, 374, 'time', 'text-anchor="end"')}<path id="pe" fill="none" stroke="#a92318" stroke-width="3.5"/><path id="pl" fill="none" stroke="#0a5cad" stroke-width="3.5"/>`); put('A', ...at(P.planet0())); };
+    c.ctl.innerHTML = sel('wo', 'World:', Object.entries(W)) + '<button class="go" id="go">Let the planet go</button>'; $('#wo').onchange = () => { stop(); base(); }; base();
+    $('#go').onclick = () => { base(); const w = $('#wo').value; let s = P.planet0(), t = 0, slice = [at(s)], n = 0; const p = [at(s)], e = [], l = [], E = [], Lz = [], dT = .3; c.read('Watch the two lines...');
+      anim((dt) => { let left = Math.min(dt * 1.3, TT - t); while (left > 1e-9) { const h = Math.min(left, .02, (n + 1) * dT - t > 1e-9 ? (n + 1) * dT - t : .02); s = P.planetStep(s, w, t, h); t += h; left -= h; const q = at(s); p.push(q); slice.push(q); if (t >= (n + 1) * dT - 1e-9) { if (n < 12 && n % 2 === 0) $('#sl').insertAdjacentHTML('beforeend', `<path d="M${CX} ${CY}L${line(slice).slice(1)}Z" fill="${n % 4 ? '#f0b030' : '#d98ad0'}" opacity=".6"/>`); slice = [q]; n++; } }
+        const kq = P.kept(s, w, t); E.push(kq.E); Lz.push(kq.L); e.push([gx(t), gE(kq.E)]); l.push([gx(t), gL(kq.L)]); $('#tr').setAttribute('d', line(p)); $('#pe').setAttribute('d', line(e)); $('#pl').setAttribute('d', line(l)); put('A', ...at(s)); return t < TT - 1e-9; },
+      () => { const ch = (a) => Math.max(...a) - Math.min(...a) > .01, a = ch(E), b = ch(Lz); beep(620); c.read(`Energy: <b>${a ? 'it changes' : 'it stays the same'}</b>. Angular momentum: <b>${b ? 'it changes' : 'it stays the same'}</b>. ${w === 'ok' ? 'The colored slices have equal areas: near the star the planet is fast, far away it is slow.' : w === 'wind' ? 'One direction is now special, and angular momentum is no longer kept.' : 'The law today is not the law of yesterday, and energy is no longer kept.'}`, `Energy ${a ? 'changes' : 'stays the same'}. Angular momentum ${b ? 'changes' : 'stays the same'}.`); c.goal(w); }); };
+  },
+  questions() { const d = pick([50, 100, 150]), k = pick([2, 3, 4]), v = k * pick([10, 12, 15]); return [
+    { ask: 'Which fact about space keeps the angular momentum the same?', why: 'Turn the whole experiment to another side, and nothing changes. This symmetry keeps the angular momentum.', opts: [{ t: 'All directions around the star are equal', ok: 1 }, { t: 'The star is very heavy', no: 'The mass of the star changes the size of the orbit, but not this rule.' }, { t: 'The planet has no engine', no: 'In the world with a special direction the planet had no engine either, but the angular momentum changed.' }] },
+    { ask: `At its nearest point a planet is ${d} million km from its star and moves at ${v} km/s. At its farthest point it is ${d * k} million km away. How fast is it there?`, unit: 'km/s', ans: v / k, why: `Distance × speed stays the same at these two points. The distance is ${k} times bigger, so the speed is ${k} times smaller: ${v / k} km/s.`, bad: [[v, 'The planet is slower when it is far away.'], [v * k, 'Farther away means slower, not faster.']], hint: 'At these two points distance × speed is the same number.' },
+    { ask: 'The laws of physics are the same today and tomorrow. What follows from this?', why: 'This is one of the deepest ideas in physics. When gravity changed with time, energy was lost and won.', opts: [{ t: 'Energy is conserved', ok: 1 }, { t: 'Nothing ever changes', no: 'The planet moves all the time. Only the law stays the same.' }, { t: 'Planets move in circles', no: 'Your planet moved on an ellipse.' }] }]; },
+  know: 'every symmetry of nature keeps something constant. Same laws at all times: energy. Same laws in all directions: angular momentum. Same laws in all places: momentum.',
+  breaks: 'Newton\'s gravity works at once over any distance. But nothing can travel faster than light. Mercury\'s orbit also turns a little more than Newton\'s law allows. Einstein solved both with curved spacetime, a room of the future.',
+  home: 'sit on a chair that turns freely. Hold your arms out, start turning slowly, and pull your arms in. You turn faster: your angular momentum stays the same. (Be careful not to get dizzy.)',
+  fact: 'the mathematician Emmy Noether proved the general rule in 1918: every continuous symmetry gives a conserved quantity.',
+};
+
+start({ key: 'cannon', name: 'Newton\'s Cannon', title: 'Why doesn\'t the Moon fall down?', intro: '<p>An apple falls from a tree. The Moon stays in the sky. Newton understood that both do the same thing. Here you will push carts, fire cannons, put a ball into orbit, and find the law of gravity yourself.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#b02a1e;--gd:#4c110c;--gg:#f0b030"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Crash Lab</title>
+<meta name="description" content="The Crash Lab: a free physics game with experiments. Momentum, energy and simple machines.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+[data-text="1.2"] main,[data-text="1.2"] dialog:not(#vid),[data-text="1.2"] .cap{zoom:1.2}[data-text="1.45"] main,[data-text="1.45"] dialog:not(#vid),[data-text="1.45"] .cap{zoom:1.45}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,97vh);margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,58vh)}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:1180px;width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%}.demo .set{grid-template-columns:1fr}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,100vh)}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement; r.dataset.text = SET.text; r.dataset.look = SET.look; };
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); cur = null; $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  const build = (i) => {
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(words).observe($('#sc'), { childList: true });
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  const off = () => { clear(); g = null; const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_wall)\"/><path d=\"M0 146H1200V176H0Z\" fill=\"url(#k_road)\"/><path d=\"M0 162H1200\" stroke=\"#fff\" stroke-width=\"4\" stroke-dasharray=\"30 20\"/><path d=\"M40 146V40H70L98 146M150 146V40M230 146V40\" stroke=\"#e0cfa8\" stroke-width=\"10\" fill=\"none\"/><path d=\"M840 -10Q880 142 980 142H1200\" fill=\"none\" stroke=\"#5a3513\" stroke-width=\"7\"/><circle cx=\"1040\" cy=\"84\" r=\"58\" fill=\"none\" stroke=\"#5a3513\" stroke-width=\"7\"/><rect x=\"1026\" y=\"32\" width=\"30\" height=\"14\" rx=\"5\" fill=\"url(#k_blue)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><g stroke=\"#1b1c33\" stroke-width=\"3\"><path d=\"M300 138V104L336 98L364 66H446L480 98L520 106V138Z\" fill=\"url(#k_blue)\"/><path d=\"M350 98L372 74H404V98ZM412 98V74H440L464 98Z\" fill=\"#dff1fb\"/><path d=\"M740 138V104L704 98L676 66H604L570 98L560 106V138Z\" fill=\"url(#k_red)\"/><path d=\"M690 98L668 74H640V98ZM632 98V74H610L586 98Z\" fill=\"#dff1fb\"/></g><circle cx=\"352\" cy=\"138\" r=\"19\" fill=\"#22273a\"/><circle cx=\"352\" cy=\"138\" r=\"10.450000000000001\" fill=\"#c9cfe0\"/><circle cx=\"352\" cy=\"138\" r=\"3.8000000000000003\" fill=\"#22273a\"/><circle cx=\"470\" cy=\"138\" r=\"19\" fill=\"#22273a\"/><circle cx=\"470\" cy=\"138\" r=\"10.450000000000001\" fill=\"#c9cfe0\"/><circle cx=\"470\" cy=\"138\" r=\"3.8000000000000003\" fill=\"#22273a\"/><circle cx=\"600\" cy=\"138\" r=\"19\" fill=\"#22273a\"/><circle cx=\"600\" cy=\"138\" r=\"10.450000000000001\" fill=\"#c9cfe0\"/><circle cx=\"600\" cy=\"138\" r=\"3.8000000000000003\" fill=\"#22273a\"/><circle cx=\"696\" cy=\"138\" r=\"19\" fill=\"#22273a\"/><circle cx=\"696\" cy=\"138\" r=\"10.450000000000001\" fill=\"#c9cfe0\"/><circle cx=\"696\" cy=\"138\" r=\"3.8000000000000003\" fill=\"#22273a\"/><path d=\"M540 34L552 74L592 58L570 94L606 110L564 118L574 146L540 126L508 148L516 116L474 110L512 92L490 58L528 74Z\" fill=\"url(#k_gold)\" stroke=\"#b36b00\" stroke-width=\"2.500\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  crash: {
+    goals: { stick: ['Set "Bumpers" to "sticky" and press "Crash".'], spring: ['Set "Bumpers" to "springy" and press "Crash".'], head: ['The red cart must move too. Choose "1 m/s left" or "2 m/s left" for it.'] },
+    q: [['First find mass × speed before the crash. The cart that stands still adds zero.', 'After the crash both masses move together. Divide your number by the sum of the masses.'], ['Give the motion to the right a + and the motion to the left a −.', 'Now add the two numbers for the time before the crash.'], ['Before the throw nothing moves. What is the total mass × speed?', 'Find mass × speed of the ball. The skater has the same number in the other direction. Divide it by the mass of the skater.']],
+  },
+  brake: {
+    goals: { three: ['Keep the same car. Test 10 m/s, then 20 m/s, then 30 m/s.'], m: ['Remember the speed of your last test. Change only the car and test again.'] },
+    q: [['How many times bigger is the speed?', 'Multiply this number by itself. Then multiply the first distance by the result.'], ['First calculate speed × speed.', 'Then multiply by the mass and take half.'], ['What do you feel when you rub your hands together?', 'Energy does not disappear. Which parts rub on each other when a car brakes?']],
+  },
+  lever: {
+    goals: { bal: ['The two numbers under the beam must be equal.', 'The stone gives 60 × its distance. At 0.5 m this is 30. Which weight and distance also give 30?'], small: ['With 10 kg the biggest number on the right is 10 × 2 m = 20. The stone must give less than 20.', 'Move the stone close to the support, and the 10 kg far away from it.'], way: ['Lift the stone first. Then press "Measure the distances".'] },
+    q: [['Calculate mass × distance for the stone.', 'Divide this number by the distance on the other side.'], ['What you gain in force, you pay in distance.', 'The force is some times smaller. So the distance must be the same number of times longer.'], ['Look at "Force × distance" in your table. Did the stone get more than the weight gave?', 'Think of the golden rule: gain force, pay with distance.']],
+  },
+  pend: {
+    goals: { m: ['Make one test. Then change only "Ball" and test again.'], a: ['Keep the string and the ball. Change only "Start at".'], l: ['Test the string of 0.5 m and then 2 m. Or 0.25 m and then 1 m. Keep the same starting angle.'] },
+    q: [['In your tests a string that is 4 times longer made the swing 2 times slower, and 2 × 2 = 4.', 'Find the number that gives the length when multiplied by itself (use the √ key). Then multiply 2 s by it.'], ['Look at the red bar (kinetic energy). Where is the ball when it is biggest?', 'Where is the ball lowest, so that the potential energy is smallest?'], ['Gravity pulls the ball back to the middle. How strong is it on the Moon?', 'A weaker pull means slower motion. What does this do to the time of a swing?']],
+  },
+  loop: {
+    goals: { fall: ['Try a start height of 8 m, without friction.'], low: ['Go up from 8 m in steps of half a meter until the car makes it.', 'The answer is between 9 m and 11 m. Check that half a meter lower does not work.'], fr: ['Choose "with friction". The car loses energy on the way, so start higher than before.', 'Try 14 m or more.'] },
+    q: [['Potential energy at the start becomes kinetic energy: mgh = ½mv². The mass cancels.', 'Calculate 2 × 10 × height. Then press √.'], ['If the car starts as high as the top, how much energy is left for speed at the top?', 'What does gravity do with a car that is upside down and not moving?'], ['Energy is never lost. It is in the car or in the heat.', 'Subtract the energy at the end from the energy at the start.']],
+  },
+  train: {
+    goals: { g: ['Observer: "on the ground". Fan: "no fan". Press "Crash".'], t: ['Choose the first train and press "Crash". Then do the same with the second train. No fan.'], f: ['Set "Fan" to "a fan at one place" and press "Crash". Watch the blue line.'] },
+    q: [['Do you move in the same direction as the car?', 'If yes, subtract your speed from the speed of the car.'], ['What was the only difference between the two worlds?', 'Where exactly did the momentum change?'], ['Think of the skater who throws a ball. What happens to the skater?', 'If you count both sides of every push, what is the sum?']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  crash: {
+    stick: [["#m1",1,"Blue cart: set the mass to 1 kg."],["#v1",2,"Blue cart: set \"moves\" to 2 m/s."],["#m2",1,"Red cart: set the mass to 1 kg."],["#v2",0,"Red cart: set \"moves\" to \"stands still\"."],["#bu",0],"#go"],
+    spring: [["#m1",1,"Blue cart: set the mass to 1 kg."],["#v1",2,"Blue cart: set \"moves\" to 2 m/s."],["#m2",1,"Red cart: set the mass to 1 kg."],["#v2",0,"Red cart: set \"moves\" to \"stands still\"."],["#bu",1],"#go"],
+    head: [["#m1",1,"Blue cart: set the mass to 1 kg."],["#v1",2,"Blue cart: set \"moves\" to 2 m/s."],["#m2",1,"Red cart: set the mass to 1 kg."],["#v2",-2,"Red cart: set \"moves\" to 2 m/s left. Now both carts move."],["#bu",0],"#go"],
+  },
+  brake: {
+    three: [["#ma",1000],["#sp",10],"#go",["#sp",20],"#go",["#sp",30],"#go"],
+    m: [["#ma",1000],["#sp",20],"#go",["#ma",2000],"#go"],
+  },
+  lever: {
+    bal: [["#a",0.5],["#m",20],["#b",1],"#go","Read the two numbers. Left: 60 × 0.5 = 30. Right: 20 × 1 = 20. They are not equal, so the beam does not balance.",">Move the weight or choose another one until both numbers are equal."],
+    small: [["#a",0.5],["#m",10],["#b",1],"#go","The stone stays down. The left number is bigger.",">Keep 10 kg. Move the stone and the weight until the right number is bigger."],
+    way: [["#a",0.5],["#m",30],["#b",2],"#go","#way"],
+  },
+  pend: {
+    m: [["#le",1],["#ma",1],["#an",20],"#go",["#ma",5],"#go"],
+    a: [["#le",1],["#ma",1],["#an",20],"#go",["#an",60],"#go"],
+    l: [["#le",0.5],["#ma",1],["#an",20],"#go",["#le",2],"#go"],
+  },
+  loop: {
+    fall: [["#h",8],["#fr",0],"#go"],
+    low: [["#h",9],["#fr",0],"#go","The car falls, so 9 m is too low.",">Start half a meter higher and try again. Go on until the car makes it."],
+    fr: [["#h",10],["#fr",0.05],"#go","With friction the car loses energy on the way.",">Start higher and try again until the car makes it."],
+  },
+  train: {
+    g: [["#ob",0],["#fa",""],"#go"],
+    t: [["#ob",1],["#fa",""],"#go",["#ob",2],"#go"],
+    f: [["#ob",0],["#fa","1"],"#go"],
+  },
+};
+
+'use strict';
+/* The Crash Lab. PHYS is separate from the pictures, so tests.js can check it. SI units. */
+const PHYS = {
+  g: 9.81, F: 6000,                                   // braking force of the car (N)
+  // crash on a line: e = 1 springy, e = 0 sticky. Right is +, left is -
+  crash(m1, v1, m2, v2, e) { const V = (m1 * v1 + m2 * v2) / (m1 + m2), r = e * (v1 - v2) / (m1 + m2); return [V - m2 * r, V + m1 * r]; },
+  p: (m1, v1, m2, v2) => m1 * v1 + m2 * v2, E: (m1, v1, m2, v2) => (m1 * v1 * v1 + m2 * v2 * v2) / 2,
+  brake(m, v) { return m * v * v / 2 / this.F; },
+  // pendulum s = [angle, turning speed] in radians
+  penStep(s, L, dt) { const n = Math.ceil(dt / .002), h = dt / n, a = (q) => -this.g / L * Math.sin(q); for (let i = 0; i < n; i++) { const w = s[1] + a(s[0]) * h / 2, q = s[0] + w * h; s = [q, w + a(q) * h / 2]; } return s; },
+  period(L, deg) { let a = 1, b = Math.cos(deg * Math.PI / 360); for (let i = 0; i < 6; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return 2 * Math.PI * Math.sqrt(L / this.g) / a; },
+  // roller coaster: 45 degree ramp down to x = 22 m, flat, loop of radius R at x = 34 m, flat. o.at = ramp | flat | loop | out | air
+  R: 3.9, XF: 22, XL: 34, XE: 48,
+  rideStart(h, c) { return { h, c, at: 'ramp', s: 0, v: 0, x: this.XF - h, y: h, q: 0, t: 0, end: '' }; },
+  rideStep(o, dt) {
+    const n = Math.ceil(dt / .0005), d = dt / n, g = this.g, S = Math.SQRT1_2;
+    for (let i = 0; i < n && !o.end; i++) { o.t += d;
+      if (o.at === 'air') { o.vy -= g * d; o.x += o.vx * d; o.y += o.vy * d; if (o.y <= 0) { o.y = 0; o.end = 'fell'; } continue; }
+      const N = o.at === 'ramp' ? g * S : o.at === 'loop' ? o.v * o.v / this.R + g * Math.cos(o.q) : g;
+      if (o.at === 'loop' && N < 0) { o.at = 'air'; o.vx = o.v * Math.cos(o.q); o.vy = o.v * Math.sin(o.q); o.off = o.y; continue; }
+      const a = (o.at === 'ramp' ? g * S : o.at === 'loop' ? -g * Math.sin(o.q) : 0) - o.c * N, u = o.v + a * d / 2; if (o.at === 'loop') { const q = o.q + u * d / this.R, m = o.v * o.v / 2 - o.c * N * u * d - g * this.R * (Math.cos(o.q) - Math.cos(q)); if (m <= 0) { o.end = 'back'; break; } o.q = q; o.v = Math.sqrt(m * 2); o.x = this.XL + this.R * Math.sin(q); o.y = this.R * (1 - Math.cos(q)); if (q >= 2 * Math.PI) { o.at = 'out'; o.x = this.XL; o.y = 0; } continue; }
+      o.v += a * d; if (o.v <= 0) { o.v = 0; o.end = 'stop'; break; }
+      if (o.at === 'ramp') { o.x += u * d * S; o.y -= u * d * S; if (o.y <= 0) { o.y = 0; o.at = 'flat'; } } else { o.x += u * d; if (o.at === 'flat' && o.x >= this.XL) { o.at = 'loop'; o.x = this.XL; } if (o.x >= this.XE) o.end = 'win'; } }
+  },
+  ride(h, c) { const o = this.rideStart(h, c); while (!o.end && o.t < 60) this.rideStep(o, .05); return o; },
+  // room 6: cart A (2 kg, 3 m/s) sticks to cart B (1 kg, at rest). A fan at one place pushes with FA (m/s2)
+  FAN: [5.6, 6.6], FA: 2, W: .9,
+  sixStart: () => ({ a: 1, b: 4, va: 3, vb: 0, hit: 0, t: 0 }),
+  sixStep(o, fan, dt) { const n = Math.ceil(dt / .001), h = dt / n; for (let i = 0; i < n; i++) { o.t += h; o.a += o.va * h; o.b += o.vb * h; if (!o.hit && o.b - o.a <= this.W) { o.hit = 1; [o.va, o.vb] = this.crash(2, o.va, 1, o.vb, 0); } const mid = (o.a + o.b) / 2; if (fan && o.hit && mid > this.FAN[0] && mid < this.FAN[1]) { o.va += this.FA * h; o.vb += this.FA * h; } } },
+};
+{
+const { $, pick, noise, f, anim, stop, beep, start } = PH, { svg, T, SKY, HILLS, ROOM, wheel, ball, put, sel, range, table, lab, mini, line } = DRAW, D2R = Math.PI / 180;
+const cart = (id, m, c, w = 72) => `<g id="${id}"><rect x="${-w / 2}" y="-30" width="${w}" height="20" rx="4" fill="${c}" stroke="#1b1c33" stroke-width="2"/>${Array.from({ length: m }, (_, i) => `<rect x="-15" y="${-46 - i * 15}" width="30" height="15" fill="#6d7590" stroke="#1b1c33"/>`).join('')}<path d="M${-w / 2 + 5} -26H${w / 2 - 5}" stroke="#fff" stroke-width="2" opacity=".45"/>${wheel(-w / 3, -6, 7)}${wheel(w / 3, -6, 7)}</g>`;
+const dir = (v) => Math.abs(v) < .005 ? '0' : `${f(Math.abs(v))} ${v > 0 ? 'right' : 'left'}`;
+
+/* ---------- Room 1 ---------- */
+const r1 = {
+  id: 'crash', name: 'Crash!', sub: 'What stays the same in a crash?',
+  art: mini('<rect width="240" height="92" fill="#f7ead0"/><path d="M0 72H240V92H0Z" fill="#7a83ab"/><rect x="42" y="42" width="60" height="22" rx="4" fill="#0a5cad"/><rect x="132" y="42" width="60" height="22" rx="4" fill="#a92318"/><path d="M117 16l5 14 13-7-6 14 14 5-14 5 6 14-13-7-5 14-5-14-13 7 6-14-14-5 14-5-6-14 13 7Z" fill="#f0b030"/>'),
+  predict: { ask: 'A 1 kg cart moves at 2 m/s. It hits a 1 kg cart that stands still, and they stick together. How fast do they move after the crash?', opts: ['2 m/s, as before', '1 m/s, half as fast', 'They stop'], ok: 1, shows: 'Mass × speed is the same before and after: 1 kg × 2 m/s = 2 kg × 1 m/s.' },
+  goals: [['stick', 'Make a sticky crash'], ['spring', 'Make a springy crash'], ['head', 'Make a crash with carts that move toward each other']],
+  how: 'Choose masses, speeds and bumpers, then start. In the table, motion to the right counts as + and motion to the left as −.',
+  setup(c) {
+    const K = 82, X = 60, Y = 300, log = [], get = () => ({ m1: +$('#m1').value, v1: +$('#v1').value, m2: +$('#m2').value, v2: +$('#v2').value, e: +$('#bu').value });
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`Two carts on an air track. Blue: ${q.m1} kg. Red: ${q.m2} kg.`, ROOM + `<path d="M20 ${Y}H740V${Y + 18}H20Z" fill="#7a83ab" stroke="#1b1c33" stroke-width="2"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${X + i * K} ${Y + 18}v8" stroke="#1b1c33" stroke-width="2"/>` + T(X + i * K, Y + 52, i + ' m', 'text-anchor="middle"')).join('')}${cart('A', q.m1, '#0a5cad')}${cart('B', q.m2, '#a92318')}<g id="fl"></g>${T(30, 40, 'Blue cart: ' + q.m1 + ' kg', 'font-weight="bold"', '#084a8c')}${T(30, 64, 'Red cart: ' + q.m2 + ' kg', 'font-weight="bold"', '#8a1c13')}<text id="ck" x="730" y="40" font-size="18" font-weight="bold" text-anchor="end" fill="#1b1c33"></text>`);
+      const deco = (g, s) => $('#' + g).insertAdjacentHTML('beforeend', q.e ? `<path d="M${s * 36} -20l${s * 2} -6l${s * 3} 12l${s * 3} -12l${s * 2} 6" fill="none" stroke="#1b1c33" stroke-width="2"/>` : `<rect x="${s > 0 ? 36 : -46}" y="-27" width="10" height="14" rx="5" fill="#6b8f52" stroke="#1b1c33"/>`); deco('A', 1); deco('B', -1); put('A', X + 1.2 * K, Y); put('B', X + 4.6 * K, Y); };
+    c.ctl.innerHTML = sel('m1', 'Blue', [[1, '1 kg'], [2, '2 kg'], [3, '3 kg']]) + sel('v1', 'moves', [[1, '1 m/s'], [2, '2 m/s'], [3, '3 m/s']]) + sel('m2', 'Red', [[1, '1 kg'], [2, '2 kg'], [3, '3 kg']]) + sel('v2', 'moves', [[0, 'stands still'], [-1, '1 m/s left'], [-2, '2 m/s left']]) + sel('bu', 'Bumpers', [[0, 'sticky'], [1, 'springy']]) + '<button class="go" id="go">Crash</button>'; $('#v1').value = 2;
+    ['m1', 'v1', 'm2', 'v2', 'bu'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), W = 92 / K, th = (3.4 - W) / (q.v1 - q.v2), [a, b] = PHYS.crash(q.m1, q.v1, q.m2, q.v2, q.e), xa = 1.2 + q.v1 * th, xb = xa + W; let t = 0, hit = 0; const far = (v, x) => v > .01 ? (8.6 - x) / v : v < -.01 ? (x + .6) / -v : 9, end = th + Math.min(3, far(a, xa), far(b, xb));
+      anim((dt) => { t = Math.min(end, t + dt); if (t >= th && !hit) { hit = 1; beep(q.e ? 520 : 160); $('#fl').innerHTML = `<circle cx="${X + (xa + W / 2) * K}" cy="${Y - 22}" r="20" fill="#f0b030" opacity=".8"/>`; } if (t > th + .25) $('#fl').innerHTML = ''; const u = t - th; put('A', X + (hit ? xa + a * u : 1.2 + q.v1 * t) * K, Y); put('B', X + (hit ? xb + b * u : 4.6 + q.v2 * t) * K, Y); $('#ck').textContent = hit ? `After: ${dir(a)} and ${dir(b)} (m/s)` : 'Before the crash'; return t < end; },
+      () => { const p0 = PHYS.p(q.m1, q.v1, q.m2, q.v2), p1 = PHYS.p(q.m1, a, q.m2, b); log.push([q.e ? 'springy' : 'sticky', `${q.m1} × ${f(q.v1, 0)} + ${q.m2} × ${q.v2 ? '(' + f(q.v2, 0) + ')' : 0} = <b>${f(p0, 1)}</b>`, f(a), f(b), `<b>${f(p1, 1)}</b>`]); c.read(table('Mass × speed (kg·m/s) before and after', ['Bumpers', 'Before', 'Blue after (m/s)', 'Red after (m/s)', 'Mass × speed after'], log.slice(-3)), `Before ${f(p0, 1)}, after ${f(p1, 1)}.`); c.goal(q.e ? 'spring' : 'stick'); if (q.v2) c.goal('head'); }); };
+  },
+  questions() { const [a, b, v] = pick([[1, 1, 4], [1, 3, 8], [2, 1, 6], [2, 3, 5], [3, 1, 4]]), [M, m] = pick([[40, 4], [50, 5], [80, 4], [60, 3]]); return [
+    { ask: `A ${a} kg cart moves at ${v} m/s and hits a ${b} kg cart that stands still. They stick together. What is their speed after the crash?`, unit: 'm/s', ans: a * v / (a + b), why: `Before: ${a} × ${v} = ${a * v}. After: ${a + b} kg × speed is also ${a * v}. So the speed is ${a * v / (a + b)} m/s.`, bad: [[v, 'Now more mass is moving, so it must be slower.'], [a * v, 'This is mass × speed. Divide it by the mass of both carts together.']], hint: 'Mass × speed before = (both masses together) × speed after.' },
+    { ask: 'Two equal carts move toward each other with the same speed. They stick together and stop. Where did the "mass × speed" go?', why: 'Right counts as + and left as −. The total was zero before the crash, and it is zero after it.', opts: [{ t: 'Nowhere: the total was zero from the beginning', ok: 1 }, { t: 'It was destroyed in the crash', no: 'Add the two numbers with their signs: one is + and one is −.' }, { t: 'It went into the clay', no: 'The clay is part of the carts, and the carts stand still.' }] },
+    { ask: `A ${M} kg skater stands on ice and throws a ${m} kg ball forward at 10 m/s. How fast does the skater move backward?`, unit: 'm/s', ans: m * 10 / M, why: `The total was zero, so it stays zero: ${m} kg × 10 m/s forward and ${M} kg × ${m * 10 / M} m/s backward. Rockets work in the same way.`, bad: [[10, 'The skater has much more mass than the ball, so the skater is slower.']], hint: 'Mass × speed of the ball = mass × speed of the skater, in opposite directions.' }]; },
+  know: 'mass × velocity is called momentum. The total momentum of the carts is the same before and after every crash.', breaks: 'after a sticky head-on crash everything stands still. The momentum is right, but the motion is gone! There must be something else to count.',
+  home: 'put two equal coins on a smooth table. Flick one at the other, so that it hits exactly in the middle. The first stops, and the second moves on.',
+};
+
+/* ---------- Room 2 ---------- */
+const r2 = {
+  id: 'brake', name: 'The Price of Speed', sub: 'How far until the car stops?',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M0 66H240V92H0Z" fill="#5b6070"/><path d="M0 79H240" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/><path d="M40 60V46l14-3 12-14h34l14 15 16 3v13Z" fill="#a92318" stroke="#1b1c33" stroke-width="2"/><circle cx="62" cy="61" r="9" fill="#1b1c33"/><circle cx="110" cy="61" r="9" fill="#1b1c33"/><path d="M196 24v38M186 24h20v16h-20Z" stroke="#1b1c33" stroke-width="3" fill="#f0b030"/>'),
+  predict: { ask: 'A car drives 2 times faster than before. The brakes are the same. How much longer is the stopping distance?', opts: ['The same', '2 times longer', '4 times longer'], ok: 2, shows: 'Two times the speed needs 4 times the stopping distance. Three times the speed needs 9 times the distance.' },
+  goals: [['three', 'Stop one car from 10, 20 and 30 m/s'], ['m', 'Stop both cars from the same speed']],
+  how: 'The brakes of both cars push with the same force, 6,000 N. The driver brakes exactly at the line.',
+  setup(c) {
+    const K = 4.4, X = 60, Y = 290, L = lab({ vars: [{ k: 'm', n: 'mass of the car', col: 0 }, { k: 'v', n: 'speed', col: 1 }], start: { m: 1000, v: 10 }, run: (q) => ({ d: PHYS.brake(q.m, q.v) }), cap: 'Energy in kilojoules (kJ). Force × distance = 6 kN × meters.', head: ['Mass (kg)', 'Speed (m/s)', 'Stopping distance (m)', 'Force × distance (kJ)', '½ × mass × speed² (kJ)'], row: (l) => [l.m.toLocaleString('en-US'), l.v, f(l.d, 1), f(PHYS.F * l.d / 1000, 0), f(l.m * l.v * l.v / 2000, 0)] }), get = () => ({ m: +$('#ma').value, v: +$('#sp').value });
+    const draw = () => { const q = get(), big = q.m > 1500; c.sc.innerHTML = svg('A road with marks every 25 meters. The car starts to brake at zero.', SKY + HILLS + `<path d="M0 ${Y - 8}H760V${Y + 56}H0Z" fill="#5b6070"/><path d="M0 ${Y + 24}H760" stroke="#fff" stroke-width="3" stroke-dasharray="20 14"/>${[0, 25, 50, 75, 100, 125, 150].map((d) => `<path d="M${X + d * K} ${Y + 56}v9" stroke="#1b1c33" stroke-width="2"/>` + T(X + d * K, Y + 84, d + ' m', 'text-anchor="middle"')).join('')}<path d="M${X} ${Y - 8}V${Y + 56}" stroke="#f0b030" stroke-width="5"/><path id="sk" stroke="#1b1c33" stroke-width="5" opacity=".75"/><g id="A">${big ? '<rect x="-84" y="-60" width="58" height="52" rx="3" fill="#fff" stroke="#1b1c33" stroke-width="2"/><path d="M-84 -34H-26" stroke="#0a5cad" stroke-width="9"/><path d="M-26 -8V-44H-11L0 -25V-8Z" fill="#0a5cad" stroke="#1b1c33" stroke-width="2"/><path d="M-22 -40h10l8 15h-18Z" fill="#d9f1fb" stroke="#1b1c33"/><circle cx="-3" cy="-15" r="3" fill="#ffe06a"/>' : '<path d="M-66 -8V-21Q-64 -25 -52 -26Q-43 -42 -36 -42H-22Q-14 -40 -7 -26Q0 -25 1 -19V-8Z" fill="#a92318" stroke="#1b1c33" stroke-width="2"/><path d="M-47 -26Q-40 -38 -35 -38H-31V-26ZM-28 -26V-38H-23Q-17 -36 -12 -26Z" fill="#d9f1fb" stroke="#1b1c33"/><path d="M-62 -17H-3" stroke="#fff" opacity=".4" stroke-width="2"/><circle cx="-3" cy="-17" r="3" fill="#ffe06a"/>'}${wheel(big ? -66 : -49, -6, 9)}${wheel(-15, -6, 9)}</g><text id="ck" x="30" y="44" font-size="20" font-weight="bold" fill="#1b1c33">${q.v} m/s</text>`); put('A', X - 40, Y + 12); };
+    c.ctl.innerHTML = sel('ma', 'Car', [[1000, 'small car, 1,000 kg'], [2000, 'truck, 2,000 kg']]) + sel('sp', 'Speed', [[10, '10 m/s (36 km/h)'], [20, '20 m/s (72 km/h)'], [30, '30 m/s (108 km/h)']]) + '<button class="go" id="go">Drive and brake</button>';
+    $('#ma').onchange = $('#sp').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), a = PHYS.F / q.m, d = PHYS.brake(q.m, q.v), pre = 40 / K / q.v, end = q.v / a; let t = -pre; anim((dt) => { t = Math.min(end, t + dt * 1.4); const x = t < 0 ? q.v * t : q.v * t - a * t * t / 2; put('A', X + x * K, Y + 12); if (t > 0) $('#sk').setAttribute('d', `M${X} ${Y + 12}H${X + x * K}`); $('#ck').textContent = `${f(t < 0 ? q.v : q.v - a * t, 0)} m/s`; return t < end; },
+      () => { beep(330); const z = L.add(q, { d }); c.read(z.html, `The car stops after ${f(d, 1)} meters.`); if (z.k === 'v' && new Set(z.all.map((l) => l.v)).size > 2) c.goal('three'); if (z.k === 'm') c.goal('m'); }); };
+  },
+  questions() { const d = pick([5, 6, 8, 12]), k = pick([2, 3]), m = pick([2, 4, 6]), v = pick([3, 4, 5]); return [
+    { ask: `At 40 km/h a car needs ${d} m to stop. How many meters does it need at ${40 * k} km/h with the same brakes?`, unit: 'm', ans: d * k * k, why: `The speed is ${k} times bigger, so the distance is ${k} × ${k} = ${k * k} times longer.`, bad: [[d * k, `The distance does not grow like the speed. Use ${k} × ${k}.`]], hint: 'Stopping distance grows with speed × speed.' },
+    { ask: `A ${m} kg ball flies at ${v} m/s. What is its kinetic energy (energy of motion)?`, unit: 'J', ans: m * v * v / 2, why: `½ × ${m} × ${v} × ${v} = ${m * v * v / 2} J.`, bad: [[m * v, 'This is the momentum. Energy uses speed × speed.'], [m * v * v, 'Do not forget the ½.']], hint: 'Kinetic energy = ½ × mass × speed × speed.' },
+    { ask: 'The car stops. Where is its energy of motion now?', why: 'Rubbing makes the brakes and the road warm. After hard braking, brakes can be hot enough to glow.', opts: [{ t: 'In the brakes, the tires and the road: they are warmer', ok: 1 }, { t: 'It is gone', no: 'Energy does not disappear. Think about what you feel when you rub your hands.' }, { t: 'It is back in the fuel', no: 'Normal brakes cannot make fuel. (Electric cars can put a part of it back into the battery.)' }] }]; },
+  know: 'a moving body has kinetic energy, ½mv². To stop it, a force must do the same amount of work: force × distance.', breaks: 'work is force × distance. So can we do a heavy job with a small force, if we use it over a longer distance?',
+  home: 'rub your hands together quickly for ten seconds. You are changing motion into heat.', fact: 'a real driver also needs about one second to react. At 30 m/s the car travels 30 m in this time, before the brakes even start.',
+};
+
+/* ---------- Room 3 ---------- */
+const r3 = {
+  id: 'lever', name: 'Lift the Stone', sub: 'Small force, heavy load',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M0 80H240V92H0Z" fill="#6b8f52"/><path d="M90 80L104 56L118 80Z" fill="#5a4426"/><path d="M52 66L222 40" stroke="#8a5526" stroke-width="7"/><path d="M46 62q-4-26 20-28q26-2 24 22Z" fill="#8b8fa0" stroke="#1b1c33" stroke-width="2"/><rect x="204" y="20" width="20" height="20" fill="#a92318" stroke="#1b1c33" stroke-width="2"/>'),
+  predict: { ask: 'A stone of 60 kg lies on a long beam. Can a weight of only 10 kg lift it?', opts: ['No, never: 10 kg is less than 60 kg', 'Yes, if the 10 kg are far from the support and the stone is near it', 'Yes, if the stone is far from the support'], ok: 1, shows: 'Far from the support a small weight can win. But it must move farther.' },
+  goals: [['bal', 'Balance the beam exactly'], ['small', 'Lift the stone with only 10 kg'], ['way', 'Press "Measure the distances" after you lift the stone']],
+  how: 'Move the stone and the weight along the beam, then let go. Each side counts as mass × distance from the support.',
+  setup(c) {
+    const K = 160, X = 380, Y = 236; let q = 0, up = 0;
+    const get = () => ({ a: +$('#a').value, m: +$('#m').value, b: +$('#b').value });
+    const tilt = (deg) => { q = deg; $('#bm').setAttribute('transform', `rotate(${deg} ${X} ${Y})`); };
+    const draw = () => { const v = get(), s = 12 + v.m * .55; up = 0; $('#way').disabled = true; c.sc.innerHTML = svg(`A beam on a support. The stone is ${v.a} meters to the left, the weight of ${v.m} kilograms is ${v.b} meters to the right.`, SKY + HILLS + `<path d="M0 322H760V400H0Z" fill="#6b8f52"/><path d="M${X} ${Y}L${X + 52} 322H${X - 52}Z" fill="#5a4426" stroke="#1b1c33" stroke-width="2"/><g id="bm"><rect x="${X - 2.1 * K}" y="${Y - 8}" width="${4.2 * K}" height="12" rx="4" fill="url(#wd)" stroke="#1b1c33" stroke-width="2"/>${[.5, 1, 1.5, 2].flatMap((d) => [-d, d]).map((d) => `<path d="M${X + d * K} ${Y + 4}v7" stroke="#1b1c33" stroke-width="2"/>`).join('')}<path d="M${X - v.a * K - 27} ${Y - 8}q-6 -44 26 -48q34 0 28 48Z" fill="#8b8fa0" stroke="#1b1c33" stroke-width="2"/>${T(X - v.a * K, Y - 24, '60 kg', 'text-anchor="middle" font-weight="bold" font-size="14"')}<rect x="${X + v.b * K - s}" y="${Y - 8 - 2 * s}" width="${2 * s}" height="${2 * s}" fill="#a92318" stroke="#1b1c33" stroke-width="2"/>${T(X + v.b * K, Y - 18 - 2 * s, v.m + ' kg', 'text-anchor="middle" font-weight="bold"')}</g>${T(150, 366, `Stone: 60 kg × ${f(v.a, 1)} m = ${f(60 * v.a, 0)}`, 'text-anchor="middle" font-weight="bold"', '#fff')}<text id="rt" x="600" y="366" font-size="16" font-weight="bold" text-anchor="middle" fill="#fff">Weight: ${v.m} kg × ${f(v.b, 1)} m = ${f(v.m * v.b, 0)}</text>`); tilt(-12); };
+    c.ctl.innerHTML = range('a', 'Stone at', .2, 1.5, .1, .5, ' m') + sel('m', 'Weight', [[10, '10 kg'], [20, '20 kg'], [30, '30 kg']]) + range('b', 'Weight at', .2, 2, .1, 1, ' m') + '<button class="go" id="go">Let go</button><button id="way">Measure the distances</button>'; $('#m').value = 20;
+    ['a', 'b'].forEach((i) => $('#' + i).oninput = () => { stop(); $(`#${i}_o`).textContent = f($('#' + i).value, 1) + ' m'; draw(); }); $('#m').onchange = () => { stop(); draw(); }; draw(); c.read('Before you let go, the stone lies low on the left side.');
+    $('#go').onclick = () => { draw(); const v = get(), L = Math.round(600 * v.a) / 10, R = Math.round(v.m * v.b * 10) / 10, to = R > L ? 12 : R < L ? -12 : 0; let t = 0; anim((dt) => { t = Math.min(1, t + dt); tilt(-12 + (to + 12) * t * t); return t < 1; },
+      () => { beep(to > 0 ? 660 : to ? 200 : 520); if (!to) { c.read(`<b>Balance!</b> Left ${f(L, 0)} = right ${f(R, 0)}.`, 'Balance!'); c.goal('bal'); } else if (to > 0) { up = 1; $('#way').disabled = false; c.read(`<b>The stone goes up.</b> Right ${f(R, 0)} is more than left ${f(L, 0)}.`, 'The stone goes up.'); if (v.m === 10) c.goal('small'); } else c.read(`The stone stays down. Left ${f(L, 0)} is more than right ${f(R, 0)}.`, 'The stone stays down.'); }); };
+    $('#way').onclick = () => { if (!up) return; const v = get(), s = 2 * Math.sin(12 * D2R), g = PHYS.g; c.read(table('The weight gives energy, the stone gets it', ['Body', 'Weight force (N)', 'Distance moved (cm)', 'Force × distance (J)'], [['Stone, up', f(60 * g, 0), f(v.a * s * 100, 0), f(60 * g * v.a * s, 0)], [`${v.m} kg, down`, f(v.m * g, 0), f(v.b * s * 100, 0), f(v.m * g * v.b * s, 0)]]), 'The small weight moves farther.'); c.goal('way'); };
+  },
+  questions() { const M = pick([40, 60, 80, 100]), k = pick([2, 4, 5]), h = pick([5, 10]); return [
+    { ask: `A ${M} kg stone lies 0.5 m from the support. What mass balances it at ${f(k * .5, 1)} m on the other side?`, unit: 'kg', ans: M / k, why: `${M} × 0.5 = ${M * .5}, and ${M / k} × ${f(k * .5, 1)} = ${M * .5}.`, bad: [[M, 'It is farther from the support, so less mass is enough.'], [M * k, 'Farther from the support means less mass, not more.']], hint: 'Mass × distance must be the same on both sides.' },
+    { ask: `With a lever you lift a heavy box ${h} cm. Your force is ${k} times smaller than the weight of the box. How far must your hand move, at least?`, unit: 'cm', ans: h * k, why: `The force is ${k} times smaller, so the distance is ${k} times longer: ${h * k} cm.`, bad: [[h, 'Then you would do less work than the box gets.'], [h / k, 'A small force needs a longer distance, not a shorter one.']], hint: 'Force × distance is the same on both sides.' },
+    { ask: 'Can we build a machine that gives more energy than we put in?', why: 'People tried for hundreds of years. Every machine only trades force for distance, or distance for force.', opts: [{ t: 'No. You gain force, but you pay with a longer distance', ok: 1 }, { t: 'Yes, a very long lever does it', no: 'A longer lever needs a smaller force, but your hand moves farther.' }, { t: 'Yes, with many levers together', no: 'Each lever keeps force × distance. Many levers do the same.' }] }]; },
+  know: 'a lever is in balance when mass × distance is equal on both sides. You can gain force, but you pay with distance. This is called the golden rule of mechanics.', breaks: 'the lifted stone has got something from us: it can fall and do work. Can this hidden energy come back as motion?',
+  home: 'put a ruler over a pencil. Lift a heavy book at one end by pressing the other end. Move the pencil and feel the difference.', fact: 'Archimedes is said to have told the king: "Give me a place to stand, and I will move the Earth."',
+};
+
+/* ---------- Room 4 ---------- */
+const r4 = {
+  id: 'pend', name: 'The Pendulum', sub: 'Energy goes back and forth',
+  art: mini('<rect width="240" height="92" fill="#f7ead0"/><path d="M70 4H170" stroke="#5a3513" stroke-width="7"/><path d="M120 6L70 66" stroke="#1b1c33" stroke-width="3"/><path d="M120 6V84M120 6L170 66" stroke="#8a8fa8" stroke-width="2" stroke-dasharray="5 4"/><circle cx="68" cy="68" r="12" fill="#a92318"/><circle cx="120" cy="80" r="10" fill="#e5b5ae"/><circle cx="172" cy="68" r="10" fill="#e5b5ae"/>'),
+  predict: { ask: 'What changes the time of one full swing (there and back) the most?', opts: ['A heavier ball', 'A longer string', 'A bigger starting angle'], ok: 1, shows: 'The length matters: 4 times longer means 2 times slower. The mass does nothing, and the angle does very little.' },
+  goals: [['m', 'Change only the mass'], ['a', 'Change only the starting angle'], ['l', 'Compare a string with one that is 4 times longer (same angle)']],
+  how: 'Each test measures one full swing. Watch the energy bars: what happens to their sum?',
+  setup(c) {
+    const K = 142, X = 230, Y = 44, LB = lab({ vars: [{ k: 'L', n: 'length of the string', col: 0 }, { k: 'm', n: 'mass', col: 1 }, { k: 'a', n: 'starting angle', col: 2 }], start: { L: 1, m: 1, a: 20 }, run: (q) => ({ T: PHYS.period(q.L, q.a) + noise(.002) }), cap: 'Your tests', head: ['String (m)', 'Mass (kg)', 'Start', 'One full swing (s)'], row: (l) => [l.L, l.m, l.a + '°', f(l.T)] }), get = () => ({ L: +$('#le').value, m: +$('#ma').value, a: +$('#an').value });
+    const pose = (th, v) => { const q = get(), x = X + q.L * K * Math.sin(th), y = Y + q.L * K * Math.cos(th); $('#st').setAttribute('d', `M${X} ${Y}L${x} ${y}`); put('A', x, y); const all = 1 - Math.cos(q.a * D2R), pe = Math.min(1, (1 - Math.cos(th)) / all), ke = 1 - pe; const h = (id, z) => { $('#' + id).setAttribute('y', 330 - z * 220); $('#' + id).setAttribute('height', z * 220); }; h('ep', pe); h('ek', ke); $('#s1').setAttribute('y', 330 - pe * 220); $('#s1').setAttribute('height', pe * 220); $('#s2').setAttribute('y', 110); $('#s2').setAttribute('height', ke * 220); };
+    const draw = () => { const q = get(); c.sc.innerHTML = svg(`A pendulum of ${q.L} meters. Three bars show potential energy, kinetic energy and their sum.`, ROOM.replace('M0 330H760V400H0Z', 'M0 372H760V400H0Z').replace('M0 330H760"', 'M0 372H760"') + `<path d="M130 ${Y - 6}H330" stroke="#5a3513" stroke-width="12"/><path id="st" stroke="#1b1c33" stroke-width="2.5"/>${ball('A', 9 + 3.4 * Math.cbrt(q.m * 4), '#a92318')}<rect x="456" y="60" width="292" height="300" rx="8" fill="#fff" stroke="#7a83ab"/>${T(470, 86, 'Energy')}<path d="M474 330H734M474 110H734" stroke="#7a83ab" stroke-width="1.5"/><rect id="ep" x="490" width="54" fill="#0a5cad"/><rect id="ek" x="575" width="54" fill="#d2452f"/><rect id="s1" x="660" width="54" fill="#0a5cad"/><rect id="s2" x="660" width="54" fill="#d2452f"/>${T(517, 350, 'potential', 'text-anchor="middle"')}${T(602, 350, 'kinetic', 'text-anchor="middle"')}${T(687, 350, 'sum', 'text-anchor="middle"')}<text id="ck" x="24" y="40" font-size="20" font-weight="bold" fill="#1b1c33">0.0 s</text>`); pose(-q.a * D2R, 0); };
+    c.ctl.innerHTML = sel('le', 'String', [[.25, '0.25 m'], [.5, '0.5 m'], [1, '1 m'], [2, '2 m']]) + sel('ma', 'Ball', [[.2, '0.2 kg'], [1, '1 kg'], [5, '5 kg']]) + sel('an', 'Start at', [[10, '10°'], [20, '20°'], [40, '40°'], [60, '60°']]) + '<button class="go" id="go">Let it swing</button>'; $('#le').value = 1; $('#ma').value = 1; $('#an').value = 20;
+    ['le', 'ma', 'an'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), P = PHYS.period(q.L, q.a); let s = [-q.a * D2R, 0], t = 0; anim((dt) => { const h = Math.min(dt, P - t); s = PHYS.penStep(s, q.L, h); t += h; pose(s[0], s[1]); $('#ck').textContent = f(t, 1) + ' s'; return t < P - 1e-6; },
+      () => { beep(560); const z = LB.add(q, { T: P + noise(.002) }); c.read(z.html, `One full swing takes ${f(P)} seconds.`); if (z.k === 'm' || z.k === 'a') c.goal(z.k); if (z.k === 'L' && z.all.some((l) => l.L === 4 * q.L || q.L === 4 * l.L)) c.goal('l'); }); };
+  },
+  questions() { const [L, t] = pick([[4, 4], [9, 6], [16, 8]]); return [
+    { ask: `A 1 m pendulum needs 2 s for a full swing. How long does a ${L} m pendulum need?`, unit: 's', ans: t, why: `The string is ${L} times longer. ${Math.sqrt(L)} × ${Math.sqrt(L)} = ${L}, so the swing is ${Math.sqrt(L)} times slower: ${t} s.`, bad: [[2 * L, `The time does not grow like the length. Which number times itself gives ${L}?`]], hint: `Which number multiplied by itself gives ${L}? The time grows by this number.` },
+    { ask: 'Where does the ball move fastest?', why: 'At the lowest point all the potential energy has become kinetic energy.', opts: [{ t: 'At the lowest point', ok: 1 }, { t: 'At the highest point', no: 'There it stops for a moment and turns back.' }, { t: 'It always has the same speed', no: 'Watch the red bar: it grows and shrinks.' }] },
+    { ask: 'You take a pendulum clock to the Moon. There gravity is weaker. What does the clock do?', why: 'Weaker gravity pulls the ball back more slowly, so each swing takes longer.', opts: [{ t: 'It runs too slowly', ok: 1 }, { t: 'It runs correctly', no: 'What pulls the ball back to the middle? Is it the same on the Moon?' }, { t: 'It runs too fast', no: 'A weaker pull cannot make the swing faster.' }] }]; },
+  know: 'height gives potential energy, mgh. Motion gives kinetic energy, ½mv². In a swing they change into each other, and the sum stays the same.', breaks: 'can we use this rule to predict something dangerous, before we try it?',
+  home: 'hang keys on a string. Count ten swings and measure the time. Then make the string 4 times shorter and count again.', fact: 'Galileo noticed that a pendulum keeps an even time. Christiaan Huygens built the first good pendulum clock in 1656.',
+};
+
+/* ---------- Room 5 ---------- */
+const r5 = {
+  id: 'loop', name: 'The Loop', sub: 'Will the car stay on the track?',
+  art: mini('<rect width="240" height="92" fill="#bfe0f5"/><path d="M0 82H240V92H0Z" fill="#6b8f52"/><path d="M10 6Q40 80 100 80H232" fill="none" stroke="#5a3513" stroke-width="5"/><circle cx="150" cy="50" r="30" fill="none" stroke="#5a3513" stroke-width="5"/><rect x="141" y="24" width="18" height="10" rx="3" fill="#a92318"/>'),
+  predict: { ask: 'The top of a loop is 7.8 m high. There is no friction. From what height must the car start to go around the loop safely?', opts: ['Lower than 7.8 m is enough', 'Exactly 7.8 m', 'Higher than 7.8 m'], ok: 2, shows: 'At the top the car must still be fast. Without friction it must start at 9.75 m or higher.' },
+  goals: [['fall', 'Start too low and see what happens'], ['low', 'Without friction, find the lowest start height that works (to half a meter)'], ['fr', 'Turn on friction and make it around the loop']],
+  how: 'Choose the start height and let the car go. No passengers are in this car!',
+  setup(c) {
+    const P = PHYS, K = 15, G = 356, X = (x) => 8 + x * K, Y = (y) => G - y * K;
+    const draw = () => { const h = +$('#h').value; c.sc.innerHTML = svg(`A roller coaster. The car starts ${h} meters high. The loop is 7.8 meters high.`, SKY + HILLS + `<path d="M0 ${G + 5}H760V400H0Z" fill="#6b8f52"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${X(P.XF - 20 + i * 3.4)} ${Y(20 - i * 3.4)}V${G}" stroke="#c9b48a" stroke-width="5"/>`).join('')}<path d="M${X(P.XL)} ${Y(P.R * 2)}V20M${X(P.XL) - 70} ${G}V${Y(P.R)}M${X(P.XL) + 70} ${G}V${Y(P.R)}" stroke="#c9b48a" stroke-width="0"/><path d="M${X(P.XF - 20)} ${Y(20)}L${X(P.XF)} ${G}H${X(49.5)}" fill="none" stroke="#5a3513" stroke-width="6" stroke-linejoin="round"/><circle cx="${X(P.XL)}" cy="${Y(P.R)}" r="${P.R * K}" fill="none" stroke="#5a3513" stroke-width="6"/><path d="M${X(P.XF - h)} ${Y(h)}H740" stroke="#a92318" stroke-width="2" stroke-dasharray="7 6"/>${T(740, Y(h) - 8, `start: ${f(h, 1)} m`, 'text-anchor="end" font-weight="bold"')}<path id="tr" fill="none" stroke="#f0b030" stroke-width="3" stroke-dasharray="5 4"/><g id="A"><rect x="-13" y="-15" width="26" height="12" rx="4" fill="#a92318" stroke="#1b1c33" stroke-width="2"/><circle cx="-7" cy="-3" r="3" fill="#1b1c33"/><circle cx="7" cy="-3" r="3" fill="#1b1c33"/></g><text id="ck" x="470" y="390" font-size="18" font-weight="bold" fill="#fff"></text>`); pose(P.rideStart(h, 0)); };
+    const pose = (o) => { const r = o.at === 'ramp' ? 45 : o.at === 'loop' || o.at === 'air' ? -o.q * 180 / Math.PI : 0, s = o.at === 'loop' || o.at === 'air' || o.at === 'ramp' ? 0 : 0; $('#A').setAttribute('transform', `translate(${X(o.x).toFixed(1)} ${(Y(o.y) + s).toFixed(1)}) rotate(${r.toFixed(1)})`); };
+    c.ctl.innerHTML = range('h', 'Start height', 6, 20, .5, 8, ' m') + sel('fr', 'Track', [[0, 'no friction'], [.05, 'with friction']]) + '<button class="go" id="go">Let the car go</button>';
+    $('#h').oninput = () => { stop(); $('#h_o').textContent = f($('#h').value, 1) + ' m'; draw(); }; $('#fr').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const h = +$('#h').value, fr = +$('#fr').value, o = P.rideStart(h, fr), tr = []; let top = 0; c.read('Go!'); anim((dt) => { P.rideStep(o, dt); if (o.at === 'loop' && o.q < Math.PI) top = o.v; if (o.at === 'air') { tr.push([X(o.x), Y(o.y)]); $('#tr').setAttribute('d', line(tr)); } pose(o); $('#ck').textContent = `speed ${f(o.at === 'air' ? Math.hypot(o.vx, o.vy) : o.v, 1)} m/s`; return !o.end; },
+      () => { const heat = f(100 * (1 - o.v * o.v / 2 / (P.g * h)), 0); beep(o.end === 'win' ? 780 : 180); if (o.end === 'win') { c.read(`<b>The car made it!</b> Speed at the top of the loop: ${f(top, 1)} m/s.${fr ? ` But friction changed ${heat}% of the energy into heat.` : ' Try half a meter lower: does it still work?'}`, 'The car made it!'); if (!fr && h === 10) c.goal('low'); if (fr) c.goal('fr'); } else { c.read(o.end === 'fell' ? `<b>The car left the track</b> at a height of ${f(o.off, 1)} m. It was too slow, and gravity pulled it off.` : '<b>The car did not get around the loop.</b> It was too slow.', 'The car did not make it.'); c.goal('fall'); } }); };
+  },
+  questions() { const [d, v] = pick([[5, 10], [20, 20], [3.2, 8], [7.2, 12]]), e = pick([5, 8, 10]); return [
+    { ask: `A car starts from rest and rolls ${f(d, 1)} m down (change in height, not track length). There is no friction. How fast is it? Use g = 10 m/s².`, unit: 'm/s', ans: v, why: `mgh = ½mv², so v² = 2 × 10 × ${f(d, 1)} = ${v * v}, and v = ${v} m/s. The mass does not matter.`, bad: [[v * v, 'This is v². Now take the square root.'], [10 * d, 'This is g × h. First multiply by 2, then take the square root.']], hint: 'v² = 2 × g × height. Then take the square root.' },
+    { ask: 'Why is it not enough to start exactly as high as the top of the loop?', why: 'All the energy would be used for height. With no speed at the top, gravity pulls the car off the track.', opts: [{ t: 'At the top the car would have no speed left, and it needs speed there', ok: 1 }, { t: 'The car is too heavy', no: 'The mass does not matter here. It cancels out.' }, { t: 'Gravity is stronger at the top', no: 'Gravity is the same at these heights.' }] },
+    { ask: `With friction, a car starts with ${e * 10} kJ of energy and has ${e * 8} kJ at the end of the ride. How much energy changed into heat?`, unit: 'kJ', ans: e * 2, why: `${e * 10} − ${e * 8} = ${e * 2} kJ. Together with the heat, nothing is missing.`, bad: [[e * 8, 'This energy is still in the car.'], [e * 18, 'Subtract, do not add.']], hint: 'Energy at the start = energy at the end + heat.' }]; },
+  know: 'energy tells us the speed at every point, without following every push. With friction, a part becomes heat, but the full sum is still the same.', breaks: 'we count momentum and energy because it works. But why does nature keep these two numbers?',
+  home: 'put a little water in a small bucket and swing it over your head in a circle (outside!). If it is fast enough, no water falls out.',
+};
+
+/* ---------- Room 6 ---------- */
+const r6 = {
+  id: 'train', name: 'Landau\'s View', sub: 'One crash, many observers', need: 3,
+  art: mini('<rect width="240" height="92" fill="#161b42"/><path d="M0 78H240" stroke="#8fa3e8" stroke-width="3"/><rect x="26" y="36" width="84" height="34" rx="6" fill="#0a5cad" stroke="#8fa3e8" stroke-width="2"/><rect x="36" y="43" width="18" height="13" fill="#ffe9a8"/><rect x="62" y="43" width="18" height="13" fill="#ffe9a8"/><circle cx="46" cy="72" r="6" fill="#d8d9df"/><circle cx="90" cy="72" r="6" fill="#d8d9df"/><rect x="150" y="56" width="30" height="13" fill="#f0b030"/><rect x="184" y="56" width="26" height="13" fill="#d2452f"/>'),
+  predict: { ask: 'Two carts crash and stick together. You watch from the ground. Another person watches from a train that moves at a steady speed. What do both agree on?', opts: ['The speeds of the carts', 'The total momentum', 'Momentum is conserved, and the same amount of heat is made', 'Nothing'], ok: 2, shows: 'Each observer measures other speeds, momentum and energy. But for each one the momentum stays constant, and all find the same heat: 3 J.' },
+  goals: [['g', 'Watch the crash from the ground'], ['t', 'Watch it from both trains'], ['f', 'Put a fan at one place and watch the momentum']],
+  how: 'A blue cart (2 kg, 3 m/s) hits a red cart (1 kg, at rest), and they stick. The picture shows what the observer sees.',
+  setup(c) {
+    const P = PHYS, K = 78, X0 = 30, Y = 172, TT = 3.4, seen = new Set(), rows = new Map(), gx = (t) => 60 + t / TT * 290, gp = (p) => 366 - p * 11, ge = (e) => 366 - e * 11, NAME = { 0: 'Ground', 1: 'Train, 1 m/s', 2: 'Train, 2 m/s' };
+    const draw = () => { const u = +$('#ob').value, fan = !!$('#fa').value; c.sc.innerHTML = svg(`The crash as seen by: ${NAME[u]}. Below are two graphs: total momentum and energy of motion against time.`, `<rect width="760" height="206" fill="#bfe0f5"/><rect y="206" width="760" height="194" fill="#e3e7f6"/><g id="bg">${Array.from({ length: 24 }, (_, i) => `<path d="M${i * 156 + 60} 150v-34" stroke="#5a4426" stroke-width="5"/><path d="M${i * 156 + 60} 66l17 28h-8l13 22h-44l13 -22h-8Z" fill="#3f7a4a"/>`).join('')}<path d="M-20 ${Y}H4000V206H-20Z" fill="#a58a62"/>${Array.from({ length: 40 }, (_, i) => `<path d="M${X0 + i * K} ${Y}v8" stroke="#1b1c33" stroke-width="2"/>`).join('')}${fan ? `<rect x="${X0 + P.FAN[0] * K}" y="${Y - 74}" width="${(P.FAN[1] - P.FAN[0]) * K}" height="74" fill="#0a5cad" opacity=".2"/><path d="M${X0 + 5.8 * K} ${Y - 58}h40m-10 -8l12 8l-12 8" stroke="#a92318" stroke-width="5" fill="none"/>${T(X0 + 6.1 * K, Y - 80, 'fan', 'text-anchor="middle" font-weight="bold"')}` : ''}</g>${cart('A', 2, '#0a5cad', 62)}${cart('B', 1, '#a92318', 62)}${T(20, 28, 'You are here: ' + NAME[u], 'font-weight="bold"')}
+        <rect x="12" y="216" width="356" height="176" rx="8" fill="#fff"/><rect x="392" y="216" width="356" height="176" rx="8" fill="#fff"/>${T(24, 238, 'Total momentum (kg·m/s)', 'font-weight="bold"')}${T(404, 238, 'Energy of motion (J)', 'font-weight="bold"')}${[0, 3, 6, 9].map((v) => `<path d="M60 ${gp(v)}H350M440 ${ge(v)}H730" stroke="#d5d9ea"/>` + T(50, gp(v) + 5, v, 'text-anchor="end"') + T(430, ge(v) + 5, v, 'text-anchor="end"')).join('')}<path id="pp" fill="none" stroke="#0a5cad" stroke-width="4"/><path id="pe" fill="none" stroke="#a92318" stroke-width="4"/>`); pose(P.sixStart(), u); };
+    const pose = (o, u) => { $('#bg').setAttribute('transform', `translate(${-u * o.t * K} 0)`); put('A', X0 + (o.a - u * o.t) * K, Y); put('B', X0 + (o.b - u * o.t) * K, Y); };
+    c.ctl.innerHTML = sel('ob', 'Observer', [[0, 'on the ground'], [1, 'on a train, 1 m/s to the right'], [2, 'on a train, 2 m/s to the right']]) + sel('fa', 'Fan', [['', 'no fan'], ['1', 'a fan at one place']]) + '<button class="go" id="go">Crash</button>'; $('#ob').onchange = $('#fa').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const u = +$('#ob').value, fan = !!$('#fa').value, o = P.sixStart(), pp = [], pe = [], val = () => [P.p(2, o.va - u, 1, o.vb - u), P.E(2, o.va - u, 1, o.vb - u)], b = val(); let hit = 0, mid = null; c.read('Watch the two lines...');
+      anim((dt) => { let left = Math.min(dt, TT - o.t); while (left > 1e-9) { const h = Math.min(left, .02); P.sixStep(o, fan, h); left -= h; const [p, e] = val(); pp.push([gx(o.t), gp(p)]); pe.push([gx(o.t) + 380, ge(e)]); } if (o.hit && !hit) { hit = 1; mid = val(); beep(160); } $('#pp').setAttribute('d', line(pp)); $('#pe').setAttribute('d', line(pe)); pose(o, u); return o.t < TT - 1e-6; },
+      () => { const a = val(); if (fan) { c.read(`At the fan the momentum changes from ${f(b[0], 1)} to <b>${f(a[0], 1)} kg·m/s</b>. One place is now special, and the momentum of the carts is no longer kept.`, 'The momentum changes at the fan.'); c.goal('f'); return; }
+        rows.set(u, [NAME[u], `${f(b[0], 0)} → ${f(a[0], 0)}`, `${f(b[1], 1)} → ${f(a[1], 1)}`, `<b>${f(b[1] - a[1], 1)}</b>`]); c.read(table('The same crash, before → after', ['Observer', 'Momentum (kg·m/s)', 'Energy of motion (J)', 'Heat (J)'], [...rows.keys()].sort().map((k) => rows.get(k))), `Momentum ${f(b[0], 0)} before and ${f(a[0], 0)} after. Heat ${f(b[1] - a[1], 1)} joules.`); if (!u) c.goal('g'); else { seen.add(u); if (seen.size > 1) c.goal('t'); } }); };
+  },
+  questions() { const u = pick([10, 15, 20]), w = pick([5, 8, 12]); return [
+    { ask: `You sit in a train that moves at ${u} m/s. A car next to you drives in the same direction at ${u + w} m/s. How fast does the car move for you?`, unit: 'm/s', ans: w, why: `${u + w} − ${u} = ${w} m/s. Speed always depends on who is looking.`, bad: [[2 * u + w, 'This is right for a car that comes toward you. Here both move in the same direction.'], [u + w, 'This is the speed for a person on the ground.']], hint: 'Both move in the same direction: subtract your own speed.' },
+    { ask: 'Why was the momentum of the carts not kept in the world with the fan?', why: 'If all places are equal, momentum is conserved. This is the third big symmetry, next to time (energy) and direction (angular momentum).', opts: [{ t: 'One place was different from the other places', ok: 1 }, { t: 'The carts were sticky', no: 'Without the fan the sticky crash kept the momentum.' }, { t: 'The observer was moving', no: 'On both trains the momentum was kept.' }] },
+    { ask: 'The fan stands on the Earth. What if we also count the momentum of the air, the fan and the Earth?', why: 'The fan pushes the air and the carts one way, and the Earth gets a tiny push the other way. For the whole system no place is special.', opts: [{ t: 'Then the total momentum is kept again', ok: 1 }, { t: 'Then even more momentum is lost', no: 'Remember the skater and the ball: every push has an equal push back.' }, { t: 'The Earth is too heavy to have momentum', no: 'It moves very little, but its mass is huge, so mass × speed counts.' }] }]; },
+  know: 'the laws are the same in all places and for all steady observers. From the first follows that momentum is conserved. From the second and from energy we can even prove it: all observers can agree on the heat only if momentum is kept.',
+  breaks: 'we simply subtracted the speed of the train. But light has the same speed for every observer! Close to the speed of light our rule must change. That is Einstein\'s train, a game of the future. And what is heat, really? That is the next game: The Atom Dance.',
+  fact: 'Galileo described this idea in 1632: below the deck of a ship that moves smoothly, no experiment can show that the ship is moving.',
+};
+
+start({ key: 'crash', name: 'The Crash Lab', title: 'What is never lost?', intro: '<p>Things crash, stop, fall and break. It looks as if motion simply disappears. But two numbers are never lost, and with them you can predict what will happen. Here you will crash carts, lift a heavy stone, and send a car through a loop.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>
