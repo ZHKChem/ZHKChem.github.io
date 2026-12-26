@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en-US" style="--gm:#5f6b12;--gd:#272d08;--gg:#f0c030"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Volta's Lamps</title>
+<meta name="description" content="Volta's Lamps: a free physics game with experiments. Batteries, currents, resistance and safety at home.">
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+/* colors: --main, --deep and --glow come from the game (build.js). The rest changes with Settings > Colors */
+:root{--main:var(--gm,#2f3f8f);--deep:var(--gd,#1d2350);--glow:var(--gg,#c9775a);--gold:#f0b030;--ink:#1b1c33;--mute:#454b63;--card:#fff;--soft:#eef1fb;--line:#a9b1cf;--btn:#fff;--btx:var(--main);--red:#a92318;--green:#17653a;--blue:#0a5cad;--no:#fdecea;--yes:#e2f3e8;--tip:#fff5da;--tipl:#8a5a00;--off:#e9ebf2;--offt:#50566b;--mark:#ffe08a;--h:var(--deep);--shadow:0 10px 30px rgba(8,10,36,.38)}
+[data-look=dark]{--ink:#f1f3fd;--mute:#c9cfe6;--card:#1b2040;--soft:#2a3159;--line:#6d78ab;--btn:#252c52;--btx:#e6eaff;--red:#ff9b8e;--green:#7fdba3;--blue:#8cc8ff;--no:#4a1f22;--yes:#173f2b;--tip:#43350f;--tipl:#f0b030;--off:#262b45;--offt:#aeb5d0;--mark:#7a5a00;--h:#ffe3a0}
+[data-look=hc]{--main:#00237a;--deep:#000;--glow:#fff;--ink:#000;--mute:#000;--line:#000;--soft:#fff;--red:#8a0000;--green:#00461d;--blue:#00237a;--no:#fff;--yes:#fff;--tip:#fff;--tipl:#000;--off:#fff;--offt:#3a3a3a;--h:#000;--shadow:none}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 0,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 90% 100%,var(--glow),transparent 55%),linear-gradient(160deg,var(--deep),var(--main)) fixed}
+[data-look=dark] body{background:linear-gradient(160deg,#0b0d1f,#171b38) fixed}[data-look=hc] body{background:#fff}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;margin:0;line-height:1.25;color:var(--h)}
+header{background:linear-gradient(90deg,var(--deep),var(--main));color:#fff;border-bottom:4px solid var(--gold);padding:6px 14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+[data-look=hc] header{background:#000}
+h1{font-size:21px;flex:1 1 auto;color:#fff;letter-spacing:.2px}h2{font-size:20px}h3{font-size:18px}
+main{max-width:1280px;margin:0 auto;padding:10px}
+main,dialog:not(#vid),.cap{zoom:var(--z,1)}header,.vh,#dock{zoom:var(--fit,1)}[data-text="1.45"] .set{grid-template-columns:minmax(0,1fr)!important}[data-text="1.45"] .set>*{grid-column:1!important;grid-row:auto!important}
+button,.hbtn{font:inherit;font-weight:bold;border:2px solid var(--btx);background:var(--btn);color:var(--btx);border-radius:11px;padding:6px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+button:hover:not(:disabled){background:var(--soft);box-shadow:0 3px 10px rgba(20,25,70,.25)}button:active:not(:disabled){transform:translateY(1px)}
+button.go{background:var(--main);background:linear-gradient(var(--main),color-mix(in srgb,var(--main),#000 22%));color:#fff;border-color:var(--deep);border-color:color-mix(in srgb,var(--main),#000 30%)}button.go:hover:not(:disabled){background:var(--deep)}[data-look=dark] button.go{border-color:#cfd6ff}button.big{font-size:17px;padding:8px 20px}
+button:disabled{border-color:#7a7f95;background:var(--off);color:var(--offt);cursor:default}
+button[aria-pressed=true]:not(#bSnd):not([data-g]){background:var(--h);color:var(--card);border-color:var(--h)}
+header button,.hbtn{background:rgba(255,255,255,.1);color:#fff;border-color:var(--gold);min-height:36px;padding:2px 12px;font-size:15px}header button:hover:not(:disabled),.hbtn:hover{background:#fff;color:#1d2350}
+[data-look=hc] :is(header button,.hbtn){background:#000}[data-look=hc] :is(header button,.hbtn):hover{background:#fff;color:#000}
+.ic{width:18px;height:18px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;box-shadow:0 0 0 6px var(--card)}header :focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#1d2350;font-weight:bold;padding:10px 16px;border-radius:0 0 10px 10px}.skip:focus{top:0}
+.card{background:var(--card);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}[data-look=hc] .card{border:3px solid #000}
+.card p{margin:0 0 8px}
+/* start page */
+.intro{margin-bottom:12px;padding:0;overflow:hidden;position:relative}.hero svg{display:block;width:100%;height:176px}.htx{padding:10px 20px 12px}.htx h2{font-size:26px;margin-bottom:3px}.htx h2:focus{outline:none;box-shadow:none}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.track{flex:0 1 260px;min-width:140px;height:12px;border-radius:9px;background:var(--soft);border:1.5px solid var(--line);overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#17653a,#2f8a55)}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles button{width:100%;height:100%;padding:0 0 9px;overflow:hidden;background:var(--card);color:var(--ink);border:3px solid var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;box-shadow:var(--shadow)}
+.tiles button:hover:not(:disabled){transform:translateY(-3px);background:var(--card);border-color:var(--gold)}.tiles button.nxt{border-color:var(--gold)}[data-look=hc] .tiles button{border-color:#000}
+.pic{position:relative;display:block;width:100%}.pic svg{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}.tiles button:disabled svg{filter:grayscale(1);opacity:.6}
+.rn{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d2350;border:3px solid var(--gold);font:bold 18px/28px "Trebuchet MS",sans-serif;text-align:center}
+.tx{display:flex;flex-direction:column;align-items:center;gap:2px}.tiles .nm{line-height:1.25;font:bold 18px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin-top:5px}.tiles .ds,.tiles .st{font-weight:normal;font-size:15px;padding:0 8px}.tiles .ds{color:var(--mute)}.tiles .st{font-weight:bold}.tiles .st.dn{color:var(--green)}.tiles .nxt .st{background:var(--gold);color:#1b1c33;border-radius:20px;padding:1px 14px}
+.tiles button:disabled :is(.nm,.ds,.st){color:var(--offt)}
+/* a room */
+.set{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{padding:9px 11px 11px}.top{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.top h2{flex:1 1 auto}.tools{display:flex;gap:6px;flex-wrap:wrap}.tools button{min-height:32px;padding:1px 10px;font-size:14px;border-width:1.500px;border-radius:9px}.tools .ic{width:14px;height:14px}
+#pw{background:var(--soft);border-radius:10px;padding:7px 12px;margin:0 0 6px}
+.stage svg.sc{display:block;width:min(100%,calc(97vh/var(--z,1)));margin:0 auto;height:auto;border-radius:14px;touch-action:pan-y;box-shadow:0 0 0 2px var(--line),0 5px 16px rgba(10,14,50,.28)}
+.sc text[font-size="13"]{font-size:calc(13px*var(--tz,1))}.sc text[font-size="14"]{font-size:calc(14px*var(--tz,1))}.sc text[font-size="15"]{font-size:calc(15px*var(--tz,1))}.sc text[font-size="16"]{font-size:calc(16px*var(--tz,1))}.sc text[font-size="17"]{font-size:calc(17px*var(--tz,1))}.sc text[font-size="18"]{font-size:calc(18px*var(--tz,1))}.sc text[font-size="19"]{font-size:calc(19px*var(--tz,1))}.sc text[font-size="20"]{font-size:calc(20px*var(--tz,1))}.sc text[font-size="22"]{font-size:calc(22px*var(--tz,1))}.sc text[font-size="24"]{font-size:calc(24px*var(--tz,1))}.sc text[font-size="26"]{font-size:calc(26px*var(--tz,1))}
+.sc .pan{stroke:#c0c8e2;stroke-width:1.500}
+svg text{font-family:"Segoe UI",Arial,Helvetica,sans-serif}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl :is(label,button){max-width:100%}.ctl label{display:flex;gap:7px;align-items:center;font-weight:bold;font-size:15px;background:var(--soft);border:1.5px solid var(--line);border-radius:11px;padding:3px 5px 3px 11px;min-height:40px}
+.ctl select{font:inherit;font-weight:bold;padding:4px 6px;min-height:32px;border:2px solid var(--btx);border-radius:8px;background:var(--btn);color:var(--ink);max-width:100%}
+.ctl input[type=range]{width:130px;height:28px;accent-color:var(--main)}[data-look=dark] .ctl input[type=range]{accent-color:#8cc8ff}.ctl output{min-width:3.6em}.ctl[inert]{opacity:.55}
+.read{margin:9px 2px 0;min-height:1.45em}
+.tw{overflow-x:auto;background:linear-gradient(90deg,transparent calc(100% - 26px),var(--card) calc(100% - 13px)) local,linear-gradient(270deg,rgba(60,70,120,.35),transparent 14px) no-repeat right/14px 100%}.msg p,.read,.card p{overflow-wrap:break-word}table{border-collapse:separate;border-spacing:0;margin:6px 0 0;font-size:15px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}caption{text-align:left;font-weight:bold;padding-bottom:3px}th,td{border:0 solid var(--line);border-width:0 1px 1px 0;padding:3px 9px;text-align:center}tr>:last-child{border-right:0}tr:last-child>*{border-bottom:0}th{background:var(--soft);color:var(--h)}
+mark{background:var(--mark);color:var(--ink);font-weight:bold;border-radius:4px;padding:0 5px}.read:has(.fair){display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:5px}.read:has(.fair) table{margin-top:2px}.read:has(.fair) :is(th,td){padding:1px 6px}.read .tw{max-width:100%}.fair{margin:5px 0 0;flex:1 1 170px}
+#desk{position:relative}
+.steps{list-style:none;display:flex;gap:4px;margin:0 44px 10px 0;padding:0;font-size:14px;font-weight:bold}.steps li{flex:1;text-align:center;border-radius:20px;padding:4px 3px;background:var(--off);color:var(--offt);line-height:1.2}.steps li[aria-current]{background:var(--main);color:#fff}.steps li.ok{background:var(--yes);color:var(--green)}[data-look=hc] .steps li{border:2px solid #000}[data-look=dark] .steps li[aria-current]{background:#ffe3a0;color:#1b1c33}
+#bRead{position:absolute;right:14px;top:10px;min-height:34px;width:38px;padding:0;border-width:1.500px}
+.opts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}.opts button{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);gap:11px;padding:7px 12px}.ab{flex:none;width:27px;height:27px;border-radius:50%;background:var(--main);color:#fff;font:bold 15px/27px "Trebuchet MS",sans-serif;text-align:center}
+.opts .bad{border-color:var(--red);background:var(--no)}.opts .good{border-color:var(--green);background:var(--yes);color:var(--ink)}
+.msg{border-radius:12px;padding:9px 13px;margin:8px 0;border-left:7px solid;box-shadow:inset 0 0 0 1.500px var(--line)}.msg p:last-child{margin:0}.no{background:var(--no);border-color:var(--red)}.yes{background:var(--yes);border-color:var(--green)}.tip{background:var(--tip);border-color:var(--tipl)}
+.goals{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}.goals li.on{padding:3px 0 3px 36px;position:relative;color:var(--mute)}.goals li.on::before{content:"✓";position:absolute;left:4px;top:3px;width:23px;height:23px;border-radius:50%;background:#17653a;color:#fff;font:bold 15px/23px Arial;text-align:center}
+.goals [data-g]{width:100%;text-align:left;justify-content:flex-start;font-weight:normal;color:var(--ink);border-color:var(--line);gap:10px;min-height:38px;padding:4px 10px 4px 8px}.goals [data-g]::before{content:"";flex:none;width:20px;height:20px;border:2.500px solid var(--btx);border-radius:50%}
+.goals .cur{border:2.500px solid var(--btx);border-radius:13px;background:var(--soft)}.goals .cur [data-g]{border:0;background:none;font-weight:bold;box-shadow:none}.goals .cur [data-g]::before{background:radial-gradient(var(--btx) 45%,transparent 50%)}
+.now{padding:0 10px 9px}.now .lead{margin:0 0 6px;color:var(--mute);font-size:15px}.now .bar{margin:0}.now .bar button{padding:4px 11px;font-size:15px}
+.guide{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:4px}.guide li{display:flex;gap:9px;align-items:center;padding:3px 9px 3px 4px;border-radius:10px;border:2px solid transparent}.guide .n{flex:none;width:25px;height:25px;border-radius:50%;background:var(--card);border:2px solid var(--line);font:bold 14px/21px "Trebuchet MS",sans-serif;text-align:center}
+.guide .at{background:var(--tip);border-color:var(--tipl);font-weight:bold}.guide .at .n{background:var(--gold);border-color:#1b1c33;color:#1b1c33}.guide .ok{color:var(--mute)}.guide .ok .n{background:#17653a;border-color:#17653a;color:#fff}.guide li b{margin-right:2px}#gn{margin-left:auto;min-height:32px;padding:1px 12px}
+[data-text="1.45"] .stage svg.sc{width:min(100%,calc(84vh/var(--z,1)))}
+/* the control that the guide asks for */
+.here{position:relative;outline:4px solid #f0b030!important;outline-offset:3px;box-shadow:0 0 0 3px #1b1c33,0 0 18px 9px rgba(240,176,48,.65)!important;border-radius:11px;animation:beat 1.3s ease-in-out 6}
+.here[data-step]::after{content:attr(data-step);position:absolute;left:-13px;top:-15px;background:#f0b030;color:#1b1c33;border:2px solid #1b1c33;border-radius:50%;width:26px;height:26px;text-align:center;font:bold 14px/22px "Trebuchet MS",sans-serif;pointer-events:none;z-index:3}
+g.here{outline:none!important;filter:drop-shadow(0 0 5px #f0b030) drop-shadow(0 0 2px #1b1c33)}
+@keyframes beat{50%{outline-offset:7px}}
+.hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
+.handle{cursor:ns-resize;touch-action:none}
+/* the big picture */
+.stage.big{position:fixed;inset:0;z-index:30;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:12px}.big .top,.big .ctl,.big .read{flex:none}.big #sc{flex:1 0 auto;overflow-x:auto;display:flex}.stage.big svg.sc{width:min(100%,calc((100vh/var(--z,1) - 215px)*1.9));flex:none;margin:auto;touch-action:pan-x pan-y}
+.docked .stage.big{padding-bottom:90px}
+@media (orientation:portrait) and (max-width:760px){.stage.big svg.sc{width:max(100%,calc(86vh/var(--z,1)))}}
+@media (max-height:500px) and (min-width:560px){.stage.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,204px);grid-template-rows:auto auto 1fr;gap:0 10px;align-content:start}.big #sc{grid-column:1;grid-row:1/4;overflow:visible}.stage.big svg.sc{width:min(100%,calc((100vh - 24px)*1.9/var(--z,1)));margin:0 auto}.big .top{grid-column:2}.big .top h2{display:none}.big .ctl{grid-column:2;margin-top:4px;min-width:0}.big .ctl label{flex-wrap:wrap}.big .ctl :is(label,button,select){max-width:100%}.big .ctl button{padding:4px 9px;font-size:15px}.big .ctl input[type=range]{width:110px}.docked .stage.big{padding-bottom:66px}.big .read{grid-column:2}.big #pw{grid-column:1/3;grid-row:4}}
+html:has(.stage.big){overflow:hidden}
+/* the step of now, at the bottom of the screen */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:center;background:#12152f;color:#fff;border-top:4px solid var(--gold);padding:8px 14px;font-weight:bold}#dock .n{flex:none;width:27px;height:27px;border-radius:50%;background:#f0b030;color:#1b1c33;text-align:center;line-height:27px}#dock button{flex:none;border-color:#f0b030;background:#f0b030;color:#1b1c33}#dock button:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #000}
+.docked main{padding-bottom:84px}html:has(.docked){scroll-padding-bottom:84px}
+dialog{border:4px solid var(--gold);border-radius:18px;max-width:640px;width:92vw;color:var(--ink);background:var(--card);padding:18px 22px}dialog::backdrop{background:rgba(8,10,36,.72)}dialog h3{margin-top:10px}dialog li{margin:4px 0}
+fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;padding:4px 14px 8px}legend{font-weight:bold;padding:0 6px;color:var(--h)}fieldset label{display:inline-flex;gap:8px;align-items:center;margin-right:20px;min-height:32px}fieldset input{width:20px;height:20px;accent-color:var(--main)}
+@media (min-width:901px) and (max-height:780px),(min-width:1200px) and (min-aspect-ratio:3/2){.hero svg{height:168px}.tiles button{flex-direction:row;gap:0;padding:0}.pic{width:56%;align-self:stretch}.pic svg{height:100%;min-height:92px;border-bottom:0;border-right:3px solid var(--gold)}.tx{flex:1;min-width:0;padding:6px 8px}.tiles .nm{font-size:17px;margin:0}.tiles .ds,.tiles .st{font-size:14px;padding:0}.tiles .nxt .st{padding:0 10px}.htx{padding:6px 18px 8px}.htx p{margin:0 0 4px}.htx h2{font-size:23px;margin:0}.intro{margin-bottom:10px}.tiles{gap:10px}}
+/* the demo */
+#vid{max-width:calc(1180px*var(--fit,1));width:96vw;height:94vh;max-height:94vh;padding:0;overflow:hidden}#vid[open]{display:flex;flex-direction:column}.vh{display:flex;gap:12px;align-items:center;padding:8px 14px}.vh h2{flex:1}.tag{background:var(--gold);color:#1b1c33;border-radius:8px;padding:1px 10px;font-size:16px}#vbox{flex:1;display:flex}#vbox iframe{flex:1;border:0;border-top:3px solid var(--gold)}
+.demo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);align-items:start}.demo main{width:100%;min-width:0}.demo .set{grid-template-columns:minmax(0,1fr)}.demo #desk,.demo #calc,.demo .tools{display:none}.demo .stage svg.sc{width:min(100%,calc(100vh/var(--z,1)))}.demo #ctl{pointer-events:none}
+.cap{margin:10px 10px 10px 0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);position:sticky;top:10px;max-height:calc(100vh/var(--z,1) - 20px);overflow:auto}#cp{margin:0;background:#12152f;color:#fff;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:bold;min-height:3.900em}
+#hand{position:absolute;left:46%;top:44%;width:44px;height:52px;z-index:20;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:left .55s ease-in-out,top .55s ease-in-out,transform .15s}#hand.push{transform:scale(.82)}.over :is(#hand,#dp,#dn){display:none}
+#pop{position:absolute;z-index:10;background:var(--card);border:2.500px solid var(--btx);border-radius:9px;overflow:hidden;box-shadow:0 10px 26px rgba(8,10,36,.5);font-weight:bold;font-size:15px}#pop div{padding:5px 14px}#pop .on{background:#f0b030;color:#1b1c33}
+/* the calculator: a third column on a wide screen, under the task on a smaller one */
+#calc{padding:10px}#calc h2{font-size:17px;margin-bottom:5px}#cin{font:inherit;font-size:17px;width:100%;padding:5px 8px;border:2px solid var(--btx);border-radius:8px;text-align:right;background:var(--card);color:var(--ink)}
+#cout{min-height:1.6em;text-align:right;font-weight:bold;font-size:17px;overflow-wrap:anywhere}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.keys button{padding:0;min-height:36px;font-size:15.5px;border-width:1.5px;border-radius:8px;color:var(--ink)}.keys .eq{grid-column:span 3;color:#fff}
+#cuse{width:100%;margin-top:7px;font-size:14.5px;padding:3px}.deg{font-size:13.5px;margin:5px 0 0!important;text-align:center}
+.wc #desk{grid-column:2}.wc .stage{grid-column:1;grid-row:1/span 2}
+@media (min-width:1100px){.set.wc{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) 236px}.wc .stage{grid-row:1}.wc #calc{grid-column:3}}
+@media (min-width:901px) and (max-width:1099px),(min-width:700px) and (max-width:900px) and (max-height:500px){.set.wc{grid-template-rows:auto 1fr}.wc #calc{grid-column:2}}
+@media (max-width:900px) and (min-height:501px),(max-width:699px){.set{grid-template-columns:minmax(0,1fr)}.wc #desk,.wc .stage,.wc #calc{grid-column:1;grid-row:auto}.set.q #desk{order:-1}.set.q #calc{order:-1}#calc{max-width:420px;width:100%;justify-self:center}.hero svg{height:120px}}
+@media (max-width:760px) and (min-height:501px),(max-width:640px){.demo{grid-template-columns:minmax(0,1fr)}.cap{margin:0 10px 10px;position:static;max-height:none}#cp{min-height:0}}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}main{padding:7px}.card{padding:10px}.intro{padding:0}.steps{font-size:13px}.htx{padding:9px 13px}.ctl label{flex-wrap:wrap}#vid{height:97vh;max-height:97vh}}
+/* a phone on its side: a large picture on the left, the task on the right */
+@media (max-height:500px) and (min-width:700px){.set,.set.wc{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stage{padding:6px 8px 8px}.stage svg.sc{width:min(100%,calc(178vh/var(--z,1)))}main{padding:6px}.top h2{font-size:17px}.top{margin-bottom:4px}.ctl{margin-top:6px}.hero svg{height:90px}.tools{gap:4px}.tools button{padding:1px 6px;font-size:13px}.steps li{font-size:12.5px;border-radius:12px}}
+@media (max-height:500px) and (max-width:699px){.stage svg.sc{width:min(100%,calc(150vh/var(--z,1)))}}
+@media (max-width:640px){.ctl select{font-size:16px}table{font-size:14px}th,td{padding:3px 5px}.tools{gap:5px}.tools button{padding:1px 7px;font-size:13.5px}h1{font-size:18px;flex-basis:100%}header{padding:5px 8px;gap:5px}header button,.hbtn{padding:2px 8px;font-size:14px}.steps{flex-wrap:wrap}.steps li{font-size:12.5px;border-radius:12px;padding:4px 2px;max-width:100%}.handle circle:first-child{r:36px}}
+/* fingers need larger buttons than a mouse */
+@media (pointer:coarse){button,.ctl label{min-height:44px}.tools button,header button,.hbtn,#gn{min-height:40px}.ctl select{min-height:38px}.goals [data-g]{min-height:44px}.keys button{min-height:42px}#bRead{min-height:40px;width:42px}fieldset label{min-height:40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (forced-colors:active){.steps li,.card,.msg,.guide .n,.rn{border:2px solid}.here{outline-color:Highlight!important}}
+@media (prefers-contrast:more){:root:not([data-look=dark]){--line:#3a4166;--mute:#1b1c33}}
+</style></head><body>
+<script>
+'use strict';
+/* Reusable physics game engine. A game file calls PH.start({key,name,intro,rooms,...}).
+   Every room goes: Predict -> Experiment -> Find the law (questions) -> Where it breaks.
+   Help in the experiment: "Watch how" (animated demo) and "Guide me" (live steps), both made from guide.js by coach.js.
+   Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
+   URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
+const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
+const PH = (() => {
+  const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+  const U = new URLSearchParams(location.search), DEMO = window.PHDEMO || null;
+  let seed = U.has('seed') ? +U.get('seed') : (Date.now() ^ Math.random() * 1e9) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const noise = (s) => (rnd() + rnd() + rnd() - 1.5) * s;               // small measuring error, at most 1.5 s
+  const f = (x, d = 2) => { const t = (+x).toFixed(d); return (+t === 0 ? t.replace('-', '') : t.replace('-', '−')); };
+  const say = (t) => { const l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(() => { l.textContent = t; }, 60); };
+  const ICON = { play: '<path d="M7 4l13 8-13 8Z"/>', pause: '<path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/>', guide: '<path d="M4 5h4v4H4ZM11 6h9v2h-9ZM4 11h4v4H4ZM11 12h9v2h-9ZM4 17h4v4H4ZM11 18h9v2h-9Z"/>', hint: '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2ZM9 19h6v2H9Z"/>', ear: '<path d="M4 9v6h4l6 5V4L8 9Zm12.500-1.500a6 6 0 0 1 0 9l1.300 1.500a8 8 0 0 0 0-12Z"/>', next: '<path d="M9 4l8 8-8 8-2-2 6-6-6-6Z"/>', big: '<path d="M3 3h7v2.500H5.500V10H3ZM14 3h7v7h-2.500V5.500H14ZM3 14h2.500v4.500H10V21H3ZM18.500 14H21v7h-7v-2.500h4.500Z"/>', back: '<path d="M15 4l-8 8 8 8 2-2-6-6 6-6Z"/>', again: '<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>' };
+  const ic = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+  // ---- settings, the same for all physics games ----
+  const SET = { text: '1', look: 'std', move: '', sound: true, voice: false, help: 'first' };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('physics.settings')) || {}); } catch { }
+  if (DEMO) Object.assign(SET, DEMO.set);
+  const keep = () => { try { localStorage.setItem('physics.settings', JSON.stringify(SET)); } catch { } };
+  const dress = () => { const r = document.documentElement, fit = Math.max(1, Math.min(innerWidth / 1366, innerHeight / 700, 3)); r.dataset.text = SET.text; r.dataset.look = SET.look; r.style.setProperty('--fit', fit.toFixed(3)); r.style.setProperty('--z', (fit * SET.text).toFixed(3)); };   // --fit: everything grows on a very large screen
+  addEventListener('resize', () => { dress(); letters(true); });
+  const reduced = () => SET.move === 'none' || (SET.move !== 'slow' && matchMedia('(prefers-reduced-motion:reduce)').matches);
+
+  // ---- animation: step(dt) gets seconds and returns false when finished. Pause and slow motion work for every scene ----
+  let run = 0, busy = false, paused = false, rate = 1, after = null;
+  const tools = () => { const b = $('#bPause'); if (!b) return; b.disabled = !busy; b.innerHTML = paused ? ic('play') + 'Go on' : ic('pause') + 'Pause'; };
+  const stop = () => { run++; busy = paused = false; tools(); };
+  const anim = (step, done) => {
+    const me = ++run; busy = true; paused = false; tools();
+    const fin = () => { busy = false; tools(); done && done(); letters(); after && after(); };
+    if (reduced()) { for (let i = 0; i < 40000; i++) if (step(1 / 30) === false) break; fin(); return; }
+    let last = performance.now();
+    const tick = (now) => {
+      if (me !== run) return; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (!paused) { const k = rate * (SET.move === 'slow' ? .5 : 1); for (let i = 0; i < Math.max(1, Math.round(k)); i++) if (step(k < 1 ? dt * k : dt) === false) { fin(); return; } }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const pause = (v = !paused) => { paused = busy && v; tools(); };
+
+  // ---- sound and voice ----
+  let ac = null;
+  const beep = (hz = 880) => { if (!SET.sound || reduced()) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = hz; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36); } catch { } };
+  const hush = () => { try { speechSynthesis.cancel(); } catch { } };
+  const speak = (t) => { hush(); try { const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.lang = 'en-US'; u.rate = .95; speechSynthesis.speak(u); } catch { } };
+  const deskText = () => $$('#desk h3, #desk .rd').map((e) => e.innerText.trim()).filter(Boolean).map((t) => /[.?!:]$/.test(t) ? t : t + '.').join(' ');
+
+  let G, S = {}, cur = null;
+  const canOpen = () => U.has('teacher') || (location.protocol === 'file:' && !U.has('student'));
+  const load = () => { try { S = JSON.parse(localStorage.getItem('physics.' + G.key)) || {}; } catch { S = {}; } };
+  const save = () => { if (DEMO) return; try { localStorage.setItem('physics.' + G.key, JSON.stringify(S)); } catch { } };
+  const doneCount = () => G.rooms.filter((r) => S[r.id]).length;
+
+  const menu = () => {
+    stop(); hush(); COACH.off(); cur = null; rest(false); $('#bMenu').hidden = true; $('#bCalc').hidden = true;
+    const n = doneCount(), next = G.rooms.findIndex((r) => !S[r.id]);
+    $('#main').innerHTML = `<div class="card intro"><div class="hero" aria-hidden="true">${typeof HERO === 'undefined' ? '' : HERO}</div><div class="htx"><h2 tabindex="-1">${G.title}</h2>${G.intro}<div class="prog"><span class="track" aria-hidden="true"><span style="width:${n / G.rooms.length * 100}%"></span></span><b>${n === G.rooms.length ? 'All rooms done.' : n ? n + (n === 1 ? ' room done.' : ' rooms done.') : 'Your progress'}</b></div></div></div><ul class="tiles">${G.rooms.map((r, i) => {
+      const lock = r.need && n < r.need && !canOpen();
+      return `<li><button data-r="${i}" ${lock ? 'disabled' : ''} class="${i === next && !lock ? 'nxt' : ''}"><span class="pic">${r.art}<span class="rn" aria-hidden="true">${i + 1}</span></span><span class="tx"><span class="nm"><span class="sr">Room ${i + 1}: </span>${r.name}</span><span class="ds">${r.sub}</span><span class="st ${S[r.id] ? 'dn' : ''}">${lock ? `Locked: finish ${r.need} rooms first` : S[r.id] === 2 ? '★ Done, no mistakes' : S[r.id] ? '✓ Done' : i === next ? (n ? 'Go on here' : 'Start here') : 'Open'}</span></span></button></li>`;
+    }).join('')}</ul>`;
+    $$('[data-r]').forEach((b) => b.onclick = () => room(+b.dataset.r));
+    $('.intro h2').focus({ preventScroll: true }); scrollTo(0, 0);
+  };
+
+  const STEPS = ['Predict', 'Experiment', 'Find the law', 'Next question'];
+  const desk = (k, html) => {
+    hush(); $('.set').classList.toggle('q', k !== 1);   // narrow screens: the question comes above the picture, except during the experiment
+    $('#desk').innerHTML = `<ol class="steps">${STEPS.map((s, i) => `<li ${i === k ? 'aria-current="step"' : i < k ? 'class="ok"' : ''}>${i < k ? '✓ ' : ''}${s}</li>`).join('')}</ol><button type="button" id="bRead" aria-label="Read this task aloud">${ic('ear')}</button>${html}`;
+    $('#bRead').hidden = !window.speechSynthesis; $('#bRead').onclick = () => { if (speechSynthesis.speaking) hush(); else speak(deskText()); };
+  };
+  const head = () => { const h = $('#desk h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (SET.voice) speak(deskText()); };
+
+  // the picture in words: always the newest description of the scene
+  const words = () => { const p = $('#pw'), g = $('#sc svg.sc'); if (p && g) p.textContent = g.getAttribute('aria-label') || ''; };
+  // letters in a small picture grow as far as there is room: no text may touch another one, leave its box or leave the picture
+  let later = 0; const letters = (fresh, now) => {
+    clearTimeout(later);
+    const h = $('#sc'), g = $('#sc svg.sc'); if (!g || !cur) return; const F = g.getBoundingClientRect(), want = Math.min(1.7, 12.5 / (16 * F.width / 760)); if (fresh) cur.tz = 9;
+    h.style.setProperty('--tz', 1); $$('text', g).forEach((t) => { t.style.fontSize = ''; }); if (!F.width || want < 1.04) return;
+    const E = $$('text', g).filter((t) => t.textContent.trim()), box = () => E.map((t) => t.getBoundingClientRect()), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+    const inside = (a, b, m) => a.left >= b.left - m && a.right <= b.right + m && a.top >= b.top - m && a.bottom <= b.bottom + m;
+    const B = box(), R = $$('rect', g).map((r) => r.getBoundingClientRect()).filter((r) => r.width && r.width < F.width * .95), home = B.map((b) => R.filter((r) => inside(b, r, 1)).sort((p, q) => p.width * p.height - q.width * q.height)[0]), old = new Set();
+    B.forEach((a, i) => B.forEach((b, j) => { if (i < j && hit(a, b)) old.add(i + ',' + j); }));
+    const ok = () => { const N = box(); return N.every((a, i) => !a.width || ((inside(a, F, 0) || !inside(B[i], F, 0)) && (!home[i] || inside(a, home[i], 1)) && N.every((b, j) => i >= j || !b.width || !hit(a, b) || old.has(i + ',' + j)))); };
+    let z = Math.min(want, cur.tz || 9); for (; z > 1.04; z -= .08) { h.style.setProperty('--tz', z.toFixed(2)); if (ok()) break; }
+    if (z <= 1.04) { z = 1; h.style.setProperty('--tz', 1); } cur.tz = z;
+    // then every text alone: one tight label must not keep the others small
+    const each = () => { if (busy || !g.isConnected) return; E.forEach((t, i) => { if (!B[i].width) return; const s = +t.getAttribute('font-size') || 16, top = Math.min(1.9, want * 16 / s); for (const k of [top, (top + z) / 2, (top + 2 * z) / 3]) { if (k < z + .05) break; t.style.fontSize = (s * k).toFixed(1) + 'px'; if (ok()) return; } t.style.fontSize = ''; }); };
+    if (now) each(); else later = setTimeout(each, 150);
+  };
+  // the big picture: picture and controls fill the screen. On a narrow phone the picture can be moved with a finger
+  const rest = (v) => $$('header button, header a, #desk, #calc').forEach((e) => { e.inert = v; });   // the page behind the bigger picture
+  const isBig = () => !!$('.stage.big');
+  const big = (v) => {
+    const s = $('.stage'), b = $('#bBig'), h = $('#sc'); if (!s) return; s.classList.toggle('big', v); rest(v);
+    b.innerHTML = v ? ic('back') + 'Back to the task' : ic('big') + 'Bigger picture'; if (v) { h.tabIndex = 0; h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Picture'); h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2; } else { h.removeAttribute('tabindex'); h.removeAttribute('role'); h.removeAttribute('aria-label'); }
+    letters(true); COACH.dock(); b.focus({ preventScroll: true });
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isBig()) big(false); });
+  const build = (i) => {
+    rest(false);
+    const R = G.rooms[i], me = cur = { i, R, goals: {}, guess: null, clean: true };
+    $('#main').innerHTML = `<div class="set"><section class="card stage" aria-label="Experiment"><div class="top"><h2>${i + 1}. ${R.name}</h2><div class="tools"><button type="button" id="bPause" disabled></button><button type="button" id="bSlow" aria-pressed="false">Slow motion</button><button type="button" id="bWord" aria-expanded="false" aria-controls="pw">Picture in words</button><button type="button" id="bBig">${ic('big')}Bigger picture</button></div></div><p id="pw" hidden></p><div id="sc"></div><div class="ctl" id="ctl" role="group" aria-label="Controls of the experiment"></div><div class="read" id="read"></div></section><section class="card" id="desk" aria-label="Your task"></section><section class="card" id="calc" aria-label="Calculator" hidden></section></div>`; if (!DEMO) CALC.mount();
+    rate = 1; tools(); new MutationObserver(() => { words(); if (!busy) letters(); }).observe($('#sc'), { childList: true }); $('#bBig').onclick = () => big(!isBig());
+    $('#bPause').onclick = () => pause(); $('#bSlow').onclick = () => { rate = rate < 1 ? 1 : .4; $('#bSlow').setAttribute('aria-pressed', rate < 1); }; $('#bWord').onclick = () => { const p = $('#pw'); p.hidden = !p.hidden; $('#bWord').setAttribute('aria-expanded', !p.hidden); words(); };
+    R.setup({ sc: $('#sc'), ctl: $('#ctl'), read: (h, spoken) => { $('#read').innerHTML = h; if (spoken) say(spoken); }, goal: (k) => { if (cur !== me || !k || me.goals[k]) return; me.goals[k] = 1; if (me.step === 1) experiment(k); }, room: me });
+    return me;
+  };
+  const room = (i) => {
+    stop(); COACH.off(); $('#bMenu').hidden = false; const me = build(i), P = me.R.predict;
+    desk(0, `<h3>${P.ask}</h3><p class="rd">Choose what you really think. A wrong guess costs nothing.</p><ul class="opts rd">${P.opts.map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABC'[k]}</span>${o}</button></li>`).join('')}</ul>`);
+    $('#ctl').inert = true; me.step = 0;
+    $$('#desk [data-o]').forEach((b) => b.onclick = () => { me.guess = +b.dataset.o; me.step = 1; $('#ctl').inert = false; experiment(); head(); scrollTo(0, 0); });
+    head(); scrollTo(0, 0);
+  };
+
+  const experiment = (just) => {
+    const { R, goals, guess } = cur, all = R.goals.every(([k]) => goals[k]), old = document.activeElement, back = old && old.closest('#desk') ? (old.dataset.g ? `[data-g="${old.dataset.g}"]` : old.id && '#' + old.id) : '';
+    const live = !goals[cur.sel] && COACH.keep(); COACH.off();   // another goal was finished on the way: the live steps go on
+    if (all) {
+      desk(1, `<h3>All experiments done</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><ul class="goals">${R.goals.map(([, t]) => `<li class="on">${t}<span class="sr"> (done)</span></li>`).join('')}</ul><div class="msg ${guess === R.predict.ok ? 'yes' : 'tip'} rd"><p><b>${guess === R.predict.ok ? 'The experiment agrees with you.' : 'The experiment shows something else.'}</b> ${R.predict.shows}</p></div><button class="go big" id="nx">Find the law</button>`);
+      say('All experiments done. You can find the law now.'); if (isBig()) COACH.dock('All experiments'); $('#nx').onclick = () => { cur.step = 2; cur.qs = R.questions(); cur.q = 0; ask(); }; if (back) $('#nx').focus({ preventScroll: true }); return;
+    }
+    const first = R.goals.find(([k]) => !goals[k]), t = R.goals.find(([k]) => k === cur.sel && !goals[k]) || first, none = !Object.keys(goals).length;
+    cur.sel = t[0];
+    desk(1, `<h3>Now test it</h3><p>Your prediction: <b>${R.predict.opts[guess]}</b></p><p class="rd">${R.how}</p><ul class="goals">${R.goals.map(([k, s]) => goals[k] ? `<li class="on">${s}<span class="sr"> (done)</span></li>` : `<li class="${k === t[0] ? 'cur' : ''}"><button type="button" data-g="${k}" aria-pressed="${k === t[0]}">${s}<span class="sr"> (not done yet)</span></button>${k === t[0] ? `<div class="now"><p class="lead">${none ? 'Start here' : 'Do this now'}: do you want to see how?</p><div class="bar"><button type="button" class="go" id="vidb">${ic('play')}Watch how</button><button type="button" id="gdb" aria-pressed="false">${ic('guide')}Guide me</button>${hintBtn}</div><div id="gd"></div><div id="hb" role="status"></div></div>` : ''}</li>`).join('')}</ul>`);
+    hints('g' + t[0], PH.hints[R.id].goals[t[0]], '');
+    $$('#desk [data-g]').forEach((b) => b.onclick = () => { if (b.dataset.g === cur.sel) return; cur.sel = b.dataset.g; experiment(); $(`[data-g="${cur.sel}"]`).focus({ preventScroll: true }); });
+    $('#vidb').onclick = () => video(t); $('#gdb').onclick = () => { const on = $('#gdb').getAttribute('aria-pressed') !== 'true'; cur.asked = 1; on ? COACH.guide(R, t[0]) : COACH.off(); };
+    if (just && isBig()) COACH.dock(R.goals.find(([k]) => k === just)[1]);
+    if (just) { say(`Done: ${R.goals.find(([k]) => k === just)[1]}. Next: ${t[1]}.`); }
+    if (live && live.k === t[0]) COACH.back(live);
+    else if (SET.help === 'always' || (SET.help === 'first' && none && !cur.asked)) COACH.guide(R, t[0]);
+    if (back && $(back)) $(back).focus({ preventScroll: true });
+  };
+
+  // hints come one by one; the shown ones stay when the task is drawn again
+  const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
+  const hints = (id, list) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  };
+
+  // the demo: the same room in a small separate page, so the student's own tests stay untouched
+  const video = (t) => {
+    if (busy) pause(true); hush(); const d = $('#vid'), fr = document.createElement('iframe'), end = '</scr' + 'ipt>', opt = { r: cur.i, g: t[0], name: G.name, set: { ...SET }, hue: document.documentElement.style.cssText, fast: U.has('fast') };
+    fr.title = 'Demo: ' + t[1]; $('#vt').textContent = t[1]; fr.srcdoc = `<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo</title><style>${$('style').textContent}</style></head><body><script>window.PHDEMO=${JSON.stringify(opt).replace(/</g, '\\u003c')}${end}<script>${CODE}${end}</body></html>`;
+    $('#vbox').replaceChildren(fr); d.showModal(); fr.onload = () => fr.focus();
+  };
+  const closeVideo = () => { $('#vid').close(); };
+  addEventListener('message', (e) => { const fr = $('#vbox iframe'); if (!fr || e.source !== fr.contentWindow) return; if (e.data === 'phys-close' || e.data === 'phys-try') { closeVideo(); if (e.data === 'phys-try' && cur && cur.step === 1 && $('#gd')) { cur.asked = 1; COACH.guide(cur.R, cur.sel); $('#gdb').focus({ preventScroll: true }); } } });
+
+  const ask = () => {
+    const q = cur.qs[cur.q];
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>`); hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
+    const good = () => { $('.hints').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
+    if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
+    else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    head();
+  };
+
+  const end = () => {
+    const { R, clean, i } = cur; cur.step = 3; S[R.id] = Math.max(S[R.id] || 0, clean ? 2 : 1); save();
+    desk(3, `<div class="won" aria-hidden="true">${clean ? '★' : '✓'}</div><h3>${clean ? 'Room done, no mistakes' : 'Room done'}</h3><p class="rd"><b>What we know now:</b> ${R.know}</p><p class="rd"><b>Where this picture stops working:</b> ${R.breaks}</p>${R.home ? `<div class="msg tip"><p><b>Try it for real:</b> ${R.home}</p></div>` : ''}${R.fact ? `<p><b>From history:</b> ${R.fact}</p>` : ''}<div class="bar">${i + 1 < G.rooms.length && !(G.rooms[i + 1].need > doneCount() && !canOpen()) ? '<button class="go big" id="nr">Next room</button>' : ''}<button id="mn">All rooms</button></div>`);
+    if ($('#nr')) $('#nr').onclick = () => room(i + 1); $('#mn').onclick = menu; head();
+  };
+
+  const PICK = [['text', 'Text size', [['1', 'Normal'], ['1.2', 'Large'], ['1.45', 'Very large']]], ['look', 'Colors', [['std', 'Standard'], ['dark', 'Dark'], ['hc', 'High contrast']]], ['move', 'Motion', [['', 'Like my device'], ['slow', 'Slow'], ['none', 'No motion']]], ['help', 'Step-by-step help', [['first', 'First experiment of a room'], ['always', 'Every experiment'], ['ask', 'Only when I ask']]]];
+  const start = (g) => {
+    G = g; document.title = g.name; dress(); after = () => COACH.done();
+    document.body.insertAdjacentHTML('afterbegin', DRAW.GLOBAL);
+    if (DEMO) { document.documentElement.style.cssText = DEMO.hue; dress(); COACH.demo(DEMO, G, build); return; }
+    load();
+    const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
+    shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li><li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dset" aria-labelledby="sh"><h2 id="sh">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
+      <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
+    const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
+    $('#bMenu').onclick = menu; $('#bCalc').onclick = () => CALC.toggle(); $('#bHow').onclick = () => $('#dlg').showModal(); $('#dx').onclick = () => $('#dlg').close(); $('#bSet').onclick = () => $('#dset').showModal(); $('#sx').onclick = () => $('#dset').close();
+    $('.skip').onclick = (e) => { e.preventDefault(); const h = $('#desk h3') || $('.intro h2'); h.tabIndex = -1; h.focus(); };
+    $('#bSnd').onclick = () => { SET.sound = !SET.sound; keep(); snd(); };
+    $$('#dset input').forEach((i) => i.onchange = () => { if (i.type === 'radio') SET[i.name.slice(2)] = i.value; else SET[i.id.slice(2)] = i.checked; if (!SET.voice) hush(); keep(); dress(); snd(); });
+    $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
+    menu();
+  };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {} };
+})();
+
+/* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
+   DRAW.up() is the graphics layer: it turns the flat colors of a scene into light and shade (metal, wood, water, sky). A game writes simple flat shapes. */
+const DRAW = (() => {
+  const $ = PH.$;
+  const GLOBAL = '<svg id="defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wd" x2="0" y2="1"><stop stop-color="#d89c5b"/><stop offset=".5" stop-color="#b37638"/><stop offset="1" stop-color="#7c4a1e"/></linearGradient><radialGradient id="mt" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".3" stop-color="#b3bbcc"/><stop offset=".75" stop-color="#525b76"/><stop offset="1" stop-color="#2a3047"/></radialGradient><radialGradient id="ea" cx=".35" cy=".3"><stop stop-color="#b6e6ff"/><stop offset=".45" stop-color="#3f93d6"/><stop offset="1" stop-color="#0d2f66"/></radialGradient><radialGradient id="su" cx=".5" cy=".5"><stop stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe06a"/><stop offset="1" stop-color="#f59a1a"/></radialGradient><linearGradient id="k_red" x2="0" y2="1"><stop stop-color="#cf4132"/><stop offset="0.5" stop-color="#a92318"/><stop offset="1" stop-color="#7d160e"/></linearGradient><linearGradient id="k_red2" x2="0" y2="1"><stop stop-color="#ea6a55"/><stop offset="0.5" stop-color="#cf4430"/><stop offset="1" stop-color="#a02c1d"/></linearGradient><linearGradient id="k_blue" x2="0" y2="1"><stop stop-color="#2b7fd0"/><stop offset="0.5" stop-color="#0a5cad"/><stop offset="1" stop-color="#073f7a"/></linearGradient><linearGradient id="k_dark" x2="0" y2="1"><stop stop-color="#596180"/><stop offset="0.5" stop-color="#3b4257"/><stop offset="1" stop-color="#22273a"/></linearGradient><linearGradient id="k_steel" x2="0" y2="1"><stop stop-color="#5f6880"/><stop offset="0.5" stop-color="#737c98"/><stop offset="1" stop-color="#4b5268"/></linearGradient><linearGradient id="k_rail" x2="0" y2="1"><stop stop-color="#a3abc9"/><stop offset="0.5" stop-color="#7a83ab"/><stop offset="1" stop-color="#59618a"/></linearGradient><linearGradient id="k_pine" x2="0" y2="1"><stop stop-color="#dca468"/><stop offset="0.5" stop-color="#c98b4a"/><stop offset="1" stop-color="#a56a2f"/></linearGradient><linearGradient id="k_oak" x2="0" y2="1"><stop stop-color="#a96c36"/><stop offset="0.5" stop-color="#8a5526"/><stop offset="1" stop-color="#643a16"/></linearGradient><linearGradient id="k_grass" x2="0" y2="1"><stop stop-color="#7fae5c"/><stop offset="0.5" stop-color="#648a4b"/><stop offset="1" stop-color="#4c7038"/></linearGradient><linearGradient id="k_hill" x2="0" y2="1"><stop stop-color="#bcd69d"/><stop offset="1" stop-color="#8fb573"/></linearGradient><linearGradient id="k_water" x2="0" y2="1"><stop stop-color="#a9daf5"/><stop offset="0.5" stop-color="#74b8e4"/><stop offset="1" stop-color="#4d97cc"/></linearGradient><linearGradient id="k_gold" x2="0" y2="1"><stop stop-color="#ffd66e"/><stop offset="0.5" stop-color="#f0b030"/><stop offset="1" stop-color="#c98a12"/></linearGradient><linearGradient id="k_wall" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="0.5" stop-color="#f8ecd4"/><stop offset="1" stop-color="#eed9b4"/></linearGradient><linearGradient id="k_paper" x2="0" y2="1"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#e6ebf9"/></linearGradient><linearGradient id="k_soil" x2="0" y2="1"><stop stop-color="#a3814c"/><stop offset="0.5" stop-color="#80612f"/><stop offset="1" stop-color="#5f4620"/></linearGradient><linearGradient id="k_soil2" x2="0" y2="1"><stop stop-color="#c3a981"/><stop offset="1" stop-color="#a58a62"/></linearGradient><linearGradient id="k_green" x2="0" y2="1"><stop stop-color="#2f8a55"/><stop offset="0.5" stop-color="#17653a"/><stop offset="1" stop-color="#0e4526"/></linearGradient><linearGradient id="k_road" x2="0" y2="1"><stop stop-color="#6c7183"/><stop offset="1" stop-color="#545968"/></linearGradient><linearGradient id="k_sky" x2="0" y2="1"><stop stop-color="#7fc1ec"/><stop offset="0.5" stop-color="#c4e4f7"/><stop offset="1" stop-color="#fdf3dc"/></linearGradient><linearGradient id="k_brass" x2="0" y2="1"><stop stop-color="#e6b45a"/><stop offset="0.5" stop-color="#c06a1c"/><stop offset="1" stop-color="#8a4a10"/></linearGradient><radialGradient id="k_night" cx=".5" cy=".35" r=".85"><stop stop-color="#262c63"/><stop offset=".6" stop-color="#151a3e"/><stop offset="1" stop-color="#0b0d24"/></radialGradient><radialGradient id="k_halo"><stop stop-color="#ffe98a" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc94d" stop-opacity=".38"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient><radialGradient id="k_neb1"><stop stop-color="#6a4fd0" stop-opacity=".5"/><stop offset="1" stop-color="#6a4fd0" stop-opacity="0"/></radialGradient><radialGradient id="k_neb2"><stop stop-color="#1f8fb5" stop-opacity=".4"/><stop offset="1" stop-color="#1f8fb5" stop-opacity="0"/></radialGradient><pattern id="k_floor" width="190" height="44" patternUnits="userSpaceOnUse"><rect width="190" height="44" fill="#dfbf8e"/><rect width="190" height="21" fill="#e6c898"/><path d="M0 0H190M0 22H190M60 0V22M150 22V44" stroke="#b98f56" stroke-width="1.5"/><path d="M12 9q30 -5 44 1M78 14q40 -6 90 0M10 34q50 -6 120 0" fill="none" stroke="#d0ab74" stroke-width="1.500"/></pattern><pattern id="k_table" width="380" height="50" patternUnits="userSpaceOnUse"><rect width="380" height="50" fill="#ecd6ae"/><path d="M0 0H380M0 25H380" stroke="#d3b581" stroke-width="1.500"/><path d="M20 12q90 -8 180 0t160 0M10 38q120 8 200 0t150 1" fill="none" stroke="#dfc596" stroke-width="2"/></pattern></defs></svg>';
+  const FLAT = { a92318: 'red', d2452f: 'red2', e0574a: 'red2', '0a5cad': 'blue', '3b4257': 'dark', '6d7590': 'steel', '7a83ab': 'rail', c98b4a: 'pine', '8a5526': 'oak', '5a4426': 'oak', '6b8f52': 'grass', '7fa565': 'grass', a9c48a: 'hill', '8ec9ee': 'water', '7fc0ea': 'water', '6fb4e0': 'water', '6fb3dc': 'water', '4691c3': 'water', f0b030: 'gold', f7ead0: 'wall', eef1fb: 'paper', eef4fb: 'paper', f4f6fd: 'paper', eef6fc: 'paper', e3e7f6: 'paper', '8a6a3c': 'soil', a58a62: 'soil2', '8f7a56': 'soil2', '17653a': 'green', '5b6070': 'road', bfe0f5: 'sky', '14172e': 'night', '10132e': 'night', '161b42': 'night', '0d1030': 'night', '2a2f5c': 'night', '39406e': 'night', c06a1c: 'brass', e8d3ad: 'table' };
+  const LAND = '<g fill="#5fae6a" opacity=".92"><path d="M-62 -58Q-40 -84 -12 -78Q-2 -64 -20 -54Q-18 -40 -36 -34Q-46 -20 -58 -30Q-74 -40 -62 -58Z"/><path d="M-32 -12Q-12 -18 -4 0Q2 18 -12 34Q-18 56 -28 60Q-38 40 -36 22Q-46 4 -32 -12Z"/><path d="M18 -62Q44 -72 62 -48Q66 -36 50 -32Q40 -20 28 -28Q12 -40 18 -62Z"/><path d="M24 -16Q50 -24 60 -4Q62 14 48 24Q44 46 34 44Q24 26 26 10Q14 0 24 -16Z"/></g><g fill="#fff" opacity=".55"><path d="M-80 -20Q-50 -30 -20 -22Q-50 -14 -80 -20ZM0 -44Q30 -54 60 -14Q30 -34 0 -44ZM-40 66Q0 50 44 62Q0 76 -40 66Z"/></g>';
+  const earth = (x, y, r) => `<g transform="translate(${x} ${y}) scale(${r / 100})">${LAND}</g>`;
+  const at = (t, k) => { const m = t.match(new RegExp(' ' + k + '="([-\\d.]+)"')); return m ? +m[1] : 0; };
+  const up = (b) => b.replace(/<(?:rect|circle|ellipse|path)\b[^>]*>/g, (t) => {
+    if (t.includes('fill="url(#ea)"') && !t.includes(' id=')) return t + earth(at(t, 'cx'), at(t, 'cy'), at(t, 'r'));
+    if (t.includes('fill="url(#su)"')) return `<circle cx="${at(t, 'cx')}" cy="${at(t, 'cy')}" r="${at(t, 'r') * 2}" fill="url(#k_halo)"/>` + t;
+    if (/^<rect[^>]* rx="8"[^>]* fill="#fff"/.test(t)) { const p = t.replace('rx="8"', 'rx="12" class="pan"'), n = (k) => at(t, k); return `<rect x="${n('x') + 1}" y="${n('y') + 4}" width="${n('width')}" height="${n('height')}" rx="12" fill="#141a46" opacity=".2"/>` + p; }
+    return t.replace(/ fill="#([0-9a-f]{6})"/, (m, c) => FLAT[c] ? ` fill="url(#k_${FLAT[c]})"` : m);
+  });
+  const svg = (label, body) => `<svg class="sc" viewBox="0 0 760 400" role="img" aria-label="${label}">${up(body)}</svg>`;
+  const T = (x, y, t, o = '', c = '#1b1c33') => `<text x="${x}" y="${y}" font-size="16" fill="${c}" ${o}>${t}</text>`;
+  const cloud = (x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-52 14Q-66 12 -62 0Q-56 -10 -42 -7Q-34 -26 -12 -22Q4 -32 18 -16Q36 -20 42 -5Q60 -4 56 9Q54 15 44 14Z" fill="#fff" opacity=".8"/>`;
+  const SKY = '<rect width="760" height="400" fill="url(#k_sky)"/><circle cx="640" cy="66" r="120" fill="url(#k_halo)" opacity=".55"/>' + cloud(300, 62, .8) + cloud(500, 104, .55) + cloud(120, 104, .6);
+  const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-2 0V-12H2V0Z" fill="#6b4a20"/><path d="M0 -44L13 -24H7L16 -9H-16L-7 -24H-13Z" fill="#3f7a4a"/></g>`;
+  const HILLS = '<path d="M0 300L90 238L150 276L240 214L330 280L420 232L520 290L620 226L760 292V400H0Z" fill="#a9bdd6" opacity=".75"/><path d="M0 330Q120 260 250 315T520 300T760 320V400H0Z" fill="#a9c48a"/>' + tree(96, 300, .8) + tree(118, 298, 1) + tree(560, 306, .9) + tree(640, 312, .7) + tree(664, 314, .95) + '<path d="M0 360Q200 325 400 352T760 345V400H0Z" fill="#7fa565"/>';
+  // the floor of ROOM can be moved: games replace M0 330H760V400H0Z and M0 330H760"
+  const ROOM = '<rect width="760" height="400" fill="url(#k_wall)"/><path d="M470 0H640L420 400H190Z" fill="#fff" opacity=".35"/><path d="M660 0H700L480 400H440Z" fill="#fff" opacity=".25"/><path d="M0 330H760V400H0Z" fill="url(#k_floor)"/><path d="M0 330H760" stroke="#8a6a3c" stroke-width="5"/>';
+  const SPACE = '<rect width="760" height="400" fill="url(#k_night)"/><ellipse cx="610" cy="90" rx="260" ry="130" fill="url(#k_neb1)"/><ellipse cx="120" cy="330" rx="280" ry="130" fill="url(#k_neb2)"/>' + Array.from({ length: 120 }, (_, i) => `<circle cx="${Math.round(Math.abs(Math.sin(i * 12.9 + 1) * 43758.5) % 1 * 760)}" cy="${Math.round(Math.abs(Math.sin(i * 78.2 + 2) * 12543.1) % 1 * 400)}" r="${i % 6 ? .8 : 1.6}" fill="${i % 7 ? '#fff' : i % 2 ? '#ffd9a0' : '#a9ccff'}" opacity="${i % 3 ? .5 : .95}"/>`).join('');
+  const ball = (id, r = 11, fill = 'url(#mt)') => up(`<circle id="${id}" r="${r}" fill="${fill}" stroke="#1b1c33" stroke-width="1.5"/>`);
+  // a wheel with spokes, a cannon that points right (its axle is at 0, 0)
+  const wheel = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#22273a"/><circle r="${(r * .58).toFixed(1)}" fill="#c9cfe0"/><path d="M${-r * .55} 0H${r * .55}M0 ${-r * .55}V${r * .55}" stroke="#59618a" stroke-width="${Math.max(1, r * .14).toFixed(1)}"/><circle r="${(r * .18).toFixed(1)}" fill="#22273a"/></g>`;
+  const cannon = (len = 50) => `<g stroke="#1b1c33" stroke-width="2"><path d="M-16 -9Q-22 0 -16 9L${len} 7V-7Z" fill="url(#k_dark)"/><rect x="${len - 4}" y="-9.500" width="9" height="19" rx="3" fill="url(#k_dark)"/><path d="M6 -9.500V9.500M${len * .55} -8.500V8.500" stroke="#f0b030" stroke-width="3"/></g><path d="M-10 -5L${len - 8} -4" stroke="#fff" stroke-width="2" opacity=".35"/>`;
+  const put = (id, x, y) => { const e = $('#' + id); if (e) e.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`); };
+  const sel = (id, label, o) => `<label>${label} <select id="${id}">${o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
+  const range = (id, label, a, b, st, v, unit) => `<label>${label} <input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><output id="${id}_o">${v}${unit}</output></label>`;
+  const table = (cap, head, rows) => `<div class="tw" tabindex="0" role="region" aria-label="Table of results"><table><caption>${cap}</caption><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // Fair tests: finds the test that differs from the new one in exactly one thing and shows only tests that can be compared.
+  // vars: { k: key, n: name, col: column, v: value (optional) }; start = the setup on the screen at the beginning, it counts as test 1; run(q) measures it; same(a, b, k) = this difference does not matter
+  const lab = ({ vars, start, run, head, row, cap, same }) => {
+    const log = [], val = (x, l) => x.v ? x.v(l) : l[x.k], diff = (a, b) => vars.filter((x) => val(x, a) !== val(x, b) && !(same && same(a, b, x.k)));
+    const show = (list, x, msg) => table(cap, ['Test', ...head], list.sort((a, b) => a.no - b.no).map((l) => [l.auto ? '1 (start)' : l.no, ...row(l).map((t, i) => x && x.col === i ? `<mark>${t}</mark>` : t)])) + `<p class="fair">${msg}${log.length === 2 && log[0].auto ? ' Test 1 is the starting setup. The game measured it for you.' : ''}</p>`;
+    return { log, add(q, res) {
+      if (!log.length && diff(start, q).length) log.push({ ...start, ...run(start), no: 1, auto: 1 });
+      const me = { ...q, ...res, no: log.length + 1 }, old = [...log].reverse(), last = old[0]; log.push(me);
+      if (!last) return { me, all: [me], html: show([me], null, 'Now change only one thing and test again.') };
+      const d = diff(last, me); if (!d.length) return { me, all: [last, me], html: show([last, me], null, `The setup is the same as in test ${last.no}.`) };
+      const p = d.length === 1 ? last : old.find((l) => diff(l, me).length === 1);
+      if (!p) return { me, all: [last, me], html: show([last, me], null, `You changed ${d.length} things after test ${last.no}: ${d.map((x) => x.n).join(', ')}. For a fair test, change only one.`) };
+      const x = diff(p, me)[0], more = old.filter((l) => { const e = diff(l, me); return l !== p && e.length === 1 && e[0] === x && diff(l, p).length === 1; });
+      return { me, k: x.k, all: [...more, p, me], html: show([...more.slice(0, 1), p, me], x, `Compared with test ${p.no}, only the <b>${x.n}</b> changed.`) };
+    } };
+  };
+  const mini = (b) => `<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${up(b)}</svg>`;
+  const line = (p) => p.length ? 'M' + p.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L') : '';
+  return { GLOBAL, up, earth, wheel, cannon, tree, svg, T, SKY, HILLS, ROOM, SPACE, ball, put, sel, range, table, lab, mini, line };
+})();
+
+/* Built-in calculator. It has its own place in the page (a column, or a block under the task) and never lies on top of anything.
+   Own small parser, no eval. Angles in degrees. */
+const CALC = (() => {
+  const $ = PH.$; let text = '', ans = 0, open = false, fresh = false;
+  const FN = { sqrt: Math.sqrt, sin: (d) => Math.sin(d * Math.PI / 180), cos: (d) => Math.cos(d * Math.PI / 180), tan: (d) => Math.abs(d % 180) === 90 ? NaN : Math.tan(d * Math.PI / 180) };
+  const value = (src) => {
+    let s = src.replace(/×|·/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/°|\s/g, '').toLowerCase();
+    s = s.replace(/\d{1,3}(,\d{3})+(?!\d)/g, (m) => m.replace(/,/g, '')).replace(/,/g, '.');
+    const t = s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*/^()]/g) || []; if (t.join('') !== s || !t.length) return NaN; let i = 0;
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '-') v = t[i++] === '+' ? v + prod() : v - prod(); return v; };
+    const prod = () => { let v = neg(); for (;;) { if (t[i] === '*') { i++; v *= neg(); } else if (t[i] === '/') { i++; v /= neg(); } else if (i < t.length && /^[a-z(]/.test(t[i])) v *= pow(); else return v; } };
+    const neg = () => t[i] === '-' ? (i++, -neg()) : t[i] === '+' ? (i++, neg()) : pow();
+    const pow = () => { const b = atom(); if (t[i] === '^') { i++; return b ** neg(); } return b; };
+    const atom = () => { const k = t[i++]; if (k === undefined) return NaN; if (/^[\d.]/.test(k)) return +k; if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === '(') { const v = sum(); if (t[i] === ')') i++; else if (i < t.length) return NaN; return v; } if (FN[k]) return FN[k](t[i] === '(' ? atom() : pow()); return NaN; };
+    const v = sum(); return i === t.length && isFinite(v) ? v : NaN;
+  };
+  const plain = (v) => { const r = +v.toPrecision(8); return Math.abs(r) < 1e-12 ? 0 : r; };
+  const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
+  const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
+  const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
+  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const key = (k) => {
+    if (k === '=') return equals();
+    if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
+    else { if (fresh) text = /^[−+×÷^]|^x²/.test(k) ? 'Ans' : ''; text += k === 'x²' ? '²' : k; fresh = false; $('#cout').textContent = ''; }
+    $('#cin').value = text; use();
+  };
+  const mount = () => {
+    const c = $('#calc'); if (!c) return;
+    c.innerHTML = `<h2>Calculator</h2><label class="sr" for="cin">Calculation</label><input id="cin" autocomplete="off" spellcheck="false"><div id="cout" role="status"></div><div class="keys">${KEYS.map(([k, n]) => `<button type="button" data-key="${k}" ${n ? `aria-label="${n}"` : ''} ${k === '=' ? 'class="go eq"' : ''}>${k.length > 1 && k.endsWith('(') ? k.slice(0, -1) : k}</button>`).join('')}</div><button type="button" id="cuse" disabled>Put it in the answer box</button><p class="deg">sin, cos and tan use degrees.</p>`;
+    $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
+    $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
+    c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
+    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    place();
+  };
+  const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
+  const toggle = (v = !open) => { open = v; place(); if (open && $('#calc')) { $('#calc').scrollIntoView({ block: 'nearest' }); $('#cin').focus({ preventScroll: true }); } };
+  return { value, key, mount, place, toggle, use };
+})();
+
+/* COACH: help for a student who does not know how to set up an experiment. Everything comes from guide.js:
+   PH.guide = { room id: { goal: [steps] } }. A step is
+     ['#id', value, 'own words']   set a control (the words are optional: the coach reads the names from the page)
+     '#id'                         press a button and wait for the end of the motion
+     'Some text'                   look at the result
+     '>Some text'                  the last step: "Your turn". The demo stops here, because the student must find the answer.
+   guide() = live steps next to the real experiment, demo() = the same steps played by a hand in a separate page. */
+const COACH = (() => {
+  const { $, $$, say, ic, SET } = PH;
+  const id = (s) => (Array.isArray(s) ? s[0] : s).split('|')[0];   // '#go|Fire' = press #go, its text will be "Fire"
+  const kind = (s) => Array.isArray(s) ? 'set' : s[0] === '#' ? 'press' : s[0] === '>' ? 'you' : 'look';
+  const hand = (e) => e.classList.contains('handle'), val = (e) => hand(e) ? +e.getAttribute('aria-valuenow') : e.type === 'range' ? +e.value : e.value;
+  const same = (e, v) => hand(e) ? Math.abs(val(e) - v) < .15 : e.type === 'range' ? Math.abs(e.value - v) < 1e-6 : e.value === String(v) || (e.value !== '' && v !== '' && +e.value === +v);
+  const name = (e) => { const l = e.closest('label'); return l ? l.firstChild.textContent.trim().replace(/:$/, '') : e.textContent.trim(); };
+  const words = (s) => { const k = kind(s); if (k === 'press') return `Press "${s.split('|')[1] || $(id(s)).textContent.trim()}".`; if (k !== 'set') return s.replace(/^>/, ''); if (s[2]) return s[2]; const e = $(s[0]); if (e.type === 'range') { const u = (e.parentNode.querySelector('output') || {}).textContent || ''; return `Move "${name(e)}" to ${String(s[1]).replace('-', '−')}${u.replace(/^[−\-\d.,]+/, '')}.`; } return `Set "${name(e)}" to "${[...e.options].find((o) => o.value === String(s[1]) || (o.value !== '' && s[1] !== '' && +o.value === +s[1])).textContent.trim()}".`; };
+  const box = (e) => e.closest('label') || e;
+
+  /* ---------- live steps ---------- */
+  let g = null;
+  const clear = () => $$('.here').forEach((e) => { e.classList.remove('here'); e.removeAttribute('data-step'); });
+  // the dock: a line at the bottom of the screen with the step of now, when the list of steps is out of view (phones, bigger picture)
+  const seen = (e) => { if (!e) return false; const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; };
+  const dock = (doneText) => {
+    const d = $('#dock'), full = !!$('.stage.big'); if (!d) return; const li = $('#gd .at');
+    if (doneText && full) { d.innerHTML = '<span class="n" aria-hidden="true">✓</span><span><b>Done:</b> ' + doneText + '.</span><button type="button" id="dkb">Back to the task</button>'; d.hidden = false; d.dataset.k = 'done'; $('#dkb').onclick = () => PH.big(false); document.body.classList.add('docked'); return; }
+    if (d.dataset.k === 'done' && full && !g) return;
+    const show = g && li && (full || !seen(li)); d.hidden = !show; document.body.classList.toggle('docked', !!show); if (!show) { d.dataset.k = ''; return; }
+    const at = active().at, s = g.steps[at], k = kind(s), mark = $('.here'), act = k === 'look' ? 'Next' : k !== 'you' && mark && !seen(mark) ? 'Show' : k === 'you' && full ? 'Back to the task' : '', key = at + act + words(s); if (d.dataset.k === key) return; d.dataset.k = key;
+    d.innerHTML = '<span class="n" aria-hidden="true">' + (at + 1) + '</span><span>' + (k === 'you' ? '<b>Your turn.</b> ' : '') + words(s) + '</span>' + (act ? '<button type="button" id="dkb">' + act + '</button>' : '');
+    if (act) $('#dkb').onclick = () => { if (act === 'Next') { g.base = at + 1; draw(); if ($('#dkb')) $('#dkb').focus({ preventScroll: true }); } else if (act === 'Show') { const e = $('.here'); e.scrollIntoView({ block: 'center' }); const c = e.matches('button') ? e : e.querySelector('select,input') || e; c.focus({ preventScroll: true }); } else PH.big(false); };
+  };
+  addEventListener('scroll', () => dock(), { passive: true }); addEventListener('resize', () => dock());
+  const off = () => { clear(); g = null; if ($('#dock')) { $('#dock').hidden = true; $('#dock').dataset.k = ''; document.body.classList.remove('docked'); } const b = $('#gdb'), d = $('#gd'); if (b) b.setAttribute('aria-pressed', 'false'); if (d) d.innerHTML = ''; };
+  // base = how many steps are finished for good (up to the last button that was pressed with the right setup)
+  const active = () => { let to = g.base; while (to < g.steps.length && kind(g.steps[to]) === 'set') to++; const need = {}; g.steps.slice(0, to).forEach((s, i) => { if (kind(s) === 'set') need[s[0]] = i; }); const wrong = Object.values(need).sort((a, b) => a - b).filter((i) => { const e = $(g.steps[i][0]); return e && !e.disabled && !same(e, g.steps[i][1]); }); const inside = wrong.filter((i) => i >= g.base); return { to, at: inside.length ? inside[0] : wrong.length ? wrong[0] : to, need }; };
+  const draw = () => {
+    if (!g || !$('#gd')) return; clear(); const { to, at, need } = active(), S = g.steps;
+    $('#gd').innerHTML = `<ol class="guide" aria-label="Steps">${S.map((s, i) => { const k = kind(s), ok = i < g.base ? i !== at : i < to && Object.values(need).includes(i) && i !== at && same($(s[0]), s[1]); return `<li class="${ok ? 'ok' : ''} ${i === at ? 'at' : ''} ${k}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${ok ? '✓' : i + 1}</span><span>${i === at && i < g.base ? '<b>Change this back:</b> ' : ''}${k === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}${ok ? '<span class="sr"> (done)</span>' : ''}</span>${i === at && k === 'look' ? '<button type="button" id="gn">Next</button>' : ''}</li>`; }).join('')}</ol>`;
+    const s = S[at]; if (s && (kind(s) === 'set' || kind(s) === 'press')) { const e = box($(id(s))); e.classList.add('here'); e.dataset.step = at + 1; }
+    if ($('#gn')) $('#gn').onclick = () => { g.base = at + 1; draw(); };
+    dock();
+    if (g.told !== at && s) { g.told = at; const t = (kind(s) === 'you' ? 'Your turn. ' : `Step ${at + 1}. `) + words(s); say(t); if (SET.voice) PH.speak(t); }
+  };
+  const guide = (R, k) => {
+    const steps = PH.guide[R.id][k]; g = { steps, k, base: 0, wait: null }; $('#gdb').setAttribute('aria-pressed', 'true');
+    const c = $('#ctl'); if (!c.dataset.coach) { c.dataset.coach = 1; c.addEventListener('input', () => setTimeout(draw)); c.addEventListener('change', () => setTimeout(draw)); $('#sc').addEventListener('keyup', () => draw()); $('#sc').addEventListener('pointerup', () => setTimeout(draw)); c.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!g || !b) return; const at = g.steps[g.base] ? active().at : -1; if (at < 0 || kind(g.steps[at]) !== 'press' || $(id(g.steps[at])) !== b) return; g.wait = at + 1; if (!PH.busy()) done(); else clear(); }); }
+    draw();
+  };
+  const back = (o) => { g = o; $('#gdb').setAttribute('aria-pressed', 'true'); draw(); };
+  const done = () => { if (!g || !g.wait) return; g.base = g.wait; g.wait = null; draw(); };
+
+  /* ---------- the demo ---------- */
+  const HAND = '<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v14c6-2 20 0 21 9 0 9-3 13-5 20H18C13 43 6 36 5 32c0-4 5-4 8 0V9c0-3 1-5 4-5Z" fill="#fff" stroke="#1b1c33" stroke-width="3" stroke-linejoin="round"/><path d="M22 23v9M29 23v8M36 25v7" stroke="#1b1c33" stroke-width="2.200" stroke-linecap="round"/></svg>';
+  const demo = async (D, G, build) => {
+    const still = PH.reduced(), R = G.rooms[D.r], steps = PH.guide[R.id][D.g]; let hold = false, skip = false, slow = 1, token = 0;
+    const app = document.createElement('div'); app.id = 'app'; app.className = 'demo'; document.body.append(app);
+    app.innerHTML = `<main id="main"></main><section class="cap" aria-label="Steps of the demo"><h1 class="sr">Demo: ${R.name}</h1><p id="cp" role="status"></p><ol class="guide" id="ds"></ol><div class="bar"><button type="button" class="go" id="dp"></button><button type="button" id="dn">${ic('next')}Next step</button><button type="button" id="dl" aria-pressed="false">Slower</button><button type="button" id="da">${ic('again')}Watch again</button><button type="button" id="dt" class="go">Now I try</button></div></section>${HAND}<div id="pop" aria-hidden="true" hidden></div>`;
+    const tell = (m) => parent.postMessage(m, '*'); addEventListener('keydown', (e) => { if (e.key === 'Escape') tell('phys-close'); });
+    const H = $('#hand'), btn = () => { $('#dp').innerHTML = hold ? ic('play') + 'Play' : ic('pause') + 'Pause'; };
+    $('#dp').onclick = () => { hold = !hold; if (PH.busy()) PH.pause(hold); btn(); }; $('#dn').onclick = () => { skip = true; if (PH.isPaused()) PH.pause(false); }; $('#dl').onclick = () => { slow = slow > 1 ? 1 : 1.8; $('#dl').setAttribute('aria-pressed', slow > 1); PH.speed(1 / slow); }; $('#da').onclick = () => play(); $('#dt').onclick = () => tell('phys-try');
+    const nap = (ms, me) => D.fast ? Promise.resolve() : new Promise((ok) => { let left = ms * slow, last = performance.now(); const t = setInterval(() => { const n = performance.now(); if (!hold) left -= n - last; last = n; if (left <= 0 || skip || me !== token) { clearInterval(t); ok(); } }, 40); });
+    const go = (e, fx = .5, fy = .6) => { const b = e.getBoundingClientRect(); H.style.left = b.left + b.width * fx - 8 + scrollX + 'px'; H.style.top = b.top + b.height * fy + scrollY + 'px'; };
+    const list = (at) => { $('#ds').innerHTML = steps.map((s, i) => `<li class="${i < at ? 'ok' : ''} ${i === at ? 'at' : ''} ${kind(s)}" ${i === at ? 'aria-current="step"' : ''}><span class="n" aria-hidden="true">${i < at ? '✓' : i + 1}</span><span>${kind(s) === 'you' ? '<b>Your turn.</b> ' : ''}${words(s)}</span></li>`).join(''); const a = $('#ds .at'); if (a) a.scrollIntoView({ block: 'nearest' }); };
+    const cap = (t) => { $('#cp').textContent = t; if (SET.voice) PH.speak(t); }, read = (t) => 700 + t.length * (SET.voice ? 65 : 38);
+    const setTo = async (e, v, me) => {
+      if (hand(e)) { for (let i = 0; i < 90 && me === token && Math.abs(val(e) - v) > .05; i++) { e.dispatchEvent(new KeyboardEvent('keydown', { key: val(e) < v ? 'ArrowUp' : 'ArrowDown' })); go(e, .5, .5); if (!still && !skip) await nap(35, me); } return; }
+      if (e.type === 'range') { const a = +e.value, fx = (x) => .06 + .88 * (x - e.min) / (e.max - e.min), n = still ? 1 : 16; for (let i = 1; i <= n && me === token; i++) { const x = i === n ? v : a + (v - a) * i / n; e.value = x; if (e.oninput) e.oninput({ target: e }); go(e, fx(+e.value), .55); if (!skip) await nap(60, me); } return; }
+      const pop = $('#pop'), b = e.getBoundingClientRect(), O = [...e.options], to = O.findIndex((o) => o.value === String(v) || (o.value !== '' && v !== '' && +o.value === +v));
+      if (!still) { pop.innerHTML = O.map((o) => `<div>${o.textContent}</div>`).join(''); pop.hidden = false; const h = pop.offsetHeight, up = b.bottom + h > innerHeight; pop.style.left = Math.min(b.left, innerWidth - pop.offsetWidth - 6) + scrollX + 'px'; pop.style.top = (up ? b.top - h - 4 : b.bottom + 4) + scrollY + 'px'; await nap(350, me); if (me !== token) return; const c = pop.children[to]; c.className = 'on'; go(c, .3, .5); await nap(750, me); pop.hidden = true; }
+      if (me !== token) return; e.selectedIndex = to; if (e.onchange) e.onchange({ target: e });
+    };
+    const play = async () => {
+      const me = ++token; hold = still; skip = false; btn(); PH.stop(); PH.hush(); const c = build(D.r); PH.speed(1 / slow); $('#ctl').inert = false; $('#pop').hidden = true; c.step = 9; app.classList.remove('over');
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i], k = kind(s), t = words(s); skip = false; list(i); clear(); cap(k === 'you' ? 'Your turn. ' + t : t);
+        if (still && !D.fast) { hold = true; btn(); }
+        const e = k === 'set' || k === 'press' ? $(id(s)) : $('#read'); (k === 'set' || k === 'press' ? box(e) : e).classList.add('here'); if (e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
+        go(e, k === 'set' ? .8 : .5, k === 'look' || k === 'you' ? .3 : .6); await nap(Math.max(900, read(t) * (k === 'set' || k === 'press' ? .55 : 1)), me); if (me !== token) return;
+        if (k === 'set') { await setTo(e, s[1], me); if (me !== token) return; await nap(450, me); }
+        if (k === 'press') { H.classList.add('push'); e.click(); await nap(200, me); H.classList.remove('push'); clear(); const t0 = performance.now(); while (PH.busy() && me === token) { if (skip) PH.speed(8); else if (performance.now() - t0 > 6500 && !hold && slow === 1) { PH.speed(3); $('#cp').textContent = t + ' (Now 3 times faster.)'; } await new Promise((r) => setTimeout(r, 60)); } PH.speed(1 / slow); if (me !== token) return; skip = false; $('#read').scrollIntoView({ block: 'nearest' }); $('#read').classList.add('here'); go($('#read'), .5, .5); await nap(i + 1 < steps.length && kind(steps[i + 1]) === 'look' ? 300 : 2200, me); if (me !== token) return; }
+      }
+      clear(); if (kind(steps[steps.length - 1]) !== 'you') { list(steps.length); cap('That is all. Now you: do the same steps yourself.'); } app.classList.add('over'); $('#dt').focus({ preventScroll: true });
+      D.finished = Object.keys(c.goals);
+    };
+    play();
+  };
+  return { dock, guide, off, back, keep: () => g, done, demo, kind, same, words, now: () => g && { at: active().at, base: g.base } };
+})();
+
+const HERO = "<svg viewBox=\"0 0 1200 176\" preserveAspectRatio=\"xMidYMid slice\"><rect width=\"1200\" height=\"176\" fill=\"url(#k_wall)\"/><path d=\"M0 150H1200V176H0Z\" fill=\"url(#wd)\"/><path d=\"M330 132H150V34H420M450 34H590M620 34H760M790 34H1060V132H880\" fill=\"none\" stroke=\"#1b1c33\" stroke-width=\"9\" stroke-linejoin=\"round\"/><path d=\"M330 132H150V34H420M450 34H590M620 34H760M790 34H1060V132H880\" fill=\"none\" stroke=\"#c9691f\" stroke-width=\"5.500\" stroke-linejoin=\"round\"/><circle cx=\"435\" cy=\"68\" r=\"78\" fill=\"url(#k_halo)\"/><rect x=\"422\" y=\"22\" width=\"26\" height=\"24\" rx=\"3\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><circle cx=\"435\" cy=\"67\" r=\"24\" fill=\"#fffbe0\" stroke=\"#1b1c33\" stroke-width=\"3\"/><path d=\"M427 47L425 66L431 77L435 64L439 77L445 66L443 47\" fill=\"none\" stroke=\"#b36b00\" stroke-width=\"3.500\"/><circle cx=\"605\" cy=\"68\" r=\"78\" fill=\"url(#k_halo)\"/><rect x=\"592\" y=\"22\" width=\"26\" height=\"24\" rx=\"3\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><circle cx=\"605\" cy=\"67\" r=\"24\" fill=\"#fffbe0\" stroke=\"#1b1c33\" stroke-width=\"3\"/><path d=\"M597 47L595 66L601 77L605 64L609 77L615 66L613 47\" fill=\"none\" stroke=\"#b36b00\" stroke-width=\"3.500\"/><circle cx=\"775\" cy=\"68\" r=\"78\" fill=\"url(#k_halo)\"/><rect x=\"762\" y=\"22\" width=\"26\" height=\"24\" rx=\"3\" fill=\"url(#k_steel)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><circle cx=\"775\" cy=\"67\" r=\"24\" fill=\"#fffbe0\" stroke=\"#1b1c33\" stroke-width=\"3\"/><path d=\"M767 47L765 66L771 77L775 64L779 77L785 66L783 47\" fill=\"none\" stroke=\"#b36b00\" stroke-width=\"3.500\"/><g transform=\"translate(334 132)\"><rect x=\"122\" y=\"-9\" width=\"13\" height=\"18\" fill=\"url(#k_rail)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><rect y=\"-22\" width=\"122\" height=\"44\" rx=\"5\" fill=\"url(#k_dark)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><rect x=\"86\" y=\"-21\" width=\"35\" height=\"42\" fill=\"url(#k_gold)\"/><path d=\"M96 0h16m-8 -8v16\" stroke=\"#1b1c33\" stroke-width=\"4\"/><path d=\"M14 0h16\" stroke=\"#fff\" stroke-width=\"4\"/></g><g transform=\"translate(472 132)\"><rect x=\"122\" y=\"-9\" width=\"13\" height=\"18\" fill=\"url(#k_rail)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><rect y=\"-22\" width=\"122\" height=\"44\" rx=\"5\" fill=\"url(#k_dark)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><rect x=\"86\" y=\"-21\" width=\"35\" height=\"42\" fill=\"url(#k_gold)\"/><path d=\"M96 0h16m-8 -8v16\" stroke=\"#1b1c33\" stroke-width=\"4\"/><path d=\"M14 0h16\" stroke=\"#fff\" stroke-width=\"4\"/></g><g transform=\"translate(610 132)\"><rect x=\"122\" y=\"-9\" width=\"13\" height=\"18\" fill=\"url(#k_rail)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><rect y=\"-22\" width=\"122\" height=\"44\" rx=\"5\" fill=\"url(#k_dark)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><rect x=\"86\" y=\"-21\" width=\"35\" height=\"42\" fill=\"url(#k_gold)\"/><path d=\"M96 0h16m-8 -8v16\" stroke=\"#1b1c33\" stroke-width=\"4\"/><path d=\"M14 0h16\" stroke=\"#fff\" stroke-width=\"4\"/></g><g transform=\"translate(748 132)\"><rect x=\"122\" y=\"-9\" width=\"13\" height=\"18\" fill=\"url(#k_rail)\" stroke=\"#1b1c33\" stroke-width=\"2\"/><rect y=\"-22\" width=\"122\" height=\"44\" rx=\"5\" fill=\"url(#k_dark)\" stroke=\"#1b1c33\" stroke-width=\"2.500\"/><rect x=\"86\" y=\"-21\" width=\"35\" height=\"42\" fill=\"url(#k_gold)\"/><path d=\"M96 0h16m-8 -8v16\" stroke=\"#1b1c33\" stroke-width=\"4\"/><path d=\"M14 0h16\" stroke=\"#fff\" stroke-width=\"4\"/></g><circle cx=\"200\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"260\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"320\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"380\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"520\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"690\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"850\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"910\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"970\" cy=\"34\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"1060\" cy=\"60\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"1060\" cy=\"96\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"150\" cy=\"60\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"150\" cy=\"96\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"132\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"260\" cy=\"132\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"1000\" cy=\"132\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/><circle cx=\"940\" cy=\"132\" r=\"7\" fill=\"#7fd0ff\" stroke=\"#0a5cad\" stroke-width=\"3\"/></svg>";
+/* Hints, step by step. goals: for each experiment; q: for the three questions in their order. Never give the final answer. */
+PH.hints = {
+  circle: {
+    goals: { one: ['Set "Wires" to "only one wire" and press "Connect".'], shine: ['The electrons must leave the battery at one end and come back at the other end.', 'Choose "two wires, one to each end" and "copper wire".'], yes: ['Use two wires, one to each end. Then try different things in the gap.', 'Which things are made of metal?'], no: ['Try things that are not made of metal.'] },
+    q: [['Think of a circle of children who hold hands. Where can it break?', 'Does it matter where in the circle your gap was?'], ['How many wires did your lamp need?', 'What happens if two bare wires touch each other? And what does plastic do?'], ['Every new battery pushes a little more.', 'Add 1.5 V for each battery.']],
+  },
+  ohm: {
+    goals: { v: ['Keep the thin wire. Choose 2 batteries and switch on.'], r: ['Keep the batteries. Choose another thin wire and switch on.'], aim: ['Look at your table. Which current do you have now, and do you need more or less?', 'With the same wire, 2 times the batteries give 2 times the current.'] },
+    q: [['More voltage gives more current. More resistance gives less current.', 'Which number must you divide by which?'], ['How many volts are needed for each ampere?', 'Divide the voltage by the current.'], ['Can electrons disappear inside a lamp?', 'Look at the meter before and the meter after the thin wire.']],
+  },
+  wire: {
+    goals: { l: ['Keep the area and the metal. Change only "Length".'], a: ['Keep the length and the metal. Change only "Area".'], m: ['Keep the length and the area. Change only "Metal".'] },
+    q: [['First step: only the length. Is it more or less resistance?', 'Second step: only the area. A bigger area makes it easier. Multiply or divide?'], ['It is one circle. Where is it hardest for the current?', 'Compare copper and nichrome in your table.'], ['What does a long cable do to the resistance?', 'What can you change to bring the resistance down again?']],
+  },
+  lamps: {
+    goals: { k: ['Keep 2 lamps. Change only "Lamps" to "side by side".'], n: ['Keep the connection. Change only "Places".'], out: ['Set "Last socket" to "take the lamp out". Do it in a row and also side by side, with 2 or 3 lamps.'] },
+    q: [['Each lamp has its own path. The battery must feed all of them.', 'Add the currents of all lamps.'], ['The lamps share the voltage. They are equal, so their parts are equal.', 'Divide the voltage by the number of lamps.'], ['What happened to the other lamps when you took one out?', 'Can you switch off one lamp at home while another one shines?']],
+  },
+  home: {
+    goals: { one: ['Switch on the kettle. Switch off the toaster and the microwave.'], trip: ['The current must be above 15 A. Switch on more machines.'], two: ['Look at the power on the picture. Which two big machines take the least?', 'The breaker holds 15 A. With 120 V this is 1,800 W.'], bad: ['Set "Cable" to "damaged".'] },
+    q: [['Power = voltage × current.', 'You know the power and the voltage. Divide.'], ['What gets hot when the current is too big?', 'Does a bigger breaker make the cable thicker?'], ['A current needs a push: a difference in voltage between two places.', 'Compare the voltage at the left foot and at the right foot.']],
+  },
+  inside: {
+    goals: { off: ['Set "Current" to "off" and press "Start".'], cold: ['Set "Current" to 1 A. Do one test, change only the temperature, and start again.'], zero: ['Try the coldest temperature with both metals.'] },
+    q: [['One centimeter is 10 millimeters.', 'How many times does 0.1 mm fit into this length?'], ['Is the cable empty before you press the switch?', 'Think of a bicycle chain. When does the last link start to move?'], ['What do atoms do when a body gets warmer?', 'Compare two tests with copper in your table.']],
+  },
+};
+
+/* Steps for "Watch how" and "Guide me" (see _kit/coach.js). '#go' = press this button; ['#id', value, words] = set this control; text = look at the result; '>text' = your turn: the answer is not shown. */
+PH.guide = {
+  circle: {
+    one: [["#ww","one"],"#go"],
+    shine: [["#ww","circle"],["#mm","cu"],"#go"],
+    yes: [["#ww","circle"],["#mm","cu"],"#go",["#mm","fe"],"#go","Look at the table: these two things let the current through.",">Test other things in the gap. Find one more that makes the lamp shine."],
+    no: [["#ww","circle"],["#mm","wood"],"#go","The lamp stays dark: wood stops the current.",">Test other things in the gap. Find one more that stops the current."],
+  },
+  ohm: {
+    v: [["#nn",1],["#rr",10],"#go",["#nn",2],"#go"],
+    r: [["#nn",1],["#rr",10],"#go",["#rr",20],"#go"],
+    aim: [["#nn",1],["#rr",10],"#go","The meters show 0.15 A. We need 0.30 A.",">Change the batteries or the thin wire until the meters show 0.30 A."],
+  },
+  wire: {
+    l: [["#ll",1],["#aa",0.5],["#mm","nc"],"#go",["#ll",2],"#go"],
+    a: [["#ll",1],["#aa",0.5],["#mm","nc"],"#go",["#aa",1],"#go"],
+    m: [["#ll",1],["#aa",0.5],["#mm","nc"],"#go",["#mm","cu"],"#go"],
+  },
+  lamps: {
+    k: [["#kk","row"],["#nn",2],["#uu",0],"#go",["#kk","side"],"#go"],
+    n: [["#kk","row"],["#nn",1],["#uu",0],"#go",["#nn",2],"#go"],
+    out: [["#kk","row"],["#nn",2],["#uu",1],"#go",["#kk","side"],"#go"],
+  },
+  home: {
+    one: [["#sk",1],["#st",0],["#sm",0],["#sb",0],"#go"],
+    trip: [["#sk",1],["#st",1],["#sb",0],"#go"],
+    two: [["#sk",1],["#st",0],["#sm",1],["#sb",0],"#go","The current was above 15 A, so the breaker switched off.",">Choose two big machines that take less power together."],
+    bad: [["#sb",1],"#go"],
+  },
+  inside: {
+    off: [["#ii",0],"#go"],
+    cold: [["#ii",1],["#mm","cu"],["#tt",293],"#go",["#tt",77],"#go"],
+    zero: [["#ii",1],["#mm","cu"],["#tt",4],"#go","Even at 4 K copper still needs a very small voltage.",">Change the metal or the temperature. Find a wire that needs 0 mV."],
+  },
+};
+
+'use strict';
+/* Volta's Lamps: electric circuits. PHYS is separate from the pictures, so tests.js can check it. */
+const PHYS = {
+  // room 1: two batteries (3 V) and a small lamp of 10 ohm; resistance of the thing in the gap in ohm
+  GAP: { cu: 0, fe: 0, al: 0, gr: 5, wood: Infinity, pl: Infinity, gl: Infinity },
+  first(w, m) { const I = w === 'circle' ? 3 / (10 + this.GAP[m]) : 0; return { I, light: (I / .3) ** 2 }; },
+  // room 2: n batteries of 1.5 V in a row
+  ohm: (V, R) => V / R,
+  // room 3: ohm for a wire of 1 m and 1 mm2 at room temperature
+  RHO: { cu: .0172, fe: .1, nc: 1.1 }, wire(m, L, A) { return this.RHO[m] * L / A; },
+  // room 4: battery 6 V, lamps of 12 ohm; one empty socket (u = 1) opens its own wire
+  net(k, n, u) { const on = n - u, V = k === 'row' ? (u ? 0 : 6 / n) : on ? 6 : 0; return { I: k === 'row' ? V / 12 : on * V / 12, V, P: V * V / 12, on: k === 'row' && u ? 0 : on }; },
+  // room 5: 120 V, breaker 15 A; a damaged cable is a circle of 0.4 ohm without any machine
+  WATT: { k: 1440, t: 720, m: 960, l: 12 }, LIMIT: 15,
+  home(on, bad) { const P = on.reduce((s, x) => s + this.WATT[x], 0), I = bad ? 120 / .4 : P / 120; return { P, I, trip: I > this.LIMIT }; },
+  // room 6: resistance from the trembling of the atoms (Bloch and Grueneisen) + a very small rest from impurities; lead has none below 7.2 K
+  METAL: { cu: { th: 343, rest: .001, tc: 0 }, pb: { th: 100, rest: .001, tc: 7.2 } },
+  bg(z) { let s = 0; const n = 400, b = Math.min(40, 1 / z), h = b / n; for (let i = 1; i <= n; i++) { const x = (i - .5) * h; s += x ** 5 / ((Math.exp(x) - 1) * (1 - Math.exp(-x))) * h; } return z ** 5 * s; },
+  part(m, T) { const a = this.METAL[m]; return T < a.tc ? 0 : a.rest + (1 - a.rest) * this.bg(T / a.th) / this.bg(293 / a.th); },
+};
+{
+const { $, pick, f, anim, stop, beep, start } = PH, { svg, T, ROOM, sel, table, lab, mini, line } = DRAW, P = PHYS;
+const RED = '#a92318', BLUE = '#0a5cad', INK = '#1b1c33', TABLE = '<rect width="760" height="400" fill="#e8d3ad"/>', CU = '#b3530f';
+const mid = 'text-anchor="middle"', bold = 'font-weight="bold"', big = 'text-anchor="middle" font-weight="bold"';
+/* ---------- pictures ---------- */
+// a lamp on its socket; the wires come to (x - 9, y + 26) and (x + 9, y + 26)
+const lamp = (id, x, y) => `<g transform="translate(${x} ${y})"><circle id="${id}" r="48" fill="#ffd21f" opacity="0"/><circle r="20" fill="#fffbe6" stroke="${INK}" stroke-width="2.5"/><path d="M-8 6L-4 -6L0 4L4 -6L8 6" fill="none" stroke="${INK}" stroke-width="2"/><rect x="-9" y="18" width="18" height="16" fill="#6d7590" stroke="${INK}" stroke-width="2"/></g>`;
+const socket = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-9" y="18" width="18" height="16" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M-9 18H9" stroke="${RED}" stroke-width="3"/></g>`;
+// n batteries in a row, the middle of the row is at (x, y), + on the right
+const cells = (x, y, n) => Array.from({ length: n }, (_, i) => { const l = x - n * 34 + i * 68; return `<rect x="${l + 60}" y="${y - 6}" width="8" height="12" fill="#7a83ab" stroke="${INK}" stroke-width="1.5"/><rect x="${l}" y="${y - 15}" width="60" height="30" rx="3" fill="#3b4257" stroke="${INK}" stroke-width="2"/><path d="M${l + 42} ${y - 14}H${l + 59}V${y + 14}H${l + 42}Z" fill="#f0b030"/><path d="M${l + 46} ${y}h10m-5 -5v10" stroke="${INK}" stroke-width="2.5"/><path d="M${l + 8} ${y}h10" stroke="#fff" stroke-width="2.5"/>`; }).join('');
+const wires = (list, w = 5) => list.map((p) => `<path d="${line(p)}" fill="none" stroke="${INK}" stroke-width="${w + 2.5}" stroke-linejoin="round"/><path d="${line(p)}" fill="none" stroke="${CU}" stroke-width="${w}" stroke-linejoin="round"/>`).join('');
+const meter = (id, x, y) => `<g><circle cx="${x}" cy="${y}" r="42" fill="#fff" stroke="${INK}" stroke-width="3"/><text id="${id}" x="${x}" y="${y + 2}" font-size="16" ${big} fill="${INK}">0</text>${T(x, y + 25, 'A', mid)}</g>`;
+// moving electrons: every path has its own speed (the same number of electrons in each piece of wire, so speed = current)
+const along = (p, s) => { for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], l = Math.hypot(c - a, d - b); if (s <= l) return [a + (c - a) * s / l, b + (d - b) * s / l]; s -= l; } return p[p.length - 1]; };
+const long = (p) => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+const flow = (list, t) => { const g = $('#fl'); if (!g) return; if (!g.firstChild) g.innerHTML = `<path stroke="${BLUE}" stroke-width="11.5"/><path stroke="#d7ecff" stroke-width="6.5"/>`; const D = list.map(({ p, v }) => { const L = long(p); let s = ''; for (let d = (v * t) % 24; d < L; d += 24) { const [x, y] = along(p, d); s += `M${x.toFixed(1)} ${y.toFixed(1)}h.01`; } return s; }).join(''); g.firstChild.setAttribute('d', D); g.lastChild.setAttribute('d', D); };
+const glow = (id, k) => { const e = $('#' + id); if (e) e.setAttribute('opacity', (Math.min(1, k) ** .6 * .9).toFixed(2)); };
+const key = (x, y) => `<circle cx="${x}" cy="${y - 5}" r="4.5" fill="#d7ecff" stroke="${BLUE}" stroke-width="2.5"/>${T(x + 12, y, 'electrons')}`;
+
+/* ---------- Room 1 ---------- */
+const THING = { cu: 'copper wire', fe: 'iron nail', al: 'aluminum foil', gr: 'pencil lead', wood: 'wooden stick', pl: 'plastic spoon', gl: 'glass rod' };
+const thing = { cu: `<path d="M0 -50V50" stroke="${INK}" stroke-width="7.5"/><path d="M0 -50V50" stroke="${CU}" stroke-width="5"/>`, fe: `<path d="M-5 -44H5V34L0 50L-5 34Z" fill="#6d7590" stroke="${INK}" stroke-width="2"/><rect x="-12" y="-50" width="24" height="7" fill="#6d7590" stroke="${INK}" stroke-width="2"/>`, al: `<path d="M-14 -50H14V50H-14Z" fill="#c9cfe0" stroke="${INK}" stroke-width="2"/><path d="M-8 -40L6 -20L-6 4L8 30" fill="none" stroke="#fff" stroke-width="3"/>`, gr: `<rect x="-4" y="-50" width="8" height="100" fill="#3b4257" stroke="${INK}" stroke-width="2"/>`, wood: `<rect x="-9" y="-50" width="18" height="100" rx="3" fill="#c98b4a" stroke="${INK}" stroke-width="2"/>`, pl: `<rect x="-5" y="-26" width="10" height="76" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/><ellipse cy="-34" rx="13" ry="18" fill="#fff" stroke="${INK}" stroke-width="2"/>`, gl: `<rect x="-6" y="-50" width="12" height="100" rx="5" fill="#dff1fb" stroke="${INK}" stroke-width="2"/><path d="M-2 -42V40" stroke="#fff" stroke-width="3"/>` };
+const r1 = {
+  id: 'circle', name: 'Close the Circle', sub: 'Make a lamp shine',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M92 74H40V34H108M132 34H200V74H150" fill="none" stroke="${CU}" stroke-width="5"/><circle cx="120" cy="26" r="26" fill="#ffd21f" opacity=".7"/><circle cx="120" cy="24" r="12" fill="#fffbe6" stroke="${INK}" stroke-width="2"/><rect x="113" y="34" width="14" height="10" fill="#6d7590"/><rect x="92" y="62" width="52" height="24" fill="#3b4257"/><rect x="130" y="62" width="14" height="24" fill="#f0b030"/><rect x="144" y="68" width="6" height="12" fill="#7a83ab"/>`),
+  predict: { ask: 'You have a battery and a small lamp. You connect them with only one wire. What happens?', opts: ['The lamp shines', 'The lamp shines weakly', 'The lamp stays dark'], ok: 2, shows: 'One wire is not enough. The electrons need a closed circle: out of the battery, through the lamp, and back.' },
+  goals: [['one', 'Try it with only one wire'], ['shine', 'Make the lamp shine'], ['yes', 'Find three things that let the current through'], ['no', 'Find two things that stop the current']],
+  how: 'Metals are full of tiny charges that can move: electrons. A battery pushes them. Its push is called voltage and is measured in volts (V). These two batteries together have 3 V.',
+  setup(c) {
+    const got = new Map(), CX = 380, BY = 318, get = () => ({ w: $('#ww').value, m: $('#mm').value });
+    const left = [[312, BY], [130, BY], [130, 126], [371, 126]], leftSame = [[371, 126], [130, 126], [130, 368], [470, 368], [470, BY], [448, BY]];
+    const right = [[389, 126], [630, 126], [630, 176]], low = [[630, 276], [630, BY], [448, BY]];
+    const draw = () => { const { w, m } = get(), W = w === 'one' ? [left] : w === 'same' ? [leftSame, right, low] : [left, right, low]; c.sc.innerHTML = svg(w === 'one' ? 'A battery and a lamp with only one wire between them.' : w === 'same' ? 'Two wires go from the lamp to the same end of the battery.' : `A closed circle: battery, lamp, and ${THING[m]} in the gap.`, TABLE + wires(W) + `${cells(CX, BY, 2)}${w === 'one' ? T(566, 226, 'no second wire', big, RED) : `<g transform="translate(630 226)">${thing[m]}</g><circle cx="630" cy="176" r="8" fill="${INK}"/><circle cx="630" cy="276" r="8" fill="${INK}"/>${T(606, 231, THING[m], 'text-anchor="end" font-weight="bold"')}`}<g id="fl" stroke-linecap="round"></g>${lamp('g1', CX, 100)}${T(CX, BY - 26, '3 V', big)}${key(160, 226)}<text id="ck" x="${CX}" y="188" font-size="20" ${big} fill="${INK}">dark</text>`); };
+    c.ctl.innerHTML = sel('ww', 'Wires', [['one', 'only one wire'], ['same', 'two wires, both to the + end'], ['circle', 'two wires, one to each end']]) + sel('mm', 'In the gap', Object.entries(THING)) + '<button class="go" id="go">Connect</button>';
+    $('#ww').onchange = $('#mm').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { draw(); const q = get(), z = P.first(q.w, q.m), way = [[312, BY], [130, BY], [130, 126], [630, 126], [630, BY], [448, BY]]; let t = 0; glow('g1', z.light * .55); $('#ck').textContent = !z.I ? 'dark' : z.light > .9 ? 'bright' : 'weaker'; anim((dt) => { t = Math.min(3, t + dt); if (z.I) flow([{ p: way, v: 300 * z.I }], t); return t < 3 && z.I > 0; },
+      () => { beep(z.I ? 660 : 200); if (q.w !== 'circle') { c.read(q.w === 'one' ? '<b>Dark.</b> The electrons cannot come back to the battery, so they do not move on.' : '<b>Dark.</b> Both wires touch the same end. There is no path from the − end to the + end.', 'The lamp stays dark.'); if (q.w === 'one') c.goal('one'); return; }
+        got.set(q.m, z); const Y = [...got.keys()].filter((k) => got.get(k).I), N = [...got.keys()].filter((k) => !got.get(k).I); c.read(table('What you tested in the gap', ['The lamp shines', 'The lamp stays dark'], [[Y.map((k) => THING[k] + (k === 'gr' ? ' (weaker)' : '')).join(', ') || 'nothing yet', N.map((k) => THING[k]).join(', ') || 'nothing yet']]), `${THING[q.m]}: the lamp ${z.I ? 'shines' : 'stays dark'}.`); if (z.I) c.goal('shine'); if (Y.length >= 3) c.goal('yes'); if (N.length >= 2) c.goal('no'); }); };
+  },
+  questions() { const n = pick([3, 4, 6]); return [
+    { ask: 'A lamp hangs on the ceiling. The switch is far away on the wall. Where in the circle must a switch be?', why: 'The current is the same all around the circle. If you open it at any place, everything stops.', opts: [{ t: 'Anywhere: one gap stops the whole current', ok: 1 }, { t: 'Only between the + end and the lamp', no: 'What happens if the way back is open?' }, { t: 'Only right next to the lamp', no: 'Your gap was not next to the lamp, and it still made the lamp dark.' }] },
+    { ask: 'You look inside the cable of a lamp. There are two wires, each one covered with plastic. Why?', why: 'One wire brings the current and the other one takes it back. The plastic stops the current, so the two wires never touch.', opts: [{ t: 'One wire to the lamp, one back. Plastic keeps them apart', ok: 1 }, { t: 'The second wire is there in case the first one breaks', no: 'Remember your test with only one wire.' }, { t: 'Two wires carry two times more light', no: 'Light does not travel in the wire. What did the lamp need to shine?' }] },
+    { ask: `One battery has 1.5 V. You put ${n} of them in a row, + to −. What voltage do they give together?`, unit: 'V', ans: 1.5 * n, why: `In a row the pushes add up: ${n} × 1.5 V = ${f(1.5 * n, 1)} V.`, bad: [[1.5, 'Each battery adds its own push.'], [n, 'Each battery has 1.5 V, not 1 V.']], hint: 'Two batteries gave 3 V.' }]; },
+  know: 'electrons flow only in a closed circle. This circle is called a circuit. Metals and pencil lead let the current through: they are conductors. Wood, plastic and glass stop it: they are insulators.', breaks: 'with the pencil lead the lamp was weaker. So "flows" and "does not flow" is not enough. How much flows?',
+  home: 'take a small 1.5 V battery, a flashlight bulb and one piece of wire. Can you find a way to make it shine? Never join the two ends of a battery with only a wire: it gets hot. And never experiment with a wall outlet: it can kill.', fact: 'Alessandro Volta built the first battery in 1800: a pile of silver and zinc discs with wet cardboard between them. The volt is named after him.',
+};
+
+/* ---------- Room 2 ---------- */
+const r2 = {
+  id: 'ohm', name: 'Push and Flow', sub: 'More batteries, more current?',
+  art: mini(`<rect width="240" height="92" fill="#eef1fb"/><g><rect x="18" y="58" width="36" height="20" fill="#3b4257"/><rect x="46" y="58" width="8" height="20" fill="#f0b030"/><rect x="58" y="58" width="36" height="20" fill="#3b4257"/><rect x="86" y="58" width="8" height="20" fill="#f0b030"/></g><path d="M18 68H8V24H40l6 -10l10 20l10 -20l10 20l10 -20l6 10H150" fill="none" stroke="${CU}" stroke-width="4"/><circle cx="182" cy="46" r="32" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M182 60L202 28" stroke="${RED}" stroke-width="4"/>`),
+  predict: { ask: 'A battery pushes a current through a thin wire. You take 2 batteries instead of 1, so the push is 2 times bigger. What happens to the current?', opts: ['It stays the same', 'It becomes 2 times bigger', 'It becomes 4 times bigger'], ok: 1, shows: 'Two times the voltage gives two times the current. Three times the voltage gives three times the current.' },
+  goals: [['v', 'Change only the number of batteries'], ['r', 'Change only the thin wire'], ['aim', 'Make a current of exactly 0.30 A']],
+  how: 'Current tells us how much charge flows in each second. It is measured in amperes (A) with a round meter. Resistance tells us how hard it is for the current to flow. It is measured in ohms (Ω).',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'n', n: 'voltage', col: 0 }, { k: 'R', n: 'resistance', col: 1 }], start: { n: 1, R: 10 }, run: (q) => ({ I: P.ohm(1.5 * q.n, q.R) }), cap: 'Your tests', head: ['Voltage (V)', 'Resistance (Ω)', 'Current (A)'], row: (l) => [f(1.5 * l.n, 1), l.R, `<b>${f(l.I, 2 + (l.I * 100 % 1 > .01))}</b>`] }), get = () => ({ n: +$('#nn').value, R: +$('#rr').value }), Y = 322, top = 110, show = (I) => f(I, 2 + (Math.round(I * 1000) % 10 ? 1 : 0));
+    const draw = () => { const q = get(), k = { 5: 5, 10: 9, 20: 15 }[q.R], a = 380 - k * 9, way = [[380 - q.n * 34, Y], [100, Y], [100, top], [a, top]], back = [[a + k * 18, top], [660, top], [660, Y], [380 + q.n * 34, Y]];
+      c.sc.innerHTML = svg(`${q.n} ${q.n > 1 ? 'batteries' : 'battery'} and a thin wire of ${q.R} ohms in a circle with two meters.`, TABLE + wires([way, back]) + `<g id="fl" stroke-linecap="round"></g><rect x="${a - 4}" y="${top - 13}" width="${k * 18 + 8}" height="26" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><path id="hot" d="${Array.from({ length: k }, (_, i) => `M${a + i * 18 + 3} ${top + 14}L${a + i * 18 + 15} ${top - 14}`).join('')}" stroke="#59618a" stroke-width="4.5"/>${cells(380, Y, q.n)}${meter('m1', 100, 216)}${meter('m2', 660, 216)}${T(380, Y - 28, f(1.5 * q.n, 1) + ' V', big)}${T(380, top - 30, `thin wire: ${q.R} Ω`, big)}${T(154, 212, 'current before')}${T(154, 232, 'the thin wire')}${T(606, 212, 'current after', 'text-anchor="end"')}${T(606, 232, 'the thin wire', 'text-anchor="end"')}${key(334, 222)}`); return [...way, ...back]; };
+    c.ctl.innerHTML = sel('nn', 'Batteries', [[1, '1 (1.5 V)'], [2, '2 (3 V)'], [3, '3 (4.5 V)'], [4, '4 (6 V)']]) + sel('rr', 'Thin wire', [[5, '5 Ω'], [10, '10 Ω'], [20, '20 Ω']]) + '<button class="go" id="go">Switch on</button>'; $('#rr').value = 10;
+    $('#nn').onchange = $('#rr').onchange = () => { stop(); draw(); }; draw();
+    $('#go').onclick = () => { const w = draw(), q = get(), I = P.ohm(1.5 * q.n, q.R), W = I * 1.5 * q.n; let t = 0; $('#hot').setAttribute('stroke', W > 4 ? '#e0521a' : W > 1.5 ? '#a8431c' : '#59618a'); anim((dt) => { t = Math.min(3, t + dt); flow([{ p: w, v: 220 * I }], t); const s = show(t < .6 ? I * t / .6 : I); $('#m1').textContent = $('#m2').textContent = s; return t < 3; },
+      () => { beep(300 + 400 * Math.min(1, I)); $('#m1').textContent = $('#m2').textContent = show(I); const z = L.add(q, { I }); c.read(z.html, `The current is ${show(I)} amperes.`); if (z.k === 'n') c.goal('v'); if (z.k === 'R') c.goal('r'); if (Math.abs(I - .3) < 1e-6) c.goal('aim'); }); };
+  },
+  questions() { const [V, R] = pick([[12, 4], [9, 3], [6, 2], [12, 3], [24, 8]]), [U, I] = pick([[6, 2], [12, 2], [9, .5], [6, .5]]); return [
+    { ask: `A battery of ${V} V is connected to a wire of ${R} Ω. What is the current?`, unit: 'A', ans: V / R, why: `Current = voltage ÷ resistance: ${V} ÷ ${R} = ${V / R} A.`, bad: [[V * R, 'More resistance means less current, so do not multiply.'], [R / V, 'It is the other way around: voltage divided by resistance.']], hint: 'In every line of your table: divide the voltage by the resistance.' },
+    { ask: `A heater is connected to ${U} V. The meter shows ${f(I, I % 1 ? 1 : 0)} A. What is the resistance of the heater?`, unit: 'Ω', ans: U / I, why: `Resistance = voltage ÷ current: ${U} ÷ ${I} = ${U / I} Ω.`, bad: [[U * I, 'Voltage × current is not the resistance.'], [I / U, 'It is the other way around: voltage divided by current.']], hint: 'Take one line of your table. How can you get the resistance from the other two numbers?' },
+    { ask: 'A current of 0.50 A flows into a lamp. How big is the current that flows out of the lamp?', why: 'No electron disappears in the lamp. The lamp takes energy, not electrons.', opts: [{ t: '0.50 A', ok: 1 }, { t: 'Less, because the lamp uses some of it', no: 'Compare the two round meters in your experiment.' }, { t: '0 A, because the lamp uses it all', no: 'Then nothing would come back to the battery.' }] }]; },
+  know: 'current = voltage ÷ resistance. This is Ohm\'s law. The current is the same before and after the thin wire: only energy stays there, as heat.', breaks: 'our thin wire kept its resistance. In a real lamp the wire gets white hot, and then its resistance is about ten times bigger. And why does a wire have a resistance at all?',
+  home: 'look at the small print on a phone charger. It tells you the voltage (V) and the biggest current (A) that it can give.', fact: 'Georg Ohm was a school teacher. He made his own wires for the tests and published the law in 1827. At first many scientists did not believe him.',
+};
+
+/* ---------- Room 3 ---------- */
+const MET = { cu: 'copper', fe: 'iron', nc: 'nichrome' }, MC = { cu: CU, fe: '#59618a', nc: '#8f8a80' };
+const r3 = {
+  id: 'wire', name: 'The Long Thin Wire', sub: 'What makes it hard to flow?',
+  art: mini(`<rect width="240" height="92" fill="#e8d3ad"/><path d="M24 26H216" stroke="${CU}" stroke-width="12"/><path d="M24 62H216" stroke="${CU}" stroke-width="4"/><g fill="#6d7590" stroke="${INK}" stroke-width="2"><rect x="12" y="14" width="14" height="24"/><rect x="214" y="14" width="14" height="24"/><rect x="12" y="50" width="14" height="24"/><rect x="214" y="50" width="14" height="24"/></g>`),
+  predict: { ask: 'Two wires are made of the same metal and have the same length. One is thicker. Which one lets the current through more easily?', opts: ['The thin one', 'The thick one', 'Both the same: the metal is the same'], ok: 1, shows: 'A thick wire is like a wide street: many electrons move side by side. Two times the area gives half the resistance.' },
+  goals: [['l', 'Change only the length'], ['a', 'Change only the thickness'], ['m', 'Change only the metal']],
+  how: 'A small meter measures the resistance of the wire. We give the thickness as the area of the cut end, in square millimeters (mm²). Nichrome is a mix of nickel and chromium.',
+  setup(c) {
+    const L1 = lab({ vars: [{ k: 'L', n: 'length', col: 0 }, { k: 'A', n: 'thickness', col: 1 }, { k: 'm', n: 'metal', col: 2 }], start: { L: 1, A: .5, m: 'nc' }, run: (q) => ({ R: P.wire(q.m, q.L, q.A) }), cap: 'Your tests', head: ['Length (m)', 'Area (mm²)', 'Metal', 'Resistance (Ω)'], row: (l) => [l.L, l.A, MET[l.m], `<b>${f(l.R, 3)}</b>`] }), get = () => ({ L: +$('#ll').value, A: +$('#aa').value, m: $('#mm').value }), X = 90, K = 290;
+    const draw = () => { const q = get(), e = X + q.L * K, w = 13 * Math.sqrt(q.A); c.sc.innerHTML = svg(`A ${MET[q.m]} wire, ${q.L} meters long, between two clamps. A meter measures its resistance.`, TABLE + `<path d="M${X} 120H${e}" stroke="${INK}" stroke-width="${(w + 2.5).toFixed(1)}"/><path d="M${X} 120H${e}" stroke="${MC[q.m]}" stroke-width="${w.toFixed(1)}"/>${[X, e].map((x) => `<rect x="${x - 9}" y="98" width="18" height="44" rx="3" fill="#6d7590" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M${X} 144V210Q${X} 262 180 262H214M${e} 144V166H470V262H426" stroke-linejoin="round" fill="none" stroke="${RED}" stroke-width="4"/><path d="M${X} 60H${X + 2 * K}" stroke="${INK}" stroke-width="2"/>${[0, .5, 1, 1.5, 2].map((d) => `<path d="M${X + d * K} 54v12" stroke="${INK}" stroke-width="2"/>${T(X + d * K, 44, d + ' m', mid)}`).join('')}<rect x="214" y="220" width="212" height="92" rx="10" fill="#1d2350" stroke="${INK}" stroke-width="2"/>${T(232, 246, 'Resistance', '', '#fff')}<text id="ck" x="232" y="292" font-size="32" font-weight="bold" fill="#fff">- - -</text><rect x="520" y="184" width="220" height="196" rx="8" fill="#fff"/>${T(536, 210, 'The cut end of the wire', bold)}<circle cx="630" cy="286" r="${(56 * Math.sqrt(q.A)).toFixed(1)}" fill="${MC[q.m]}" stroke="${INK}" stroke-width="2.5"/>${T(630, 368, q.A + ' mm², ' + MET[q.m], big)}`); };
+    c.ctl.innerHTML = sel('ll', 'Length', [[.5, '0.5 m'], [1, '1 m'], [2, '2 m']]) + sel('aa', 'Area', [[.25, '0.25 mm²'], [.5, '0.5 mm²'], [1, '1 mm²']]) + sel('mm', 'Metal', Object.entries(MET)) + '<button class="go" id="go">Measure</button>'; $('#ll').value = 1; $('#aa').value = .5; $('#mm').value = 'nc';
+    ['ll', 'aa', 'mm'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), R = P.wire(q.m, q.L, q.A); let t = 0; anim((dt) => { t = Math.min(1.2, t + dt); $('#ck').textContent = f(R * (1 + Math.exp(-5 * t) * Math.cos(22 * t) * .4), 3) + ' Ω'; return t < 1.2; },
+      () => { $('#ck').textContent = f(R, 3) + ' Ω'; beep(520); const z = L1.add(q, { R }); c.read(z.html, `Resistance ${f(R, 3)} ohms.`); if (z.k === 'L') c.goal('l'); if (z.k === 'A') c.goal('a'); if (z.k === 'm') c.goal('m'); }); };
+  },
+  questions() { const [R, k, j] = pick([[6, 2, 3], [4, 3, 2], [10, 4, 2], [9, 2, 3]]); return [
+    { ask: `A wire has a resistance of ${R} Ω. A second wire of the same metal is ${k} times longer, and its area is ${j} times bigger. What is the resistance of the second wire?`, unit: 'Ω', ans: R * k / j, why: `${k} times longer: ${R} × ${k} = ${R * k} Ω. ${j} times more area: ${R * k} ÷ ${j} = ${R * k / j} Ω.`, bad: [[R * k * j, 'A thicker wire has less resistance. Divide by the area.'], [R * k, 'Do not forget the area.'], [R * j / k, 'It is the other way around: longer means more, thicker means less.']], hint: 'First change only the length. Then change only the area.' },
+    { ask: 'In a toaster the cable stays cool, but the wires inside glow red. The same current flows in both. Why?', why: 'The wires inside are thin and made of nichrome, so their resistance is high. That is where the energy becomes heat.', opts: [{ t: 'The wires inside have a much bigger resistance', ok: 1 }, { t: 'More current flows in the wires inside', no: 'It is one circle, so the current is the same everywhere.' }, { t: 'The cable is cooled by the wall', no: 'Compare copper and nichrome in your table.' }] },
+    { ask: 'You need a very long cable for a strong garden machine. Which one do you buy?', why: 'A long cable has more resistance. A thick one brings it down again, so the cable stays cool.', opts: [{ t: 'One with thick copper wires', ok: 1 }, { t: 'One with thin copper wires: it is lighter', no: 'Long and thin: both make the resistance bigger, and the cable gets hot.' }, { t: 'One with iron wires: iron is stronger', no: 'Look at iron and copper in your table.' }] }]; },
+  know: 'the resistance grows with the length and falls with the area of the wire. It also depends on the metal: copper is about 60 times better than nichrome.', breaks: 'we had only one thing in the circle. What happens with two or three lamps?',
+  home: 'look at the power line on the street and at the thin cable of a phone charger. Which one carries more current?', fact: 'lamps with a thin glowing wire changed the evenings of the world. Lewis Latimer, a son of parents who had escaped from slavery, patented a better way to make the thin carbon wire in 1882.',
+};
+
+/* ---------- Room 4 ---------- */
+const LINK = { row: 'in a row', side: 'side by side' };
+const r4 = {
+  id: 'lamps', name: 'In a Row or Side by Side', sub: 'Two lamps, two results',
+  art: mini(`<rect width="120" height="92" fill="#eef1fb"/><rect x="120" width="120" height="92" fill="#f7ead0"/><path d="M14 40H106V80H14ZM134 20H226V80H134ZM180 20V80" fill="none" stroke="${CU}" stroke-width="4"/><g stroke="${INK}" stroke-width="2"><circle cx="42" cy="34" r="11" fill="#fff4c4"/><circle cx="78" cy="34" r="11" fill="#fff4c4"/></g><circle cx="180" cy="48" r="22" fill="#ffd21f" opacity=".7"/><circle cx="222" cy="48" r="22" fill="#ffd21f" opacity=".7"/><g stroke="${INK}" stroke-width="2" fill="#fffbe6"><circle cx="180" cy="48" r="11"/><circle cx="222" cy="48" r="11"/></g>`),
+  predict: { ask: 'One lamp shines brightly. You put a second equal lamp into the same circle, one after the other. How bright are the lamps now?', opts: ['Both shine as before', 'The first one is bright, the second one is weak', 'Both are equally weak'], ok: 2, shows: 'In a row the lamps share the voltage and the current gets smaller. Both lamps are equally weak.' },
+  goals: [['k', 'Change only the connection'], ['n', 'Change only the number of lamps'], ['out', 'Take one lamp out: in a row and also side by side']],
+  how: 'The battery gives 6 V. Every lamp has 12 Ω in this experiment. "Side by side" means that every lamp has its own path from one end of the battery to the other. Watts (W) tell us how much energy a lamp gives as light and heat in each second.',
+  setup(c) {
+    const outs = new Set(), L = lab({ vars: [{ k: 'k', n: 'connection', col: 0 }, { k: 'n', n: 'number of lamps', col: 1 }, { k: 'u', n: 'empty socket', col: 2 }], start: { k: 'row', n: 2, u: 0 }, run: (q) => P.net(q.k, q.n, q.u), cap: 'Your tests', head: ['Connection', 'Places', 'Empty', 'Battery current (A)', 'Each lamp (V)', 'Each lamp (W)'], row: (l) => [LINK[l.k], l.n, l.u, `<b>${f(l.I)}</b>`, f(l.V, 1), `<b>${f(l.P)}</b>`] }), get = () => ({ k: $('#kk').value, n: +$('#nn').value, u: +$('#uu').value }), BX = 90, B = 324;
+    const plan = (q) => { const X = { 1: [450], 2: [360, 560], 3: [310, 460, 610] }[q.n], z = P.net(q.k, q.n, q.u), H = q.k === 'row' ? 136 : 64, E = [[BX, 162], [BX, H]], v = 170;
+      if (q.k === 'row') { const pts = [[BX, 298], [BX, B], [690, B], [690, H], [BX, H], [BX, 162]]; return { X, z, H, lampY: H - 26, W: [[[BX, 298], [BX, B], [690, B], [690, H], [X[X.length - 1] + 9, H]], ...X.slice(1).map((x, i) => [[x - 9, H], [X[i] + 9, H]]), [[X[0] - 9, H], [BX, H], [BX, 162]]], F: [{ p: pts, v: v * z.I }] }; }
+      const on = X.map((_, i) => !(q.u && i === q.n - 1)), last = X.length - 1, y = 200, W = [[[BX, 298], [BX, B], [X[last] + 34, B]], [[X[last] - 34, H], [BX, H], [BX, 162]]], F = []; X.forEach((x, i) => { W.push([[x + 34, B], [x + 34, y + 26], [x + 9, y + 26]], [[x - 9, y + 26], [x - 34, y + 26], [x - 34, H]]); const rest = on.slice(i).filter(Boolean).length / 2; F.push({ p: i ? [[X[i - 1] + 34, B], [x + 34, B]] : [[BX, 298], [BX, B], [x + 34, B]], v: v * rest }, { p: i ? [[x - 34, H], [X[i - 1] - 34, H]] : [[x - 34, H], [BX, H], [BX, 162]], v: v * rest }); if (on[i]) F.push({ p: [[x + 34, B], [x + 34, y + 26], [x - 34, y + 26], [x - 34, H]], v: v / 2 }); }); return { X, z, H, lampY: y, W, F: F.filter((e) => e.v) }; };
+    const draw = () => { const q = get(), p = plan(q); c.sc.innerHTML = svg(`${q.n} ${q.n > 1 ? 'lamps' : 'lamp'} ${LINK[q.k]} and a battery of 6 volts.${q.u ? ' One socket is empty.' : ''}`, TABLE + wires(p.W) + `<g id="fl" stroke-linecap="round"></g><g transform="translate(${BX} 230) rotate(-90)">${cells(0, 0, 2)}</g>${T(BX - 24, 236, '6 V', 'text-anchor="end" font-weight="bold"')}${p.X.map((x, i) => q.u && i === q.n - 1 ? socket(x, p.lampY) + T(x, p.lampY + (q.k === 'row' ? 0 : 6), 'empty', big, RED) : lamp('g' + i, x, p.lampY)).join('')}<g transform="translate(200 ${B})"><circle r="42" fill="#fff" stroke="${INK}" stroke-width="3"/><text id="m1" y="2" font-size="16" ${big} fill="${INK}">0</text>${T(0, 25, 'A', mid)}</g>${T(200, B + 62, 'current of the battery', mid)}${key(q.k === 'row' ? 340 : 160, q.k === 'row' ? 240 : 170)}`); return p; };
+    c.ctl.innerHTML = sel('kk', 'Lamps', Object.entries(LINK)) + sel('nn', 'Places', [[1, '1 lamp'], [2, '2 lamps'], [3, '3 lamps']]) + sel('uu', 'Last socket', [[0, 'with a lamp'], [1, 'take the lamp out']]) + '<button class="go" id="go">Switch on</button>'; $('#nn').value = 2;
+    ['kk', 'nn', 'uu'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const p = draw(), q = get(), z = p.z; let t = 0; for (let i = 0; i < q.n - q.u; i++) glow('g' + i, z.P / 3 * .8); $('#m1').textContent = f(z.I); anim((dt) => { t = Math.min(3.5, t + dt); if (z.I) flow(p.F, t); return t < 3.5 && z.I > 0; },
+      () => { beep(z.I ? 600 : 200); const r = L.add(q, z); c.read(r.html, z.I ? `The battery gives ${f(z.I)} amperes. Each lamp has ${f(z.V, 1)} volts.` : 'All lamps are dark.'); if (r.k === 'k') c.goal('k'); if (r.k === 'n') c.goal('n'); if (q.u && q.n > 1) outs.add(q.k); if (outs.size > 1) c.goal('out'); }); };
+  },
+  questions() { const [n, I] = pick([[3, .5], [4, .5], [5, .2], [4, .3]]), [V, k] = pick([[12, 4], [12, 3], [24, 6], [120, 40]]); return [
+    { ask: `${n} equal lamps are connected side by side. Each lamp takes ${I} A. What current does the battery give?`, unit: 'A', ans: n * I, why: `Side by side the currents add up: ${n} × ${I} = ${f(n * I, 1)} A.`, bad: [[I, 'This is the current of one lamp only.'], [I / n, 'More paths let more current through, not less.']], hint: 'Look at your table: side by side with 1, 2 and 3 lamps.' },
+    { ask: `${k} equal lamps are connected in a row to ${V} V. What voltage does each lamp get?`, unit: 'V', ans: V / k, why: `In a row the lamps share the voltage: ${V} ÷ ${k} = ${V / k} V.`, bad: [[V, 'Each lamp gets the full voltage only side by side.'], [V * k, 'The lamps cannot get more than the battery gives.']], hint: 'What did two lamps in a row get from the 6 V?' },
+    { ask: 'How are the lamps and machines in your home connected, and how do you know?', why: 'You can switch off one lamp and all the others still shine, and every machine gets the full voltage. This works only side by side.', opts: [{ t: 'Side by side: one can be off while the others work', ok: 1 }, { t: 'In a row: the current goes from room to room', no: 'Then one lamp that is off would make the whole home dark.' }, { t: 'In a row: this saves wire and gives more light', no: 'Compare the light of each lamp in your two tests.' }] }]; },
+  know: 'in a row there is one current, and the lamps share the voltage. Side by side every lamp gets the full voltage, and the currents add up. Engineers say "in series" and "in parallel".', breaks: 'side by side every new lamp makes the current in the cable bigger. Can we add more and more?',
+  home: 'if you have an old string of small lights, take one lamp out while it is not plugged in. Then plug it in. Are the others dark?', fact: 'Gustav Kirchhoff found the two rules for all circuits in 1845, when he was still a student: at every branch the currents add up, and around every circle the voltages add up.',
+};
+
+/* ---------- Room 5 ---------- */
+const MACH = { k: 'electric kettle', t: 'toaster', m: 'microwave', l: 'LED lamp' };
+const r5 = {
+  id: 'home', name: 'The Kitchen Cable', sub: 'Why does it go dark?',
+  art: mini(`<rect width="240" height="92" fill="#f7ead0"/><path d="M0 74H240V92H0Z" fill="#8a5526"/><path d="M50 30H216" stroke="#e0521a" stroke-width="6"/><rect x="12" y="10" width="40" height="52" rx="4" fill="#6d7590" stroke="${INK}" stroke-width="2"/><rect x="26" y="18" width="12" height="34" fill="#fff"/><rect x="26" y="36" width="12" height="16" fill="${RED}"/><path d="M96 74V46Q112 36 128 46V74Z" fill="#7a83ab" stroke="${INK}" stroke-width="2"/><path d="M128 50q12 2 8 18" fill="none" stroke="${INK}" stroke-width="4"/><rect x="164" y="48" width="48" height="26" rx="5" fill="${RED}" stroke="${INK}" stroke-width="2"/><path d="M112 32V38M188 32V48" stroke="${INK}" stroke-width="3"/>`),
+  predict: { ask: 'The kettle and the toaster are on the same cable. You switch both on, and the kitchen goes dark. Why?', opts: ['The current became too big, and a safety switch opened the circle', 'The two machines used up all the electricity in the home', 'The machines are broken'], ok: 0, shows: 'Side by side the currents add up. A safety switch, called a breaker, opens the circle before the cable gets too hot.' },
+  goals: [['one', 'Run the kettle, with the toaster and the microwave off'], ['trip', 'Make the breaker switch off'], ['two', 'Run two of the big machines together, without a dark kitchen'], ['bad', 'See what a damaged cable does']],
+  how: 'This home has 120 V. The small lamp is always on. Power tells us how much energy a machine takes in each second. It is measured in watts (W). The breaker opens the circle if the current is above 15 A. Real breakers wait a little longer when the current is only a little too big.',
+  setup(c) {
+    const rows = []; let no = 0; const ids = ['k', 't', 'm', 'l'], get = () => ({ on: ids.filter((i) => i === 'l' || +$('#s' + i).value), bad: +$('#sb').value });
+    const X = { k: 250, t: 390, m: 540, l: 690 }, C = 296, cable = (q) => `M116 60H${X.l}${ids.map((i) => `M${X[i]} 60V${i === 'l' ? 96 : 200}`).join('')}`;
+    const draw = () => { const q = get(), on = (i) => q.on.includes(i); c.sc.innerHTML = svg(`A kitchen with a breaker, an electric kettle, a toaster, a microwave and a lamp on one cable. Switched on: ${q.on.map((i) => MACH[i]).join(', ') || 'nothing'}.${q.bad ? ' The cable is damaged.' : ''}`, ROOM.replace('M0 330H760V400H0Z', `M0 ${C}H760V400H0Z`).replace('M0 330H760"', `M0 ${C}H760"`) + `<rect y="${C}" width="760" height="104" fill="#5a3513"/><path d="${cable(q)}" fill="none" stroke="${INK}" stroke-width="10"/><path id="cb" d="${cable(q)}" fill="none" stroke="#c9cfe0" stroke-width="6"/>
+      ${['k', 't', 'm'].map((i) => `<rect x="${X[i] - 15}" y="190" width="30" height="34" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${X[i] - 5} 200v9M${X[i] + 5} 200v9" stroke="${INK}" stroke-width="3"/>`).join('')}
+      <g stroke="${INK}" stroke-width="2.5"><path d="M212 ${C}V242Q250 220 288 242V${C}Z" fill="#7a83ab"/><path d="M212 250L196 240V252L212 268Z" fill="#7a83ab"/><path d="M288 250q22 4 14 40" fill="none" stroke-width="6"/><rect x="348" y="244" width="84" height="${C - 244}" rx="8" fill="${RED}"/><path d="M362 244V236H384V244M396 244V236H418V244" fill="#d9a35c"/><rect x="484" y="232" width="112" height="${C - 232}" rx="5" fill="#6d7590"/><rect x="492" y="240" width="72" height="${C - 248}" fill="${on('m') ? '#ffe9a8' : '#22273a'}" id="mw"/><path d="M580 246v6M580 260v6M580 274v6" stroke="#fff" stroke-width="5"/><path d="M660 126L676 96H704L720 126Z" fill="#0a5cad"/></g><path id="lt" d="M664 128L620 ${C}H760V${C - 60}L716 128Z" fill="#ffe23d" opacity="0"/><circle cx="690" cy="130" r="10" fill="#fffbe6" stroke="${INK}" stroke-width="2"/>
+      <g id="hk" opacity="0" transform="translate(-54 18)"><path d="M236 218q-8 -14 0 -26M252 214q-8 -14 0 -26M268 218q-8 -14 0 -26" fill="none" stroke="#59618a" stroke-width="4"/></g><path id="ht" d="M364 242H382M398 242H416" stroke="#ff5a2a" stroke-width="5" opacity="0"/>${ids.map((i) => T(X[i], 324, MACH[i], big, '#fff') + T(X[i], 348, P.WATT[i].toLocaleString('en-US') + ' W, ' + (on(i) ? 'on' : 'off'), mid, '#fff')).join('')}
+      <rect x="14" y="26" width="104" height="146" rx="6" fill="#6d7590" stroke="${INK}" stroke-width="2.500"/>${T(66, 48, 'breaker', big, '#fff')}<rect x="50" y="60" width="32" height="70" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect id="lv" x="54" y="64" width="24" height="30" rx="3" fill="#17653a"/><text id="lw" x="66" y="156" font-size="16" ${big} fill="#fff">on</text>
+      <rect x="14" y="184" width="156" height="66" rx="8" fill="#1d2350"/>${T(28, 206, 'Current', '', '#fff')}<text id="ck" x="28" y="236" font-size="24" font-weight="bold" fill="#fff">0.0 A</text>${q.bad ? `<path d="M158 52l14 16m0 -16l-14 16" stroke="${RED}" stroke-width="5"/>${T(182, 40, 'damaged: the two wires touch', bold, RED)}<path id="sp" d="M165 60l6 -34l8 22l22 -16l-10 26l30 6l-28 10l12 26l-26 -14l-10 28l-8 -26l-24 12l12 -24l-24 -8l26 -8l-10 -20Z" fill="#ffd21f" stroke="#e0521a" stroke-width="3" opacity="0"/>` : ''}`); };
+    c.ctl.innerHTML = ['k', 't', 'm'].map((i) => sel('s' + i, { k: 'Kettle', t: 'Toaster', m: 'Microwave' }[i], [[0, 'off'], [1, 'on']])).join('') + sel('sb', 'Cable', [[0, 'good'], [1, 'damaged']]) + '<button class="go" id="go">Switch on</button>';
+    ['k', 't', 'm', 'b'].forEach((i) => $('#s' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { draw(); const q = get(), z = P.home(q.on, q.bad), wait = z.trip ? (q.bad ? .25 : 1.4) : 2.4, on = (i) => q.on.includes(i); let t = 0;
+      const look = (go) => { const I = go ? z.I : 0; $('#cb').setAttribute('stroke', I > 15 ? '#e0341a' : I > 11 ? '#ffb43d' : '#c9cfe0'); $('#hk').setAttribute('opacity', +(go && on('k'))); $('#ht').setAttribute('opacity', +(go && on('t'))); $('#lt').setAttribute('opacity', go && on('l') ? .45 : 0); if (!go) $('#mw').setAttribute('fill', '#22273a'); if ($('#sp')) $('#sp').setAttribute('opacity', +go); $('#ck').textContent = I > 100 ? '300 A!' : f(I, 1) + ' A'; };
+      look(true); anim((dt) => { t = Math.min(wait, t + dt); return t < wait; },
+      () => { if (z.trip) { look(false); $('#lv').setAttribute('y', 96); $('#lv').setAttribute('fill', RED); $('#lw').textContent = 'off'; } beep(z.trip ? 160 : 560); rows.push([++no, (q.on.map((i) => MACH[i]).join(', ') || 'nothing') + (q.bad ? ', damaged cable' : ''), q.bad ? '-' : z.P.toLocaleString('en-US'), `<b>${f(z.I, z.I > 100 ? 0 : 1)}</b>`, z.trip ? '<b>switched off</b>' : 'stayed on']); c.read(table('Your tests', ['Test', 'Switched on', 'Power (W)', 'Current (A)', 'Breaker'], rows.slice(-3)) + (q.bad ? '<p class="fair">The two wires of the cable touch. The current makes a short circle without any machine, so it is huge. This is a short circuit.</p>' : ''), `Current ${f(z.I, 1)} amperes. The breaker ${z.trip ? 'switched off' : 'stayed on'}.`);
+        const large = q.on.filter((i) => i !== 'l'); if (!q.bad && large.length === 1 && on('k')) c.goal('one'); if (z.trip && !q.bad) c.goal('trip'); if (!z.trip && large.length === 2) c.goal('two'); if (q.bad) c.goal('bad'); }); };
+  },
+  questions() { const I = pick([4, 5, 8, 10]); return [
+    { ask: `A machine takes ${120 * I} W from an outlet with 120 V. What is the current?`, unit: 'A', ans: I, why: `Power = voltage × current, so current = power ÷ voltage: ${120 * I} ÷ 120 = ${I} A.`, bad: [[120 * I * 120, 'Divide the power by the voltage, do not multiply.'], [120 * I, 'This is the power in watts, not the current.']], hint: 'Take one line of your table and divide the power by the current. What do you get?' },
+    { ask: 'A breaker of 15 A switches off again and again. Someone wants to put in a breaker of 30 A for the same cable. Is this a good idea?', why: 'The breaker protects the cable. With 30 A the thin cable can become so hot that the wall starts to burn.', opts: [{ t: 'No: the cable could get too hot and start a fire', ok: 1 }, { t: 'Yes: then all machines can run', no: 'The cable is still the same. What does a big current do to it?' }, { t: 'Yes: a breaker is only a normal switch', no: 'A breaker opens the circle by itself. What does it protect?' }] },
+    { ask: 'A bird sits with both feet on one bare high-voltage wire. Why is it not hurt?', why: 'Both feet have almost the same voltage, so there is almost no push through the bird. If it also touched the ground or another wire, it would die.', opts: [{ t: 'There is almost no voltage between its two feet', ok: 1 }, { t: 'Birds do not conduct electricity', no: 'All animals and people conduct. That is why electricity is dangerous.' }, { t: 'The wire has no current when a bird sits on it', no: 'The current goes on. Which circle would it need to go through the bird?' }] }]; },
+  know: 'power = voltage × current. All machines on one cable are side by side, so their currents add up. A big current makes the cable hot. A breaker opens the circle in time.', breaks: 'we know the rules, but what do the electrons really do inside the metal, and why does a wire get warm?',
+  home: 'find the label on a kettle, a hair dryer or a microwave. Divide the watts by the volts of your home. You get the current. Only read the labels: never open a machine or an outlet.', fact: 'in the first electric homes a thin piece of metal wire melted when the current was too big. This is a fuse. Many machines still have one.',
+};
+
+/* ---------- Room 6 ---------- */
+const NAME = { cu: 'copper', pb: 'lead' };
+const r6 = {
+  id: 'inside', name: 'Landau\'s View', sub: 'Inside the metal', need: 3,
+  art: mini(`<rect width="240" height="92" fill="#161b42"/><g fill="#c06a1c">${[0, 1, 2, 3, 4].flatMap((i) => [0, 1].map((j) => `<circle cx="${30 + i * 45}" cy="${26 + j * 40}" r="11"/>`)).join('')}</g><path d="M8 46L40 50L62 12L84 44L70 78L112 52L128 14L160 46L150 80L206 50" fill="none" stroke="#ffe23d" stroke-width="3"/><circle cx="206" cy="50" r="6" fill="#7fd0ff"/>`),
+  predict: { ask: 'You press the switch, and the lamp shines at once. How fast do the electrons in the cable move forward?', opts: ['Almost as fast as light', 'As fast as a car', 'Slower than a snail'], ok: 2, shows: 'They fly around very fast in all directions, but together they move forward by only about 0.1 millimeters in each second.' },
+  goals: [['off', 'Watch the electrons without a current'], ['cold', 'Send the current and change only the temperature'], ['zero', 'Find a metal wire that needs no voltage at all']],
+  how: 'This is a model. The big balls are the atoms of the metal, and they tremble. The small ones are electrons. We always send the same current, 1 A, and measure the voltage that it needs. Temperature is given in kelvins (K): 293 K is a warm room, and 0 K is the coldest possible.',
+  setup(c) {
+    const L = lab({ vars: [{ k: 'm', n: 'metal', col: 0 }, { k: 'T', n: 'temperature', col: 1 }], start: { m: 'cu', T: 293 }, run: (q) => ({ V: 100 * P.part(q.m, q.T) }), cap: 'The voltage for 1 A', head: ['Metal', 'Temperature (K)', 'Voltage (mV)'], row: (l) => [NAME[l.m], l.T, `<b>${l.V ? f(l.V, 1) : '0'}</b>`] }), get = () => ({ m: $('#mm').value, T: +$('#tt').value }), X0 = 16, X1 = 744, Y0 = 48, Y1 = 236, AT = []; for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) AT.push([46 + i * 61, 72 + j * 47]);
+    let E; const seed = () => { E = Array.from({ length: 34 }, (_, i) => { const a = Math.random() * 6.283; return { x: X0 + Math.random() * (X1 - X0), y: Y0 + 8 + Math.random() * (Y1 - Y0 - 16), a, tr: [] }; }); E[0].x = 120; E[0].y = 142; };
+    const pose = (q, t) => { const A = .32 * Math.sqrt(q.T); $('#at').setAttribute('d', AT.map(([x, y], i) => { const u = x + A * Math.sin(17 * t + i * 2.1), v = y + A * Math.cos(21 * t + i * 1.3); return `M${(u - 12).toFixed(1)} ${v.toFixed(1)}a12 12 0 1 0 24 0a12 12 0 1 0 -24 0`; }).join('')); $('#el').innerHTML = E.map((e, i) => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${i ? 4 : 6.5}" fill="${i ? '#7fd0ff' : '#ffe23d'}"/>`).join(''); $('#tr').setAttribute('d', E[0].tr.map((p, i, z) => (i && Math.abs(p[0] - z[i - 1][0]) < 60 ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')); };
+    const draw = () => { const q = get(), on = +$('#ii').value; seed(); c.sc.innerHTML = svg(`A look inside a ${NAME[q.m]} wire at ${q.T} kelvins: rows of atoms and small electrons between them. The current is ${on ? 'on' : 'off'}.`, `<rect width="760" height="400" fill="#e3e7f6"/><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" rx="6" fill="#161b42" stroke="${INK}" stroke-width="3"/><path id="at" fill="${q.m === 'cu' ? '#c06a1c' : '#6d7590'}"/><path id="tr" fill="none" stroke="#ffe23d" stroke-width="2.5" opacity=".8"/><g id="el"></g>${T(20, 34, `Inside the ${NAME[q.m]} wire, ${q.T} K`, bold)}${on ? `<path d="M640 28h84m-14 -10l14 10l-14 10" fill="none" stroke="${BLUE}" stroke-width="5"/>${T(630, 34, 'the push on the electrons', 'text-anchor="end"')}` : T(740, 34, 'no push', 'text-anchor="end"')}
+      <rect x="16" y="256" width="230" height="124" rx="8" fill="#1d2350"/>${T(34, 284, 'Voltage for 1 A', '', '#fff')}<text id="ck" x="34" y="332" font-size="34" font-weight="bold" fill="#fff">- - -</text>${T(34, 364, '1,000 mV = 1 V', '', '#fff')}<rect x="266" y="256" width="478" height="124" rx="8" fill="#fff"/>${['The yellow ball is one electron. Follow its line.', 'It flies fast and changes direction when it hits', 'a trembling atom. The push moves all electrons', 'a little to the right. Here this is shown much faster.'].map((s, i) => T(284, 284 + i * 25, s)).join('')}`); pose(q, 0); return { q, on }; };
+    c.ctl.innerHTML = sel('ii', 'Current', [[1, '1 A'], [0, 'off']]) + sel('mm', 'Metal', Object.entries(NAME)) + sel('tt', 'Temperature', [[293, '293 K (warm room)'], [77, '77 K (liquid nitrogen)'], [20, '20 K (liquid hydrogen)'], [4, '4 K (liquid helium)']]) + '<button class="go" id="go">Start</button>';
+    ['ii', 'mm', 'tt'].forEach((i) => $('#' + i).onchange = () => { stop(); draw(); }); draw();
+    $('#go').onclick = () => { const { q, on } = draw(), part = P.part(q.m, q.T), free = on && !part, V = 100 * part, hit = Math.min(1, 4 * part); let t = 0; if (on) $('#ck').textContent = V ? f(V, 1) + ' mV' : '0 mV'; anim((dt) => { t = Math.min(6, t + dt); const h = Math.min(dt, .04); E.forEach((e, i) => { const v = free ? 0 : 150; e.x += (Math.cos(e.a) * v + (on ? 32 : 0)) * h; e.y += Math.sin(e.a) * v * h; if (e.x > X1 - 5) e.x -= X1 - X0 - 10; if (e.x < X0 + 5) e.x += X1 - X0 - 10; if (e.y < Y0 + 7) { e.y = Y0 + 7; e.a = -e.a; } if (e.y > Y1 - 7) { e.y = Y1 - 7; e.a = -e.a; }
+        const near = AT.some(([x, y]) => Math.hypot(e.x - x, e.y - y) < 14); if (near && !e.in && !free && Math.random() < hit) e.a = Math.random() * 6.283; e.in = near; if (!i) { e.tr.push([e.x, e.y]); if (e.tr.length > 160) e.tr.shift(); } }); pose(q, t); return t < 6; },
+      () => { beep(on ? 520 : 300); if (!on) { c.read('<b>Without a push</b> the electrons fly in all directions. On average they go nowhere, so there is no current.'); c.goal('off'); return; } const z = L.add(q, { V }); c.read(z.html, `The voltage is ${V ? f(V, 1) : 0} millivolts.`); if (z.k === 'T') c.goal('cold'); if (!V) c.goal('zero'); }); };
+  },
+  questions() { const l = pick([30, 60, 90]); return [
+    { ask: `The electrons in a lamp cable move forward by 0.1 mm in each second. The cable is ${l} cm long. How many seconds does one electron need for this distance?`, unit: 's', ans: l * 100, why: `${l} cm = ${l * 10} mm. ${l * 10} ÷ 0.1 = ${(l * 100).toLocaleString('en-US')} s. This is about ${Math.round(l * 100 / 60)} minutes!`, bad: [[l * 10, 'This is the length in millimeters. Now divide it by the speed.'], [l, 'First change centimeters into millimeters.'], [l / .1, 'The speed is in millimeters for each second, but the length is in centimeters.']], hint: 'First write the length in millimeters. Then divide it by the distance for one second.' },
+    { ask: 'The electrons are so slow. Why does the lamp still shine at once?', why: 'The whole cable is already full of electrons. The push runs along the cable almost as fast as light, and all electrons start together, like a full bicycle chain.', opts: [{ t: 'Electrons are everywhere in the circle, and all start at the same moment', ok: 1 }, { t: 'The first electrons are much faster than the others', no: 'All of them move forward equally slowly.' }, { t: 'The lamp stores electrons from the last time', no: 'The lamp needs a current that flows, not a store.' }] },
+    { ask: 'You heat a copper wire. What happens to its resistance, and why?', why: 'Hot atoms tremble more, so the electrons are thrown off their path more often.', opts: [{ t: 'It grows: the atoms tremble more', ok: 1 }, { t: 'It falls: warm electrons are faster', no: 'Compare 77 K and 293 K in your table.' }, { t: 'It stays the same: it is still copper', no: 'Look at the voltage for the same current in your table.' }] }]; },
+  know: 'the push of the battery gives all electrons a slow common motion. Trembling atoms disturb it: this is the resistance, and it makes the wire warm. When it is colder, the atoms disturb less. Some metals, like lead, lose their resistance completely below a certain temperature. They become superconductors.',
+  breaks: 'in a superconductor our picture of small balls fails. All electrons move together, like one single wave. You will meet such waves in The Quantum Door. And a wire with a current has one more secret: it can move a compass. That is the next game: Faraday\'s Workshop.',
+  fact: 'in 1911 the team of Heike Kamerlingh Onnes cooled mercury to about 4 K, and its resistance was suddenly gone. In 1950 Vitaly Ginzburg and Lev Landau described superconductors with one common wave for all electrons. Their equations are still used today.',
+};
+
+start({ key: 'volta', name: 'Volta\'s Lamps', title: 'How does a lamp get its light?', intro: '<p>You press a switch, and the room is bright. What runs through the wire, and what stops it? Here you will light lamps, measure currents, find out why the kitchen goes dark, and look inside the metal.</p>', rooms: [r1, r2, r3, r4, r5, r6] });
+}
+</script></body></html>
