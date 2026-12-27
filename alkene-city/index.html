@@ -43,6 +43,7 @@
 .art .lk{position:absolute;right:12px;bottom:32px;width:42px!important;height:48px!important;margin:0;transform:none!important}.art .lk[hidden]{display:none}.k{color:#16242e}
 </style>
 <link rel="stylesheet" href="../maps.css">
+<link rel="stylesheet" href="../fit.css">
 </head>
 <body class="subj place cityp">
 <a class="skip" href="#main">Skip to the games</a>
@@ -95,5 +96,6 @@ const K=[...document.querySelectorAll('.k')], old=K.map(p=>p.textContent);
 const show=()=>{ GATE.forEach((g,j)=>{const d=doneIn(g);K[j].textContent=d>=g.need?'✓ Done: '+d+' '+g.w:d?d+' of '+g.need+' '+g.w+' done':old[j];}); const o=finalOpen(); K[4].textContent=o?old[4]:'Locked: finish half of each game'; document.querySelector('.lk').toggleAttribute('hidden',o); };
 show(); addEventListener('pageshow',show); addEventListener('storage',show);
 }</script>
+<script src="../fit.js"></script>
 </body>
 </html>

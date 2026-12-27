@@ -24,6 +24,7 @@
 @media (forced-colors:active){.labs .s span{border:1px solid}}
 @media (prefers-contrast:more){.labs li{border:2px solid var(--ink)}}
 </style>
+<link rel="stylesheet" href="fit.css">
 </head>
 <body class="subj bio">
 <a class="skip" href="#main">Skip to the games</a>
@@ -72,5 +73,6 @@
 var n=Object.values(v).filter(Boolean).length,d=n>=6;e.className=d?'dn':'';e.textContent=d?'\u2713 Finished':n?'Go on':'Open';if(!d&&!next){next=1;e.className='nx';if(!n)e.textContent=i?'Next game':'Start here'}})}
 show();addEventListener('pageshow',show)})();
 </script>
+<script src="fit.js"></script>
 </body>
 </html>

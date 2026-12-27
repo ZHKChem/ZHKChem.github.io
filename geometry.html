@@ -22,6 +22,7 @@
 @media (prefers-reduced-motion:no-preference){.geo a:hover{transform:translateY(-3px)}}
 @media (prefers-contrast:more){.geo a{border:2px solid var(--ink)}}
 </style>
+<link rel="stylesheet" href="fit.css">
 </head>
 <body class="subj math">
 <a class="skip" href="#main">Skip to the games</a>
@@ -56,5 +57,6 @@
 /* the progress that this browser remembers: a topic is done after Prove and Practice (and Construct) */
 document.querySelectorAll('[data-key]').forEach(function(a){try{var v=JSON.parse(localStorage.getItem(a.dataset.key));if(!v||!v.d)return;var n=0;for(var u=0;u<6;u++)if(v.d[u+'prove']&&v.d[u+'prac']&&(!('con' in a.dataset)||v.d[u+'con']))n++;a.querySelector('.s').textContent=v.fin?'✓ Final passed':n?'✓ '+n+(n===1?' topic':' topics')+' done':''}catch(e){}});
 </script>
+<script src="fit.js"></script>
 </body>
 </html>

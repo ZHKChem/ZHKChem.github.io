@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="../subjects.css">
 <link rel="stylesheet" href="../maps.css">
+<link rel="stylesheet" href="../fit.css">
 </head>
 <body class="subj place island">
 <a class="skip" href="#main">Skip to the games</a>
@@ -42,5 +43,6 @@ const K=[...document.querySelectorAll('.k')], old=K.map(p=>p.textContent);
 const show=()=>{ GATE.forEach((g,j)=>{const d=doneIn(g);K[j].textContent=d>=g.need?'✓ Done: '+d+' '+g.w:d?d+' of '+g.need+' '+g.w+' done':old[j];}); const o=finalOpen(); K[6].textContent=o?'Open! '+old[6]:'Locked: finish half of each game'; document.querySelector('.lk').toggleAttribute('hidden',o); };
 show(); addEventListener('pageshow',show); addEventListener('storage',show);
 }</script>
+<script src="../fit.js"></script>
 </body>
 </html>

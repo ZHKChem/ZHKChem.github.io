@@ -26,6 +26,7 @@ body.aslist .park b{font-size:22px}body.aslist .park .t{font-size:18px}body.asli
 body.hc,body.hc .top,body.hc footer{background:#fff!important}body.hc{--soft:#000;--ink:#000;--c:#000}body.hc .banner{background:#000!important}body.hc .banner svg{display:none}body.hc a{color:#000}body.hc .sets a{color:#fff}body.hc .park li a{border:3px solid #000!important;background:#fff;box-shadow:none}body.hc .park .s,body.hc .top nav a,body.hc .brand{color:#000}
 @media (prefers-reduced-motion:no-preference){.park li a{transition:box-shadow .2s,background .2s}.park li a:hover{box-shadow:0 0 0 4px #ffd257,0 8px 18px rgba(20,10,40,.45)}}
 </style>
+<link rel="stylesheet" href="fit.css">
 </head>
 <body class="subj math">
 <a class="skip" href="#main">Skip to the games</a>
@@ -68,5 +69,6 @@ function on(){var z=+d.size||1,B=document.body;B.classList.toggle('hc',!!d.hc);B
 b.onclick=function(){dl.querySelectorAll('[name=sz]').forEach(function(r){r.checked=+r.value===(+d.size||1)});document.getElementById('dhc').checked=!!d.hc;document.getElementById('dli').checked=!!d.list;dl.showModal()};
 dl.onchange=function(){d.size=+dl.querySelector('[name=sz]:checked').value;d.hc=document.getElementById('dhc').checked?1:0;d.list=document.getElementById('dli').checked?1:0;try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}on()};on()})();
 </script>
+<script src="fit.js"></script>
 </body>
 </html>

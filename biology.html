@@ -9,6 +9,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="subjects.css">
+<link rel="stylesheet" href="fit.css">
 </head>
 <body class="subj bio">
 <a class="skip" href="#main">Skip to the courses</a>
@@ -31,5 +32,6 @@
 /* the stars that this browser remembers */
 document.querySelectorAll('[data-key]').forEach(function(a){try{var v=JSON.parse(localStorage.getItem('infinityPark.'+a.dataset.key));if(!v||!v.m)return;var n=v.m.flat().reduce(function(p,q){return p+q},0);if(n)a.querySelector('.s').textContent=n+(n===1?' star':' stars')}catch(e){}});
 </script>
+<script src="fit.js"></script>
 </body>
 </html>
