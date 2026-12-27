@@ -63,7 +63,7 @@ function fit1(){
  clear();btn.hidden=true;var W=R.clientWidth,H=R.clientHeight,z=parseFloat(M.style.zoom||1)*parseFloat(B.style.zoom||1);
  if(W<300||H<260||z>1.01||R.classList.contains('sp')||R.scrollHeight<=H+1)return;
  if(off){label();btn.hidden=false;return}
- label();btn.hidden=false;set('--H',H+'px');set('--e',(W<760?12:W<1200?20:28)+'px');var g=W<500||H<480?6:H<760?10:14;set('--g',g+'px');
+ label();btn.hidden=false;set('--H',(devicePixelRatio%1?H-1:H)+'px')/* 125% Windows scaling: half a pixel too much would show a scroll bar */;set('--e',(W<760?12:W<1200?20:28)+'px');var g=W<500||H<480?6:H<760?10:14;set('--g',g+'px');
  if(park&&!B.classList.contains('aslist')&&mapFit()){btn.hidden=!/hb/.test(R.getAttribute('data-fit'));return}
  for(var i=0;i<ST.length;i++){var st=ST[i];btn.hidden=!st.c;
   if(st.m){var m=Math.floor(Math.min(H*st.m,(Math.min(W,space?1500:1840)-60)/ratio));if(m<100)continue;set('--m',m+'px')}
