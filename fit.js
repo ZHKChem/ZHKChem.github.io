@@ -70,7 +70,7 @@ function fit1(){
   fitAttr('on cards top try '+st.c);set('--h','10px');
   var box=kind==='groups'?q('.fgs'):L,cs=getComputedStyle(box),w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=box.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   if(h<60)continue;var b=test(st,w,h,g);if(!b)continue;
-  set('--n',b.N);set('--tx',b.X);put(b.o,b.t,st,b.P||1);if(R.scrollHeight<=H+1&&R.scrollWidth<=W)return}
+  set('--n',b.N);set('--tx',b.X);put(b.o,b.t,st,b.P||1);if(R.scrollHeight<=H+1&&R.scrollWidth<=R.clientWidth)return}
  clear();btn.hidden=true}
 var t=0,again=function(){cancelAnimationFrame(t);t=requestAnimationFrame(function(){all('.labs .s').forEach(function(s){s.classList.toggle('fo',s.textContent==='Open')});fit()})};
 all('.labs .s').forEach(function(s){s.classList.toggle('fo',s.textContent==='Open')});
