@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algebra games: Next Stop Science</title>
+<meta name="description" content="Free algebra games for middle and high school: from the first letter to calculus. Signs, fractions, equations, lines, powers, polynomials, quadratic equations, inequalities, sequences, trigonometry, logarithms, and first limits. Discover, practice with hints, and full solutions.">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="subjects.css">
+<style>
+.geo{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.geo a{display:flex;flex-direction:column;height:100%;background:#fff;color:var(--ink);text-decoration:none;border:1px solid #c3ced4;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(22,36,46,.08),0 6px 16px rgba(22,36,46,.1);transition:transform .2s,box-shadow .2s}
+.geo a:hover{box-shadow:0 3px 6px rgba(22,36,46,.12),0 14px 30px rgba(22,36,46,.2)}.geo a:hover b{text-decoration:underline}
+.geo a:focus-visible{outline:4px solid #0b5fb0;outline-offset:2px}
+.geo img{width:100%;height:auto;aspect-ratio:850/190;object-fit:fill}
+.geo b{font:700 23px/1.2 var(--serif);color:var(--c);padding:12px 18px 0}.geo .t{font-size:17px;line-height:1.35;padding:3px 18px 0}.geo .s{font-size:16px;font-weight:600;color:#1c5b32;padding:4px 18px 0}.geo .s:empty{display:none}.geo a::after{content:"";height:14px}
+.sets{display:flex;flex-wrap:wrap;gap:8px 10px;margin:2px 0 14px!important}.sets a,.sets b{border:2px solid #fff;border-radius:99px;padding:5px 18px;font-size:17px;line-height:1.3;font-weight:600;color:#fff;text-decoration:none}.sets b{background:#fff;color:#3a1c62}.sets a:hover{text-decoration:underline;background:rgba(255,255,255,.16)}.sets a:focus-visible{outline:3px solid #ffd257;outline-offset:3px}
+@media (max-width:1099px){.geo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:660px){.geo{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media (prefers-reduced-motion:no-preference){.geo a:hover{transform:translateY(-3px)}}
+@media (prefers-contrast:more){.geo a{border:2px solid var(--ink)}}
+</style>
+<link rel="stylesheet" href="fit.css">
+</head>
+<body class="subj math">
+<a class="skip" href="#main">Skip to the games</a>
+<header class="top"><div class="in">
+ <a class="brand" href="index.html">Next Stop Science</a>
+ <nav aria-label="Main"><a href="index.html">Home</a><a href="chemistry.html">Chemistry</a><a href="mathematics.html" aria-current="true">Mathematics</a><a href="biology.html">Biology</a><a href="physics.html">Physics</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="banner math"><div class="in"><div><h1>Algebra</h1>
+ <p class="sets"><b aria-current="page">Games</b> <a href="algebra-map.html">Course map with all topics</a></p>
+ <p>Start with Parcel Harbor, and follow the numbers. In each game, you discover a rule, learn it, and practice it, with hints and full solutions. Do you know a topic already? Test out, and go on. At the end, you are ready for calculus.</p></div>
+ <svg viewBox="0 0 230 170" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M115 34V146M78 150H152M30 40H200"/><path d="M42 42L18 100H76L52 42M178 42L154 100H212L188 42" stroke="#7fe3e0" stroke-width="3"/></g><path d="M12 100H82A35 20 0 0 1 12 100zM148 100H218A35 20 0 0 1 148 100z" fill="#7fe3e0"/><rect x="28" y="60" width="38" height="38" rx="5" fill="#ffd166" stroke="#2a1450" stroke-width="3"/><text x="47" y="88" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="28" fill="#2a1450">x</text><g fill="#ff9ec4" stroke="#2a1450" stroke-width="3"><circle cx="169" cy="87" r="11"/><circle cx="197" cy="87" r="11"/><circle cx="183" cy="66" r="11"/></g><circle cx="115" cy="34" r="9" fill="#ffd166" stroke="#2a1450" stroke-width="3"/></svg></div></div>
+<div class="in"><ol class="geo" role="list">
+  <li><a href="games/parcel-harbor/index.html" data-key="algebra.parcelHarbor.v1"><img src="img/map-parcel-harbor.svg" width="850" height="190" alt=""><b>1. Parcel Harbor</b> <span class="t">Letters for numbers and the first equations</span> <span class="s"></span></a></li>
+  <li><a href="games/iceberg-bay/index.html" data-key="algebra.icebergBay.v1"><img src="img/map-iceberg-bay.svg" width="850" height="190" alt=""><b>2. Iceberg Bay</b> <span class="t">Numbers below zero</span> <span class="s"></span></a></li>
+  <li><a href="games/current-island/index.html" data-key="algebra.currentIsland.v1"><img src="img/map-current-island.svg" width="850" height="190" alt=""><b>3. Current Island</b> <span class="t">Multiply and divide with signs</span> <span class="s"></span></a></li>
+  <li><a href="games/market-port/index.html" data-key="algebra.marketPort.v1"><img src="img/map-market-port.svg" width="850" height="190" alt=""><b>4. Market Port</b> <span class="t">Fractions, ratio, and percent</span> <span class="s"></span></a></li>
+  <li><a href="games/key-island/index.html" data-key="algebra.keyIsland.v1"><img src="img/map-key-island.svg" width="850" height="190" alt=""><b>5. Key Island</b> <span class="t">Equations with all numbers</span> <span class="s"></span></a></li>
+  <li><a href="games/river-delta/index.html" data-key="algebra.riverDelta.v1"><img src="img/map-river-delta.svg" width="850" height="190" alt=""><b>6. River Delta</b> <span class="t">Functions and lines</span> <span class="s"></span></a></li>
+  <li><a href="games/crystal-cove/index.html" data-key="algebra.crystalCove.v1"><img src="img/map-crystal-cove.svg" width="850" height="190" alt=""><b>7. Crystal Cove</b> <span class="t">Powers</span> <span class="s"></span></a></li>
+  <li><a href="games/builders-dock/index.html" data-key="algebra.buildersDock.v1"><img src="img/map-builders-dock.svg" width="850" height="190" alt=""><b>8. Builders’ Dock</b> <span class="t">Polynomials</span> <span class="s"></span></a></li>
+  <li><a href="games/puzzle-island/index.html" data-key="algebra.puzzleIsland.v1"><img src="img/map-puzzle-island.svg" width="850" height="190" alt=""><b>9. Puzzle Island</b> <span class="t">Special products and factoring</span> <span class="s"></span></a></li>
+  <li><a href="games/crossing-channels/index.html" data-key="algebra.crossingChannels.v1"><img src="img/map-crossing-channels.svg" width="850" height="190" alt=""><b>10. Crossing Channels</b> <span class="t">Two equations together</span> <span class="s"></span></a></li>
+  <li><a href="games/coral-reef/index.html" data-key="algebra.coralReef.v1"><img src="img/map-coral-reef.svg" width="850" height="190" alt=""><b>11. Coral Reef</b> <span class="t">Fractions with letters</span> <span class="s"></span></a></li>
+  <li><a href="games/root-forest/index.html" data-key="algebra.rootForest.v1"><img src="img/map-root-forest.svg" width="850" height="190" alt=""><b>12. Root Forest</b> <span class="t">Square roots and real numbers</span> <span class="s"></span></a></li>
+  <li><a href="games/fountain-bay/index.html" data-key="algebra.fountainBay.v1"><img src="img/map-fountain-bay.svg" width="850" height="190" alt=""><b>13. Fountain Bay</b> <span class="t">Quadratic equations</span> <span class="s"></span></a></li>
+  <li><a href="games/border-strait/index.html" data-key="algebra.borderStrait.v1"><img src="img/map-border-strait.svg" width="850" height="190" alt=""><b>14. Border Strait</b> <span class="t">Inequalities</span> <span class="s"></span></a></li>
+  <li><a href="games/dolphin-arc/index.html" data-key="algebra.dolphinArc.v1"><img src="img/map-dolphin-arc.svg" width="850" height="190" alt=""><b>15. Dolphin Arc</b> <span class="t">The parabola</span> <span class="s"></span></a></li>
+  <li><a href="games/twin-volcanoes/index.html" data-key="algebra.twinVolcanoes.v1"><img src="img/map-twin-volcanoes.svg" width="850" height="190" alt=""><b>16. Twin Volcanoes</b> <span class="t">Higher equations and systems</span> <span class="s"></span></a></li>
+  <li><a href="games/staircase-cliffs/index.html" data-key="algebra.staircaseCliffs.v1"><img src="img/map-staircase-cliffs.svg" width="850" height="190" alt=""><b>17. Staircase Cliffs</b> <span class="t">Sequences</span> <span class="s"></span></a></li>
+  <li><a href="games/flag-port/index.html" data-key="algebra.flagPort.v1"><img src="img/map-flag-port.svg" width="850" height="190" alt=""><b>18. Flag Port</b> <span class="t">Counting and the binomial formula</span> <span class="s"></span></a></li>
+  <li><a href="games/tide-island/index.html" data-key="algebra.tideIsland.v1"><img src="img/map-tide-island.svg" width="850" height="190" alt=""><b>19. Tide Island</b> <span class="t">Sine, cosine, and tangent</span> <span class="s"></span></a></li>
+  <li><a href="games/shell-spiral/index.html" data-key="algebra.shellSpiral.v1"><img src="img/map-shell-spiral.svg" width="850" height="190" alt=""><b>20. Shell Spiral</b> <span class="t">Trigonometric identities</span> <span class="s"></span></a></li>
+  <li><a href="games/moon-bay/index.html" data-key="algebra.moonBay.v1"><img src="img/map-moon-bay.svg" width="850" height="190" alt=""><b>21. Moon Bay</b> <span class="t">Trigonometric equations</span> <span class="s"></span></a></li>
+  <li><a href="games/deep-water/index.html" data-key="algebra.deepWater.v1"><img src="img/map-deep-water.svg" width="850" height="190" alt=""><b>22. Deep Water</b> <span class="t">Roots and rational powers</span> <span class="s"></span></a></li>
+  <li><a href="games/shipyard-point/index.html" data-key="algebra.shipyardPoint.v1"><img src="img/map-shipyard-point.svg" width="850" height="190" alt=""><b>23. Shipyard Point</b> <span class="t">Functions as machines</span> <span class="s"></span></a></li>
+  <li><a href="games/rainforest-coast/index.html" data-key="algebra.rainforestCoast.v1"><img src="img/map-rainforest-coast.svg" width="850" height="190" alt=""><b>24. Rainforest Coast</b> <span class="t">Exponents and logarithms</span> <span class="s"></span></a></li>
+  <li><a href="games/storm-cape/index.html" data-key="algebra.stormCape.v1"><img src="img/map-storm-cape.svg" width="850" height="190" alt=""><b>25. Storm Cape</b> <span class="t">Polynomials, rational functions, and complex numbers</span> <span class="s"></span></a></li>
+  <li><a href="games/horizon-point/index.html" data-key="algebra.horizonPoint.v1"><img src="img/map-horizon-point.svg" width="850" height="190" alt=""><b>26. Horizon Point</b> <span class="t">Ready for limits</span> <span class="s"></span></a></li>
+  <li><a href="games/the-grand-voyage/index.html" data-key="algebra.grandVoyage.v1"><img src="img/map-the-grand-voyage.svg" width="850" height="190" alt=""><b>27. The Grand Voyage</b> <span class="t">Review of the whole course and the final exam</span> <span class="s"></span></a></li>
+</ol></div>
+</main>
+<footer><div class="in"><p>Games built by Claude, an AI model from Anthropic.</p><p>&copy; 2026 ZHK_NSK. All rights reserved, except AI-generated and third-party material. <a href="https://nextstopscience.com/credits.html">Copyright and credits</a></p></div></footer>
+<script>
+/* the progress that this browser remembers: a topic is done after Step by step and Practice */
+document.querySelectorAll('[data-key]').forEach(function(a){try{var v=JSON.parse(localStorage.getItem(a.dataset.key));if(!v||!v.d)return;var n=0;for(var u=0;u<6;u++)if(v.d[u+'steps']&&v.d[u+'prac'])n++;a.querySelector('.s').textContent=v.fin?'✓ Final passed':n?'✓ '+n+(n===1?' topic':' topics')+' done':''}catch(e){}});
+</script>
+<script src="fit.js"></script>
+</body>
+</html>
