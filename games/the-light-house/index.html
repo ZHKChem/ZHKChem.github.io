@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -671,6 +697,101 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  waves: [
+    ({ L, a, b, h }) => [
+      N(`The cork is ${a} cm from one stick and ${b} cm from the other. How much farther is it from the second stick?`, 'cm', b - a, `Subtract: ${b} − ${a}.`, `${b} − ${a} = ${b - a} cm`, 'One wave must travel this extra distance.'),
+      N(`One wavelength is ${L} cm. How many wavelengths are ${b - a} cm?`, 'wavelengths', (b - a) / L, `Divide: ${b - a} ÷ ${L}.`, `${b - a} ÷ ${L} = ${(b - a) / L}`, h ? 'This is a whole number. So a crest meets a crest.' : 'This is a half too much. So a crest meets a valley.', .02),
+      N('Each wave is 1 mm high. How high does the water go?', 'mm', h, h ? 'Two crests add up: 1 + 1.' : 'A crest and a valley cancel: 1 − 1.', h ? '1 + 1 = 2 mm' : '1 − 1 = 0 mm', '', .05),
+    ],
+    ({ w }) => [
+      C(`All the waves of one second fill a line of 340 m. There are ${w} of them. What must you do to find one wave?`, 'Divide 340 by the number of waves', 'Multiply 340 by the number of waves', 'You share the line between all the waves.', 'Each wave gets an equal part of the line.'),
+      N('How long is one wave?', 'm', 340 / w, `Calculate: 340 ÷ ${w}.`, `340 ÷ ${w} = ${340 / w} m`),
+    ],
+    () => [
+      C('Remember the still places in the water. What met there?', 'A crest and a valley', 'Two crests', 'Two crests make a high wave.', 'Together they gave nothing.'),
+      C('The noise comes with a crest. What must the headphones add, so that nothing is left?', 'A valley', 'Another crest', 'Another crest makes the noise louder.', 'So the headphones must send a second wave.'),
+    ],
+  ],
+  bend: [
+    ({ a, n, b }) => [
+      C(`Sine in ÷ sine out = ${n}. You know sine in and the number of the glass. How do you find sine out?`, 'Sine in ÷ number of the glass', 'Sine in × number of the glass', 'The angle in the glass must be smaller. Multiplying makes the number bigger.', 'The beam bends toward the dashed line in glass.'),
+      N(`Sine in is ${a}. What is sine out?`, '', b, `Divide: ${a} ÷ ${n}.`, `${a} ÷ ${n} = ${b}`),
+    ],
+    ({ m }) => [
+      C('Is light in a material faster or slower than in empty space?', 'Slower', 'Faster', 'Nothing is faster than light in empty space.', 'So the answer must be smaller than 300,000 km/s.'),
+      N(`The light is ${m} times slower. How fast is it?`, 'km/s', 300000 / m, `Divide: 300,000 ÷ ${m}.`, `300,000 ÷ ${m} = ${K(300000 / m)} km/s`),
+    ],
+    () => [
+      C('In one of your tests no light got out. Was the angle small or big?', 'Big', 'Small', 'Look at this test in your table.', 'At a big angle all the light goes back.'),
+      C('The glass thread is long and thin. Light runs along it. At what angle does it hit the side?', 'At a big angle', 'At a small angle', 'We measure the angle from the line that stands straight up on the side.', 'So all the light stays in the thread.'),
+    ],
+  ],
+  prism: [
+    ({ a, d }) => [
+      N(`At 1 m each degree gives 1.7 cm. The colors spread by ${a}°. How wide is the band 1 m away?`, 'cm', 1.7 * a, `Multiply: 1.7 × ${a}.`, `1.7 × ${a} = ${rd(1.7 * a)} cm`, 'Every meter adds the same width again.'),
+      N(`The wall is ${d} m away. How wide is the band there?`, 'cm', 1.7 * a * d, `Multiply: ${rd(1.7 * a)} × ${d}.`, `${rd(1.7 * a)} × ${d} = ${rd(1.7 * a * d)} cm`),
+    ],
+    () => [
+      C('A rose looks red in white light. Which light does it send back?', 'Red light', 'Green light', 'The light that comes to your eye gives the color.', 'It swallows all the other colors.'),
+      C('The lamp gives only green light. Is there any red light in it?', 'No', 'Yes', 'It is pure green light: one color only.', 'So the rose has nothing to send back.'),
+    ],
+    () => [
+      C('What did the prism do with white light?', 'It turned each color by a different angle', 'It painted the light', 'Newton sent one color through a second prism, and the color did not change.', 'So the colors were in the white light before.'),
+      C('It has just rained. What in the air can work like many small prisms?', 'Drops of water', 'Dust', 'It must be clear, like glass.', 'Light goes into each drop and comes out again.'),
+    ],
+  ],
+  slits: [
+    ({ s, d, m, w }) => [
+      N(`Change the distance to the screen into millimeters. It is ${m} m, and 1 m = 1,000 mm.`, 'mm', m * 1000, `Multiply: ${m} × 1,000.`, `${m} × 1,000 = ${K(m * 1000)} mm`, 'Now all the numbers are in millimeters.'),
+      N(`Multiply the two small distances: ${s} mm and ${d} mm.`, '', s * d, `${s} × ${d}`, `${s} × ${d} = ${rd(s * d)}`, 'Now divide by the distance to the screen.'),
+      N(`Divide by ${K(m * 1000)}. This is the wavelength in millimeters.`, 'mm', w / 1e6, `${rd(s * d)} ÷ ${m * 1000}. You can use the calculator.`, `${rd(s * d)} ÷ ${K(m * 1000)} = ${+(w / 1e6).toFixed(5)} mm`, 'This is a very small number. So we use nanometers.', w / 1e8),
+      N('1 mm = 1,000,000 nm. What is the wavelength in nanometers?', 'nm', w, `Multiply: ${+(w / 1e6).toFixed(5)} × 1,000,000.`, `${+(w / 1e6).toFixed(5)} × 1,000,000 = ${w} nm`),
+    ],
+    () => [
+      C('Cover one slit. What happens at the dark stripe?', 'It becomes brighter', 'It stays dark', 'Each slit alone sends light to this place.', 'So light does arrive there from both slits.'),
+      C('Two waves arrive, but the place is dark. How do they meet?', 'Crest on valley', 'Crest on crest', 'Think of the still places in the water tank.', 'The two waves cancel.'),
+    ],
+    () => [
+      C('Look at the last column of your table. Which color has the bigger number?', 'Red', 'Blue', 'Compare a test with red light and a test with blue light.', 'This number is calculated from the stripes.'),
+      C('What does this number tell you?', 'The wavelength', 'The brightness', 'It is in nanometers, so it is a length.', 'Wider stripes mean a bigger wavelength.'),
+    ],
+  ],
+  hertz: [
+    ({ m }) => [
+      C(`In one second the wave moves 300 million meters. In this second there are ${m} million waves. What must you do to find one wave?`, 'Divide the distance by the number of waves', 'Multiply the distance by the number of waves', 'All the waves share the distance.', 'Both numbers are in millions, so the millions cancel.'),
+      N('How long is one wave?', 'm', 300 / m, `Divide: 300 ÷ ${m}.`, `300 ÷ ${m} = ${300 / m} m`),
+    ],
+    ({ d }) => [
+      N(`Write ${d} million as a full number. 1 million is 1,000,000.`, 'km', d * 1e6, `Multiply: ${d} × 1,000,000. Write six zeros after ${d}.`, `${K(d)} × 1,000,000 = ${K(d * 1e6)} km`, 'Time = distance ÷ speed.'),
+      N('The wave moves 300,000 km each second. How many seconds does it need?', 's', d * 1e6 / 3e5, `Divide: ${K(d * 1e6)} ÷ 300,000.`, `${K(d * 1e6)} ÷ 300,000 = ${K(d * 1e6 / 3e5)} s`),
+    ],
+    () => [
+      C('You changed the frequency. What else changed?', 'The wavelength', 'The speed', 'Compare the lines in your table.', 'More waves in a second means shorter waves.'),
+      C('What stayed the same for all frequencies?', 'The speed', 'The wavelength', 'It is always 300,000 km/s.', 'Radio waves, light and X-rays are all this kind of wave.'),
+    ],
+  ],
+  fast: [
+    ({ a, b }) => [
+      N(`Time = distance ÷ speed. The lifeguard runs ${a} m on the sand at 6 m/s. How long does this take?`, 's', a / 6, `Divide: ${a} ÷ 6.`, `${a} ÷ 6 = ${a / 6} s`, 'This is only the time on the sand.'),
+      N(`Then the lifeguard swims ${b} m at 1 m/s. How long does this take?`, 's', b, `Divide: ${b} ÷ 1.`, `${b} ÷ 1 = ${b} s`, 'Now you have both times.'),
+      N('How long does it take together?', 's', a / 6 + b, `Add: ${a / 6} + ${b}.`, `${a / 6} + ${b} = ${a / 6 + b} s`),
+    ],
+    () => [
+      C('Press "Add the arrows of all paths" once more. What do the arrows near the fastest path do?', 'They point the same way and add up', 'They cancel', 'Look at the long part of the chain of arrows.', 'So these paths count.'),
+      C('What do the arrows of the slow paths do?', 'They turn around and cancel', 'They add up', 'Look at the parts of the chain that curl up.', 'So the light takes part everywhere, but only one place is left.'),
+    ],
+    () => [
+      C('What was special about the real path of the ball in Galileo\'s Ramp?', 'It had the smallest action', 'It was the longest path', 'You searched for a path with one number as small as possible.', 'Nature chose the smallest number.'),
+      C('What is special about the real path of light?', 'It takes the least time', 'It is always a straight line', 'In the water the path was bent.', 'Again it is the smallest number. The two laws look alike.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Light House. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -722,8 +843,8 @@ const r1 = {
         if (!q.two) c.goal('one'); else if (h > 1.9) c.goal('big', `At ${f(q.y, 1)} cm the cork moved ${f(h, 1)} mm.`); else if (h < .25) { calm.add(q.L); if (calm.size > 1) c.goal('len'); else c.near('len', `1 of 2 wavelengths done. Now set the wavelength to ${q.L === 4 ? 6 : 4} cm and look for a still place again.`); c.goal('still', `At ${f(q.y, 1)} cm it moved only ${f(h, 1)} mm.`); } else if (h < .7) c.near(calm.size && !calm.has(q.L) ? 'len' : 'still', `Almost: the cork still moves ${f(h, 1)} mm. Move it a little and try again.`); else if (h > 1.6) c.near('big', `Almost: the cork moves ${f(h, 1)} mm. Move it a little and look for 2.0 mm.`); }); };
   },
   questions() { const [L, a, b, h] = pick([[4, 20, 26, 0], [4, 20, 28, 2], [6, 30, 39, 0], [6, 30, 42, 2], [2, 15, 18, 0]]), w = pick([170, 340, 680]), n = (b - a) / L; return [
-    { ask: `Two sticks make waves in step. Each wave is 1 mm high, and the wavelength is ${L} cm. A cork is ${a} cm from one stick and ${b} cm from the other. How high does the water go there?`, unit: 'mm', ans: h, tol: .05, why: `The difference is ${b - a} cm = ${f(n, h ? 0 : 1)} wavelengths. ${h ? 'Crest meets crest: 1 + 1 = 2 mm.' : 'Crest meets valley: 1 − 1 = 0 mm.'}`, bad: [[1, 'This is one wave alone. Here two waves meet.'], [2 - h, h ? 'Is the difference a whole number of wavelengths?' : 'The difference is not a whole number of wavelengths.']], hint: 'Divide the difference of the two distances by the wavelength. Is it a whole number, or a half too much?' },
-    { ask: `Sound moves 340 m in one second. A loudspeaker sends ${w} waves in this second. How long is one wave?`, unit: 'm', ans: 340 / w, why: `${w} waves fill 340 m, so one wave is 340 ÷ ${w} = ${340 / w} m long. Speed = wavelength × number of waves in a second (the frequency).`, bad: [[340 * w, 'Many waves share the 340 m. Divide.'], ...(w === 340 ? [] : [[w / 340, 'Divide the distance by the number of waves, not the other way around.']])].concat(w === 340 ? [[340, 'This is the length of all the waves together.']] : []), hint: 'All the waves of one second together are 340 m long.' },
+    { n: { L, a, b, h }, ask: `Two sticks make waves in step. Each wave is 1 mm high, and the wavelength is ${L} cm. A cork is ${a} cm from one stick and ${b} cm from the other. How high does the water go there?`, unit: 'mm', ans: h, tol: .05, why: `The difference is ${b - a} cm = ${f(n, h ? 0 : 1)} wavelengths. ${h ? 'Crest meets crest: 1 + 1 = 2 mm.' : 'Crest meets valley: 1 − 1 = 0 mm.'}`, bad: [[1, 'This is one wave alone. Here two waves meet.'], [2 - h, h ? 'Is the difference a whole number of wavelengths?' : 'The difference is not a whole number of wavelengths.']], hint: 'Divide the difference of the two distances by the wavelength. Is it a whole number, or a half too much?' },
+    { n: { w }, ask: `Sound moves 340 m in one second. A loudspeaker sends ${w} waves in this second. How long is one wave?`, unit: 'm', ans: 340 / w, why: `${w} waves fill 340 m, so one wave is 340 ÷ ${w} = ${340 / w} m long. Speed = wavelength × number of waves in a second (the frequency).`, bad: [[340 * w, 'Many waves share the 340 m. Divide.'], ...(w === 340 ? [] : [[w / 340, 'Divide the distance by the number of waves, not the other way around.']])].concat(w === 340 ? [[340, 'This is the length of all the waves together.']] : []), hint: 'All the waves of one second together are 340 m long.' },
     { ask: 'Special headphones can make the noise of an airplane very quiet. How?', why: 'A microphone hears the noise, and the headphones send the opposite wave: a valley for every crest. Sound plus sound gives silence.', opts: [{ t: 'They send a second sound wave with a valley where the noise has a crest', ok: 1 }, { t: 'They play very loud music', no: 'Then your ear gets more sound, not less.' }, { t: 'They take the air out of your ears', no: 'You still hear the music, so there is air.' }] }]; },
   know: 'waves pass through each other and add up. They make a double wave where the difference of the distances is 0, 1, 2 ... wavelengths, and nothing where it is ½, 1½, 2½ ... This is called interference.', breaks: 'now we have a test: only waves can cancel each other. Is light a wave? First we must learn how light moves.',
   home: 'fill a large bowl with water. Touch the water with two fingers again and again, at the same time. Look for quiet lines between the waves.', fact: 'Thomas Young, a doctor who could read many old languages, used water waves like these around 1801 to explain his ideas about light.',
@@ -749,8 +870,8 @@ const r2 = {
       () => { beep(r.b === null ? 260 : 560); if (q.a) $('#ac').innerHTML = arc(q.a, -1, -v) + (r.b === null ? '' : arc(r.b, 1, v)); $('#ck').textContent = `angle in: ${q.a}°, ` + (r.b === null ? 'all light goes back' : `angle out: ${f(r.b, 1)}°`); const z = L.add(q, r); c.read(z.html, r.b === null ? 'No light gets out.' : `The angle out is ${f(r.b, 1)} degrees.`); if (q.w === 'aw' && q.a) c.fact('aw', `The angle to the dashed line was ${q.a}° in the air and ${f(r.b, 1)}° in the water.`); if (z.k) c.goal(z.k); if (r.b === null) c.goal('t'); else if (r.b > 60 && q.w[1] === 'a') c.near('t', `Almost: the beam comes out at ${f(r.b, 1)}°, close to the surface. Make the angle bigger.`); }); };
   },
   questions() { const [a, n, b] = pick([[.6, 1.5, .4], [.75, 1.5, .5], [.8, 1.6, .5], [.9, 1.5, .6]]), m = pick([1.5, 2, 2.4]); return [
-    { ask: `Light goes from air into glass. For this glass, sine in ÷ sine out = ${n}. The sine of the angle in the air is ${a}. What is the sine of the angle in the glass?`, unit: '(no unit)', ans: b, why: `${a} ÷ ${n} = ${b}. The sine is smaller, so the angle is smaller, too: the beam bends toward the dashed line.`, bad: [[Math.round(a * n * 1000) / 1000, 'Then the angle would be bigger in the glass. Look at your table.']], hint: 'Sine in ÷ sine out = the number of the glass. Which number do you divide?' },
-    { ask: `The number of the material also tells us how many times slower light is in it. In empty space light moves at 300,000 km/s. How fast is it in a material with the number ${m}?`, unit: 'km/s', ans: 300000 / m, why: `300,000 ÷ ${m} = ${K(300000 / m)} km/s. This number is called the refractive index.`, bad: [[300000 * m, 'In a material light is slower, not faster.']], hint: 'The light is that many times slower. Divide.' },
+    { n: { a, n, b }, ask: `Light goes from air into glass. For this glass, sine in ÷ sine out = ${n}. The sine of the angle in the air is ${a}. What is the sine of the angle in the glass?`, unit: '(no unit)', ans: b, why: `${a} ÷ ${n} = ${b}. The sine is smaller, so the angle is smaller, too: the beam bends toward the dashed line.`, bad: [[Math.round(a * n * 1000) / 1000, 'Then the angle would be bigger in the glass. Look at your table.']], hint: 'Sine in ÷ sine out = the number of the glass. Which number do you divide?' },
+    { n: { m }, ask: `The number of the material also tells us how many times slower light is in it. In empty space light moves at 300,000 km/s. How fast is it in a material with the number ${m}?`, unit: 'km/s', ans: 300000 / m, why: `300,000 ÷ ${m} = ${K(300000 / m)} km/s. This number is called the refractive index.`, bad: [[300000 * m, 'In a material light is slower, not faster.']], hint: 'The light is that many times slower. Divide.' },
     { ask: 'The internet comes through very thin glass threads. Light runs inside them for many kilometers. Why does it not get out through the side?', why: 'The light hits the side at a big angle, and then all of it goes back into the glass. This is called total reflection.', opts: [{ t: 'It hits the side at a big angle, so all of it is reflected', ok: 1 }, { t: 'Light is too heavy to leave the glass', no: 'Light also leaves glass: you see through windows.' }, { t: 'The thread is painted black', no: 'Black paint takes light away. It would not send it back.' }] }]; },
   know: 'at the surface of a new material light changes its direction, because its speed changes. The ratio of the sines is always the same for two materials. This is the law of refraction, or Snell\'s law.', breaks: 'we used a red beam. Is the number of the glass the same for every color?',
   home: 'put a coin into an empty cup. Move back until the edge of the cup just hides the coin. Now let someone pour in water: the coin appears.', fact: 'Ibn Sahl in Baghdad already knew this law around the year 984. Willebrord Snell found it again in 1621.',
@@ -779,7 +900,7 @@ const r3 = {
       else { const w = COL.find((q) => q[0] === m)[1]; seen.add(m); c.read(`The second prism turns the ${m} light by ${f(P.turn(w), 1)}° again, but <b>it stays ${m}</b>. No new colors appear.`, `It stays ${m}.`); if (seen.size > 1) c.goal('one', `You sent ${[...seen].join(' and ')} light through a second prism. Each color stayed the same, and no new colors appeared.`); else c.near('one', '1 of 2 colors done. Now send another color through the second prism.'); } }); };
   },
   questions() { const a = pick([2, 3, 5]), d = pick([2, 3, 4]); return [
-    { ask: `Behind a prism the colors spread by ${a}°. For each degree the colored band becomes about 1.7 cm wider with every meter of distance. How wide is the band on a wall ${d} m away?`, unit: 'cm', ans: 1.7 * a * d, why: `1.7 × ${a} × ${d} = ${f(1.7 * a * d, 1)} cm. Newton used a long, dark room, because far away the colors separate better.`, bad: [[1.7 * a, 'This is the width at a distance of 1 m.'], [1.7 * d, 'This is for one degree only.']], hint: 'Multiply: 1.7 cm × degrees × meters.' },
+    { n: { a, d }, ask: `Behind a prism the colors spread by ${a}°. For each degree the colored band becomes about 1.7 cm wider with every meter of distance. How wide is the band on a wall ${d} m away?`, unit: 'cm', ans: 1.7 * a * d, why: `1.7 × ${a} × ${d} = ${f(1.7 * a * d, 1)} cm. Newton used a long, dark room, because far away the colors separate better.`, bad: [[1.7 * a, 'This is the width at a distance of 1 m.'], [1.7 * d, 'This is for one degree only.']], hint: 'Multiply: 1.7 cm × degrees × meters.' },
     { ask: 'A red rose stands in a dark room. You light it with pure green light. What color does it have?', why: 'A red flower sends back only red light and swallows the other colors. There is no red in green light, so nothing comes back.', opts: [{ t: 'Almost black', ok: 1 }, { t: 'Red, because the rose is red', no: 'The rose needs red light to send back. Is there any in the lamp?' }, { t: 'Yellow, a mixture of red and green', no: 'For yellow, red light must reach your eye, too.' }] },
     { ask: 'How does a rainbow get its colors?', why: 'Every drop works like a small prism. The light goes in, is reflected at the back, and comes out. Each color leaves at its own angle.', opts: [{ t: 'Water drops turn each color of sunlight by a different angle', ok: 1 }, { t: 'The drops have different colors', no: 'All drops are clear water.' }, { t: 'The clouds are lit by colored light', no: 'The light comes from the Sun, and it is white.' }] }]; },
   know: 'white light is a mixture of all colors. The refractive index is a little different for each color: red is turned least and violet is turned most. This is called dispersion.', breaks: 'what is the difference between red and violet? What is it that is different in the light itself?',
@@ -804,7 +925,7 @@ const r4 = {
       const r = run(q), z = L.add(q, r), w = P.gap(LAS[q.c][0], q.d) * 10; $('#ms').innerHTML = `<path d="M540 50V72M${540 + w} 50V72M540 61H${540 + w}" stroke="#fff" stroke-width="2.5"/>`; c.read(z.html, `The bright stripes are ${f(r.s, 1)} millimeters apart.`); c.goal('two', `There were bright and dark stripes. The bright stripes were ${f(r.s, 1)} mm apart.`); if (z.k) c.goal(z.k); }); };
   },
   questions() { const [s, d, m, w] = pick([[6, .2, 2, 600], [5, .1, 1, 500], [9, .2, 3, 600], [4.5, .3, 3, 450]]); return [
-    { ask: `Two slits are ${d} mm apart. On a screen ${m} m away the bright stripes are ${s} mm apart. What is the wavelength of the light in nanometers? (1 mm = 1,000,000 nm)`, unit: 'nm', ans: w, why: `${s} mm × ${d} mm ÷ ${m * 1000} mm = ${f(w / 1e6, 5)} mm = ${w} nm.`, bad: [[w / 1e6, 'This is in millimeters. Multiply by 1,000,000 to get nanometers.'], [w * 1000, 'Change the distance to the screen from meters to millimeters first.']], hint: 'Wavelength = stripes × slits ÷ distance to the screen. Use millimeters for all three, then change to nanometers.' },
+    { n: { s, d, m, w }, ask: `Two slits are ${d} mm apart. On a screen ${m} m away the bright stripes are ${s} mm apart. What is the wavelength of the light in nanometers? (1 mm = 1,000,000 nm)`, unit: 'nm', ans: w, why: `${s} mm × ${d} mm ÷ ${m * 1000} mm = ${f(w / 1e6, 5)} mm = ${w} nm.`, bad: [[w / 1e6, 'This is in millimeters. Multiply by 1,000,000 to get nanometers.'], [w * 1000, 'Change the distance to the screen from meters to millimeters first.']], hint: 'Wavelength = stripes × slits ÷ distance to the screen. Use millimeters for all three, then change to nanometers.' },
     { ask: 'You look at a dark stripe. Both slits send light to this place. Why is it dark?', why: 'The distances from the two slits differ by half a wavelength (or 1½, 2½ ...). The energy is not lost: it goes to the bright stripes.', opts: [{ t: 'The crests from one slit meet the valleys from the other slit', ok: 1 }, { t: 'The light from both slits misses this place', no: 'Cover one slit, and this place becomes brighter! So light does arrive there.' }, { t: 'There is a shadow of the wall between the slits', no: 'With one shadow you would see one dark line, not many.' }] },
     { ask: 'The stripes of red light are wider apart than the stripes of blue light. What does this say?', why: 'This answers the question of the last room: colors are different wavelengths. Red light has about 650 nm and blue light about 450 nm.', opts: [{ t: 'Red light has a longer wavelength', ok: 1 }, { t: 'Red light is brighter', no: 'Brightness does not move the stripes.' }, { t: 'Red light is faster', no: 'In empty space all colors have the same speed.' }] }]; },
   know: 'light shows interference, so light is a wave. Its wavelength is less than a thousandth of a millimeter, and every color has its own wavelength.', breaks: 'water waves are moving water, and sound is moving air. But light comes to us from the Sun through empty space. What is it that waves in light?',
@@ -830,8 +951,8 @@ const r5 = {
     $('#sw').onclick = () => { curve = []; draw(); const q = get(); let t = 0; anim((dt) => { t = Math.min(6, t + dt); const x = t / 6 * 2.4, v = P.spark(q.f, x, q.p); curve.push([X(x), Y(v)]); if (!reduced()) { waves(t + 2); ring(x, v); plot(); } return t < 6; }, () => { off(); plot(); ring(+$('#x').value); beep(620); if (!q.p) { c.read('Without the plate the spark is <b>equally long everywhere</b>. The wave only passes by, and nothing cancels it.', 'The spark is equally long everywhere.'); c.goal('mir'); return; } const r = run(q), z = L.add({ f: q.f }, r); c.read(z.html, `The places without a spark are ${f(r.d)} meters apart.`); if (z.k) c.goal('f'); else c.near('f', '1 of 2 frequencies done. Now choose another frequency and carry the ring again.'); }); };
   },
   questions() { const m = pick([75, 100, 150, 600]), d = pick([600, 900, 1500]); return [
-    { ask: `A radio station sends at ${m} MHz. That is ${m} million waves in one second. In this second the wave moves 300 million meters. How long is one wave?`, unit: 'm', ans: 300 / m, why: `300 ÷ ${m} = ${300 / m} m. Light works in the same way, but its waves are millions of times shorter.`, bad: [[300 * m, 'Many waves share the 300 million meters. Divide.'], [m / 300, 'Divide the distance by the number of waves, not the other way around.']], hint: '300 million meters ÷ the number of waves.' },
-    { ask: `Radio waves move at 300,000 km/s. How long does a message need to a spacecraft ${d} million km away?`, unit: 's', ans: d * 1e6 / 3e5, why: `${K(d * 1e6)} km ÷ 300,000 km/s = ${K(d * 1e6 / 3e5)} s, about ${Math.round(d * 1e6 / 3e5 / 60)} minutes. So a robot far away must decide many things alone.`, bad: [[d / 300000, 'Do not forget the word "million".']], hint: 'Time = distance ÷ speed. Write the million with six zeros.' },
+    { n: { m }, ask: `A radio station sends at ${m} MHz. That is ${m} million waves in one second. In this second the wave moves 300 million meters. How long is one wave?`, unit: 'm', ans: 300 / m, why: `300 ÷ ${m} = ${300 / m} m. Light works in the same way, but its waves are millions of times shorter.`, bad: [[300 * m, 'Many waves share the 300 million meters. Divide.'], [m / 300, 'Divide the distance by the number of waves, not the other way around.']], hint: '300 million meters ÷ the number of waves.' },
+    { n: { d }, ask: `Radio waves move at 300,000 km/s. How long does a message need to a spacecraft ${d} million km away?`, unit: 's', ans: d * 1e6 / 3e5, why: `${K(d * 1e6)} km ÷ 300,000 km/s = ${K(d * 1e6 / 3e5)} s, about ${Math.round(d * 1e6 / 3e5 / 60)} minutes. So a robot far away must decide many things alone.`, bad: [[d / 300000, 'Do not forget the word "million".']], hint: 'Time = distance ÷ speed. Write the million with six zeros.' },
     { ask: 'What is the difference between a radio wave, visible light and an X-ray?', why: 'All of them are electric and magnetic fields that carry each other through space at the same speed. Our eyes see only the waves between about 400 nm and 700 nm.', opts: [{ t: 'Only the wavelength (and so the frequency)', ok: 1 }, { t: 'Radio waves are sound, and light is not', no: 'A radio makes the sound in its loudspeaker. The wave from the station is electromagnetic.' }, { t: 'X-rays move faster', no: 'In empty space they all have the same speed.' }] }]; },
   know: 'a changing electric field and a changing magnetic field carry each other through space. They need no air and no water. This electromagnetic wave moves at 300,000 km/s: light is such a wave.', breaks: 'light is a wave that spreads out in all directions. So why does it usually go along one sharp line?',
   home: 'put an old AM radio between two stations and switch a lamp near it on and off. You may hear a click: a tiny spark in the switch sends out a wave.', fact: 'James Clerk Maxwell calculated these waves in the 1860s. Heinrich Hertz made them in 1886 to 1888. When people asked what they are good for, he saw no use. A few years later came the radio.',
@@ -858,7 +979,7 @@ const r6 = {
       () => { beep(700); $('#wy').insertAdjacentHTML('beforebegin', `<path d="M${X(0)} ${Y0 - P.H * S}L${X(Math.max(0, best - .25))} ${Y0}L${X(P.W)} ${Y0 + P.H * S}L${X(Math.min(3, best + .25))} ${Y0}Z" fill="#f0b030" opacity=".45"/>`); c.read('Light tries <b>every</b> path. Each path gives an arrow, and its travel time turns the arrow like the hand of a clock. We put the arrows head to tail. Near the fastest path (gold) the times are almost equal, so the arrows point the same way and add up. The arrows of the other paths (blue) turn around and cancel each other.', 'Near the fastest path the arrows add up. The others cancel.'); c.goal('ar'); }); };
   },
   questions() { const [a, b] = pick([[30, 20], [48, 15], [60, 10], [42, 25]]); return [
-    { ask: `A lifeguard runs ${a} m on the sand at 6 m/s and then swims ${b} m at 1 m/s. How long does this take?`, unit: 's', ans: a / 6 + b, why: `${a} ÷ 6 = ${a / 6} s on the sand and ${b} s in the water: together ${a / 6 + b} s. One meter less in the water is worth six meters more on the sand.`, bad: [[a / 6, 'This is only the time on the sand.'], [b, 'This is only the time in the water.'], [a + b, 'These are meters. Divide each distance by its speed first.']], hint: 'Find the time on the sand and the time in the water, then add them.' },
+    { n: { a, b }, ask: `A lifeguard runs ${a} m on the sand at 6 m/s and then swims ${b} m at 1 m/s. How long does this take?`, unit: 's', ans: a / 6 + b, why: `${a} ÷ 6 = ${a / 6} s on the sand and ${b} s in the water: together ${a / 6 + b} s. One meter less in the water is worth six meters more on the sand.`, bad: [[a / 6, 'This is only the time on the sand.'], [b, 'This is only the time in the water.'], [a + b, 'These are meters. Divide each distance by its speed first.']], hint: 'Find the time on the sand and the time in the water, then add them.' },
     { ask: 'How can light "know" which path is the fastest?', why: 'Nobody plans the path. The wave goes everywhere, and interference, the discovery of room 1, leaves only the paths near the fastest one.', opts: [{ t: 'It takes all paths, but the waves add up only near the fastest one', ok: 1 }, { t: 'It thinks before it starts', no: 'Light does not think. What do the arrows of the slow paths do?' }, { t: 'It tries one path after the other and then comes back', no: 'There is no coming back. All paths work at the same time.' }] },
     { ask: 'In Galileo\'s Ramp a thrown ball took the path with the smallest action. Here light takes the path with the least time. What does this tell us?', why: 'Hamilton saw this similarity in the 1830s. About 90 years later it helped to find quantum mechanics: a ball is also a wave, and its arrows are turned by the action.', opts: [{ t: 'Motion and light follow the same kind of law', ok: 1 }, { t: 'It is only an accident', no: 'The two laws have the same form, and the same mathematics works for both.' }, { t: 'A ball is made of light', no: 'No, but both can be described by a sum over all paths.' }] }]; },
   know: 'light goes where its travel time is least (more exactly: where a tiny change of the path does not change the time). This is Fermat\'s principle. The laws of mirrors, lenses and refraction follow from it. Behind it is a sum of waves over all paths.',

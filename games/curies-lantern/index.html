@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -670,6 +696,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  rays: [
+    ({ k, x }) => [
+      N(`The rays spread ${k} times wider and also ${k} times higher. How many times bigger is the area?`, 'times', k * k, `Multiply: ${k} × ${k}.`, `${k} × ${k} = ${k * k}`, 'The same rays now share a bigger area. So fewer of them hit your hand.'),
+      N('At 1 m there were 100 rays each second. How many are there now?', 'rays', x, `Divide: 100 ÷ ${k * k}.`, `100 ÷ ${k * k} = ${x} rays`),
+    ],
+    () => [
+      C('Which shield stopped the most gamma rays in your test?', 'Lead', 'Paper', 'Compare the counts behind the shields.', 'X-rays are like weak gamma rays.'),
+      C('Is this material light or heavy?', 'Heavy', 'Light', 'A small piece of lead already weighs a lot.', 'This is why the apron is so heavy.'),
+    ],
+    () => [
+      C('The dust is outside your body. What stops the alpha rays?', 'The dead skin on the outside', 'Nothing', 'Even paper stops alpha rays.', 'The living cells are safe behind it.'),
+      C('Now the dust is inside your body. Is there a dead layer between the dust and the living cells?', 'No', 'Yes', 'The dust touches the living parts directly.', 'So the living cells get all the energy.'),
+    ],
+  ],
+  mass: [
+    ({ m, x }) => [
+      N(`How many times does 0.001 u fit into ${m / 1000} u?`, 'times', m, `Divide: ${m / 1000} ÷ 0.001.`, `${m / 1000} ÷ 0.001 = ${m}`, 'Each of these parts is worth 0.93 MeV.'),
+      N('How much energy goes out?', 'MeV', x, `Multiply: ${m} × 0.93.`, `${m} × 0.93 = ${x} MeV`, '', .02),
+    ],
+    () => [
+      C('What went out when the 4 particles joined?', 'Energy', 'A proton', 'Look at the last column of your table.', 'This energy had mass. So the nucleus is lighter than its parts.'),
+      C('Now you want the 4 particles back. They are heavier than the nucleus. What must come back?', 'The same energy', 'Nothing', 'The extra mass cannot come from nothing.', 'You must pay back exactly what went out.'),
+    ],
+    () => [
+      C('Heat is energy. Does it also have mass?', 'Yes', 'No', 'E = mc² is true for all energy.', 'So the hot tea is heavier than the cold tea.'),
+      C('A very small mass is a huge energy. The heat in a cup of tea is a little energy. How big is its mass?', 'Unbelievably small', 'About 1 g', '1 g of mass is as much energy as a big power plant gives in about a day.', 'No kitchen scale can show it.'),
+    ],
+  ],
+  valley: [
+    ({ A, a, b, x }) => [
+      N(`Before the splitting one particle is held with ${a} MeV, and after it with ${b} MeV. How big is the change?`, 'MeV', +(b - a).toFixed(1), `Subtract: ${b} − ${a}.`, `${b} − ${a} = ${+(b - a).toFixed(1)} MeV`, 'This energy comes from one particle.', .01),
+      N(`There are ${A} particles. How much energy comes out?`, 'MeV', x, `Multiply: ${A} × ${+(b - a).toFixed(1)}.`, `${A} × ${+(b - a).toFixed(1)} = ${x} MeV`, '', .5),
+    ],
+    () => [
+      C('Where is iron on the curve?', 'At the top', 'At the bottom', 'Look for iron on the curve.', 'From the top there is no step that goes higher.'),
+      C('What happens if two iron nuclei join?', 'It costs energy', 'It gives energy', 'You go down the curve then. Look at your test with iron.', 'So this fire gives no more heat.'),
+    ],
+    () => [
+      C('Coal burns. Which part of the atom changes?', 'The electrons at the outside', 'The nucleus', 'The carbon atoms stay carbon atoms.', 'The forces out there are weak.'),
+      C('Uranium splits. Which part of the atom changes?', 'The nucleus', 'Only the electrons', 'Out of one nucleus come two smaller ones.', 'The forces in there are millions of times stronger.'),
+    ],
+  ],
+  sun: [
+    ({ k }) => [
+      N('Look at the easy case first. 2 times more protons, and each one meets 2 times more partners. How many times more meetings are there?', 'times', 4, 'Multiply: 2 × 2.', '2 × 2 = 4', 'This is what your table shows for 150 and 300.'),
+      N(`Now there are ${k} times more protons, and each one meets ${k} times more partners. How many times more power is this?`, 'times', k * k, `Multiply: ${k} × ${k}.`, `${k} × ${k} = ${k * k}`),
+    ],
+    () => [
+      C('The center of the Sun gets a little hotter. What does the gas do?', 'It expands', 'It shrinks', 'Hot gas needs more room.', 'So the gas gets thinner, and the density falls.'),
+      C('What does a lower density do to the power in your table?', 'It makes it smaller', 'It makes it bigger', 'Compare two tests with different density.', 'So the fire slows down by itself.'),
+    ],
+    () => [
+      C('How much power does 1 cubic meter in the center of the Sun make?', 'Only as much as a few light bulbs', 'As much as a big power plant', 'Look at the numbers in your table for 15.7 million °C.', 'This is much too weak for a power plant.'),
+      C('Is the gas in a machine on Earth denser or thinner than in the Sun?', 'Much thinner', 'Much denser', 'The center of the Sun is 150 times as dense as water.', 'Thin gas gives even less power. So the particles must be much faster.'),
+    ],
+  ],
+  thief: [
+    ({ Q, e, x }) => [
+      C('Two particles share all the energy: the electron and the neutrino. You know the total and the part of the electron. What must you do?', 'Subtract the part of the electron', 'Add the part of the electron', 'The neutrino gets only what is left.', 'Energy never gets lost.'),
+      N(`The total is ${Q} MeV, and the electron has ${e} MeV. How much does the neutrino take?`, 'MeV', x, `Subtract: ${Q} − ${e}.`, `${Q} − ${e} = ${x} MeV`, '', .006),
+    ],
+    () => [
+      C('The electrons had many different energies. What was the reason?', 'A third particle takes a part', 'The electrons are too light', 'Who is the thief in this room?', 'With three bodies there are many different parts.'),
+      C('All alpha particles have the same energy. Is there a thief here, too?', 'No', 'Yes', 'A thief would take a different part each time.', 'Only two bodies share the energy.'),
+    ],
+    () => [
+      C('Does a neutrino have a charge?', 'No', 'Yes', 'Its name says that it is neutral.', 'So the electrons in your skin do not push it.'),
+      C('You feel something only when it acts on your atoms. How often does a neutrino do this?', 'Almost never', 'All the time', 'Most neutrinos fly through the whole Earth.', 'So billions of them pass, and you notice nothing.'),
+    ],
+  ],
+  star: [
+    ({ k }) => [
+      N(`A ball gets smaller in three directions: length, width and height. First take two directions: ${k} × ${k}.`, 'times', k * k, `Multiply ${k} by itself.`, `${k} × ${k} = ${k * k}`, 'One direction is still missing.'),
+      N(`Now take the third direction. How many times less room does the ball need?`, 'times', k ** 3, `Multiply again: ${k * k} × ${k}.`, `${k * k} × ${k} = ${K(k ** 3)}`, 'The same mass in so much less room is so many times denser.'),
+    ],
+    () => [
+      C('What fills most of the room of a normal atom?', 'Almost nothing', 'Heavy matter', 'The nucleus is tiny, and the electrons are far away.', 'This empty space makes normal matter light.'),
+      C('The pressure pushes the electrons into the protons. What do they become together?', 'Neutrons', 'New atoms', 'Plus and minus together make a neutral particle.', 'Neutrons need no empty space around them.'),
+    ],
+    () => [
+      C('Compare 1 Sun and 2 Suns in your table. What does the escape speed do?', 'It grows', 'It falls', 'Look at the last column.', 'More mass means stronger gravity.'),
+      C('What is the highest speed in nature?', 'The speed of light', 'The speed of sound', 'Nothing can be faster than this.', 'If you need more than this speed, nothing can leave the star.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Curie's Lantern: the nucleus, its energy, and particles. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -716,7 +833,7 @@ const r1 = {
       () => { $('#n1c').textContent = `counted: ${K(n)}`; beep(n ? 700 : 300); const z = L.add(q, { n }), got = q.s === 'none' ? `Without a shield, 1,000 ${q.r} rays arrived.` : `Behind ${SH[q.s]}, ${n ? K(n) : 'no'} ${q.r} rays arrived.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); if (q.r === 'alpha' && q.s === 'paper') c.fact('paper', got); if (q.r === 'gamma' && n <= 100) c.goal('stop', got); else c.near('stop', q.r === 'gamma' ? 'Too many gamma rays still come through. Take a heavier shield.' : 'First choose gamma rays.'); }); };
   },
   questions() { const [k, x] = pick([[2, 25], [5, 4], [10, 1]]); return [
-    { ask: `A small source sends rays evenly in all directions. At 1 m, 100 rays hit your hand each second. ${k} times farther away, the same rays spread over ${k} × ${k} times the area. How many rays hit your hand there each second?`, unit: 'rays', ans: x, why: `100 ÷ (${k} × ${k}) = 100 ÷ ${k * k} = ${x}. Distance is the simplest protection.`, bad: [[100 / k, `The area grows in two directions: ${k} times wider and ${k} times higher.`], [100 * k * k, 'Farther away you get fewer rays, not more.']], hint: `Divide 100 by ${k} × ${k}.` },
+    { n: { k, x }, ask: `A small source sends rays evenly in all directions. At 1 m, 100 rays hit your hand each second. ${k} times farther away, the same rays spread over ${k} × ${k} times the area. How many rays hit your hand there each second?`, unit: 'rays', ans: x, why: `100 ÷ (${k} × ${k}) = 100 ÷ ${k * k} = ${x}. Distance is the simplest protection.`, bad: [[100 / k, `The area grows in two directions: ${k} times wider and ${k} times higher.`], [100 * k * k, 'Farther away you get fewer rays, not more.']], hint: `Divide 100 by ${k} × ${k}.` },
     { ask: 'A doctor makes an X-ray picture of your teeth and puts a heavy apron on you. X-rays are like weak gamma rays. What is inside the apron?', why: 'Heavy atoms with many electrons, such as lead, stop X-rays best. Paper or cloth would let almost all of them through.', opts: [{ t: 'A heavy material, such as lead', ok: 1 }, { t: 'Thick paper', no: 'How many gamma rays came through the paper in your test?' }, { t: 'Only air', no: 'Which shield stopped the most gamma rays?' }] },
     { ask: 'Your skin stops alpha rays. So why is it very dangerous to breathe in or swallow a dust that sends out alpha rays?', why: 'Inside the body there is no dead skin between the dust and the living cells. All the energy goes into a few cells and hurts them badly.', opts: [{ t: 'Inside the body all the energy goes into living cells', ok: 1 }, { t: 'Alpha rays get stronger inside the body', no: 'The rays are the same. What was between the source and the living cells before?' }, { t: 'It is not dangerous at all', no: 'Outside the dead skin protects you. What protects the cells inside?' }] }]; },
   know: 'alpha rays are heavy particles, and paper stops them. Beta rays are fast electrons, and a few millimeters of aluminum stop them. Gamma rays are like very strong light. A thick piece of lead stops most of them.', breaks: 'these rays carry a lot of energy. Where does a tiny atom get so much energy?',
@@ -741,7 +858,7 @@ const r2 = {
       () => { $('#n2f').innerHTML = ''; $('#n2j').textContent = `${f(z.nuc, 5)} u`; $('#n2q').textContent = NAME[q.p + ',' + q.n]; $('#n2m').textContent = `${f(z.miss, 5)} u`; beep(400 + z.E * 15); const r = L.add(q, z), got = `The parts had ${f(z.parts, 5)} u, but the nucleus had only ${f(z.nuc, 5)} u.`; c.read(r.html, got); c.fact('less', got); if (r.k) c.goal(r.k, got); if (q.p === 2 && q.n === 2) c.goal('best', got); else c.near('best', 'There is a nucleus that loses much more mass. Add more parts.'); }); };
   },
   questions() { const [m, x] = pick([[3, 2.79], [5, 4.65], [10, 9.3], [20, 18.6]]); return [
-    { ask: `When some particles join, ${f(m / 1000, 3)} u of mass is missing. A mass of 0.001 u is worth 0.93 MeV of energy. How much energy goes out?`, unit: 'MeV', ans: x, tol: .02, why: `${f(m / 1000, 3)} u is ${m} times 0.001 u. ${m} × 0.93 = ${x} MeV.`, bad: [[.93, 'This is for 0.001 u only. How many times is it in the missing mass?'], [m, 'This is how many times 0.001 u fits. Now multiply by 0.93.']], hint: 'How many times does 0.001 u fit into the missing mass? Multiply by 0.93.' },
+    { n: { m, x }, ask: `When some particles join, ${f(m / 1000, 3)} u of mass is missing. A mass of 0.001 u is worth 0.93 MeV of energy. How much energy goes out?`, unit: 'MeV', ans: x, tol: .02, why: `${f(m / 1000, 3)} u is ${m} times 0.001 u. ${m} × 0.93 = ${x} MeV.`, bad: [[.93, 'This is for 0.001 u only. How many times is it in the missing mass?'], [m, 'This is how many times 0.001 u fits. Now multiply by 0.93.']], hint: 'How many times does 0.001 u fit into the missing mass? Multiply by 0.93.' },
     { ask: 'You want to take a helium nucleus apart again into 2 protons and 2 neutrons. What do you need?', why: 'The parts are heavier than the nucleus. This extra mass must come from energy, exactly as much as went out before. So a nucleus with much missing mass is very strong.', opts: [{ t: 'As much energy as was given away when they joined', ok: 1 }, { t: 'No energy: it falls apart by itself', no: 'The parts are heavier than the nucleus. Where does the extra mass come from?' }, { t: 'Only a little patience', no: 'Helium stays together forever if nobody helps. What went out when the parts joined?' }] },
     { ask: 'A hot cup of tea has more energy than the same tea when it is cold. Is it also heavier?', why: 'Yes, by about 0.000000001 g (one billionth of a gram). E = mc² works for everything. But only in a nucleus is the change big enough to measure easily.', opts: [{ t: 'Yes, but the difference is far too small for a kitchen scale', ok: 1 }, { t: 'No, E = mc² works only for atoms', no: 'The law is the same for all energy. How big would the change be for a little heat?' }, { t: 'Yes, by about 1 g', no: 'Then a kitchen scale would show it. A very small mass means a huge energy.' }] }]; },
   know: 'a nucleus is lighter than its parts. The missing mass went away as energy when the parts joined: E = mc². The more mass is missing, the stronger the nucleus holds together.', breaks: 'here energy comes out when parts join. But in a power plant energy comes out when a nucleus splits. How can both be true?',
@@ -769,7 +886,7 @@ const r3 = {
       () => { const e = $('#n3e'); e.textContent = z.E > 0 ? `${f(z.E, 0)} MeV come out` : `${f(-z.E, 0)} MeV must go in`; e.setAttribute('fill', z.E > 0 ? '#1f7a3a' : RED); beep(z.E > 0 ? 760 : 260); const r = L.add(q, z), got = said(q.x, q.a); c.read(r.html, got); if (r.k) c.goal(r.k, got); seen[q.x + q.a] = 1; const o = seen.Fesplit ? 'Fe' : seen.Hsplit ? 'H' : ''; if (seen.Usplit && o) c.fact('heavy', `${said('U', 'split')} ${said(o, 'split')}`); if (seen.Usplit && seen.Hjoin) c.goal('two', `${said('U', 'split')} ${said('H', 'join')}`); else c.near('two', seen.Usplit || seen.Hjoin ? 'You have one way. The other one is at the other end of the curve, with the other action.' : 'Energy comes out when the particles go up the curve. Try the two ends of the curve.'); }); };
   },
   questions() { const [A, a, b] = pick([[200, 7.8, 8.3], [240, 7.5, 8.5], [220, 7.7, 8.4], [100, 8, 8.2]]), x = Math.round(A * (b - a)); return [
-    { ask: `A heavy nucleus has ${A} particles, each held with ${a} MeV. After splitting, each one is held with ${b} MeV. How much energy comes out?`, unit: 'MeV', ans: x, tol: .5, why: `Each particle gives ${b} − ${a} = ${f(b - a, 1)} MeV. For all: ${A} × ${f(b - a, 1)} = ${x} MeV.`, bad: [[+(b - a).toFixed(1), 'This is for one particle. How many particles are there?'], [Math.round(A * b), 'Only the change counts: after minus before.']], hint: 'First find the change for one particle. Then multiply by the number of particles.' },
+    { n: { A, a, b, x }, ask: `A heavy nucleus has ${A} particles, each held with ${a} MeV. After splitting, each one is held with ${b} MeV. How much energy comes out?`, unit: 'MeV', ans: x, tol: .5, why: `Each particle gives ${b} − ${a} = ${f(b - a, 1)} MeV. For all: ${A} × ${f(b - a, 1)} = ${x} MeV.`, bad: [[+(b - a).toFixed(1), 'This is for one particle. How many particles are there?'], [Math.round(A * b), 'Only the change counts: after minus before.']], hint: 'First find the change for one particle. Then multiply by the number of particles.' },
     { ask: 'Big stars join light nuclei into heavier ones, step by step. This makes light for millions of years. At iron the fire stops. Why?', why: 'Iron is at the top of the curve. Joining iron costs energy, so it cannot heat the star. Without heat the star falls in and may explode as a supernova.', opts: [{ t: 'Joining iron does not give energy', ok: 1 }, { t: 'Iron cannot get hot', no: 'Iron gets hot like everything else. What did joining iron do in your test?' }, { t: 'The star has no air left', no: 'This fire needs no air. Where is iron on the curve?' }] },
     { ask: 'One gram of uranium gives about as much energy as 3 tons of coal. Why so much?', why: 'Burning changes only the electrons at the outside of the atom. Splitting changes the nucleus, where the forces are millions of times stronger.', opts: [{ t: 'Splitting changes the nucleus, burning changes only the electrons outside', ok: 1 }, { t: 'Uranium burns much hotter than coal', no: 'Nothing burns here. Which part of the atom changes?' }, { t: 'Uranium has more atoms in one gram', no: 'It has fewer, because each atom is heavy. Which part of the atom changes?' }] }]; },
   know: 'iron and its neighbors hold their particles most strongly. Every step toward iron gives energy: heavy nuclei by splitting (fission), light nuclei by joining (fusion).', breaks: 'joining hydrogen gives a lot of energy, and the Sun is full of hydrogen. Does it burn like a huge bomb?',
@@ -794,7 +911,7 @@ const r4 = {
       () => { $('#n4w').textContent = `power: ${K(w)} W`; $('#n4l').innerHTML = lamps(w); beep(300 + 60 * Math.log2(w)); const z = L.add(q, { W: w }), got = `At ${q.T} million °C and density ${q.d}, one cubic meter made ${K(w)} W.`; c.read(z.html, got); if (q.T === 15.7 && q.d === 150) c.fact('bulbs', got); if (z.k) c.goal(z.k, got); if (w > 1000) c.goal('kilo', got); else c.near('kilo', 'Not enough yet. Make the gas hotter or denser.'); }); };
   },
   questions() { const k = pick([3, 4, 5, 10]); return [
-    { ask: `The protons must meet in pairs. So 2 times the density gives 4 times the power. How many times more power do you get with ${k} times the density?`, unit: 'times', ans: k * k, why: `${k} times more protons, and each one meets ${k} times more partners: ${k} × ${k} = ${k * k}.`, bad: [[k, 'There are more protons, and each one also meets more partners.'], [2 * k, 'Multiply, do not double. Look at 150 and 300 in your table.']], hint: `There are ${k} times more protons, and each one meets ${k} times more partners.` },
+    { n: { k }, ask: `The protons must meet in pairs. So 2 times the density gives 4 times the power. How many times more power do you get with ${k} times the density?`, unit: 'times', ans: k * k, why: `${k} times more protons, and each one meets ${k} times more partners: ${k} × ${k} = ${k * k}.`, bad: [[k, 'There are more protons, and each one also meets more partners.'], [2 * k, 'Multiply, do not double. Look at 150 and 300 in your table.']], hint: `There are ${k} times more protons, and each one meets ${k} times more partners.` },
     { ask: 'Why does the Sun not explode like a bomb?', why: 'If the center gets a little hotter, the gas expands. Then it gets cooler and thinner, and the fire slows down. The Sun controls itself.', opts: [{ t: 'If it gets hotter, it expands, and the fire slows down', ok: 1 }, { t: 'There is not enough hydrogen', no: 'The Sun has hydrogen for about 5 billion more years. What happens to a gas that gets hotter?' }, { t: 'Space is too cold', no: 'The cold outside does not reach the center. What does lower density do to the power in your table?' }] },
     { ask: 'Engineers want to join heavy hydrogen on Earth to make electricity. Why do they need more than 100 million °C, much hotter than the Sun?', why: 'On Earth the gas is extremely thin, and people need much more power than a few light bulbs in each cubic meter. So the particles must be much faster.', opts: [{ t: 'Their gas is very thin, and the slow fire of the Sun would be too weak', ok: 1 }, { t: 'The Earth is colder than the Sun', no: 'The hot gas does not touch the Earth. How much power does 1 cubic meter of the Sun make?' }, { t: 'Hot gas is cheaper', no: 'It is very hard to make. How much power does 1 cubic meter of the Sun make?' }] }]; },
   know: 'the Sun joins hydrogen to helium. Protons push each other away, so this happens very rarely, and the fire is slow and even. Each second the Sun gets about 4 million tons lighter, because this mass goes away as light.', breaks: 'when protons join, one of them becomes a neutron. In such changes some energy seemed to disappear. Who takes it?',
@@ -819,7 +936,7 @@ const r5 = {
       () => { $('#n5b').innerHTML = bars(q, e); $('#n5c').textContent = `average: ${f(z.av, 2)} MeV`; beep(q.s === 'beta' ? 520 : 800); const r = L.add(q, z), got = q.s === 'beta' ? `The ${K(q.n)} electrons had many different energies, all below 1.71 MeV.` : `All ${K(q.n)} alpha particles had almost the same energy, about 5.3 MeV.`; c.read(r.html, got); if (q.s === 'beta') c.fact('spread', got); if (r.k) c.goal(r.k, got); if (q.s === 'beta' && q.n === 2000) c.goal('many', `On average ${f(z.miss, 2)} MeV of the 1.71 MeV was missing.`); else c.near('many', q.s === 'beta' ? 'More atoms give a better average. Take 2,000.' : 'Take the source with electrons.'); }); };
   },
   questions() { const [Q, e] = pick([[1.71, .6], [1.71, 1.2], [2.28, .9], [1.71, .35]]), x = +(Q - e).toFixed(2); return [
-    { ask: `An atom sets ${Q} MeV free. The electron has ${e} MeV. The atom itself hardly moves. How much energy does the neutrino take?`, unit: 'MeV', ans: x, tol: .006, why: `Energy never gets lost: ${Q} − ${e} = ${x} MeV.`, bad: [[+(Q + e).toFixed(2), 'The two particles share the energy. Subtract.'], [Q, 'The electron already has a part of it.']], hint: 'The electron and the neutrino share all the energy.' },
+    { n: { Q, e, x }, ask: `An atom sets ${Q} MeV free. The electron has ${e} MeV. The atom itself hardly moves. How much energy does the neutrino take?`, unit: 'MeV', ans: x, tol: .006, why: `Energy never gets lost: ${Q} − ${e} = ${x} MeV.`, bad: [[+(Q + e).toFixed(2), 'The two particles share the energy. Subtract.'], [Q, 'The electron already has a part of it.']], hint: 'The electron and the neutrino share all the energy.' },
     { ask: 'All alpha particles from polonium have the same energy. What does this tell you?', why: 'Only two bodies share the energy here: the alpha particle and the rest of the atom. Two bodies can share it in only one way. With three bodies there are many ways.', opts: [{ t: 'No third particle takes a part of the energy', ok: 1 }, { t: 'Alpha particles are slower than electrons', no: 'This is true, but it does not explain the equal energies. How many bodies share the energy?' }, { t: 'The neutrino is afraid of alpha particles', no: 'Particles are not afraid. How many bodies share the energy here?' }] },
     { ask: 'Every second about 60 billion neutrinos from the Sun pass through each square centimeter of your skin. Why do you not feel them?', why: 'A neutrino almost never hits anything. Most of them fly through the whole Earth as if it were not there. Only huge detectors deep under the ground catch a few of them.', opts: [{ t: 'They almost never hit an atom', ok: 1 }, { t: 'They are too slow', no: 'They are almost as fast as light. How often do they hit something?' }, { t: 'The skin throws them back', no: 'They fly even through the whole Earth. How often do they hit something?' }] }]; },
   know: 'energy never disappears. When an electron flies out of a nucleus, an invisible partner takes the rest of the energy: the neutrino. People first believed in it because of this simple sum, and found it only 26 years later.', breaks: 'neutrons, protons, electrons and neutrinos: can a whole star be made of neutrons?',
@@ -844,7 +961,7 @@ const r6 = {
       () => { $('#n6t').textContent = spoon(z.spoon); $('#n6e').textContent = `${f(z.esc, 1)}% of light`; beep(q.R === 12 ? 900 : q.R === 6400 ? 500 : 240); const r = L.add(q, z), got = `With ${q.M === 1 ? '1 Sun' : '2 Suns'} in a radius of ${K(q.R)} km, one teaspoon had ${spoon(z.spoon)}.`; c.read(r.html, got); if (r.k) c.goal(r.k, got); if (q.R === 12) c.goal('nuc', got); else c.near('nuc', 'This is still much thinner than a nucleus. Press harder.'); }); };
   },
   questions() { const k = pick([2, 3, 10, 5]); return [
-    { ask: `You press a ball until its radius is ${k} times smaller. The mass stays the same. How many times denser is it now?`, unit: 'times', ans: k ** 3, why: `The ball gets ${k} times smaller in all three directions: ${k} × ${k} × ${k} = ${K(k ** 3)}.`, bad: [[k, 'The ball gets smaller in three directions, not in one.'], [k * k, 'This is for two directions. A ball has three.']], hint: `Multiply ${k} by itself, once for each of the three directions.` },
+    { n: { k }, ask: `You press a ball until its radius is ${k} times smaller. The mass stays the same. How many times denser is it now?`, unit: 'times', ans: k ** 3, why: `The ball gets ${k} times smaller in all three directions: ${k} × ${k} × ${k} = ${K(k ** 3)}.`, bad: [[k, 'The ball gets smaller in three directions, not in one.'], [k * k, 'This is for two directions. A ball has three.']], hint: `Multiply ${k} by itself, once for each of the three directions.` },
     { ask: 'An atom is almost empty: the nucleus is tiny, and the electrons are far away. What happens to this empty space in a neutron star?', why: 'The pressure pushes the electrons into the protons, and they become neutrons. Now the neutrons lie side by side, and the empty space is gone.', opts: [{ t: 'It is gone: the neutrons lie side by side', ok: 1 }, { t: 'It fills with air', no: 'Air is made of atoms too, and they are almost empty. How can a teaspoon be so heavy?' }, { t: 'It stays as before', no: 'Then the star would be as thin as normal matter. How can a teaspoon be so heavy?' }] },
     { ask: 'You add more and more mass to a neutron star. Look at the escape speed in your table. What happens in the end?', why: 'When the escape speed reaches the speed of light, not even light can leave. The star becomes a black hole. This happens at about 2 to 3 Suns.', opts: [{ t: 'Not even light can leave: it becomes a black hole', ok: 1 }, { t: 'It becomes a normal star again', no: 'More mass makes gravity stronger. What does the escape speed do in your table?' }, { t: 'Nothing changes', no: 'Compare 1 Sun and 2 Suns in your table.' }] }]; },
   know: 'gravity can press a star until it is one giant nucleus of neutrons. It is as big as a city and heavier than the Sun. So the smallest things, nuclei, and the biggest things, stars, follow the same laws.',

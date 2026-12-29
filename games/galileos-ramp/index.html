@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -666,6 +692,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, is } = PH.steps;
+PH.solve = {
+  drop: [
+    () => [
+      C('Two things act on the falling feather. Gravity pulls it down. What pushes against it?', 'The air', 'Nothing', 'Think of your test with the air pumped out. What was different there?', 'The air pushes up on the feather.'),
+      C('The feather is very light but wide. Is the push of the air small or large, compared with its weight?', 'Almost as large as its weight', 'Much too small to matter', 'Then the feather would fall like the iron ball.', 'So the two almost balance, and the feather stops speeding up.'),
+    ],
+    ({ t, m, M }) => [
+      C('Look at your test with the air pumped out. The iron ball is much heavier than the feather. Which one landed first?', 'They landed together', 'The iron ball', 'Look at the two times in that test again.', 'Without air, the mass does not change the time.'),
+      N(`Here is also no air. The ${m} kg ball needs ${t} s. The ${M} kg ball falls from the same height. How long does it need?`, 's', t, `The mass does not matter, so the time is the same as for the ${m} kg ball.`, `${t} s`),
+    ],
+    () => [
+      C('Did all things fall the same way in your test without air?', 'Yes', 'No', 'Compare the times of the iron ball and the feather with the air pumped out.', 'Without air, all things fall the same way.'),
+      C('Did all things fall the same way in air?', 'No', 'Yes', 'Think of the feather in air.', 'So a good law must also say when it is true: only without air.'),
+    ],
+  ],
+  slow: [
+    () => [
+      C('On the steeper ramp, is the distance in the 1st second the same as before?', 'No, it is longer', 'Yes, it is the same', 'Compare the first number in your two tables.', 'So the centimeters change with the angle.'),
+      C('Now compare every distance with the 1st second. What do you get on both ramps?', '1, 3, 5, 7', '1, 2, 3, 4', 'Look at the row "Compared with the 1st second".', 'This is the same on every ramp.'),
+    ],
+    ({ d, n }) => [
+      N(`The pattern is 1, 3, 5, 7. Which number of the pattern belongs to the ${n === 3 ? '3rd' : '4th'} second?`, '', 2 * n - 1, 'Count along the pattern: 1st second 1, 2nd second 3, 3rd second 5, 4th second 7.', `${2 * n - 1}`, `In this second the ball rolls ${2 * n - 1} times as far as in the 1st second.`),
+      N(`In the 1st second the ball rolls ${d} cm. How far does it roll in the ${n === 3 ? '3rd' : '4th'} second?`, 'cm', d * (2 * n - 1), `Multiply: ${2 * n - 1} × ${d}.`, `${2 * n - 1} × ${d} = ${d * (2 * n - 1)} cm`),
+    ],
+    () => [
+      N('The distances are 1, 3, 5, 7. How much bigger is each number than the one before it?', '', 2, 'Subtract two neighbors: 3 − 1, or 5 − 3.', '5 − 3 = 2', 'The number always grows by the same amount.'),
+      C('A longer distance in one second means a higher speed. So how does the speed grow?', 'By the same amount every second', 'By more and more every second', 'The extra distance is 2 each time. Does it change?', 'This is called constant acceleration.'),
+    ],
+  ],
+  bells: [
+    () => [
+      N('The distance grows with time × time. Take 1 s and then 2 s, which is 2 times longer. How many times longer is the distance?', 'times', 4, 'Multiply 2 by itself: 2 × 2.', '2 × 2 = 4', 'Two times the time gives four times the distance.'),
+      N('Now the time is 3 times longer. How many times longer is the distance?', 'times', 9, 'Multiply 3 by itself: 3 × 3.', '3 × 3 = 9', 'You have the number. Find it in the answers.'),
+    ],
+    ({ d, n }) => [
+      N(`The time is ${n} s. First calculate time × time.`, '', n * n, `${n} × ${n}`, `${n} × ${n} = ${n * n}`, `So the distance is ${n * n} times as long as in the first second.`),
+      N(`In the first second the ball rolls ${d} m. How far is it from the start after ${n} s?`, 'm', d * n * n, `Multiply: ${n * n} × ${d}.`, `${n * n} × ${d} = ${rd(d * n * n)} m`),
+    ],
+    ({ e, k }) => [
+      N(`The ball rolls ${e} m in the first second. Now it is ${rd(e * k * k)} m from the start. How many times longer is this distance?`, 'times', k * k, `Divide: ${rd(e * k * k)} ÷ ${e}.`, `${rd(e * k * k)} ÷ ${e} = ${k * k}`, 'The distance grows with time × time.'),
+      N(`Which number multiplied by itself gives ${k * k}? This is the time.`, 's', k, `Try some numbers: 2 × 2 = 4, 3 × 3 = 9, and so on. Or use the √ key: √${k * k}.`, `√${k * k} = ${k} s`),
+    ],
+  ],
+  steep: [
+    () => [
+      C('The ice block slides and does not turn. What else does the ball do on its way down?', 'It spins', 'It gets heavier', 'Think of a ball on a ramp. Does it slide or roll?', 'The ball moves forward and also spins.'),
+      C('Both get the same energy per kilogram from gravity. Does spinning need energy?', 'Yes, so less is left for moving forward', 'No, spinning is free', 'You must push a wheel to make it turn.', 'So the ball is slower than the ice.'),
+    ],
+    ({ w, g }) => [
+      N(`The rule is: fall value × sin(30°). What is sin(30°)?`, '', .5, 'You can read this number in the question.', 'sin(30) = 0.5', 'On this ramp the ice gets only half of the fall value.'),
+      N(`On ${w} the fall value is ${g} m/s². Multiply it by 0.5.`, 'm/s²', g / 2, `${g} × 0.5 is one half of ${g}.`, `${g} × 0.5 = ${rd(g / 2)} m/s²`),
+    ],
+    () => [
+      C('A ball falls 2 m straight down in less than a second. Could Galileo measure this well with a simple clock?', 'No, it is too fast', 'Yes, easily', 'He had only water clocks and his own pulse.', 'Falling is too fast.'),
+      C('Your points on the graph go from gentle ramps up to 90°. Do they join smoothly?', 'Yes, falling is the steepest ramp', 'No, falling is something quite different', 'Look at the last point, at 90°. Does it fit the others?', 'So a slow ramp teaches us about fast falling.'),
+    ],
+  ],
+  road: [
+    ({ h }) => [
+      C('Look at the dashed line in your tests without friction. How high did the ball climb on both hills?', 'Back to its starting height', 'Only to half of its starting height', 'Compare the place where the ball stops with the dashed line.', 'The hill does not change the height. It only changes how long the road is.'),
+      N(`This ball starts from ${h} cm. How high does it climb?`, 'cm', h, 'It climbs back to the height where it started.', `${h} cm`),
+    ],
+    ({ v, t }) => [
+      C('Only a force along the road can change the speed. The road is flat and there is no friction. Is there such a force?', 'No', 'Yes', 'What could push the ball or slow it down here?', 'So nothing changes the speed.'),
+      N(`The ball rolls at ${v} m/s now. What is its speed ${t} s later?`, 'm/s', v, 'Nothing changes the speed, so it stays the same.', `${v} m/s`),
+    ],
+    () => [
+      C('The ball rolls on the perfect flat road. Does anything push it forward?', 'No, and it still moves', 'Yes, something pushes it all the time', 'There is no friction and no motor on this road.', 'So moving needs no force.'),
+      C('You turned on friction. What did this force do to the ball?', 'It changed the speed', 'It did nothing', 'Did the ball roll as far as before?', 'A force is needed when the motion changes.'),
+    ],
+  ],
+  action: [
+    ({ k, p }) => [
+      N('First write down the energy of motion (kinetic energy).', 'J', k, 'You can read it in the question. It is the first number.', `${k} J`, 'This number comes first.'),
+      N(`The energy of height (potential energy) is ${p} J. Subtract it from the first number.`, 'J', k - p, `${k} − ${p}`, `${k} − ${p} = ${k - p} J`),
+    ],
+    () => [
+      C('Action = kinetic part − potential part. The ball goes higher, so the potential part grows. What does this do to the action?', 'It makes the action smaller', 'It makes the action bigger', 'You subtract the potential part. What happens if you subtract more?', 'So height is good for a small action.'),
+      C('To go very high in only 2 s, the ball must be very fast. What does this do to the kinetic part and the action?', 'Both grow', 'Both fall', 'A fast ball has more energy of motion.', 'So too much height is bad again. The best path is a balance.'),
+    ],
+    () => [
+      C('The real throw was calculated with Newton\'s laws. Your best path was found with the least action. Did the two curves agree?', 'Yes', 'No', 'Press "Compare with a real throw" once more when your path has the least action.', 'Both describe the same motion.'),
+      C('Newton goes from moment to moment. What does the action look at?', 'The whole path at once', 'Only the last moment', 'You moved all the points of the path, and the action was one number for all of them.', 'So there are two different methods for the same motion.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Galileo's Ramp: physics (PHYS) is separate from pictures, so test.js can check it. SI units everywhere. */
 const PHYS = {
@@ -725,7 +842,7 @@ const r1 = {
   },
   questions() { const t = pick([1.2, 1.4, 1.6, 1.8]), m = pick([2, 3, 4]), M = m * 5; return [
     { ask: 'In air, the feather lands much later than the iron ball. Why?', why: 'The feather is very light but wide. Air pushes back almost as hard as gravity pulls, so it stops speeding up.', opts: [{ t: 'Air pushes up on the feather almost as strongly as gravity pulls it down', ok: 1 }, { t: 'Gravity does not act on light things', no: 'The feather does fall, and without air it falls just as fast as iron.' }, { t: 'Light things always fall more slowly', no: 'Look at your test with the air pumped out.' }] },
-    { ask: `There is no air. A ${m} kg ball falls to the floor in ${t} s. How long does a ${M} kg ball take from the same height?`, unit: 's', ans: t, tol: .001, why: 'Without air, mass does not change the time of fall.', bad: [[t / 5, 'You made the heavy ball 5 times faster. That was the old idea. Look at the iron ball and the feather with no air.'], [t * 5, 'More mass does not make the fall longer.']], hint: 'Compare the two times in your test with the air pumped out.' },
+    { n: { t, m, M }, ask: `There is no air. A ${m} kg ball falls to the floor in ${t} s. How long does a ${M} kg ball take from the same height?`, unit: 's', ans: t, tol: .001, why: 'Without air, mass does not change the time of fall.', bad: [[t / 5, 'You made the heavy ball 5 times faster. That was the old idea. Look at the iron ball and the feather with no air.'], [t * 5, 'More mass does not make the fall longer.']], hint: 'Compare the two times in your test with the air pumped out.' },
     { ask: 'What is the best way to say what you found?', why: 'This is a law with a condition. Conditions are part of physics.', opts: [{ t: 'Without air, all things fall the same way', ok: 1 }, { t: 'All things always fall the same way', no: 'In air the feather and the iron ball did not fall the same way.' }, { t: 'Heavy things fall faster', no: 'The iron ball is 11 times heavier than the wooden ball, but it did not win by much.' }] }]; },
   know: 'without air, every object falls in the same way, heavy or light.', breaks: 'falling is so fast that we cannot see <i>how</i> it happens. Does a falling ball keep one speed, or does it speed up? We must slow the fall down.',
   home: 'drop a book and a flat sheet of paper. Then put the paper on top of the book (it must not stick out) and drop them together.',
@@ -757,7 +874,7 @@ const r2 = {
   },
   questions() { const d = pick([10, 12, 15, 20]), n = pick([3, 4]); return [
     { ask: 'You used ramps with different angles. What stayed the same?', why: 'A steeper ramp makes every distance longer, but the pattern 1, 3, 5, 7 stays. This is a sign of a law.', opts: [{ t: 'The pattern 1, 3, 5, 7 ...', ok: 1 }, { t: 'The distance in the 1st second', no: 'Compare the first number in your two tables.' }, { t: 'The time to reach the end', no: 'The ball reached the end sooner on the steeper ramp.' }] },
-    { ask: `On another ramp the ball rolls ${d} cm in the 1st second. How far does it roll during the ${n === 3 ? '3rd' : '4th'} second only?`, unit: 'cm', ans: d * (2 * n - 1), why: `The pattern is 1, 3, 5, 7. So it is ${2 * n - 1} × ${d} cm = ${d * (2 * n - 1)} cm.`, bad: [[d * n, `You used ${n} times. Use the odd numbers: 1, 3, 5, 7.`], [d * n * n, 'This is the whole way from the start. The question asks about one second only.'], [d, 'The ball speeds up, so it goes farther every second.']], hint: 'Use the pattern 1, 3, 5, 7 for the seconds 1, 2, 3, 4.' },
+    { n: { d, n }, ask: `On another ramp the ball rolls ${d} cm in the 1st second. How far does it roll during the ${n === 3 ? '3rd' : '4th'} second only?`, unit: 'cm', ans: d * (2 * n - 1), why: `The pattern is 1, 3, 5, 7. So it is ${2 * n - 1} × ${d} cm = ${d * (2 * n - 1)} cm.`, bad: [[d * n, `You used ${n} times. Use the odd numbers: 1, 3, 5, 7.`], [d * n * n, 'This is the whole way from the start. The question asks about one second only.'], [d, 'The ball speeds up, so it goes farther every second.']], hint: 'Use the pattern 1, 3, 5, 7 for the seconds 1, 2, 3, 4.' },
     { ask: 'Each second the ball rolls farther by the same extra amount. What does this say about its speed?', why: 'We call this constant acceleration: the speed grows by the same amount every second.', opts: [{ t: 'The speed grows by the same amount every second', ok: 1 }, { t: 'The speed stays the same', no: 'Then the ball would roll the same distance every second.' }, { t: 'The speed doubles every second', no: 'Then the distances would grow like 1, 2, 4, 8. You measured 1, 3, 5, 7.' }] }]; },
   know: 'a ball on a ramp has constant acceleration. In equal times it covers distances 1, 3, 5, 7 ...', breaks: 'this tells us about each second. But how far is the ball from the start after 2.5 s, or after 10 s? We need a law for the whole distance.',
   fact: 'clocks were not good enough for Galileo. He let water run into a cup during the motion and then weighed the water.',
@@ -782,8 +899,8 @@ const r3 = {
   },
   questions() { const d = pick([.1, .2, .3]), n = pick([5, 6]), k = pick([3, 4, 5]), e = pick([.1, .2]); return [
     { ask: 'The time becomes 3 times longer. How does the distance from the start change?', why: 'Distance grows with the square of time: 3 × 3 = 9.', opts: [{ t: 'It becomes 9 times longer', ok: 1 }, { t: 'It becomes 3 times longer', no: 'That is true only at constant speed. This ball speeds up.' }, { t: 'It becomes 6 times longer', no: 'Look at where bell 3 had to hang, compared with bell 1.' }] },
-    { ask: `A ball rolls ${f(d, 1)} m in the first second. How far is it from the start after ${n} s?`, unit: 'm', ans: d * n * n, why: `${n} × ${n} = ${n * n}, and ${n * n} × ${f(d, 1)} m = ${f(d * n * n, 1)} m.`, bad: [[d * n, 'You multiplied by the time only once. Use time × time.'], [d * (2 * n - 1), 'This is only the last second. Add all the seconds.']], hint: 'Multiply the first distance by time × time.' },
-    { ask: `A ball rolls ${f(e, 1)} m in the first second. After how many seconds is it ${f(e * k * k, 1)} m from the start?`, unit: 's', ans: k, why: `${f(e * k * k, 1)} m is ${k * k} times the first distance, and ${k} × ${k} = ${k * k}.`, bad: [[k * k, `The distance is ${k * k} times longer. Which number times itself gives ${k * k}?`]], hint: 'First find how many times longer the distance is. Then find the number that gives this when multiplied by itself.' }]; },
+    { n: { d, n }, ask: `A ball rolls ${f(d, 1)} m in the first second. How far is it from the start after ${n} s?`, unit: 'm', ans: d * n * n, why: `${n} × ${n} = ${n * n}, and ${n * n} × ${f(d, 1)} m = ${f(d * n * n, 1)} m.`, bad: [[d * n, 'You multiplied by the time only once. Use time × time.'], [d * (2 * n - 1), 'This is only the last second. Add all the seconds.']], hint: 'Multiply the first distance by time × time.' },
+    { n: { e, k }, ask: `A ball rolls ${f(e, 1)} m in the first second. After how many seconds is it ${f(e * k * k, 1)} m from the start?`, unit: 's', ans: k, why: `${f(e * k * k, 1)} m is ${k * k} times the first distance, and ${k} × ${k} = ${k * k}.`, bad: [[k * k, `The distance is ${k * k} times longer. Which number times itself gives ${k * k}?`]], hint: 'First find how many times longer the distance is. Then find the number that gives this when multiplied by itself.' }]; },
   know: 'distance = ½ × acceleration × time². In symbols: d = ½at².', breaks: 'we know the law for one gentle ramp. What if the ramp gets steeper and steeper, until it stands straight up? Then rolling becomes falling.',
   home: 'use a long board or a table with two books under one end. Film a rolling ball with a phone at 30 frames per second, and measure where it is after every 15 frames.',
 };
@@ -814,7 +931,7 @@ const r4 = {
   },
   questions() { const [w, g] = pick([['the Moon', 1.6], ['Mars', 3.7], ['Earth', 9.8]]); return [
     { ask: 'At 30° the ball is slower than the ice block. Why?', why: 'Gravity gives both the same energy per kilogram. The ice uses all of it to move forward. The ball also has to spin.', opts: [{ t: 'Part of the energy makes the ball spin', ok: 1 }, { t: 'The ball is heavier', no: 'You tested a light and a heavy ball. They were equal.' }, { t: 'Gravity pulls less on round things', no: 'At 90° the ball falls with the full 9.8 m/s².' }] },
-    { ask: `On ${w} things fall with an acceleration of ${f(g, 1)} m/s². An ice block slides without friction down a 30° ramp there. Its acceleration is the fall value × sin(30°), and sin(30°) = 0.5. What is it?`, unit: 'm/s²', ans: g / 2, tol: .02, why: `${f(g, 1)} m/s² × 0.5 = ${f(g / 2, 2)} m/s².`, bad: [[g * 30, 'Use sin(30°) = 0.5, not the angle 30.'], [g, 'That is for a straight fall. The ramp makes it smaller.']], hint: `Multiply ${f(g, 1)} by 0.5.` },
+    { n: { w, g }, ask: `On ${w} things fall with an acceleration of ${f(g, 1)} m/s². An ice block slides without friction down a 30° ramp there. Its acceleration is the fall value × sin(30°), and sin(30°) = 0.5. What is it?`, unit: 'm/s²', ans: g / 2, tol: .02, why: `${f(g, 1)} m/s² × 0.5 = ${f(g / 2, 2)} m/s².`, bad: [[g * 30, 'Use sin(30°) = 0.5, not the angle 30.'], [g, 'That is for a straight fall. The ramp makes it smaller.']], hint: `Multiply ${f(g, 1)} by 0.5.` },
     { ask: 'What did Galileo win by using a ramp?', why: 'A ramp makes gravity weaker in a controlled way. The law has the same form, d = ½at², so slow motion teaches us about fast falling.', opts: [{ t: 'The same kind of motion as falling, but slow enough to measure', ok: 1 }, { t: 'A completely different motion', no: 'The points join smoothly up to 90°, which is free fall.' }, { t: 'He could use heavier balls', no: 'Mass does not change the result.' }] }]; },
   know: 'free fall is the steepest ramp. Near the ground on Earth everything falls with g ≈ 9.8 m/s² if air does not matter.', breaks: 'a steeper ramp gives a bigger acceleration. What happens if we go the other way, to a completely flat road?',
 };
@@ -838,8 +955,8 @@ const r5 = {
         const hh = s * P.sin(b0); c.read(b0 ? `The ball rolled <b>${f(s, 1)} m</b> along the hill and reached a height of <b>${f(hh)} m</b>.` : `Friction stopped the ball after <b>${f(s, 1)} m</b>.`, b0 ? `Height ${f(hh)} meters.` : 'Friction stopped the ball.'); if (!cr && b0) { seen.add(b0); if (seen.size > 1) c.goal('s'); else c.near('s', '1 of 2 hills done. Now choose another hill and roll the ball again.'); } if (cr && !b0) c.goal('fr'); }); };
   },
   questions() { const h = pick([40, 50, 60, 80]), v = pick([2, 3, 4]), t = pick([10, 20, 30]); return [
-    { ask: `There is no friction. A ball starts from a height of ${h} cm. The hill on the other side is less steep. How high does the ball climb?`, unit: 'cm', ans: h, tol: .5, why: 'It always climbs back to its starting height. On a gentle hill it only needs a longer road.', bad: [[h / 2, 'A less steep hill makes the road longer, not the height smaller.'], [h * 2, 'The ball cannot climb higher than it started.']], hint: 'Look at the dashed line in your two tests.' },
-    { ask: `A ball rolls on a flat road at ${v} m/s. There is no friction. What is its speed ${t} s later?`, unit: 'm/s', ans: v, tol: .001, why: 'No force along the road means no change of speed.', bad: [[0, 'Nothing slows the ball down here.'], [v * t, 'This is the distance in meters. The question asks about speed.']], hint: 'What could change the speed? Is it there?' },
+    { n: { h }, ask: `There is no friction. A ball starts from a height of ${h} cm. The hill on the other side is less steep. How high does the ball climb?`, unit: 'cm', ans: h, tol: .5, why: 'It always climbs back to its starting height. On a gentle hill it only needs a longer road.', bad: [[h / 2, 'A less steep hill makes the road longer, not the height smaller.'], [h * 2, 'The ball cannot climb higher than it started.']], hint: 'Look at the dashed line in your two tests.' },
+    { n: { v, t }, ask: `A ball rolls on a flat road at ${v} m/s. There is no friction. What is its speed ${t} s later?`, unit: 'm/s', ans: v, tol: .001, why: 'No force along the road means no change of speed.', bad: [[0, 'Nothing slows the ball down here.'], [v * t, 'This is the distance in meters. The question asks about speed.']], hint: 'What could change the speed? Is it there?' },
     { ask: 'So what do forces do?', why: 'This is the big step from the everyday picture to physics. Moving needs no reason. Only a change of motion needs a reason.', opts: [{ t: 'Forces change motion', ok: 1 }, { t: 'Forces keep things moving', no: 'On the perfect road the ball kept moving with no push.' }, { t: 'Forces are inside moving things', no: 'The ball does not carry a force. It simply keeps its speed until something acts on it.' }] }]; },
   know: 'a body keeps its speed and direction until a force changes them. This is the law of inertia, Newton\'s first law.', breaks: 'we now have a rule for each moment: force changes motion. Is there one deeper idea that gives the whole path at once?',
   home: 'push a book along a table. Then put it on round pencils and push it the same way. Less friction, longer distance.',
@@ -867,7 +984,7 @@ const r6 = {
     $('#rs').onclick = () => { stop(); byHand = 0; real = 0; $('#two').innerHTML = ''; y = y.map((_, i) => i && i < N ? int(0, 60) / 10 : 0); show(); }; show();
   },
   questions() { const k = int(7, 14), p = int(2, 6); return [
-    { ask: `At one moment a ball has ${k} J of kinetic energy (energy of motion) and ${p} J of potential energy (energy of height). The Lagrange function is the first minus the second. What is it now?`, unit: 'J', ans: k - p, tol: .01, why: `${k} J − ${p} J = ${k - p} J. Action adds this up over the whole time, so its unit is J·s.`, bad: [[k + p, 'That is the total energy. Here we subtract.']], hint: 'Kinetic energy minus potential energy.' },
+    { n: { k, p }, ask: `At one moment a ball has ${k} J of kinetic energy (energy of motion) and ${p} J of potential energy (energy of height). The Lagrange function is the first minus the second. What is it now?`, unit: 'J', ans: k - p, tol: .01, why: `${k} J − ${p} J = ${k - p} J. Action adds this up over the whole time, so its unit is J·s.`, bad: [[k + p, 'That is the total energy. Here we subtract.']], hint: 'Kinetic energy minus potential energy.' },
     { ask: 'Why does the best path go high, but not extremely high?', why: 'Height makes the potential part bigger, which lowers the action. But going too high in 2 s needs great speed, which raises it. Nature\'s path is the balance.', opts: [{ t: 'Height lowers the action, but the speed needed to get there raises it', ok: 1 }, { t: 'The ball gets tired', no: 'Nothing in the law depends on being tired.' }, { t: 'Higher is always better', no: 'Move one point to 8 m and watch the kinetic part.' }] },
     { ask: 'Newton\'s laws and the least action principle both describe the thrown ball. Which is true?', why: 'Newton goes step by step. The action looks at the whole path at once. The answers agree, but the action idea also works for light, fields and, in a new form, for quantum physics.', opts: [{ t: 'They give the same motion in two different ways', ok: 1 }, { t: 'One of them must be wrong', no: 'Press Compare after the path has relaxed. The curves agree at every point.' }, { t: 'The action works only for balls', no: 'It works for planets, light and fields too.' }] }]; },
   know: 'among all imagined paths between two moments, the real one makes the action smallest (more exactly: a tiny change of the path does not change the action). From this one principle we can get Newton\'s laws.', breaks: 'how can a ball "know" the whole path? The answer comes from quantum physics, where all paths count. And why do all masses fall alike? Einstein turned this question into a new picture of gravity. You will see both later in the course, in The Quantum Door and in Einstein\'s Train.',

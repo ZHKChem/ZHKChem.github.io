@@ -337,6 +337,9 @@ const PH = (() => {
     b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
   };
 
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
   // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
   const solve = (good) => {
     const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
@@ -352,7 +355,7 @@ const PH = (() => {
       box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
       if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
       $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
-      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/[a-z\s]+$/i, '')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
     };
     draw(); return focus;
   };
@@ -402,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...

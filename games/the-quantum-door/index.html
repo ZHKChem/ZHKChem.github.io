@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -668,6 +694,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  metal: [
+    ({ g, h, e }) => [
+      C('One electron gets all the energy of one photon. Then it leaves the metal. Does leaving cost energy?', 'Yes', 'No', 'The metal holds its electrons.', 'So the electron keeps only what is left.'),
+      N(`The electron gets ${g} eV and pays ${h} eV. How much is left?`, 'eV', e, `Subtract: ${g} − ${h}.`, `${g} − ${h} = ${e} eV`, '', .02),
+    ],
+    () => [
+      C('Violet light of the same color gets stronger. What is there more of?', 'Photons', 'Energy in each photon', 'The color decides the energy of one photon, and the color is the same.', 'More photons can free more electrons.'),
+      C('One electron gets the energy of one photon. Does it get more energy than before?', 'No', 'Yes', 'Each photon has the same energy as before.', 'So the electrons are not faster.'),
+    ],
+    () => [
+      C('Which light has the shorter waves?', 'Ultraviolet', 'Red', 'Ultraviolet comes after violet. Violet has shorter waves than red.', 'Shorter waves mean more energy in each photon.'),
+      C('In the metal, could many weak photons free an electron together?', 'No', 'Yes', 'Think of the very strong light that freed no electrons.', 'In the skin it is the same: one photon must be strong enough.'),
+    ],
+  ],
+  foil: [
+    ({ s }) => [
+      N(`The core is ${s} cm wide, and the atom is 100,000 times wider. How wide is the atom in centimeters?`, 'cm', 100000 * s, `Multiply: ${s} × 100,000.`, `${s} × 100,000 = ${K(100000 * s)} cm`, 'The question asks for meters.'),
+      N('100 cm are 1 m. How many meters is this?', 'm', 1000 * s, `Divide: ${K(100000 * s)} ÷ 100.`, `${K(100000 * s)} ÷ 100 = ${K(1000 * s)} m`),
+    ],
+    () => [
+      C('How large is the core, compared with the atom?', 'Extremely small', 'Almost as large as the atom', 'The atom is about 100,000 times wider.', 'So the core is a very small target.'),
+      C('You shoot without aiming at a very small target. What happens most of the time?', 'You miss it', 'You hit it', 'Think of a pea in the middle of a stadium.', 'A particle that misses the core flies through.'),
+    ],
+    () => [
+      C('Core and particle are both positive. When do they push each other most strongly?', 'When they are close', 'When they are far apart', 'Remember the two charged balls in Faraday\'s Workshop.', 'A shot close to the core feels a strong push.'),
+      C('What does a stronger push do to the direction?', 'It changes it more', 'It changes it less', 'Compare your shots at 90 fm and at 5 fm.', 'So a closer aim means a bigger turn.'),
+    ],
+  ],
+  lines: [
+    ({ a, z, d }) => [
+      C(`The electron jumps from ${String(a).replace('-', '−')} eV down to ${String(z).replace('-', '−')} eV. What does the photon carry away?`, 'The difference of the two steps', 'The sum of the two steps', 'If you go down some stairs, only the height between the two steps counts.', 'Leave out the minus signs and subtract.'),
+      N('How much energy does the photon get?', 'eV', d, `Subtract the smaller number from the larger one: ${-z} − ${-a}.`, `${-z} − ${-a} = ${d} eV`, '', .02),
+    ],
+    () => [
+      C('Can the electron stand between two steps?', 'No', 'Yes', 'Think of real stairs.', 'So only certain jumps are possible.'),
+      C('Each jump gives one photon with one energy. What does this mean for the colors?', 'Only certain colors appear', 'All colors appear', 'One energy means one color.', 'So you see single lines.'),
+    ],
+    () => [
+      C('Do all kinds of atoms have the same lines?', 'No, each kind has its own', 'Yes', 'Each kind of atom has other steps.', 'The lines are like a fingerprint.'),
+      C('What comes to us from a distant star?', 'Its light', 'A piece of its gas', 'You can see the star at night.', 'So we can look for the fingerprint in the light.'),
+    ],
+  ],
+  single: [
+    ({ p, n }) => [
+      N(`${p}% means ${p} of every 100. How many hundreds are in ${K(n)}?`, '', n / 100, `Divide: ${n} ÷ 100.`, `${K(n)} ÷ 100 = ${n / 100}`, `Each hundred gives ${p} electrons in this stripe.`),
+      N('How many electrons land in this stripe?', 'electrons', n * p / 100, `Multiply: ${n / 100} × ${p}.`, `${n / 100} × ${p} = ${K(n * p / 100)} electrons`),
+    ],
+    () => [
+      C('Is there a second electron on the journey at the same time?', 'No', 'Yes', 'The electrons come one at a time.', 'So the electrons cannot push each other.'),
+      C('What happened to the stripes when only one slit was open?', 'They disappeared', 'They stayed', 'Look at your test with one slit, or try it.', 'So each electron needs both slits for the stripes.'),
+    ],
+    () => [
+      C('The detector watches the slits. Do all the electrons still arrive on the screen?', 'Yes', 'No', 'Look at the number of dots on the screen.', 'So the detector does not catch them.'),
+      C('What do we know now that we did not know before?', 'Which slit each electron takes', 'How heavy the electron is', 'What does the detector tell you?', 'To know this, something must act on the electron.'),
+    ],
+  ],
+  door: [
+    ({ k }) => [
+      C('For which wall is the question?', 'For the thicker wall', 'For the thin wall', 'Read the last part of the question again.', `So use this number: 1 of ${K(10 ** k)} gets through.`),
+      N(`You send 1,000,000 electrons, and 1 of ${K(10 ** k)} gets through. How many get through?`, 'electrons', 1e6 / 10 ** k, `Divide: 1,000,000 ÷ ${K(10 ** k)}.`, `1,000,000 ÷ ${K(10 ** k)} = ${K(1e6 / 10 ** k)} electrons`),
+    ],
+    () => [
+      C('What did a thicker wall do to the chance in your table?', 'It made it much smaller', 'It made it bigger', 'Compare two walls of different thickness.', 'A real wall is about a billion times thicker than your wall.'),
+      C('A ball is also much heavier than an electron. This makes the chance even smaller. Is a very, very small chance the same as "forbidden"?', 'No', 'Yes', 'Forbidden means that the chance is exactly zero.', 'So the law is the same for the ball, but nobody will ever see it.'),
+    ],
+    () => [
+      C('The cores push each other away. What is this push like for them?', 'Like a wall', 'Like an open door', 'It stops them before they come close.', 'Most of them do not have the energy to climb over it.'),
+      C('What did the electron do when it could not climb over its wall?', 'It sometimes went through', 'It broke the wall', 'Look at your test with 20 electrons.', 'The cores in the sun can do the same.'),
+    ],
+  ],
+  paths: [
+    ({ n }) => [
+      N(`Put ${n} equal arrows one after the other in the same direction. How many times longer is the sum than one arrow?`, 'times', n, `One arrow has the length 1. Add ${n} of them.`, `${Array(n).fill(1).join(' + ')} = ${n}`, 'This is the length. The chance is the length squared.'),
+      N('Squared means: multiply the number by itself. How many times larger is the chance?', 'times', n * n, `${n} × ${n}`, `${n} × ${n} = ${n * n}`),
+    ],
+    () => [
+      C('Bend the path of least action a little. Does the action change much?', 'No, hardly at all', 'Yes, very much', 'At the bottom of a valley the ground is flat.', 'So the arrows of these paths point almost the same way.'),
+      C('What do the arrows of all the other paths do?', 'They cancel', 'They add up', 'They point in all directions.', 'Only the arrows near the least action are left.'),
+    ],
+    () => [
+      C('In the last room of The Light House, what did you add for the light?', 'Arrows of all paths', 'The weight of the light', 'You pressed a button there: "Add the arrows ..."', 'It was the same picture as here.'),
+      C('What did you add in this room for the electron and the heavier body?', 'Arrows of all paths', 'Only the energies', 'Look at the button that you pressed.', 'So one idea works for all three.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Quantum Door. PHYS is separate from the pictures, so tests.js can check it. Never use the ids sc, su, ea (they belong to the kit). */
 const PHYS = {
@@ -723,7 +840,7 @@ const r1 = {
       () => { $('#ph').innerHTML = $('#el').innerHTML = ''; $('#nm').textContent = `electrons: ${r.n}`; beep(r.n ? 560 : 220); const z = L.add(q, r); c.read(z.html, r.n ? `${r.n} electrons come out.` : 'No electrons come out.'); if (q.c === 650 && q.b === 9 && q.m === 'pot') c.fact('red', `Very strong red light on potassium: 0 electrons came out. One red photon has ${f(P.grain(650), 1)} eV, and an electron needs 2.3 eV to leave.`); if (z.k === 'b') c.goal('b'); if (z.k === 'c') c.goal('c'); const w = { b: 'brightness', c: 'color' }[c.room.sel]; if (!z.k && w) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${w} and switch on the light again.`); if (q.b === 9 && !r.n) c.goal('no'); else if (q.b === 9) c.near('no', `The light is very strong, but ${r.n} electrons come out. Try another color.`); else if (!r.n) c.near('no', 'No electrons come out, but the light is not "very strong" yet.'); }); };
   },
   questions() { const [g, h, e] = pick([[3.1, 2.3, .8], [5, 4.3, .7], [4, 2.5, 1.5], [3.6, 2.1, 1.5]]); return [
-    { ask: `One photon has ${f(g, 1)} eV. An electron needs ${f(h, 1)} eV to leave the metal. How much energy can it have outside?`, unit: 'eV', ans: e, tol: .02, why: `${f(g, 1)} − ${f(h, 1)} = ${f(e, 1)} eV. One photon gives all its energy to one electron.`, bad: [[+(g + h).toFixed(1), 'Leaving the metal costs energy.'], [g, 'A part of the energy is needed to leave the metal.']], hint: 'Energy of the photon minus the price for leaving.' },
+    { n: { g, h, e }, ask: `One photon has ${f(g, 1)} eV. An electron needs ${f(h, 1)} eV to leave the metal. How much energy can it have outside?`, unit: 'eV', ans: e, tol: .02, why: `${f(g, 1)} − ${f(h, 1)} = ${f(e, 1)} eV. One photon gives all its energy to one electron.`, bad: [[+(g + h).toFixed(1), 'Leaving the metal costs energy.'], [g, 'A part of the energy is needed to leave the metal.']], hint: 'Energy of the photon minus the price for leaving.' },
     { ask: 'You make violet light 3 times stronger. What happens to the electrons?', why: 'Stronger light of the same color means more photons, but each photon has the same energy.', opts: [{ t: 'More electrons come out, each with the same energy as before', ok: 1 }, { t: 'The same number comes out, but faster', no: 'Look at your table where only the brightness changed.' }, { t: 'Nothing changes', no: 'Look at the number of electrons in your table.' }] },
     { ask: 'Ultraviolet light can burn your skin. Red light from a warm lamp does not, even if it is stronger. Why?', why: 'It is the same as in the metal: one strong photon can break something in the skin. Many weak photons only make it warm.', opts: [{ t: 'One ultraviolet photon has more energy than one red photon', ok: 1 }, { t: 'Ultraviolet light is faster', no: 'All light has the same speed.' }, { t: 'Red light cannot reach the skin', no: 'It does reach the skin, and you feel its warmth.' }] }]; },
   know: 'light gives its energy in portions, the photons. The shorter the wavelength, the more energy one photon has. Brightness is only the number of photons.', breaks: 'light is a wave and also comes in portions. And what about matter? Let us look into an atom.',
@@ -747,7 +864,7 @@ const r2 = {
     $('#ro').onclick = () => { draw(); const cl = $('#m').value === 'cloud', S = Array.from({ length: 24 }, (_, i) => P.shot(i * 15 - 172.5, cl)), pp = S.map((s) => xy(s.pts)); $('#tr').innerHTML = pp.map((_, i) => `<path id="r${i}"/>`).join(''); let t = 0; anim((dt) => { t = Math.min(1, t + dt / 2.2); pp.forEach((p, i) => $('#r' + i).setAttribute('d', line(p.slice(0, Math.round(t * p.length))))); return t < 1; }, () => { beep(520); const n = S.filter((s) => s.a > 90).length; c.read(cl ? '<b>All 24 particles fly straight through.</b> A soft cloud cannot throw back a heavy, fast particle. But in the real experiment some came back! So the soft cloud is wrong.' : `<b>${n} of 24 come back.</b> But remember: we see only the center. For the whole atom, almost all particles pass so far from the core that they fly straight. In a real foil only about 1 of 20,000 comes back.`); c.goal(cl ? 'cl' : 'row', cl ? '' : `Of 24 particles that flew near the very center of the atom, ${n} came back. In a real foil only about 1 of 20,000 comes back.`); }); };
   },
   questions() { const s = pick([1, 2, 3, 5]); return [
-    { ask: `An atom is about 100,000 times wider than its core. Imagine the core as a ball ${s} cm wide. How wide is the whole atom?`, unit: 'm', ans: 1000 * s, why: `${s} cm × 100,000 = ${K(100000 * s)} cm = ${K(1000 * s)} m. Between the core and the edge there are only the light electrons.`, bad: [[100000 * s, 'This is in centimeters. The question asks for meters.'], [100 * s, 'Check the change from centimeters to meters: 100 cm = 1 m.']], hint: 'Multiply first. Then change centimeters into meters.' },
+    { n: { s }, ask: `An atom is about 100,000 times wider than its core. Imagine the core as a ball ${s} cm wide. How wide is the whole atom?`, unit: 'm', ans: 1000 * s, why: `${s} cm × 100,000 = ${K(100000 * s)} cm = ${K(1000 * s)} m. Between the core and the edge there are only the light electrons.`, bad: [[100000 * s, 'This is in centimeters. The question asks for meters.'], [100 * s, 'Check the change from centimeters to meters: 100 cm = 1 m.']], hint: 'Multiply first. Then change centimeters into meters.' },
     { ask: 'Why do only very few particles come back from the foil?', why: 'The core is so tiny that a particle almost never meets it.', opts: [{ t: 'Because the core is very small, and most particles miss it', ok: 1 }, { t: 'Because most particles are too slow', no: 'They are all very fast, and most of them go through.' }, { t: 'Because gold is soft', no: 'A soft atom would not throw back any particle.' }] },
     { ask: 'You aim closer and closer to the core. What happens to the change of direction?', why: 'The closer the charges come, the stronger they push each other away. This is the law from Faraday\'s Workshop.', opts: [{ t: 'It becomes larger, up to straight back', ok: 1 }, { t: 'It becomes smaller', no: 'Try 90 fm, 30 fm and 5 fm.' }, { t: 'It stays the same', no: 'Try 90 fm, 30 fm and 5 fm.' }] }]; },
   know: 'an atom is almost empty. Nearly all its mass and its positive charge sit in a tiny nucleus. The electrons are around it.', breaks: 'an electron that runs around a nucleus should shine all the time, lose energy, and fall into it. Why do atoms not collapse?',
@@ -772,7 +889,7 @@ const r3 = {
         c.read(up ? `To go up, the atom must catch a photon with exactly <b>${f(dE)} eV</b> (${K(w)} nm). A photon with any other energy flies on. This is why cold hydrogen leaves dark lines in white light.` : `${f(P.step(a))} − (${f(P.step(z))}) = <b>${f(dE)} eV</b>. One photon with a wavelength of <b>${K(w)} nm</b>: ${kind(w)}.${n ? ` Visible lines so far: ${n} of 4.` : ''}`); if (!up) { if (W === 656) c.goal('red'); if (n >= 3) c.goal('three', `Three different jumps gave three separate lines: ${[...got].filter(([k]) => VIS[k]).map(([k, v]) => `${k} nm (${v})`).join(', ')}. The screen between them stayed dark.`); else if (VIS[W]) c.near('three', `${n} of 3 visible lines done. Now make another visible line.`); if (w < 380) c.goal('uv'); } else { const k = W === 656 ? 'red' : w < 380 ? 'uv' : ''; if (k) c.near(k, 'These are the right steps, but the electron jumped up and caught a photon. Let it jump down.'); } }); };
   },
   questions() { const [a, z, d] = pick([[-1.5, -3.4, 1.9], [-.85, -3.4, 2.55], [-3.4, -13.6, 10.2], [-1.5, -13.6, 12.1]]); return [
-    { ask: `An electron jumps from a step with ${f(a, a === -.85 ? 2 : 1)} eV down to a step with ${f(z, 1)} eV. How much energy does the photon get?`, unit: 'eV', ans: d, why: `The difference of the two steps: ${f(Math.abs(z), 1)} − ${f(Math.abs(a), a === -.85 ? 2 : 1)} = ${f(d, d === 2.55 ? 2 : 1)} eV.`, bad: [[+(-a - z).toFixed(2), 'Take the difference, not the sum.'], [-z, 'This is only the lower step. The electron already had some energy at the start.']], hint: 'The photon carries away the difference between the steps.' },
+    { n: { a, z, d }, ask: `An electron jumps from a step with ${f(a, a === -.85 ? 2 : 1)} eV down to a step with ${f(z, 1)} eV. How much energy does the photon get?`, unit: 'eV', ans: d, why: `The difference of the two steps: ${f(Math.abs(z), 1)} − ${f(Math.abs(a), a === -.85 ? 2 : 1)} = ${f(d, d === 2.55 ? 2 : 1)} eV.`, bad: [[+(-a - z).toFixed(2), 'Take the difference, not the sum.'], [-z, 'This is only the lower step. The electron already had some energy at the start.']], hint: 'The photon carries away the difference between the steps.' },
     { ask: 'Why does glowing hydrogen gas not give a full rainbow?', why: 'Only certain steps exist, so only certain differences exist, and each difference is one color.', opts: [{ t: 'The electron can only stand on certain energy steps', ok: 1 }, { t: 'The gas is not hot enough', no: 'In a hotter gas you still see the same lines.' }, { t: 'The prism takes away the other colors', no: 'White light through the same prism gives a full rainbow.' }] },
     { ask: 'Nobody has taken a piece of a distant star. How do we know that there is hydrogen in it?', why: 'Every kind of atom has its own lines, like a fingerprint. We find the lines of hydrogen in the light of the stars.', opts: [{ t: 'We find the lines of hydrogen in its light', ok: 1 }, { t: 'All shining things are made of hydrogen', no: 'A lamp shines, too, and has other atoms inside.' }, { t: 'We cannot know it', no: 'The light of the star brings a message. Which one?' }] }]; },
   know: 'in an atom the electron can only have certain energies. This keeps the atom stable: below the lowest step there is no other step to fall to. Every kind of atom has its own set of lines.', breaks: 'why are there steps at all? A guitar string also has only certain tones, because it is a wave. Is the electron a wave?',
@@ -798,7 +915,7 @@ const r4 = {
         c.read(q.s === 'watch' ? `The detector counted <b>${K(left)}</b> electrons in the lower slit and <b>${K(n - left)}</b> in the upper one.${n >= 1000 ? ' <b>The stripes are gone!</b> When we know which slit each electron takes, the two paths no longer work together.' : ''}` : q.n === 1 ? `One electron, <b>one dot</b> at ${f(add[0][0], 1)} mm from the middle. Nobody can say before where it will land. Send more!` : q.s === 'both' ? n >= 1000 ? '<b>Stripes!</b> Each electron came alone, but at some places almost none of them land.' : 'Do you see an order in these dots? Send more electrons.' : n >= 1000 ? 'With one slit there is one wide spot and no stripes.' : 'Send more electrons.'); if (q.n === 1 && q.s === 'both') c.goal('one'); if (q.s === 'both' && n >= 1000) c.goal('str', `After ${K(n)} electrons there were many dots in the middle and at about 10 mm and 20 mm on each side of it. Between these places there were almost no dots.`); if (q.s === 'watch' && n >= 1000) c.goal('wat'); if (q.s === 'one') c.near(q.n === 1 ? 'one' : 'str', 'One slit is covered here. Set the slits to "both open" and send again.'); else if (n < 1000 && (q.n > 1 || q.s === 'watch')) c.near(q.s === 'both' ? 'str' : 'wat', `${K(n)} of 1,000 electrons done. Send more.`); }); };
   },
   questions() { const p = pick([5, 10, 20]), n = pick([400, 800, 2000]); return [
-    { ask: `An electron lands in a certain stripe with a chance of ${p}%. You send ${K(n)} electrons. About how many land in this stripe?`, unit: 'electrons', ans: n * p / 100, why: `${p}% of ${K(n)} = ${K(n * p / 100)}. We cannot predict one electron, but we can predict many of them very well.`, bad: [[n * p, `${p}% means ${p} of every 100. Divide by 100, too.`], [n, 'This is the number of all electrons.']], hint: 'Percent means "of every hundred".' },
+    { n: { p, n }, ask: `An electron lands in a certain stripe with a chance of ${p}%. You send ${K(n)} electrons. About how many land in this stripe?`, unit: 'electrons', ans: n * p / 100, why: `${p}% of ${K(n)} = ${K(n * p / 100)}. We cannot predict one electron, but we can predict many of them very well.`, bad: [[n * p, `${p}% means ${p} of every 100. Divide by 100, too.`], [n, 'This is the number of all electrons.']], hint: 'Percent means "of every hundred".' },
     { ask: 'The electrons come one at a time. What makes the stripes?', why: 'There is no other electron nearby. The wave of each single electron goes through both slits and tells how likely each place is.', opts: [{ t: 'The wave of each electron goes through both slits', ok: 1 }, { t: 'The electrons push each other', no: 'Only one electron is on its journey at a time.' }, { t: 'The electrons hit the edges of the slits', no: 'Then stripes would also appear with one slit. Try it.' }] },
     { ask: 'You put a detector at the slits, and the stripes disappear. Why?', why: 'To find out which slit the electron takes, something must act on it. After that, the two parts of the wave cannot work together any more.', opts: [{ t: 'Finding out the path changes what happens', ok: 1 }, { t: 'The detector catches the electrons', no: 'All electrons still arrive on the screen.' }, { t: 'The electrons become slower', no: 'Slower electrons still make stripes. What do we know now that we did not know before?' }] }]; },
   know: 'a wave tells us the chance to find a particle. For one particle we only know chances, for many we know the pattern. If we can know the path, the pattern of the two paths is gone.', breaks: 'if an electron is described by a wave, can it do something that no ball can do: get to the other side of a wall?',
@@ -822,7 +939,7 @@ const r5 = {
     $('#lk').onclick = () => { if (ready === null) return; let n = 0, s = ''; for (let i = 0; i < 20; i++) { const b = Math.random() < ready, k = b ? n++ : i - n; s += `<circle cx="${b ? 470 + k % 10 * 24 : 40 + k % 10 * 24}" cy="${348 + Math.floor(k / 10) * 15}" r="5.5" fill="#fff36b" stroke="${INK}"/>`; } $('#fo').innerHTML = s; beep(n ? 700 : 300); c.read(`We sent 20 equal electrons and looked: <b>${20 - n} in front of the wall, ${n} behind it.</b> We always find a whole electron, never a part of one.${n ? ' These electrons went through the wall without enough energy to climb over it!' : ' Try again, or use a thinner wall.'}`); if (n) c.goal('thr'); else c.near('thr', `Nothing is wrong: the chance is ${f(ready * 100, ready < .1 ? 2 : 1)}% for each electron, and this time none was behind the wall. Look again.`); };
   },
   questions() { const k = pick([2, 3]), N = 1000000; return [
-    { ask: `A certain wall lets about 1 of 10 electrons through. A wall that is ${k} times thicker lets about 1 of ${K(10 ** k)} through. You send 1,000,000 electrons to the thicker wall. How many get through?`, unit: 'electrons', ans: N / 10 ** k, why: `1,000,000 ÷ ${K(10 ** k)} = ${K(N / 10 ** k)}. Each extra layer divides the chance by the same number. So a slightly thicker wall is much harder.`, bad: [[N / 10, 'This is for the thin wall.'], [Math.round(N / 10 / k), `It is not ${k} times less. Each layer divides by 10 again.`]], hint: 'Divide the electrons by the number for the thick wall.' },
+    { n: { k }, ask: `A certain wall lets about 1 of 10 electrons through. A wall that is ${k} times thicker lets about 1 of ${K(10 ** k)} through. You send 1,000,000 electrons to the thicker wall. How many get through?`, unit: 'electrons', ans: N / 10 ** k, why: `1,000,000 ÷ ${K(10 ** k)} = ${K(N / 10 ** k)}. Each extra layer divides the chance by the same number. So a slightly thicker wall is much harder.`, bad: [[N / 10, 'This is for the thin wall.'], [Math.round(N / 10 / k), `It is not ${k} times less. Each layer divides by 10 again.`]], hint: 'Divide the electrons by the number for the thick wall.' },
     { ask: 'Why do we never see a tennis ball go through a wall like this?', why: 'The chance falls extremely fast with the mass and the thickness. For a ball it is so small that you would wait much longer than the age of the universe.', opts: [{ t: 'The chance exists, but it is unimaginably small', ok: 1 }, { t: 'A ball is made of other matter', no: 'A ball is made of atoms with electrons, too.' }, { t: 'A ball is too slow', no: 'A faster ball does not help in practice. Think of its mass and the thickness of the wall.' }] },
     { ask: 'The sun shines because the cores of hydrogen atoms join. They push each other away, and most of them do not have enough energy to come close. How is it possible?', why: 'They tunnel through the "wall" of the electric force. The chance is tiny, but the sun has a huge number of them. Without the quantum door the sun would not shine as it does.', opts: [{ t: 'Some of them tunnel through the wall', ok: 1 }, { t: 'The sun is so hot that no wall exists', no: 'The wall exists. Even in the sun most of them cannot climb over it.' }, { t: 'The cores have no charge there', no: 'They keep their charge and push each other away.' }] }]; },
   know: 'the wave of a particle goes a little into a wall. Through a thin wall the particle can get to the other side, without the energy to climb over it. This is tunneling, and it depends very strongly on the thickness.', breaks: 'a wave goes everywhere: through both slits, into walls. But a ball flies along one clear path. How does one path come out of a wave?',
@@ -847,7 +964,7 @@ const r6 = {
       () => { beep(620); $('#p1').setAttribute('d', cur(0)); $('#p1').setAttribute('stroke-width', 1.5); const B = Math.max(b, .012); $('#bd').setAttribute('d', cur(B) + 'L' + cur(-B).slice(1).split('L').reverse().join('L') + 'Z'); $('#bd').setAttribute('opacity', .75); $('#aw').insertAdjacentHTML('beforeend', `<path d="${line([pt[0], pt[pt.length - 1]])}" stroke="${RED}" stroke-width="3" stroke-dasharray="8 5"/>`); $('#ck').textContent = 'green: these arrows add up'; c.read(`The gray arrows turn in circles and cancel. Only the green ones add up: paths that are bent by ${w}. ${q.m === 'e' ? 'The electron has a wide band of paths. This is why it goes through two slits at once.' : q.m === 'h' ? 'For the atom the band is already very thin.' : 'For the grain of dust the band is just one line: the path of least action. This is how our everyday world comes out of the quantum world.'}`); c.goal(q.m === 'e' ? 'el' : 'hv', q.m === 'e' ? '' : `The ${n} also had an arrow for every path. Only the arrows of paths that are bent by ${w.replace(/<.*?>/g, '')} added up. The gray arrows turned in circles.`); }); };
   },
   questions() { const n = pick([3, 4, 5]); return [
-    { ask: `The chance to find a particle is the length of the sum of all arrows, squared. ${n} equal arrows point in the same direction. How many times larger is the chance than for one arrow alone?`, unit: 'times', ans: n * n, why: `The sum is ${n} times longer, and ${n}² = ${n * n}. If the arrows point against each other, the sum can also be zero: a dark stripe.`, bad: [[n, 'This is the length of the sum. The chance is the length squared.'], [2 * n, 'Squared means the number times itself, not times 2.']], hint: 'First the length of the sum, then the square.' },
+    { n: { n }, ask: `The chance to find a particle is the length of the sum of all arrows, squared. ${n} equal arrows point in the same direction. How many times larger is the chance than for one arrow alone?`, unit: 'times', ans: n * n, why: `The sum is ${n} times longer, and ${n}² = ${n * n}. If the arrows point against each other, the sum can also be zero: a dark stripe.`, bad: [[n, 'This is the length of the sum. The chance is the length squared.'], [2 * n, 'Squared means the number times itself, not times 2.']], hint: 'First the length of the sum, then the square.' },
     { ask: 'Why do only the paths near the path of least action count for a heavy body?', why: 'At the lowest point of the action a small bend changes it hardly at all. So these arrows point the same way and add up. Everywhere else they cancel.', opts: [{ t: 'Only there the arrows of neighbor paths point in the same direction', ok: 1 }, { t: 'The other paths are forbidden', no: 'All paths take part. What do their arrows do together?' }, { t: 'The body looks for the best path before it starts', no: 'A stone cannot plan. The arrows do the work.' }] },
     { ask: 'In what way are a ray of light, a thrown ball and an electron alike?', why: 'One idea explains all three: waves take all paths, and the paths with the same arrows survive. Light then takes the least time, a ball the least action, and an electron makes stripes.', opts: [{ t: 'For all three, arrows of all paths are added', ok: 1 }, { t: 'All three have the same mass', no: 'Light has no mass at all, and a ball has a large one.' }, { t: 'All three move at the speed of light', no: 'Only light does this.' }] }]; },
   know: 'every path from A to B takes part. The action turns the arrow of each path, and all arrows are added. For light bodies we see waves, for heavy bodies one path: the path of least action. With this idea you have reached the center of modern physics.', breaks: 'here also the physics of today has open doors. Nobody knows yet how to join this picture with Einstein\'s gravity. Perhaps you will find out.',

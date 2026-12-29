@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -665,6 +691,100 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, is } = PH.steps;
+PH.solve = {
+  crash: [
+    ({ a, b, v }) => [
+      N(`Before the crash only the ${a} kg cart moves, at ${v} m/s. Calculate its mass × speed.`, 'kg·m/s', a * v, `${a} × ${v}`, `${a} × ${v} = ${a * v} kg·m/s`, 'The cart that stands still adds zero. So this is the total, and it stays the same after the crash.'),
+      N(`After the crash both carts move together. How big is their mass together?`, 'kg', a + b, `Add the two masses: ${a} + ${b}.`, `${a} + ${b} = ${a + b} kg`, `Now this mass × speed must also give ${a * v}.`),
+      N(`What is the speed after the crash?`, 'm/s', a * v / (a + b), `Divide: ${a * v} ÷ ${a + b}.`, `${a * v} ÷ ${a + b} = ${a * v / (a + b)} m/s`),
+    ],
+    () => [
+      N('Take easy numbers. One cart has 1 kg and moves to the right at 2 m/s. Right counts as +. Its mass × speed is +2. The other cart has 1 kg and moves to the left at 2 m/s. What is its mass × speed? Do not forget the sign.', 'kg·m/s', -2, 'Left counts as minus: 1 × (−2).', '1 × (−2) = −2 kg·m/s', 'One number is + and the other one is −.'),
+      N('Add the two numbers: 2 + (−2). What is the total before the crash?', 'kg·m/s', 0, '2 − 2', '2 − 2 = 0 kg·m/s', 'The total is zero before the crash and also after it.'),
+    ],
+    ({ M, m }) => [
+      N(`Calculate mass × speed of the ball: ${m} kg and 10 m/s.`, 'kg·m/s', m * 10, `${m} × 10`, `${m} × 10 = ${m * 10} kg·m/s`, 'Before the throw the total was zero. So the skater must get the same number in the other direction.'),
+      N(`The skater has ${M} kg. Which speed gives ${m * 10} for the skater?`, 'm/s', m * 10 / M, `Divide: ${m * 10} ÷ ${M}.`, `${m * 10} ÷ ${M} = ${m * 10 / M} m/s`),
+    ],
+  ],
+  brake: [
+    ({ d, k }) => [
+      N(`The speed goes from 40 km/h to ${40 * k} km/h. How many times bigger is it?`, 'times', k, `Divide: ${40 * k} ÷ 40.`, `${40 * k} ÷ 40 = ${k}`, 'The stopping distance grows with speed × speed. So this number counts twice.'),
+      N(`How many times longer is the stopping distance?`, 'times', k * k, `Multiply the number by itself: ${k} × ${k}.`, `${k} × ${k} = ${k * k}`, `The car needs ${k * k} times as much road.`),
+      N(`At 40 km/h the car needs ${d} m. How many meters does it need now?`, 'm', d * k * k, `Multiply: ${d} × ${k * k}.`, `${d} × ${k * k} = ${d * k * k} m`),
+    ],
+    ({ m, v }) => [
+      N(`The rule is ½ × mass × speed × speed. First calculate speed × speed.`, '', v * v, `${v} × ${v}`, `${v} × ${v} = ${v * v}`, 'Now the mass comes in.'),
+      N(`Multiply this by the mass of ${m} kg.`, '', m * v * v, `${v * v} × ${m}`, `${v * v} × ${m} = ${m * v * v}`, 'There is still the ½.'),
+      N('Take one half. This is the kinetic energy.', 'J', m * v * v / 2, `${m * v * v} ÷ 2`, `${m * v * v} ÷ 2 = ${m * v * v / 2} J`),
+    ],
+    () => [
+      C('Rub your hands together quickly. What do you feel?', 'They get warm', 'They get cold', 'Try it for ten seconds.', 'Motion becomes heat when things rub on each other.'),
+      C('A car brakes. Which parts rub on each other?', 'Brakes, tires and road', 'The fuel and the engine', 'Which parts must stop the wheels and the car?', 'So these parts get warm.'),
+    ],
+  ],
+  lever: [
+    ({ M, k }) => [
+      N(`Calculate mass × distance for the stone: ${M} kg and 0.5 m.`, 'kg·m', M * .5, `${M} × 0.5`, `${M} × 0.5 = ${M * .5} kg·m`, 'In balance the other side has the same number.'),
+      N(`The other side is ${rd(k * .5)} m long. Which mass gives ${M * .5} there?`, 'kg', M / k, `Divide: ${M * .5} ÷ ${rd(k * .5)}.`, `${M * .5} ÷ ${rd(k * .5)} = ${M / k} kg`),
+    ],
+    ({ h, k }) => [
+      C(`Your force is ${k} times smaller. Force × distance must be equal on both sides. So what must the distance of your hand be?`, `${k} times longer`, `${k} times shorter`, 'If one number gets smaller, the other one must get bigger.', 'You gain force, and you pay with distance.'),
+      N(`The box goes up ${h} cm. How far does your hand move?`, 'cm', h * k, `Multiply: ${h} × ${k}.`, `${h} × ${k} = ${h * k} cm`),
+    ],
+    () => [
+      N('Take an example. You push with 10 N over 2 m. How much work do you put in? Work = force × distance.', 'J', 20, '10 × 2', '10 × 2 = 20 J', 'This is what you pay.'),
+      N('The lever lifts a stone with 100 N, but only 0.2 m high. How much work does the stone get?', 'J', 20, '100 × 0.2', '100 × 0.2 = 20 J', 'It is the same. The force is bigger, but the energy is not.'),
+    ],
+  ],
+  pend: [
+    ({ L, t }) => [
+      N('In your experiment a string that is 4 times longer made the swing 2 times slower, and 2 × 2 = 4. ' + `Now the string is ${L} times longer. Which number multiplied by itself gives ${L}?`, '', Math.sqrt(L), `Try 2 × 2, 3 × 3, 4 × 4. Or use the √ key: √${L}.`, `√${L} = ${Math.sqrt(L)}`, `The swing is ${Math.sqrt(L)} times slower.`),
+      N('The 1 m pendulum needs 2 s. How long does the long one need?', 's', t, `Multiply: 2 × ${Math.sqrt(L)}.`, `2 × ${Math.sqrt(L)} = ${t} s`),
+    ],
+    () => [
+      C('The sum of the two energies stays the same. Where is the energy of height the smallest?', 'At the lowest point', 'At the highest point', 'Less height means less energy of height.', 'Then the rest of the energy must be motion.'),
+      C('A lot of energy of motion means:', 'The ball is fast', 'The ball is slow', 'Look at the red bar (kinetic energy) when the ball is fast.', 'So look for the place with the least height.'),
+    ],
+    () => [
+      C('Gravity pulls the ball back to the middle. Is this pull stronger or weaker on the Moon?', 'Weaker', 'Stronger', 'You can read it in the question.', 'So the ball comes back more slowly.'),
+      C('Each swing takes longer now. The clock counts swings. What does it show after one hour?', 'Less than one hour', 'More than one hour', 'In one hour there are fewer swings than on the Earth.', 'A clock that shows too little time runs too slowly.'),
+    ],
+  ],
+  loop: [
+    ({ d, v }) => [
+      N(`The energy of height becomes energy of motion, so v² = 2 × g × height. First calculate 2 × 10 × ${d}.`, '', v * v, `2 × 10 = 20, and then 20 × ${d}.`, `2 × 10 × ${d} = ${v * v}`, 'This is v², the speed multiplied by itself. It is not the speed yet.'),
+      N(`Which number multiplied by itself gives ${v * v}?`, 'm/s', v, `Use the √ key: √${v * v}.`, `√${v * v} = ${v} m/s`),
+    ],
+    () => [
+      C('The car starts from rest, as high as the top of the loop. At the top, how much energy is left for speed?', 'None: all of it is height again', 'All of it', 'Same height means the same energy of height as at the start.', 'So the car would have no speed at the top.'),
+      C('A car hangs upside down at the top and does not move. What does gravity do?', 'It pulls the car off the track', 'It holds the car on the track', 'Gravity always pulls down. Where is down for this car?', 'So the car needs speed at the top.'),
+    ],
+    ({ e }) => [
+      C('Energy never disappears. Where can it be at the end of the ride?', 'In the car and in the heat', 'Only in the car', 'Friction makes things warm.', 'Energy at the start = energy of the car at the end + heat.'),
+      N(`The car starts with ${e * 10} kJ and has ${e * 8} kJ at the end. How much became heat?`, 'kJ', e * 2, `Subtract: ${e * 10} − ${e * 8}.`, `${e * 10} − ${e * 8} = ${e * 2} kJ`),
+    ],
+  ],
+  train: [
+    ({ u, w }) => [
+      C(`You move at ${u} m/s, and the car moves in the same direction at ${u + w} m/s. Does the car look faster or slower to you than to a person on the ground?`, 'Slower', 'Faster', 'You move after the car, so it does not run away from you so quickly.', 'You must subtract your own speed.'),
+      N('How fast does the car move for you?', 'm/s', w, `Subtract: ${u + w} − ${u}.`, `${u + w} − ${u} = ${w} m/s`),
+    ],
+    () => [
+      C('What was new in the second world?', 'A fan stood at one place', 'The carts had other masses', 'Look at the picture of this world again.', 'This one place was different from all the others.'),
+      C('Where did the momentum of the carts change?', 'At the place with the fan', 'At every place equally', 'Watch the momentum while a cart passes the fan.', 'If all places are equal, the momentum stays.'),
+    ],
+    () => [
+      C('Think of the skater who throws a ball forward. What happens to the skater?', 'The skater moves backward', 'Nothing', 'The total was zero before the throw and must stay zero.', 'Every push has an equal push back.'),
+      C('The fan pushes the air and the carts forward. What happens to the Earth that carries the fan?', 'It gets an equal push backward', 'It gets no push', 'The fan is like the skater.', 'If you add everything, the two pushes cancel.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Crash Lab. PHYS is separate from the pictures, so tests.js can check it. SI units. */
 const PHYS = {
@@ -718,9 +838,9 @@ const r1 = {
       () => { const p0 = PHYS.p(q.m1, q.v1, q.m2, q.v2), p1 = PHYS.p(q.m1, a, q.m2, b); log.push([q.e ? 'springy' : 'sticky', `${q.m1} × ${f(q.v1, 0)} + ${q.m2} × ${q.v2 ? '(' + f(q.v2, 0) + ')' : 0} = <b>${f(p0, 1)}</b>`, f(a), f(b), `<b>${f(p1, 1)}</b>`]); c.read(table('Mass × speed (kg·m/s) before and after', ['Bumpers', 'Before', 'Blue after (m/s)', 'Red after (m/s)', 'Mass × speed after'], log.slice(-3)), `Before ${f(p0, 1)}, after ${f(p1, 1)}.`); if (!q.e && q.m1 === 1 && q.m2 === 1 && q.v1 === 2 && !q.v2) c.fact('two', `Before the crash, only the blue cart moved, with ${f(q.v1)} m/s. After the crash, both carts moved together with ${f(a)} m/s.`); c.goal(q.e ? 'spring' : 'stick'); if (q.v2) c.goal('head'); }); };
   },
   questions() { const [a, b, v] = pick([[1, 1, 4], [1, 3, 8], [2, 1, 6], [2, 3, 5], [3, 1, 4]]), [M, m] = pick([[40, 4], [50, 5], [80, 4], [60, 3]]); return [
-    { ask: `A ${a} kg cart moves at ${v} m/s and hits a ${b} kg cart that stands still. They stick together. What is their speed after the crash?`, unit: 'm/s', ans: a * v / (a + b), why: `Before: ${a} × ${v} = ${a * v}. After: ${a + b} kg × speed is also ${a * v}. So the speed is ${a * v / (a + b)} m/s.`, bad: [[v, 'Now more mass is moving, so it must be slower.'], [a * v, 'This is mass × speed. Divide it by the mass of both carts together.']], hint: 'Mass × speed before = (both masses together) × speed after.' },
+    { n: { a, b, v }, ask: `A ${a} kg cart moves at ${v} m/s and hits a ${b} kg cart that stands still. They stick together. What is their speed after the crash?`, unit: 'm/s', ans: a * v / (a + b), why: `Before: ${a} × ${v} = ${a * v}. After: ${a + b} kg × speed is also ${a * v}. So the speed is ${a * v / (a + b)} m/s.`, bad: [[v, 'Now more mass is moving, so it must be slower.'], [a * v, 'This is mass × speed. Divide it by the mass of both carts together.']], hint: 'Mass × speed before = (both masses together) × speed after.' },
     { ask: 'Two equal carts move toward each other with the same speed. They stick together and stop. Where did the "mass × speed" go?', why: 'Right counts as + and left as −. The total was zero before the crash, and it is zero after it.', opts: [{ t: 'Nowhere: the total was zero from the beginning', ok: 1 }, { t: 'It was destroyed in the crash', no: 'Add the two numbers with their signs: one is + and one is −.' }, { t: 'It went into the clay', no: 'The clay is part of the carts, and the carts stand still.' }] },
-    { ask: `A ${M} kg skater stands on ice and throws a ${m} kg ball forward at 10 m/s. How fast does the skater move backward?`, unit: 'm/s', ans: m * 10 / M, why: `The total was zero, so it stays zero: ${m} kg × 10 m/s forward and ${M} kg × ${m * 10 / M} m/s backward. Rockets work in the same way.`, bad: [[10, 'The skater has much more mass than the ball, so the skater is slower.']], hint: 'Mass × speed of the ball = mass × speed of the skater, in opposite directions.' }]; },
+    { n: { M, m }, ask: `A ${M} kg skater stands on ice and throws a ${m} kg ball forward at 10 m/s. How fast does the skater move backward?`, unit: 'm/s', ans: m * 10 / M, why: `The total was zero, so it stays zero: ${m} kg × 10 m/s forward and ${M} kg × ${m * 10 / M} m/s backward. Rockets work in the same way.`, bad: [[10, 'The skater has much more mass than the ball, so the skater is slower.']], hint: 'Mass × speed of the ball = mass × speed of the skater, in opposite directions.' }]; },
   know: 'mass × velocity is called momentum. The total momentum of the carts is the same before and after every crash.', breaks: 'after a sticky head-on crash everything stands still. The momentum is right, but the motion is gone! There must be something else to count.',
   home: 'put two equal coins on a smooth table. Flick one at the other, so that it hits exactly in the middle. The first stops, and the second moves on.',
 };
@@ -743,8 +863,8 @@ const r2 = {
         if (s === 'm' || c.room.goals.three) c.near('m', `1 of 2 cars done at ${q.v} m/s. Now test the ${big ? 'small car' : 'truck'} at the same speed.`); else if (n < 3) c.near('three', `${n} of 3 speeds done with the ${big ? 'truck' : 'small car'}. Keep this car and choose another speed.`); }); };
   },
   questions() { const d = pick([5, 6, 8, 12]), k = pick([2, 3]), m = pick([2, 4, 6]), v = pick([3, 4, 5]); return [
-    { ask: `At 40 km/h a car needs ${d} m to stop. How many meters does it need at ${40 * k} km/h with the same brakes?`, unit: 'm', ans: d * k * k, why: `The speed is ${k} times bigger, so the distance is ${k} × ${k} = ${k * k} times longer.`, bad: [[d * k, `The distance does not grow like the speed. Use ${k} × ${k}.`]], hint: 'Stopping distance grows with speed × speed.' },
-    { ask: `A ${m} kg ball flies at ${v} m/s. What is its kinetic energy (energy of motion)?`, unit: 'J', ans: m * v * v / 2, why: `½ × ${m} × ${v} × ${v} = ${m * v * v / 2} J.`, bad: [[m * v, 'This is the momentum. Energy uses speed × speed.'], [m * v * v, 'Do not forget the ½.']], hint: 'Kinetic energy = ½ × mass × speed × speed.' },
+    { n: { d, k }, ask: `At 40 km/h a car needs ${d} m to stop. How many meters does it need at ${40 * k} km/h with the same brakes?`, unit: 'm', ans: d * k * k, why: `The speed is ${k} times bigger, so the distance is ${k} × ${k} = ${k * k} times longer.`, bad: [[d * k, `The distance does not grow like the speed. Use ${k} × ${k}.`]], hint: 'Stopping distance grows with speed × speed.' },
+    { n: { m, v }, ask: `A ${m} kg ball flies at ${v} m/s. What is its kinetic energy (energy of motion)?`, unit: 'J', ans: m * v * v / 2, why: `½ × ${m} × ${v} × ${v} = ${m * v * v / 2} J.`, bad: [[m * v, 'This is the momentum. Energy uses speed × speed.'], [m * v * v, 'Do not forget the ½.']], hint: 'Kinetic energy = ½ × mass × speed × speed.' },
     { ask: 'The car stops. Where is its energy of motion now?', why: 'Rubbing makes the brakes and the road warm. After hard braking, brakes can be hot enough to glow.', opts: [{ t: 'In the brakes, the tires and the road: they are warmer', ok: 1 }, { t: 'It is gone', no: 'Energy does not disappear. Think about what you feel when you rub your hands.' }, { t: 'It is back in the fuel', no: 'Normal brakes cannot make fuel. (Electric cars can put a part of it back into the battery.)' }] }]; },
   know: 'a moving body has kinetic energy, ½mv². To stop it, a force must do the same amount of work: force × distance.', breaks: 'work is force × distance. So can we do a heavy job with a small force, if we use it over a longer distance?',
   home: 'rub your hands together quickly for ten seconds. You are changing motion into heat.', fact: 'a real driver also needs about one second to react. At 30 m/s the car travels 30 m in this time, before the brakes even start.',
@@ -770,8 +890,8 @@ const r3 = {
     $('#way').onclick = () => { if (!up) return; const v = get(), s = 2 * Math.sin(12 * D2R), g = PHYS.g; c.read(table('The weight gives energy, the stone gets it', ['Body', 'Weight force (N)', 'Distance moved (cm)', 'Force × distance (J)'], [['Stone, up', f(60 * g, 0), f(v.a * s * 100, 0), f(60 * g * v.a * s, 0)], [`${v.m} kg, down`, f(v.m * g, 0), f(v.b * s * 100, 0), f(v.m * g * v.b * s, 0)]]), 'The small weight moves farther.'); c.goal('way'); };
   },
   questions() { const M = pick([40, 60, 80, 100]), k = pick([2, 4, 5]), h = pick([5, 10]); return [
-    { ask: `A ${M} kg stone lies 0.5 m from the support. What mass balances it at ${f(k * .5, 1)} m on the other side?`, unit: 'kg', ans: M / k, why: `${M} × 0.5 = ${M * .5}, and ${M / k} × ${f(k * .5, 1)} = ${M * .5}.`, bad: [[M, 'It is farther from the support, so less mass is enough.'], [M * k, 'Farther from the support means less mass, not more.']], hint: 'Mass × distance must be the same on both sides.' },
-    { ask: `With a lever you lift a heavy box ${h} cm. Your force is ${k} times smaller than the weight of the box. How far must your hand move, at least?`, unit: 'cm', ans: h * k, why: `The force is ${k} times smaller, so the distance is ${k} times longer: ${h * k} cm.`, bad: [[h, 'Then you would do less work than the box gets.'], [h / k, 'A small force needs a longer distance, not a shorter one.']], hint: 'Force × distance is the same on both sides.' },
+    { n: { M, k }, ask: `A ${M} kg stone lies 0.5 m from the support. What mass balances it at ${f(k * .5, 1)} m on the other side?`, unit: 'kg', ans: M / k, why: `${M} × 0.5 = ${M * .5}, and ${M / k} × ${f(k * .5, 1)} = ${M * .5}.`, bad: [[M, 'It is farther from the support, so less mass is enough.'], [M * k, 'Farther from the support means less mass, not more.']], hint: 'Mass × distance must be the same on both sides.' },
+    { n: { h, k }, ask: `With a lever you lift a heavy box ${h} cm. Your force is ${k} times smaller than the weight of the box. How far must your hand move, at least?`, unit: 'cm', ans: h * k, why: `The force is ${k} times smaller, so the distance is ${k} times longer: ${h * k} cm.`, bad: [[h, 'Then you would do less work than the box gets.'], [h / k, 'A small force needs a longer distance, not a shorter one.']], hint: 'Force × distance is the same on both sides.' },
     { ask: 'Can we build a machine that gives more energy than we put in?', why: 'People tried for hundreds of years. Every machine only trades force for distance, or distance for force.', opts: [{ t: 'No. You gain force, but you pay with a longer distance', ok: 1 }, { t: 'Yes, a very long lever does it', no: 'A longer lever needs a smaller force, but your hand moves farther.' }, { t: 'Yes, with many levers together', no: 'Each lever keeps force × distance. Many levers do the same.' }] }]; },
   know: 'a lever is in balance when mass × distance is equal on both sides. You can gain force, but you pay with distance. This is called the golden rule of mechanics.', breaks: 'the lifted stone has got something from us: it can fall and do work. Can this hidden energy come back as motion?',
   home: 'put a ruler over a pencil. Lift a heavy book at one end by pressing the other end. Move the pencil and feel the difference.', fact: 'Archimedes is said to have told the king: "Give me a place to stand, and I will move the Earth."',
@@ -796,7 +916,7 @@ const r4 = {
         if (z.k === 'L' && !o) c.near('l', `Your strings were ${p.L} m and ${q.L} m long. Now find two strings where one is 4 times as long as the other.`); if (!z.k) { const k = W[s] && !c.room.goals[s] ? s : Object.keys(W).find((x) => !c.room.goals[x]); if (k) c.near(k, `${z.all.length < 2 ? '1 of 2 tests done. ' : ''}Now change only ${W[k]} and let it swing again.`); } }); };
   },
   questions() { const [L, t] = pick([[4, 4], [9, 6], [16, 8]]); return [
-    { ask: `A 1 m pendulum needs 2 s for a full swing. How long does a ${L} m pendulum need?`, unit: 's', ans: t, why: `The string is ${L} times longer. ${Math.sqrt(L)} × ${Math.sqrt(L)} = ${L}, so the swing is ${Math.sqrt(L)} times slower: ${t} s.`, bad: [[2 * L, `The time does not grow like the length. Which number times itself gives ${L}?`]], hint: `Which number multiplied by itself gives ${L}? The time grows by this number.` },
+    { n: { L, t }, ask: `A 1 m pendulum needs 2 s for a full swing. How long does a ${L} m pendulum need?`, unit: 's', ans: t, why: `The string is ${L} times longer. ${Math.sqrt(L)} × ${Math.sqrt(L)} = ${L}, so the swing is ${Math.sqrt(L)} times slower: ${t} s.`, bad: [[2 * L, `The time does not grow like the length. Which number times itself gives ${L}?`]], hint: `Which number multiplied by itself gives ${L}? The time grows by this number.` },
     { ask: 'Where does the ball move fastest?', why: 'At the lowest point all the potential energy has become kinetic energy.', opts: [{ t: 'At the lowest point', ok: 1 }, { t: 'At the highest point', no: 'There it stops for a moment and turns back.' }, { t: 'It always has the same speed', no: 'Watch the red bar: it grows and shrinks.' }] },
     { ask: 'You take a pendulum clock to the Moon. There gravity is weaker. What does the clock do?', why: 'Weaker gravity pulls the ball back more slowly, so each swing takes longer.', opts: [{ t: 'It runs too slowly', ok: 1 }, { t: 'It runs correctly', no: 'What pulls the ball back to the middle? Is it the same on the Moon?' }, { t: 'It runs too fast', no: 'A weaker pull cannot make the swing faster.' }] }]; },
   know: 'height gives potential energy, mgh. Motion gives kinetic energy, ½mv². In a swing they change into each other, and the sum stays the same.', breaks: 'can we use this rule to predict something dangerous, before we try it?',
@@ -820,9 +940,9 @@ const r5 = {
       () => { const heat = f(100 * (1 - o.v * o.v / 2 / (P.g * h)), 0); beep(o.end === 'win' ? 780 : 180); if (o.end === 'win') { c.read(`<b>The car made it!</b> Speed at the top of the loop: ${f(top, 1)} m/s.${fr ? ` But friction changed ${heat}% of the energy into heat.` : ' Try half a meter lower: does it still work?'}`, 'The car made it!'); if (!fr) c.fact('win', `From a start height of ${f(h, 1)} m the car went all the way around the loop.`); if (!fr && h > 10) c.near('low', `The car made it from ${f(h, 1)} m. Now look for the lowest height that works.`); if (!fr && h === 10) c.goal('low'); if (fr) c.goal('fr'); } else { c.read(o.end === 'fell' ? `<b>The car left the track</b> at a height of ${f(o.off, 1)} m. It was too slow, and gravity pulled it off.` : '<b>The car did not get around the loop.</b> It was too slow.', 'The car did not make it.'); if (!fr && h >= 8 && o.end === 'fell') c.fact('off', `The top of the loop is 7.8 m high. The car started without friction at ${f(h, 1)} m, but it left the track at a height of ${f(o.off, 1)} m.`); if (fr) c.near('fr', `Not yet: with friction, ${f(h, 1)} m is too low. Start higher.`); else if (h >= 9) c.near('low', 'Almost: the car left the track close to the top. Start a little higher.'); c.goal('fall'); } }); };
   },
   questions() { const [d, v] = pick([[5, 10], [20, 20], [3.2, 8], [7.2, 12]]), e = pick([5, 8, 10]); return [
-    { ask: `A car starts from rest and rolls ${f(d, 1)} m down (change in height, not track length). There is no friction. How fast is it? Use g = 10 m/s².`, unit: 'm/s', ans: v, why: `mgh = ½mv², so v² = 2 × 10 × ${f(d, 1)} = ${v * v}, and v = ${v} m/s. The mass does not matter.`, bad: [[v * v, 'This is v². Now take the square root.'], [10 * d, 'This is g × h. First multiply by 2, then take the square root.']], hint: 'v² = 2 × g × height. Then take the square root.' },
+    { n: { d, v }, ask: `A car starts from rest and rolls ${f(d, 1)} m down (change in height, not track length). There is no friction. How fast is it? Use g = 10 m/s².`, unit: 'm/s', ans: v, why: `mgh = ½mv², so v² = 2 × 10 × ${f(d, 1)} = ${v * v}, and v = ${v} m/s. The mass does not matter.`, bad: [[v * v, 'This is v². Now take the square root.'], [10 * d, 'This is g × h. First multiply by 2, then take the square root.']], hint: 'v² = 2 × g × height. Then take the square root.' },
     { ask: 'Why is it not enough to start exactly as high as the top of the loop?', why: 'All the energy would be used for height. With no speed at the top, gravity pulls the car off the track.', opts: [{ t: 'At the top the car would have no speed left, and it needs speed there', ok: 1 }, { t: 'The car is too heavy', no: 'The mass does not matter here. It cancels out.' }, { t: 'Gravity is stronger at the top', no: 'Gravity is the same at these heights.' }] },
-    { ask: `With friction, a car starts with ${e * 10} kJ of energy and has ${e * 8} kJ at the end of the ride. How much energy changed into heat?`, unit: 'kJ', ans: e * 2, why: `${e * 10} − ${e * 8} = ${e * 2} kJ. Together with the heat, nothing is missing.`, bad: [[e * 8, 'This energy is still in the car.'], [e * 18, 'Subtract, do not add.']], hint: 'Energy at the start = energy at the end + heat.' }]; },
+    { n: { e }, ask: `With friction, a car starts with ${e * 10} kJ of energy and has ${e * 8} kJ at the end of the ride. How much energy changed into heat?`, unit: 'kJ', ans: e * 2, why: `${e * 10} − ${e * 8} = ${e * 2} kJ. Together with the heat, nothing is missing.`, bad: [[e * 8, 'This energy is still in the car.'], [e * 18, 'Subtract, do not add.']], hint: 'Energy at the start = energy at the end + heat.' }]; },
   know: 'energy tells us the speed at every point, without following every push. With friction, a part becomes heat, but the full sum is still the same.', breaks: 'we count momentum and energy because it works. But why does nature keep these two numbers?',
   home: 'put a little water in a small bucket and swing it over your head in a circle (outside!). If it is fast enough, no water falls out.',
 };
@@ -846,7 +966,7 @@ const r6 = {
         rows.set(u, [NAME[u], `${f(b[0], 0)} → ${f(a[0], 0)}`, `${f(b[1], 1)} → ${f(a[1], 1)}`, `<b>${f(b[1] - a[1], 1)}</b>`]); c.read(table('The same crash, before → after', ['Observer', 'Momentum (kg·m/s)', 'Energy of motion (J)', 'Heat (J)'], [...rows.keys()].sort().map((k) => rows.get(k))), `Momentum ${f(b[0], 0)} before and ${f(a[0], 0)} after. Heat ${f(b[1] - a[1], 1)} joules.`); const got = `${u ? `From the train with ${u} m/s` : 'From the ground'}: the blue cart came with ${f(3 - u, 0)} m/s. The total momentum was ${f(b[0], 0)} kg·m/s before and ${f(a[0], 0)} kg·m/s after the crash. The heat was ${f(b[1] - a[1], 1)} J.`; if (!u) c.goal('g', got); else { seen.add(u); c.fact('tr', got); if (seen.size > 1) c.goal('t'); else c.near('t', '1 of 2 trains done. Now choose the other train and watch the crash again.'); } }); };
   },
   questions() { const u = pick([10, 15, 20]), w = pick([5, 8, 12]); return [
-    { ask: `You sit in a train that moves at ${u} m/s. A car next to you drives in the same direction at ${u + w} m/s. How fast does the car move for you?`, unit: 'm/s', ans: w, why: `${u + w} − ${u} = ${w} m/s. Speed always depends on who is looking.`, bad: [[2 * u + w, 'This is right for a car that comes toward you. Here both move in the same direction.'], [u + w, 'This is the speed for a person on the ground.']], hint: 'Both move in the same direction: subtract your own speed.' },
+    { n: { u, w }, ask: `You sit in a train that moves at ${u} m/s. A car next to you drives in the same direction at ${u + w} m/s. How fast does the car move for you?`, unit: 'm/s', ans: w, why: `${u + w} − ${u} = ${w} m/s. Speed always depends on who is looking.`, bad: [[2 * u + w, 'This is right for a car that comes toward you. Here both move in the same direction.'], [u + w, 'This is the speed for a person on the ground.']], hint: 'Both move in the same direction: subtract your own speed.' },
     { ask: 'Why was the momentum of the carts not kept in the world with the fan?', why: 'If all places are equal, momentum is conserved. This is the third big symmetry, next to time (energy) and direction (angular momentum).', opts: [{ t: 'One place was different from the other places', ok: 1 }, { t: 'The carts were sticky', no: 'Without the fan the sticky crash kept the momentum.' }, { t: 'The observer was moving', no: 'On both trains the momentum was kept.' }] },
     { ask: 'The fan stands on the Earth. What if we also count the momentum of the air, the fan and the Earth?', why: 'The fan pushes the air and the carts one way, and the Earth gets a tiny push the other way. For the whole system no place is special.', opts: [{ t: 'Then the total momentum is kept again', ok: 1 }, { t: 'Then even more momentum is lost', no: 'Remember the skater and the ball: every push has an equal push back.' }, { t: 'The Earth is too heavy to have momentum', no: 'It moves very little, but its mass is huge, so mass × speed counts.' }] }]; },
   know: 'the laws are the same in all places and for all steady observers. From the first follows that momentum is conserved. From the second and from energy we can even prove it: all observers can agree on the heat only if momentum is kept.',

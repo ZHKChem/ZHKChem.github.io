@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -711,6 +737,139 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  swing: [
+    ({ n }) => [
+      N('One full turn is 360° and takes 24 hours. By how many degrees does the line turn in 1 hour?', '°', 15, 'Divide: 360 ÷ 24.', '360 ÷ 24 = 15°', 'Every hour adds the same angle.'),
+      N(`By how many degrees does it turn in ${n} hours?`, '°', 15 * n, `Multiply: 15 × ${n}.`, `15 × ${n} = ${15 * n}°`),
+    ],
+    () => [
+      C('Does any force push the ball to the side?', 'No', 'Yes', 'Gravity only pulls the ball back to the middle.', 'So the swing keeps its direction.'),
+      C('The line on the floor turns, but the swing does not. What else can turn?', 'The floor under it', 'Nothing', 'What do your feet stand on? What does it do in 24 hours?', 'The floor turns with the ground, and you turn with it.'),
+    ],
+    () => [
+      C('Look at a turning ball from above and then from below. Does the turn look the same?', 'No, the direction looks reversed', 'Yes', 'Turn a pencil between your fingers and look at both ends.', 'It is one turn, but it looks different from the two sides.'),
+      C('Sydney is in the southern half of the Earth. From which side do people there see the turn?', 'From the other side', 'From the same side as in the north', 'Compare a place in the north and a place in the south on a globe.', 'So the line on the floor turns in the other direction.'),
+    ],
+  ],
+  tube: [
+    ({ h }) => [
+      C('The column of water must weigh as much as the column of mercury. Water is 13.6 times lighter. So the column of water must be:', '13.6 times as high', '13.6 times lower', 'You need more of the light liquid for the same weight.', 'So you must multiply.'),
+      N(`The air holds ${rd(h * 100)} cm of mercury. How many centimeters of water can it hold?`, 'cm', h * 1360, `Multiply: ${rd(h * 100)} × 13.6.`, `${rd(h * 100)} × 13.6 = ${K(h * 1360)} cm`),
+    ],
+    () => [
+      C('The wide tube is 2 times as wide in area. How heavy is its column at the same height?', '2 times as heavy', 'Just as heavy', 'There is 2 times as much mercury in it.', 'So the air must hold 2 times the weight.'),
+      C('The air presses on every square centimeter. On 2 times the area, how strong is the push?', '2 times as strong', 'Just as strong', 'Every square centimeter gets the same push, and now there are more of them.', 'Weight and push grow together. So the height stays the same.'),
+    ],
+    () => [
+      C('What does the pump at the top do?', 'It takes the air away', 'It pulls the water with hooks', 'Nothing holds the water from above.', 'So the air outside must push the water up.'),
+      N('Look in your table. About how many meters high can the air hold water at the sea?', 'm', 10, 'It is a little more than 10 m.', 'about 10 m', 'The well is 15 m deep.', .6),
+    ],
+  ],
+  glow: [
+    ({ w, t }) => [
+      C('Wave × temperature = 2,900,000. You know the product and the wave. How do you find the temperature?', 'Divide 2,900,000 by the wave', 'Multiply 2,900,000 by the wave', 'Think of 3 × ? = 12. You divide 12 by 3.', 'The other number comes out.'),
+      N(`The strongest wave has ${K(w)} nm. How hot is the star?`, 'K', t, `Divide: 2,900,000 ÷ ${w}.`, `2,900,000 ÷ ${K(w)} = ${K(t)} K`),
+    ],
+    () => [
+      C('Which light has the shorter waves?', 'Blue', 'Red', 'Remember the colors in The Light House.', 'Now compare this with your table.'),
+      C('A thing gets hotter. What happens to its strongest wave?', 'It gets shorter', 'It gets longer', 'Compare 1,000 K and 6,000 K in your table.', 'Short waves mean hot.'),
+    ],
+    () => [
+      C('Does a thing of 310 K also send out light?', 'Yes, everything warm does', 'No', 'Look at the coolest thing in your table. Is its power zero?', 'The question is only which light.'),
+      N('Use the rule: strongest wave = 2,900,000 ÷ temperature. Your body has 310 K. About how long is the wave?', 'nm', 9350, 'Divide: 2,900,000 ÷ 310. You can use the calculator.', '2,900,000 ÷ 310 ≈ 9,350 nm', 'Eyes see only from about 400 nm to 700 nm.', 400),
+    ],
+  ],
+  drop: [
+    ({ a, u, b }) => [
+      N(`Electrons × volts stays the same, because the weight is the same. Calculate it for the start: ${a} × ${u}.`, '', a * u, `Multiply ${a} by ${u}.`, `${a} × ${u} = ${K(a * u)}`, 'After the catch the product must be the same.'),
+      N(`Now the drop has ${b} extra electrons. How many volts give ${K(a * u)} again?`, 'volts', u * a / b, `Divide: ${a * u} ÷ ${b}.`, `${K(a * u)} ÷ ${b} = ${u * a / b} volts`),
+    ],
+    () => [
+      N('Test the portion 3.2. How many times does it fit into 4.8?', 'times', 1.5, 'Divide: 4.8 ÷ 3.2.', '4.8 ÷ 3.2 = 1.5', 'This is not a whole number. So 3.2 is not the portion.'),
+      N('Test the portion 1.6. How many times does it fit into 4.8?', 'times', 3, 'Divide: 4.8 ÷ 1.6.', '4.8 ÷ 1.6 = 3', 'This is a whole number. It also fits 2 times into 3.2 and 5 times into 8.0.'),
+    ],
+    () => [
+      C('Can you see one electron in a microscope?', 'No', 'Yes', 'Even a whole atom is too small for a normal microscope.', 'So we need something bigger that carries the electron.'),
+      C('Can you see the oil drop, and does it react to one more electron?', 'Yes, both', 'No', 'You watched the drops and held them still.', 'So the drop shows us the electron.'),
+    ],
+  ],
+  spin: [
+    ({ n }) => [
+      N(`The second magnet is turned by 90°. Only one half goes with its arrow. How many of the ${K(n)} atoms is this?`, 'atoms', n / 2, `Divide: ${n} ÷ 2.`, `${K(n)} ÷ 2 = ${K(n / 2)} atoms`, 'These atoms fly into the third magnet.'),
+      N('The third magnet is upright again. It splits these atoms in half, too. How many are "down"?', 'atoms', n / 4, `Divide: ${n / 2} ÷ 2.`, `${K(n / 2)} ÷ 2 = ${K(n / 4)} atoms`),
+    ],
+    () => [
+      C('All the atoms were prepared in the same way. Did all of them arrive at the same place at 90°?', 'No', 'Yes', 'Look at your numbers for 90°.', 'So equal atoms can do different things.'),
+      C('What do you know about one single atom at 90°?', 'Only its chance', 'Its exact place', 'About one half arrived on each side.', 'The chance is the same for both sides.'),
+    ],
+    () => [
+      C('Is the second magnet turned?', 'No, it is at 0°', 'Yes, by 90°', 'Read the question again.', 'So you ask the atoms the same question two times.'),
+      C('Look at your test with 0°. Where did the atoms go?', 'All with the arrow', 'Half and half', 'Look at the numbers for 0° in your table.', 'The atoms give the same answer again.'),
+    ],
+  ],
+  decay: [
+    ({ n, k, T0 }) => [
+      N(`One half-life is ${T0} days. How many half-lives are ${T0 * k} days?`, 'half-lives', k, `Divide: ${T0 * k} ÷ ${T0}.`, `${T0 * k} ÷ ${T0} = ${k}`, 'In each half-life one half of the rest breaks.'),
+      ...Array.from({ length: k }, (_, i) => N(i ? `Take one half again. How many are left after ${i + 1} half-lives?` : `You start with ${K(n)} atoms. How many are left after the first half-life?`, 'atoms', n / 2 ** (i + 1), `Divide: ${n / 2 ** i} ÷ 2.`, `${K(n / 2 ** i)} ÷ 2 = ${K(n / 2 ** (i + 1))} atoms`, i < k - 1 ? 'There is still some time left.' : '')),
+    ],
+    () => [
+      C('Look at the points in your experiment. Did they break in any order?', 'No', 'Yes, from left to right', 'Start the test again and watch which points turn gray.', 'Nobody can say which atom is the next one.'),
+      C('Does an atom know how old it is?', 'No', 'Yes', 'There is no clock inside an atom.', 'So for one atom there is only the chance.'),
+    ],
+    () => [
+      C('Compare the curves for 100 and for 400 atoms. Which one is smoother?', 'The one for 400 atoms', 'The one for 100 atoms', 'Look for the curve with fewer jumps.', 'Good luck and bad luck cancel when there are many atoms.'),
+      C('Did the temperature change the half-life?', 'No', 'Yes', 'Compare 20 °C and 500 °C in your table.', 'So heat does not help.'),
+    ],
+  ],
+  chain: [
+    ({ e, n }) => [
+      C('All the families share the energy of 1 gram equally. What must you do?', 'Divide the energy by the use of one family', 'Multiply the energy by the use of one family', 'Think of 12 apples and 3 for each child. You divide 12 by 3.', 'The result is the number of families.'),
+      N(`1 gram gives 25,000,000 kilowatt-hours, and one family uses ${K(e)}. For how many families is this enough?`, 'families', n, `Divide: 25,000,000 ÷ ${K(e)}. Count the zeros carefully.`, `25,000,000 ÷ ${K(e)} = ${K(n)} families`),
+    ],
+    () => [
+      C('What does water do to the neutrons?', 'It makes them slow', 'It makes them fast', 'Read the text of the experiment again.', 'Without water the neutrons stay fast.'),
+      C('Which neutrons split uranium more easily?', 'Slow ones', 'Fast ones', 'Compare your tests with and without water.', 'Without water there are fewer splits in each step.'),
+    ],
+    () => [
+      N('The number doubles in each step: 1, 2, ... What is the number in step 3?', 'splits', 4, 'Double the 2: 2 × 2.', '2 × 2 = 4', 'This is step 3. The question asks for step 4.'),
+      N('What is the number in step 4?', 'splits', 8, 'Double it once more: 4 × 2.', '4 × 2 = 8', 'Find this number in the answers.'),
+    ],
+  ],
+  order: [
+    ({ p }) => [
+      N(`All the magnets together are 100%. ${p}% point up. How many percent point down?`, '%', 100 - p, `Subtract: 100 − ${p}.`, `100 − ${p} = ${100 - p}%`, 'The order is the part "up" minus the part "down".'),
+      N('How many percent is the order?', '%', 2 * p - 100, `Subtract: ${p} − ${100 - p}.`, `${p} − ${100 - p} = ${2 * p - 100}%`),
+    ],
+    () => [
+      C('You cooled the iron many times without a helping magnet. Did you always get the same direction?', 'No, both came', 'Yes, always "up"', 'Look at your table again.', 'So the law does not prefer one of them.'),
+      C('By accident a few more magnets than half point up. What do their neighbors do in the cold?', 'They turn the same way', 'They turn the other way', 'Each magnet wants to point like its neighbors.', 'So a small accident grows and decides for all.'),
+    ],
+    () => [
+      C('The iron got its order suddenly, at one temperature. How do the molecules stand in ice?', 'In an ordered crystal', 'Without order', 'Think of the shape of a snowflake.', 'In liquid water there is no such order.'),
+      C('Does this change happen little by little, or at one exact temperature?', 'At one exact temperature', 'Little by little', 'Think of 0 °C.', 'So look for this change in the answers.'),
+    ],
+  ],
+  cosmos: [
+    ({ k, v }) => [
+      N(`A galaxy moves away with ${K(v)} km/s. Now take one that is 2 times as far. There is 2 times as much growing space. How fast does it move away?`, 'km/s', 2 * v, `Multiply: ${v} × 2.`, `${K(v)} × 2 = ${K(2 * v)} km/s`, 'More space between us means more speed. So you multiply.'),
+      N(`How fast does a galaxy move away that is ${k} times as far as the first one?`, 'km/s', v * k, `Multiply: ${v} × ${k}.`, `${K(v)} × ${k} = ${K(v * k)} km/s`),
+    ],
+    () => [
+      C('The light traveled for 5 billion years. When did it leave the galaxy?', '5 billion years ago', 'Today', 'Light needs time for its journey.', 'The light carries a picture from this moment.'),
+      C('Has the light that leaves the galaxy today already arrived here?', 'No', 'Yes', 'It has a very long journey in front of it.', 'So we cannot see the galaxy as it is today.'),
+    ],
+    () => [
+      C('What is the only thing that comes to us from a far galaxy?', 'Its light', 'A piece of it', 'You can see it only with a telescope.', 'So the message must be in the light.'),
+      C('Each kind of atom has its own lines of color. Do we find the same pattern in far galaxies?', 'Yes, only shifted', 'No, there are completely different lines', 'The growth of space makes all the waves longer, but the pattern stays.', 'So the atoms there follow the same laws.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Mountain Observatory: nine experiments, from the turning Earth to the universe. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -769,7 +928,7 @@ const r1 = {
     $('#go').onclick = () => { draw(); const q = get(), r = run(q), D = 1.6 + q.h * .7, pts = []; let t = 0; anim((dt) => { t = Math.min(D, t + dt); pts.push(set(r.a * t / D, t * 7)); $('#tr').setAttribute('d', line(pts)); $('#tm').textContent = f(q.h * t / D, 1) + ' hours'; return t < D; }, () => { beep(520); const z = L.add(q, r); c.read(z.html, `The line turned by ${say(r.a)}.`); if (q.p === 'paris') c.fact('paris', `After ${q.h} ${q.h > 1 ? 'hours' : 'hour'} in Paris, there was an angle of ${f(r.a, 0)}° between the line and its first direction.`); if (q.p === 'cairo') c.near('zero', 'Almost: in Cairo the line turns less than in Paris, but it still turns. Look for a place with an even smaller turn.'); if (q.p === 'sydney') c.near('zero', 'In Sydney the line turns in the other direction. Look for a place between the two directions.'); if (z.k) c.goal(z.k); if (q.p === 'quito') c.goal('zero'); }); };
   },
   questions() { const n = pick([2, 3, 5, 8]); return [
-    { ask: `At the North Pole the line makes one full turn, 360°, in about 24 hours. By how many degrees does it turn in ${n} hours?`, unit: '°', ans: 15 * n, why: `360° ÷ 24 = 15° in each hour. ${n} × 15° = ${15 * n}°.`, bad: [[15, 'This is the turn in only one hour.'], [360 / n, 'First find the turn in one hour, then multiply.']], hint: 'First divide 360° by 24.' },
+    { n: { n }, ask: `At the North Pole the line makes one full turn, 360°, in about 24 hours. By how many degrees does it turn in ${n} hours?`, unit: '°', ans: 15 * n, why: `360° ÷ 24 = 15° in each hour. ${n} × 15° = ${15 * n}°.`, bad: [[15, 'This is the turn in only one hour.'], [360 / n, 'First find the turn in one hour, then multiply.']], hint: 'First divide 360° by 24.' },
     { ask: 'You stand at the North Pole and watch the swing. What really turns?', why: 'No force turns the swing. The ice under your feet turns with the Earth, and you turn with it.', opts: [{ t: 'The Earth under the ball', ok: 1 }, { t: 'The wind turns the ball', no: 'The wind is not the same every day, but the line always turns equally.' }, { t: 'The wire twists the ball', no: 'A twisted wire would turn the ball around itself, not the line.' }] },
     { ask: 'In Sydney the line turns counterclockwise. Why?', why: 'From above the North Pole the Earth turns counterclockwise. From above the South Pole the same turn looks clockwise. So the lines on the floor turn in opposite directions, too.', opts: [{ t: 'People there see the turn of the Earth from the other side', ok: 1 }, { t: 'The Earth turns the other direction there', no: 'The Earth is one ball. All of it turns together.' }, { t: 'Things fall upward there', no: 'Down is always toward the middle of the Earth.' }] }]; },
   know: 'a swing keeps its direction, and the floor turns under it. So we can see that the Earth turns without looking at the sky. The turn is fastest at the poles and zero on the equator.', breaks: 'a real swing gets slower because of the air. Museums give the ball a small push at each swing.',
@@ -793,7 +952,7 @@ const r2 = {
     $('#go').onclick = () => { draw(); const q = get(), r = run(q), h = px(q, r.h); let t = 0; anim((dt) => { t += dt; set(q, Math.min(HT, h + (HT - h) * Math.exp(-2.4 * t) * Math.cos(5 * t))); return t < 2.6; }, () => { set(q, h); beep(480); const z = L.add(q, r); c.read(z.html, `The liquid stands at ${show(q, r.h)}.`); if (q.a !== 'sea' && q.l === 'hg') c.fact('up', `You opened the tube ${P.AIR[q.a][0]}. The mercury stopped at ${show(q, r.h)}. At the sea it stops at 76.0 cm.`); if (z.k) c.goal(z.k); }); };
   },
   questions() { const h = pick([.5, .6, .7, .75]); return [
-    { ask: `On some day the air holds ${f(h * 100, 0)} cm of mercury. Water is 13.6 times lighter than the same amount of mercury. How many centimeters of water can the air hold?`, unit: 'cm', ans: h * 1360, why: `${f(h * 100, 0)} × 13.6 = ${K(h * 1360)} cm. This is as high as a house.`, bad: [[h * 100 / 13.6, 'A lighter liquid stands higher, not lower.'], [h * 100, 'This would be true only if water were as heavy as mercury.']], hint: 'The column of water must weigh as much as the column of mercury.' },
+    { n: { h }, ask: `On some day the air holds ${f(h * 100, 0)} cm of mercury. Water is 13.6 times lighter than the same amount of mercury. How many centimeters of water can the air hold?`, unit: 'cm', ans: h * 1360, why: `${f(h * 100, 0)} × 13.6 = ${K(h * 1360)} cm. This is as high as a house.`, bad: [[h * 100 / 13.6, 'A lighter liquid stands higher, not lower.'], [h * 100, 'This would be true only if water were as heavy as mercury.']], hint: 'The column of water must weigh as much as the column of mercury.' },
     { ask: 'A wide tube holds much more mercury than a thin one. Why is the height the same?', why: 'The wide column is heavier, but the air also presses on a wider area. Both grow together.', opts: [{ t: 'The air also presses on a wider area', ok: 1 }, { t: 'The glass carries the rest', no: 'The glass walls are smooth and straight. They cannot carry the liquid.' }, { t: 'Mercury is lighter in a wide tube', no: 'The same amount of mercury always weighs the same.' }] },
     { ask: 'A farmer wants to suck water up from a well that is 15 m deep, with a pump at the top. Will it work?', why: 'A pump at the top only takes the air away. The outside air must push the water up, and it can hold only about 10 m. A pump at the bottom can push the water higher.', opts: [{ t: 'No, the air can push water up only about 10 m', ok: 1 }, { t: 'Yes, if the pump is strong enough', no: 'Even a perfect vacuum does not pull. What pushes the water up?' }, { t: 'Yes, if the pipe is very thin', no: 'Compare a wide and a thin tube in your table.' }] }]; },
   know: 'we live at the bottom of a sea of air. Its weight holds 76 cm of mercury or about 10 m of water. Higher up there is less air above us, and it presses less. Such a tube is called a barometer.', breaks: 'with water, a little steam collects above the column. So real water stands a bit lower than our number.',
@@ -819,7 +978,7 @@ const r3 = {
     $('#ol').onclick = () => { $('#T').value = 6000; draw(1); const q = get(); $('#cv').setAttribute('d', curve(P.planck, q.T, 1, 2)); let t = 1; anim((dt) => { t = Math.max(0, t - dt / 2); const a = curve(P.old, q.T, 1, 1.17), pts = a.split(/[ML]/).filter(Boolean); $('#oc').setAttribute('d', 'M' + pts.slice(Math.floor(pts.length * t)).join('L')); return t > 0; }, () => { $('#ot').textContent = 'old theory: no end!'; beep(300); c.read('<b>The old theory is wrong.</b> We compare at 6,000 K. For long waves both curves come together. But for short waves the old curve goes up without end: a warm stove would send out endless power! Max Planck found the way out in 1900: light carries energy only in small portions. For short waves one portion is large, and a hot thing can rarely pay for it.'); c.goal('old'); }); };
   },
   questions() { const [w, t] = pick([[580, 5000], [290, 10000], [725, 4000], [1160, 2500]]); return [
-    { ask: `There is a simple rule: strongest wave (in nm) × temperature (in K) = 2,900,000. The strongest light of a star has ${K(w)} nm. How hot is the star?`, unit: 'K', ans: t, why: `2,900,000 ÷ ${K(w)} = ${K(t)} K. So we can measure how hot a star is without going there.`, bad: [[2900000 * w, 'You multiplied. You know the product and one of the two numbers.'], [2900 / w, 'Count the zeros of 2,900,000 again.']], hint: 'Divide 2,900,000 by the length of the wave.' },
+    { n: { w, t }, ask: `There is a simple rule: strongest wave (in nm) × temperature (in K) = 2,900,000. The strongest light of a star has ${K(w)} nm. How hot is the star?`, unit: 'K', ans: t, why: `2,900,000 ÷ ${K(w)} = ${K(t)} K. So we can measure how hot a star is without going there.`, bad: [[2900000 * w, 'You multiplied. You know the product and one of the two numbers.'], [2900 / w, 'Count the zeros of 2,900,000 again.']], hint: 'Divide 2,900,000 by the length of the wave.' },
     { ask: 'One star looks red, another one looks blue. Which one is hotter?', why: 'Hotter things have their strongest light at shorter waves, and blue light has shorter waves than red light.', opts: [{ t: 'The blue one', ok: 1 }, { t: 'The red one', no: 'Red iron is the coolest one in your table.' }, { t: 'The color says nothing', no: 'Compare the strongest light at 1,000 K and at 6,000 K.' }] },
     { ask: 'Your body is about 310 K warm. Does it send out light?', why: 'It sends out heat rays with waves of about 9,000 nm. Your eyes cannot see them, but a heat camera can.', opts: [{ t: 'Yes, but only heat rays that eyes cannot see', ok: 1 }, { t: 'No, only glowing things do', no: 'Every warm thing does. The question is only: which light?' }, { t: 'Yes, weak red light', no: 'Then you could see people in the dark.' }] }]; },
   know: 'everything warm sends out light. If it is 2 times hotter, it sends 16 times more power, and its strongest light has 2 times shorter waves. The curve is right only if light comes in portions.', breaks: 'portions of energy were only the beginning. In The Quantum Door you can see that light also arrives in portions.',
@@ -845,7 +1004,7 @@ const r4 = {
       c.goal('s'); if (n > 2) c.goal('m', `You held ${n === 3 ? 'three' : 'four'} drops still. Their charges were ${all(G.map((k) => f(P.charge(k, got[k]) * 1e19, 1)))} × 10⁻¹⁹ coulomb. Divided by 1.6, these numbers are ${all(G.map((k) => P.DROP[k][1]))}.`); if (q.k === 4) c.goal('e'); }); };
   },
   questions() { const [a, u, b] = pick([[2, 660, 3], [1, 800, 2], [3, 400, 4], [2, 450, 3]]); return [
-    { ask: `A drop with ${a} extra electron${a > 1 ? 's' : ''} hangs still at ${u} volts. Now it catches one more electron, so it has ${b}. How many volts hold it now?`, unit: 'volts', ans: u * a / b, why: `The weight is the same, so electrons × volts must stay the same: ${a} × ${u} = ${a * u}, and ${a * u} ÷ ${b} = ${u * a / b} volts.`, bad: [[u * b / a, 'With more charge the pull is stronger. Do you need more or fewer volts?'], [u, 'The pull is stronger now, and the drop would rise.']], hint: 'Electrons × volts stays the same.' },
+    { n: { a, u, b }, ask: `A drop with ${a} extra electron${a > 1 ? 's' : ''} hangs still at ${u} volts. Now it catches one more electron, so it has ${b}. How many volts hold it now?`, unit: 'volts', ans: u * a / b, why: `The weight is the same, so electrons × volts must stay the same: ${a} × ${u} = ${a * u}, and ${a * u} ÷ ${b} = ${u * a / b} volts.`, bad: [[u * b / a, 'With more charge the pull is stronger. Do you need more or fewer volts?'], [u, 'The pull is stronger now, and the drop would rise.']], hint: 'Electrons × volts stays the same.' },
     { ask: 'You find drops with 3.2, 4.8 and 8.0 units of charge. What is the largest portion that can build all of them?', why: '1.6 fits 2 times, 3 times and 5 times.', opts: [{ t: '1.6', ok: 1 }, { t: '3.2', no: '3.2 does not fit into 4.8 without a rest.' }, { t: '0.5', no: '0.5 does not fit into 3.2 without a rest.' }] },
     { ask: 'Why did we not simply measure the charge of one electron directly?', why: 'One electron is too small to see. The drop is large enough to watch in a microscope and small enough to feel one single electron.', opts: [{ t: 'We cannot see an electron, but we can see a drop', ok: 1 }, { t: 'Electrons have no charge outside of oil', no: 'Every electron always has the same charge.' }, { t: 'Oil makes the electrons larger', no: 'Oil only carries them.' }] }]; },
   know: 'electric charge comes in portions. The smallest free portion is the charge of one electron: 1.6 × 10⁻¹⁹ coulomb. This is a very small number: 0.00000000000000000016.', breaks: 'inside protons there are quarks with 1/3 or 2/3 of this portion. But nobody has ever found a quark alone.',
@@ -872,7 +1031,7 @@ const r5 = {
       anim((dt) => { t = Math.min(1, t + dt / 2.6); put('pt', 68 + 552 * t, 200); return t < 1; }, () => { $('#en').setAttribute('opacity', 1); put('pt', -50, -50); beep(620); c.read(`<b>The atoms forgot!</b> After magnet 1 all of them were "up". Magnet 2 asked them another question. Now ${K(b)} of them are "up" and ${K(a - b)} are "down". The second measurement changed the atoms. It did not only look at them.`); c.goal('three'); }); };
   },
   questions() { const n = pick([600, 800, 2000, 5000]); return [
-    { ask: `${K(n)} atoms that are "up" fly into a magnet that is turned by 90°. Then the ones that go with its arrow fly into an upright magnet. About how many of them are "down" at the end?`, unit: 'atoms', ans: n / 4, why: `Half of ${K(n)} is ${K(n / 2)}. Half of these is ${K(n / 4)}. The atoms have forgotten that all of them were "up".`, bad: [[n / 2, 'This is the number after the second magnet. There is one more.'], [n, 'Look at the three magnets again.']], hint: 'Take one half, and then one half of the rest.' },
+    { n: { n }, ask: `${K(n)} atoms that are "up" fly into a magnet that is turned by 90°. Then the ones that go with its arrow fly into an upright magnet. About how many of them are "down" at the end?`, unit: 'atoms', ans: n / 4, why: `Half of ${K(n)} is ${K(n / 2)}. Half of these is ${K(n / 4)}. The atoms have forgotten that all of them were "up".`, bad: [[n / 2, 'This is the number after the second magnet. There is one more.'], [n, 'Look at the three magnets again.']], hint: 'Take one half, and then one half of the rest.' },
     { ask: 'One "up" atom flies into a magnet that is turned by 90°. Can we say where it will arrive?', why: 'For one atom we know only the chance: 50 and 50. For many atoms we can say very exactly how many arrive on each side.', opts: [{ t: 'No, we only know the chance: 50 to 50', ok: 1 }, { t: 'Yes, if we know the atom well enough', no: 'All the atoms were prepared in the same way, but they arrive at different places.' }, { t: 'Yes, always with the arrow', no: 'Look at your numbers for 90°.' }] },
     { ask: 'You send "up" atoms into a second upright magnet (0°). What do you find?', why: 'If you ask the same question again, you get the same answer.', opts: [{ t: 'All of them are "up" again', ok: 1 }, { t: 'Half are "up", half are "down"', no: 'This happens only if the magnet is turned by 90°.' }, { t: 'All of them are "down"', no: 'This happens only if the magnet is turned by 180°.' }] }]; },
   know: 'some questions to nature have only two answers. A measurement can change the thing that we measure. For one atom we know only the chance, but the chances follow an exact law.', breaks: 'where is the border between a measurement and a normal event? Physicists still discuss this question.',
@@ -894,7 +1053,7 @@ const r6 = {
     $('#go').onclick = () => { const gx = draw(), q = get(), r = run(q), H = P.MAT[q.k][1], dots = [...$('#at').children], pts = [[gx(0), 80]]; let t = 0; anim((dt) => { t = Math.min(Tm, t + dt * .9); let n = 0; r.t.forEach((x, i) => { if (x > t * H) n++; else if (dots[i] && !dots[i].dataset.x) { dots[i].dataset.x = 1; dots[i].setAttribute('fill', '#b9c0d8'); } }); pts.push([gx(t * H), 320 - 240 * n / q.n]); $('#cu').setAttribute('d', line(pts)); $('#lf').textContent = n + ' left'; return t < Tm; }, () => { beep(440); const z = L.add(q, r); c.read(z.html, `Half are gone after ${f(r.h, 1)} ${un(q.k)}.`); const tc = L.log.find((l) => l.k === 'tc'); if (tc) c.fact('left', `You started with ${tc.n} atoms of technetium-99m. One half of them was gone after ${f(tc.h, 1)} hours. After 2 times this, ${tc.r} atoms were left.`); if (z.k) c.goal(z.k === 'h0' ? 'h' : z.k); }); };
   },
   questions() { const n = pick([800, 1600, 4000]), k = pick([2, 3, 4]), T0 = pick([5, 8, 10]); return [
-    { ask: `The half-life of a material is ${T0} days. You have ${K(n)} atoms. About how many are left after ${T0 * k} days?`, unit: 'atoms', ans: n / 2 ** k, why: `${T0 * k} days are ${k} half-lives. Take one half ${k} times: ${Array.from({ length: k + 1 }, (_, i) => K(n / 2 ** i)).join(' → ')}.`, bad: [[n / 2, 'This is true after only one half-life.'], [0, 'They never all break at the same time. Each time one half of the rest is left.'], ...(k > 2 ? [[n / 2 / k, 'Take one half again and again. Do not divide by the number of half-lives.']] : [])], hint: 'How many half-lives are this? Take one half each time.' },
+    { n: { n, k, T0 }, ask: `The half-life of a material is ${T0} days. You have ${K(n)} atoms. About how many are left after ${T0 * k} days?`, unit: 'atoms', ans: n / 2 ** k, why: `${T0 * k} days are ${k} half-lives. Take one half ${k} times: ${Array.from({ length: k + 1 }, (_, i) => K(n / 2 ** i)).join(' → ')}.`, bad: [[n / 2, 'This is true after only one half-life.'], [0, 'They never all break at the same time. Each time one half of the rest is left.'], ...(k > 2 ? [[n / 2 / k, 'Take one half again and again. Do not divide by the number of half-lives.']] : [])], hint: 'How many half-lives are this? Take one half each time.' },
     { ask: 'You look at one single atom. Can you say when it will break?', why: 'No clock inside the atom tells it. The chance is the same in every minute, for a young atom and for an old one.', opts: [{ t: 'No, there is only a chance', ok: 1 }, { t: 'Yes, exactly after the half-life', no: 'Then all the atoms would break at the same moment.' }, { t: 'Yes, old atoms break first', no: 'Atoms do not get old. All of them have the same chance.' }] },
     { ask: 'Your measured half-life is a little different each time. What makes it more exact?', why: 'With many atoms the good and the bad luck cancel each other.', opts: [{ t: 'More atoms', ok: 1 }, { t: 'More heat', no: 'Compare 20 °C and 500 °C in your table.' }, { t: 'A larger room', no: 'The room does nothing. What did you change to get a smoother curve?' }] }]; },
   know: 'nobody can say when one atom breaks. But for many atoms there is an exact law: in each half-life one half of the rest breaks. Heat does not change it, because it happens deep inside the atom.', breaks: 'why does a very old rock still have such atoms? Because some half-lives are as long as billions of years.',
@@ -918,7 +1077,7 @@ const r7 = {
     $('#go').onclick = () => { draw(); const q = get(), r = run(q), pts = [[gx(0), gy(100)]]; let t = 0, i = 0; anim((dt) => { t += dt; if (t > .32 * (i + 1)) { i++; const n = 100 * r.k ** i; pts.push([gx(i), gy(n)]); $('#gr').setAttribute('d', line(pts)); $('#nn').textContent = K(n); dots(n); } return i < 10; }, () => { const ok = Math.abs(r.k - 1) < .001; beep(ok ? 640 : 340); const z = L.add(q, r); c.read(z.html + `<p>${ok ? '<b>In balance:</b> the power stays the same.' : r.k > 1 ? '<b>The power grows.</b> A real reactor must push the rods in now.' : '<b>The reaction stops.</b> Too few neutrons are left.'}</p>`, `${K(r.n)} neutrons after 10 steps.`); if (!ok && Math.abs(r.k - 1) < .11 && (z.k === 'r' || c.room.goals.r || c.room.sel === 'b')) c.near('b', `Almost: 100 neutrons become ${f(r.k * 100, 0)} in one step. Change the control rods.`); if (z.k) c.goal(z.k === 'u' ? '' : z.k); if (ok) c.goal('b', 'With the control rods half in, 100 neutrons that split an atom led to 100 such neutrons in the next step. After 10 steps the number was still 100.'); }); };
   },
   questions() { const [e, n] = pick([[2500, 10000], [4000, 6250], [10000, 2500], [12500, 2000]]); return [
-    { ask: `When atoms split, a little mass turns into energy. 1 gram of mass gives about 25,000,000 kilowatt-hours. A family uses ${K(e)} kilowatt-hours of electricity in a year. For how many families would 1 gram be enough for one year?`, unit: 'families', ans: n, why: `25,000,000 ÷ ${K(e)} = ${K(n)} families. This is Einstein\'s law: energy = mass × (speed of light)². A real power plant can turn only about one third of the heat into electricity.`, bad: [[n * 10, 'Count the zeros again.'], [n / 10, 'Count the zeros again.'], [25e6 * e, 'Divide the energy among the families.']], hint: 'Divide 25,000,000 by the use of one family.' },
+    { n: { e, n }, ask: `When atoms split, a little mass turns into energy. 1 gram of mass gives about 25,000,000 kilowatt-hours. A family uses ${K(e)} kilowatt-hours of electricity in a year. For how many families would 1 gram be enough for one year?`, unit: 'families', ans: n, why: `25,000,000 ÷ ${K(e)} = ${K(n)} families. This is Einstein\'s law: energy = mass × (speed of light)². A real power plant can turn only about one third of the heat into electricity.`, bad: [[n * 10, 'Count the zeros again.'], [n / 10, 'Count the zeros again.'], [25e6 * e, 'Divide the energy among the families.']], hint: 'Divide 25,000,000 by the use of one family.' },
     { ask: 'The water of this reactor boils away. What happens to the chain reaction?', why: 'Without water the neutrons stay fast and split fewer atoms. So this type of reactor stops by itself. But the fuel stays hot for a long time and must still be cooled.', opts: [{ t: 'It becomes weaker and stops', ok: 1 }, { t: 'It becomes stronger', no: 'Look at your test without water.' }, { t: 'Nothing changes', no: 'Compare the tests with and without water.' }] },
     { ask: 'Each split leads to 2 new splits. You start with 1. How many splits are there in step 4 (1, 2, 4, ...)?', why: 'Step 1: 1, step 2: 2, step 3: 4, step 4: 8. After 80 steps the number would have 24 digits!', opts: [{ t: '8', ok: 1 }, { t: '6', no: 'The number doubles each time. Do not add 2.' }, { t: '4', no: 'This is step 3.' }] }]; },
   know: 'one split starts the next one. If each split starts exactly one new split, the reactor runs evenly. The energy comes from mass: a very small mass gives a very large energy.', breaks: 'a real reactor is not so simple. Some neutrons come seconds later, and this gives people and machines the time to control it.',
@@ -944,7 +1103,7 @@ const r8 = {
     $('#go').onclick = () => { const q = get(), t = HEAT[q.t][1], g = P.magnet(t, q.h); draw(g); let n = 0; anim((dt) => { const go = g.step(dt); if (!PH.reduced() || !go || n++ % 20 === 0) { show(g); bowl(g.m(), g.now, q.h); } return go; }, () => { const m = g.result(), w = ends(m); beep(w === 'mixed' ? 280 : 620); if (q.h === 'no' && w !== 'mixed') seen[w] = 1; const z = L.add(q, { m }); c.read(z.html + (seen.up && seen.down ? '<p><b>Both directions are equally good.</b> Pure chance decides which one wins.</p>' : seen.up || seen.down ? '<p>Cool it again without a helping magnet. Is it always the same direction?</p>' : ''), `Order ${f(Math.abs(m) * 100, 0)} percent, ${w}.`); const free = (k) => L.log.find((l) => l.t === k && l.h === 'no' && (k > 770) === (ends(l.m) === 'mixed')), F = ['1400', '870', '720', '460'].map(free).filter(Boolean); if (free('870') && (free('720') || (free('460') && free('1400')))) { const S = F.map((l) => `${f(Math.abs(l.m) * 100, 0)}% at ${HEAT[l.t][0].replace(' ', '&nbsp;')}`); c.fact('sud', `Without a helping magnet, the order was ${S.slice(0, -1).join(', ')} and ${S[S.length - 1]}.`); } if (q.h === 'no' && w !== 'mixed' && !(seen.up && seen.down)) c.near('both', `1 of 2 directions seen: "${w}". Cool it again without a helping magnet.`); if (z.k) c.goal(z.k); if (seen.up && seen.down) c.goal('both'); }); };
   },
   questions() { const n = pick([1000, 2000, 400]), p = pick([90, 80, 70]); return [
-    { ask: `Of ${K(n)} small magnets ${p}% point up and the others point down. The order is the part "up" minus the part "down". How many percent is the order?`, unit: '%', ans: 2 * p - 100, why: `${p}% are up, ${100 - p}% are down. ${p} − ${100 - p} = ${2 * p - 100}%.`, bad: [[p, 'Take away the magnets that point down.'], [100 - p, 'This is only the part that points down.']], hint: 'First find how many percent point down.' },
+    { n: { p }, ask: `Of ${K(n)} small magnets ${p}% point up and the others point down. The order is the part "up" minus the part "down". How many percent is the order?`, unit: '%', ans: 2 * p - 100, why: `${p}% are up, ${100 - p}% are down. ${p} − ${100 - p} = ${2 * p - 100}%.`, bad: [[p, 'Take away the magnets that point down.'], [100 - p, 'This is only the part that points down.']], hint: 'First find how many percent point down.' },
     { ask: 'The law for "up" and "down" is exactly the same. Why does the cold iron still choose one of them?', why: 'A tiny accident at the critical temperature decides. Then the neighbors follow. We say: the symmetry is broken.', opts: [{ t: 'Chance decides, and then the neighbors follow', ok: 1 }, { t: 'Up is always a little better', no: 'Without a helping magnet you have seen both directions.' }, { t: 'The iron remembers its last direction', no: 'At high temperatures all the order was lost.' }] },
     { ask: 'Which of these is also a sudden change of order?', why: 'In liquid water the molecules move around without order. Below 0 °C they suddenly build an ordered crystal.', opts: [{ t: 'Water freezes to ice', ok: 1 }, { t: 'A car becomes slower', no: 'This happens little by little, without a new order.' }, { t: 'A shadow becomes longer', no: 'This happens little by little, without a new order.' }] }]; },
   know: 'above a critical temperature heat wins, and there is no order. Below it the neighbors win, and order appears suddenly. The law is the same for both directions, but the iron must choose one.', breaks: 'Landau\'s simple bowl is not exact very near the critical temperature, because there large and small groups change all the time. Later physicists found out how to calculate this.',
@@ -968,7 +1127,7 @@ const r9 = {
     $('#go').onclick = () => { draw(); const q = get(), r = run(q), p = r.p.filter((x) => x[1] <= 5), end = p[p.length - 1][0]; let t = 0, i = 0; anim((dt) => { t = Math.min(end, t + dt * 14); while (i < p.length - 1 && p[i + 1][0] <= t) i++; $('#sz').setAttribute('d', line(p.slice(0, i + 1).map(([x, a]) => [gx(x), gy(a)]))); sky(Math.max(.02, p[i][1])); $('#ag').textContent = f(t, 0) + ' billion years'; return t < end; }, () => { beep(r.back ? 260 : 560); const z = L.add(q, r); c.read(z.html, `Age today ${f(r.now, 1)} billion years. It ${r.end}.`); c.fact('grew', `In your universe, all distances between galaxies grew in the same ratio. After ${f(r.now, 1)} billion years they were as long as today.`); if (!r.back && (c.room.sel === 'back' || (c.room.goals.m && c.room.goals.l))) { if (q.m === '3') c.near('back', 'Almost: here is a lot of matter, but this universe still grows forever. Something pushes it apart.'); else if (q.l === '0') c.near('back', 'Almost: nothing pushes space apart now, but the pull is too weak to stop the growth.'); } if (z.k) c.goal(z.k); if (r.back) c.goal('back'); }); };
   },
   questions() { const k = pick([2, 3, 5, 10]), v = pick([2000, 2200]); return [
-    { ask: `A galaxy at a distance of 100 million light-years moves away with about ${K(v)} km each second. Space grows everywhere equally. How fast does a galaxy move away that is ${k} times as far?`, unit: 'km/s', ans: v * k, why: `${k} times as much space lies between us, and all of it grows. So ${k} × ${K(v)} = ${K(v * k)} km each second.`, bad: [[v / k, 'More space between us grows more, not less.'], [v, 'Between us and this galaxy there is more growing space.']], hint: 'How much more growing space is between us?' },
+    { n: { k, v }, ask: `A galaxy at a distance of 100 million light-years moves away with about ${K(v)} km each second. Space grows everywhere equally. How fast does a galaxy move away that is ${k} times as far?`, unit: 'km/s', ans: v * k, why: `${k} times as much space lies between us, and all of it grows. So ${k} × ${K(v)} = ${K(v * k)} km each second.`, bad: [[v / k, 'More space between us grows more, not less.'], [v, 'Between us and this galaxy there is more growing space.']], hint: 'How much more growing space is between us?' },
     { ask: 'The light of a galaxy needed 5 billion years to come to us. What do we see?', why: 'Light needs time. A telescope looks not only far away, but also back in time.', opts: [{ t: 'The galaxy as it was 5 billion years ago', ok: 1 }, { t: 'The galaxy as it is today', no: 'The light that leaves it today has not arrived yet.' }, { t: 'The galaxy as it will be in 5 billion years', no: 'Light cannot come from the future.' }] },
     { ask: 'Why do we think that the same laws work in far galaxies?', why: 'Their atoms send out the same lines of color as the atoms in our laboratories, only shifted by the growth of space.', opts: [{ t: 'Their atoms send the same pattern of colors', ok: 1 }, { t: 'Somebody has been there', no: 'Even light needs millions of years for this journey.' }, { t: 'We only hope so', no: 'We can test it: light brings us messages from there.' }] }]; },
   know: 'one law of gravity describes a falling apple, the Moon and the whole of space. Space grows. Our universe is about 13.8 billion years old, and dark energy makes it grow faster and faster.', breaks: 'we do not know what dark energy is, and we do not know what dark matter is. Here the known laws end. The next step may be yours.',

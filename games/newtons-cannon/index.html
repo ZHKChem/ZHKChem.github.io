@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -670,6 +696,98 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd } = PH.steps;
+PH.solve = {
+  cart: [
+    ({ k }) => [
+      N('Take easy numbers and the rule acceleration = force ÷ mass. A force of 12 N pushes a cart of 1 kg. What is the acceleration?', 'm/s²', 12, 'Divide: 12 ÷ 1.', '12 ÷ 1 = 12 m/s²', 'This is the light cart.'),
+      N(`Now the cart is ${k} times heavier: ${k} kg. The force is still 12 N. What is the acceleration?`, 'm/s²', 12 / k, `Divide: 12 ÷ ${k}.`, `12 ÷ ${k} = ${12 / k} m/s²`, `Compare it with 12 m/s². Is it ${k} times bigger or ${k} times smaller?`),
+    ],
+    ({ m, a, F }) => [
+      C('A heavy cart is harder to speed up. So what must you do with the mass?', 'Divide the force by it', 'Multiply the force by it', 'If you multiply, a heavy cart would be easier to speed up.', 'Acceleration = force ÷ mass.'),
+      N(`The force is ${F} N and the mass is ${m} kg. What is the acceleration?`, 'm/s²', a, `Divide: ${F} ÷ ${m}.`, `${F} ÷ ${m} = ${a} m/s²`),
+    ],
+    () => [
+      N('Gravity pulls each kilogram with about 10 N. The 1 kg stone is pulled with 10 N. Calculate its acceleration: force ÷ mass.', 'm/s²', 10, 'Divide: 10 ÷ 1.', '10 ÷ 1 = 10 m/s²', 'This is the light stone.'),
+      N('The 10 kg stone is pulled with 100 N. Calculate its acceleration.', 'm/s²', 10, 'Divide: 100 ÷ 10.', '100 ÷ 10 = 10 m/s²', 'It is the same. The force is 10 times bigger, but the mass is 10 times bigger, too.'),
+    ],
+  ],
+  two: [
+    ({ t, v }) => [
+      C('In your experiment one ball was dropped and one was shot forward. Which one landed first?', 'They landed together', 'The dropped ball', 'Press "Compare heights" once more and look at the two balls.', 'Moving forward does not change the falling.'),
+      N(`The dropped ball needs ${t} s to reach the floor. How long does the shot ball need?`, 's', t, 'Both fall in the same way, so the time is the same.', `${t} s`),
+    ],
+    ({ t, v }) => [
+      C('There is no air, and gravity pulls only down. What happens to the forward speed?', 'It stays the same', 'It grows', 'Nothing pushes the ball forward after the shot.', `The ball moves forward at ${v} m/s all the time.`),
+      N(`Distance = speed × time. The speed is ${v} m/s and the time is ${t} s. How far does the ball fly?`, 'm', v * t, `Multiply: ${v} × ${t}.`, `${v} × ${t} = ${rd(v * t)} m`),
+    ],
+    () => [
+      C('In which direction does gravity pull the ball?', 'Down', 'Forward', 'Let a ball go from your hand. Where does it move?', 'So gravity changes the downward speed.'),
+      C('Does anything push or pull the ball forward or backward here? There is no air.', 'No', 'Yes', 'The ball has already left the cannon.', 'So nothing changes the forward speed.'),
+    ],
+  ],
+  aim: [
+    ({ a }) => [
+      N('One low shot and one high shot hit the same target. Their angles are equally far from 45°. Try it: one angle is 40°, which is 5° below 45°. What is the other one, 5° above 45°?', '°', 50, 'Add: 45 + 5.', '45 + 5 = 50°', 'Look at the two angles: 40° + 50° = 90°. This is always so.'),
+      N(`Now one angle is ${a}°. Both angles add up to 90°. What is the other one?`, '°', 90 - a, `Subtract: 90 − ${a}.`, `90 − ${a} = ${90 - a}°`),
+    ],
+    () => [
+      C('A shot at 80° goes almost straight up. Is the ball in the air for a long time or a short time?', 'For a long time', 'For a short time', 'It climbs very high first and must come down again.', 'So the time is not the problem.'),
+      C('Distance = forward speed × time. How big is the forward speed of this shot?', 'Very small', 'Very big', 'The cannon points almost straight up. Where does most of the speed go?', 'With little forward speed the ball does not get far.'),
+    ],
+    () => [
+      C('The ball flies through air. In which direction does the air push?', 'Against the motion', 'With the motion', 'Put your hand out into the wind when you ride a bicycle. Where does the air push it?', 'The air works against the ball all the time.'),
+      C('What does this do to the speed of the ball?', 'It gets smaller', 'It gets bigger', 'A push against the motion is like a brake.', 'A slower ball flies less far.'),
+    ],
+  ],
+  mount: [
+    () => [
+      C('The satellite flies around the Earth, 400 km up for example. Does gravity still pull it there?', 'Yes', 'No', 'Without gravity it would fly away in a straight line.', 'So the satellite falls toward the Earth all the time.'),
+      C('It falls, but it also moves sideways very fast. Why does it not hit the ground?', 'The round Earth curves away under it', 'An engine holds it up', 'The engine is off. Think of the circle in your experiment.', 'It falls and misses the ground again and again.'),
+    ],
+    () => [
+      N('How far does the ball fall in the first second?', 'm', 4.9, 'You can read this number in the question.', '4.9 m', 'To stay at the same height, the ground must also be 4.9 m lower there.'),
+      N('After how many kilometers is the ground 4.9 m lower?', 'km', 7.9, 'This is in the question, too: the surface curves down 4.9 m for every ... km.', '7.9 km', 'The ball must fly this distance in the same second.'),
+      N('So the ball flies 7.9 km in 1 second. What is its speed?', 'km/s', 7.9, 'Speed = distance ÷ time: 7.9 ÷ 1.', '7.9 ÷ 1 = 7.9 km/s'),
+    ],
+    () => [
+      C('A circle needs about 7.4 km/s. Is 9 km/s enough to stay up?', 'Yes, it is more', 'No, it is less', 'Compare the two numbers: 9 and 7.4.', 'So the ball does not land.'),
+      C('To escape, the ball needs about 10.4 km/s. Is 9 km/s enough?', 'No, it is less', 'Yes, it is more', 'Compare the two numbers: 9 and 10.4.', 'So the ball goes far out, but it must come back.'),
+    ],
+  ],
+  moon: [
+    ({ k }) => [
+      N('Start with 2 times farther. The law that worked for the Moon says: multiply the number by itself. How many times weaker is gravity?', 'times', 4, '2 × 2', '2 × 2 = 4', 'Two times farther means four times weaker.'),
+      N(`Now you are ${k} times farther away. How many times weaker is gravity?`, 'times', k * k, `Multiply the number by itself: ${k} × ${k}.`, `${k} × ${k} = ${k * k}`),
+    ],
+    () => [
+      C('What would the Moon do if it stood still in space?', 'It would fall straight to the Earth', 'It would stay there', 'Gravity pulls the Moon, like the apple.', 'But the Moon does not stand still.'),
+      C('What does the Moon do while it falls?', 'It moves sideways at about 1 km/s', 'It moves away from the Earth', 'Think of Newton\'s cannonball in a circle.', 'So it falls and always misses the Earth.'),
+    ],
+    ({ k2 }) => { const half = k2 === 10; return [
+      C(`The planet is as big as the Earth, but it has ${half ? 'only half' : 'twice'} the mass. Does it pull ${half ? 'more weakly' : 'harder'} than the Earth?`, 'Yes', 'No', 'The pull of a planet grows with its mass.', `So the apple is pulled ${half ? 'more weakly' : 'harder'}.`),
+      N(`On the Earth the apple falls with about 10 m/s². The pull is ${half ? 'half as strong' : 'two times as strong'} here. What is the acceleration on this planet?`, 'm/s²', half ? 5 : 20, half ? 'Take one half: 10 ÷ 2.' : 'Multiply by two: 10 × 2.', half ? '10 ÷ 2 = 5 m/s²' : '10 × 2 = 20 m/s²', 'Compare this number with 10 m/s².'),
+    ]; },
+  ],
+  symm: [
+    () => [
+      C('In which world did the angular momentum change?', 'In the world with a special direction', 'In the perfect world', 'Look at the line for the angular momentum in both worlds.', 'One direction was different there.'),
+      C('In the perfect world the line was flat. What is true for the directions there?', 'All of them are equal', 'One of them is special', 'Turn the whole picture. Does anything change?', 'Equal directions keep the angular momentum.'),
+    ],
+    ({ d, k, v }) => [
+      N(`At the nearest point the distance is ${d} million km and the speed is ${v} km/s. Multiply them.`, '', d * v, `${d} × ${v}`, `${d} × ${v} = ${d * v}`, 'At the farthest point, distance × speed gives the same number.'),
+      N(`At the farthest point the distance is ${d * k} million km. Which speed gives ${d * v} there?`, 'km/s', v / k, `Divide: ${d * v} ÷ ${d * k}.`, `${d * v} ÷ ${d * k} = ${v / k} km/s`),
+    ],
+    () => [
+      C('In one world gravity changed with time. What did the energy do there?', 'It changed', 'It stayed the same', 'Look at the energy line in the world without the symmetry of time.', 'When the law changes with time, the energy changes, too.'),
+      C('In our world the laws are the same today and tomorrow. So what does the energy do?', 'It stays the same', 'It changes', 'This is the opposite of the world where the law changed.', '"Conserved" means that it stays the same.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Newton's Cannon. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -719,8 +837,8 @@ const r1 = {
       () => { beep(600); const r = go({ F, m }), z = L.add({ F, m }, r), e = L.log.find((p) => p.F !== F && Math.abs(p.F * m - F * p.m) < 1e-9); c.read(z.html + (e ? `<p class="fair"><b>Test ${e.no} (${f(e.F, 1)} N, ${f(e.m, 1)} kg) has the same acceleration.</b></p>` : ''), `Acceleration ${f(r.a)} meters per second squared.`); const s = c.room.sel, one = L.log.length < 2; c.fact('v', `A force of ${f(F, 1)} N pushed a ${f(m, 1)} kg cart. It needed ${f(r.t)} s for 2 m. Its speed grew by ${f(r.a)} m/s in every second.`); if (z.k) c.goal(z.k === 'F' ? 'f' : 'm'); if (e) c.goal('eq'); else if (s === 'eq') c.near('eq', one ? '1 of 2 setups done. Now choose another force and another mass.' : `Not yet: this acceleration is ${f(r.a)} m/s². Look for a setup with the same number as another test.`); else if (!z.k) c.near(s === 'm' ? 'm' : 'f', `${one ? '1 of 2 tests done. ' : ''}Now change only the ${s === 'm' ? 'mass' : 'force'} and start the cart again.`); }); };
   },
   questions() { const m = pick([2, 3, 4]), a = pick([3, 5, 6]), F = m * a, k = pick([2, 3]); return [
-    { ask: `The force stays the same, but the cart becomes ${k} times heavier. What happens to the acceleration?`, why: 'More mass means a smaller change of motion for the same force.', opts: [{ t: `It becomes ${k} times smaller`, ok: 1 }, { t: `It becomes ${k} times bigger`, no: 'Compare your tests with the same force and two masses.' }, { t: 'It stays the same', no: 'Mass did not matter for falling, but here the force does not grow with the mass.' }] },
-    { ask: `A force of ${F} N pushes a ${m} kg cart. There is no friction. What is the acceleration?`, unit: 'm/s²', ans: a, why: `${F} N ÷ ${m} kg = ${a} m/s².`, bad: [[F * m, 'You multiplied. A heavy cart should be harder to speed up, so divide.']], hint: 'Divide the force by the mass.' },
+    { n: { k }, ask: `The force stays the same, but the cart becomes ${k} times heavier. What happens to the acceleration?`, why: 'More mass means a smaller change of motion for the same force.', opts: [{ t: `It becomes ${k} times smaller`, ok: 1 }, { t: `It becomes ${k} times bigger`, no: 'Compare your tests with the same force and two masses.' }, { t: 'It stays the same', no: 'Mass did not matter for falling, but here the force does not grow with the mass.' }] },
+    { n: { m, a, F }, ask: `A force of ${F} N pushes a ${m} kg cart. There is no friction. What is the acceleration?`, unit: 'm/s²', ans: a, why: `${F} N ÷ ${m} kg = ${a} m/s².`, bad: [[F * m, 'You multiplied. A heavy cart should be harder to speed up, so divide.']], hint: 'Divide the force by the mass.' },
     { ask: 'A 10 kg stone is pulled by gravity 10 times harder than a 1 kg stone. Why do they fall together?', why: 'Ten times the force on ten times the mass gives the same acceleration. This is the reason behind the first room of Galileo\'s Ramp.', opts: [{ t: 'It also needs 10 times more force for the same acceleration', ok: 1 }, { t: 'Gravity pulls both with the same force', no: 'The heavy stone is pulled 10 times harder. That is what "heavy" means.' }, { t: 'Air holds the heavy stone back', no: 'They fall together without air too.' }] }]; },
   know: 'acceleration = force ÷ mass, or F = ma. This is Newton\'s second law.', breaks: 'here the force and the motion had the same direction. What if a ball flies sideways while gravity pulls it down?',
   home: 'push an empty box and then a full box with the same force. Feel which one is harder to get moving.', fact: 'Isaac Newton published his laws of motion in 1687.',
@@ -743,8 +861,8 @@ const r2 = {
     $('#cmp').onclick = () => { $('#ln').innerHTML = [1, 2, 3, 4, 5].map((n) => { const y = Y + PHYS.g / 2 * (n * .4) ** 2 * K; return `<path d="M${X} ${y}H${X + v * n * .4 * K}" stroke="#1b1c33" stroke-width="2" stroke-dasharray="6 5"/>`; }).join(''); c.read(`At every moment both balls are at the same height. The shot ball also moves the same distance forward each time: ${v} m/s × 0.4 s = ${f(v * .4, 0)} m.`); c.goal('l'); };
   },
   questions() { const t = pick([.4, .5, .6]), v = pick([5, 10, 20]); return [
-    { ask: `A ball that is dropped from a shelf needs ${f(t, 1)} s to reach the floor. Another ball is shot straight forward from the same shelf at ${v} m/s. There is no air. After what time does it reach the floor?`, unit: 's', ans: t, tol: .001, why: 'Moving forward does not change the falling.', bad: [[t / 2, 'The forward speed does not make the fall faster.'], [t * v, 'This is the distance forward. The question asks about time.']], hint: 'Compare the two landing times in your experiment.' },
-    { ask: `How far forward does this ball (${v} m/s, ${f(t, 1)} s) fly before it lands?`, unit: 'm', ans: v * t, why: `Forward the speed stays the same: ${v} m/s × ${f(t, 1)} s = ${f(v * t, 1)} m.`, bad: [[v, 'This is the distance for a whole second.']], hint: 'Forward: distance = speed × time.' },
+    { n: { t, v }, ask: `A ball that is dropped from a shelf needs ${f(t, 1)} s to reach the floor. Another ball is shot straight forward from the same shelf at ${v} m/s. There is no air. After what time does it reach the floor?`, unit: 's', ans: t, tol: .001, why: 'Moving forward does not change the falling.', bad: [[t / 2, 'The forward speed does not make the fall faster.'], [t * v, 'This is the distance forward. The question asks about time.']], hint: 'Compare the two landing times in your experiment.' },
+    { n: { t, v }, ask: `How far forward does this ball (${v} m/s, ${f(t, 1)} s) fly before it lands?`, unit: 'm', ans: v * t, why: `Forward the speed stays the same: ${v} m/s × ${f(t, 1)} s = ${f(v * t, 1)} m.`, bad: [[v, 'This is the distance for a whole second.']], hint: 'Forward: distance = speed × time.' },
     { ask: 'Why does the forward speed stay the same, but the downward speed grow?', why: 'A force changes motion only in its own direction.', opts: [{ t: 'Gravity pulls only down', ok: 1 }, { t: 'The cannon keeps pushing the ball', no: 'After the ball leaves the cannon, the cannon cannot push it.' }, { t: 'Fast things feel less gravity', no: 'Both balls fell the same way.' }] }]; },
   know: 'a flying ball does two things at once: it moves forward at constant speed, and it falls like any other body.', breaks: 'the cannon was flat. What happens if we point it up? And what does air do?',
   home: 'put two coins at the edge of a table. Flick one away and push the other one just over the edge at the same moment. Listen: do you hear one sound or two?',
@@ -770,7 +888,7 @@ const r3 = {
         else if (air) c.near('air', c.room.goals.max ? 'This is not the same shot. Use the angle and the speed of your longest shot.' : 'First find your longest shot without air. Then shoot it again with air.'); else if (hit) { if (a === 45) c.near('lo', 'You hit the castle with exactly 45°. Now hit it with a smaller angle.'); } else if (v === 40 && d > 150 && d <= 163) c.near('max', `Almost: the ball flew ${f(d, 1)} m. Change the angle a little and fire again.`); else if (Math.abs(d - D) <= 12) c.near(a > 45 ? 'hi' : 'lo', `Almost: the ball landed ${f(Math.abs(d - D), 1)} m ${d < D ? 'before' : 'behind'} the castle. Change the angle by 1° or 2°.`); }); };
   },
   questions() { const a = pick([20, 25, 35, 40]); return [
-    { ask: `There is no air. A shot at ${a}° hits the target. Which other angle hits the same target with the same speed?`, unit: '°', ans: 90 - a, tol: .5, why: `The two angles add up to 90°: ${a}° + ${90 - a}° = 90°. One shot is low and quick, the other is high and slow.`, bad: [[45, '45° goes farther than this target.'], [180 - a, 'This shoots backward.'], [a * 2, 'Doubling the angle does not work in general. The two angles add up to 90°.']], hint: 'The two angles are equally far from 45°.' },
+    { n: { a }, ask: `There is no air. A shot at ${a}° hits the target. Which other angle hits the same target with the same speed?`, unit: '°', ans: 90 - a, tol: .5, why: `The two angles add up to 90°: ${a}° + ${90 - a}° = 90°. One shot is low and quick, the other is high and slow.`, bad: [[45, '45° goes farther than this target.'], [180 - a, 'This shoots backward.'], [a * 2, 'Doubling the angle does not work in general. The two angles add up to 90°.']], hint: 'The two angles are equally far from 45°.' },
     { ask: 'Why is a very steep shot (80°) short?', why: 'The ball stays in the air for a long time, but it hardly moves forward.', opts: [{ t: 'Almost all the speed goes up, and little goes forward', ok: 1 }, { t: 'The ball is in the air for too short a time', no: 'A steep shot flies the longest time.' }, { t: 'Gravity is stronger higher up', no: 'Gravity is almost the same here, and a little weaker higher up.' }] },
     { ask: 'With air the same shot was much shorter. Why?', why: 'Air pushes against the motion all the time, so the path is no longer the same going up and coming down.', opts: [{ t: 'Air slows the ball all along its path', ok: 1 }, { t: 'Air makes the ball heavier', no: 'The mass of the ball does not change.' }, { t: 'Air pushes the ball down', no: 'Air pushes against the motion: forward motion is slowed most of all.' }] }]; },
   know: 'without air, the path is a parabola, 45° goes farthest, and two different angles reach the same target.', breaks: 'we drew the ground flat. But the Earth is round. What if the shot is so fast that the ground curves away under the ball?',
@@ -827,9 +945,9 @@ const r5 = {
         c.read(o.end === 'land' ? `The Moon crashes into the Earth after <b>${f(d, 1)} days</b>. This law is wrong.` : o.end === 'gone' ? `After ${f(d, 0)} days the Moon is far away and does not come back. Gravity is too weak: <b>this law is wrong</b>.` : `The Moon dives down to ${big(o.lo)} km and goes around in only <b>${f(d, 1)} days</b>. This law is wrong.`, 'This law is wrong.'); wrong.add(n); if (wrong.size > 1) { c.goal('w'); c.near('r', `${wrong.size} of the 4 laws are wrong. Now test another one.`); } else c.near('w', '1 of 2 wrong laws found. Now test another law.'); }); };
   },
   questions() { const k = pick([3, 4, 5, 10]), k2 = pick([10, 20]); return [
-    { ask: `You fly to a point ${k} times farther from the Earth's center. How many times weaker is gravity there?`, unit: 'times', ans: k * k, tol: .01, why: `${k} × ${k} = ${k * k}.`, bad: [[k, `This is the law that failed for the Moon. Use ${k} × ${k}.`], [2 * k, `Use ${k} × ${k}, not ${k} × 2.`]], hint: 'Multiply the number by itself.' },
+    { n: { k }, ask: `You fly to a point ${k} times farther from the Earth's center. How many times weaker is gravity there?`, unit: 'times', ans: k * k, tol: .01, why: `${k} × ${k} = ${k * k}.`, bad: [[k, `This is the law that failed for the Moon. Use ${k} × ${k}.`], [2 * k, `Use ${k} × ${k}, not ${k} × 2.`]], hint: 'Multiply the number by itself.' },
     { ask: 'The Moon falls toward the Earth all the time. Why does it not hit the Earth?', why: 'It is Newton\'s cannonball: it falls, but it also moves sideways at about 1 km/s, so it always misses.', opts: [{ t: 'It also moves sideways, so it always misses', ok: 1 }, { t: 'The Moon is too light to fall', no: 'Mass does not matter for falling.' }, { t: 'Gravity ends before the Moon', no: 'Without gravity the Moon would fly away in a straight line.' }] },
-    { ask: `A planet has the same size as the Earth but ${k2 / 10 === 1 ? 'half' : 'twice'} the mass. How does an apple fall there?`, why: 'Gravity grows with the mass of the planet: F = G × M × m ÷ r².', opts: [{ t: k2 === 10 ? 'With half the acceleration' : 'With twice the acceleration', ok: 1 }, { t: 'The same way as on the Earth', no: 'The mass of the apple does not matter, but the mass of the planet does.' }, { t: k2 === 10 ? 'With twice the acceleration' : 'With half the acceleration', no: 'Think about which planet pulls harder.' }] }]; },
+    { n: { k2 }, ask: `A planet has the same size as the Earth but ${k2 / 10 === 1 ? 'half' : 'twice'} the mass. How does an apple fall there?`, why: 'Gravity grows with the mass of the planet: F = G × M × m ÷ r².', opts: [{ t: k2 === 10 ? 'With half the acceleration' : 'With twice the acceleration', ok: 1 }, { t: 'The same way as on the Earth', no: 'The mass of the apple does not matter, but the mass of the planet does.' }, { t: k2 === 10 ? 'With twice the acceleration' : 'With half the acceleration', no: 'Think about which planet pulls harder.' }] }]; },
   know: 'the same gravity pulls the apple and the Moon. It gets weaker as 1/r²: F = G × M × m ÷ r². This is Newton\'s law of universal gravitation.', breaks: 'the law tells us the force at every moment. Is there something in all these orbits that never changes?',
   fact: 'Newton compared the Moon with a falling body and found that the numbers agree "pretty nearly". One law for the sky and the ground was a new idea.',
 };
@@ -853,7 +971,7 @@ const r6 = {
   },
   questions() { const d = pick([50, 100, 150]), k = pick([2, 3, 4]), v = k * pick([10, 12, 15]); return [
     { ask: 'Which fact about space keeps the angular momentum the same?', why: 'Turn the whole experiment to another side, and nothing changes. This symmetry keeps the angular momentum.', opts: [{ t: 'All directions around the star are equal', ok: 1 }, { t: 'The star is very heavy', no: 'The mass of the star changes the size of the orbit, but not this rule.' }, { t: 'The planet has no engine', no: 'In the world with a special direction the planet had no engine either, but the angular momentum changed.' }] },
-    { ask: `At its nearest point a planet is ${d} million km from its star and moves at ${v} km/s. At its farthest point it is ${d * k} million km away. How fast is it there?`, unit: 'km/s', ans: v / k, why: `Distance × speed stays the same at these two points. The distance is ${k} times bigger, so the speed is ${k} times smaller: ${v / k} km/s.`, bad: [[v, 'The planet is slower when it is far away.'], [v * k, 'Farther away means slower, not faster.']], hint: 'At these two points distance × speed is the same number.' },
+    { n: { d, k, v }, ask: `At its nearest point a planet is ${d} million km from its star and moves at ${v} km/s. At its farthest point it is ${d * k} million km away. How fast is it there?`, unit: 'km/s', ans: v / k, why: `Distance × speed stays the same at these two points. The distance is ${k} times bigger, so the speed is ${k} times smaller: ${v / k} km/s.`, bad: [[v, 'The planet is slower when it is far away.'], [v * k, 'Farther away means slower, not faster.']], hint: 'At these two points distance × speed is the same number.' },
     { ask: 'The laws of physics are the same today and tomorrow. What follows from this?', why: 'This is one of the deepest ideas in physics. When gravity changed with time, energy was lost and won.', opts: [{ t: 'Energy is conserved', ok: 1 }, { t: 'Nothing ever changes', no: 'The planet moves all the time. Only the law stays the same.' }, { t: 'Planets move in circles', no: 'Your planet moved on an ellipse.' }] }]; },
   know: 'every symmetry of nature keeps something constant. Same laws at all times: energy. Same laws in all directions: angular momentum. Same laws in all places: momentum.',
   breaks: 'Newton\'s gravity works at once over any distance. But nothing can travel faster than light. Mercury\'s orbit also turns a little more than Newton\'s law allows. Einstein solved both with curved spacetime. You will see how in Einstein\'s Train.',

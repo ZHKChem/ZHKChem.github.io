@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -669,6 +695,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  bell: [
+    ({ d, x }) => [
+      N(`How many steps of 20 dB are in ${d} dB?`, 'steps', d / 20, `Divide: ${d} ÷ 20.`, `${d} ÷ 20 = ${d / 20}`, 'Each step makes the pushes 10 times stronger.'),
+      N(`Multiply 10 by itself, once for each of the ${d / 20} steps. How many times stronger are the pushes?`, 'times', x, `${Array(d / 20).fill(10).join(' × ')}`, `${Array(d / 20).fill(10).join(' × ')} = ${K(x)}`),
+    ],
+    () => [
+      C('What did the sound meter show without air?', 'No sound', 'A loud sound', 'Look at your test with all the air pumped out.', 'Sound needs a material.'),
+      C('Is there air between two ships in space?', 'No', 'Yes', 'Far out in space there is almost nothing.', 'So nothing can carry the bang to you.'),
+    ],
+    () => [
+      C('There is no air between the astronauts. But what touches when they put their heads together?', 'The two helmets', 'Nothing', 'Read the question again.', 'Now there is a hard material from one to the other.'),
+      C('Can glass or metal pass a sound on?', 'Yes', 'No', 'Put your ear on a table and knock on it.', 'The sound goes from the air in one helmet into the other helmet.'),
+    ],
+  ],
+  race: [
+    ({ t }) => [
+      N(`The sound travels 340 m each second. How far does it travel in ${t} s?`, 'm', 340 * t, `Multiply: 340 × ${t}.`, `340 × ${t} = ${K(340 * t)} m`, 'This is the whole trip: to the rock and back.'),
+      N('The rock is at half of this distance. How far away is it?', 'm', 170 * t, `Divide: ${340 * t} ÷ 2.`, `${K(340 * t)} ÷ 2 = ${K(170 * t)} m`),
+    ],
+    () => [
+      N('The light arrives almost at once. The sound travels 340 m each second. How far does it come in 6 seconds?', 'm', 2040, 'Multiply: 340 × 6.', '340 × 6 = 2,040 m', 'Now change this into kilometers.'),
+      N('1 km is 1,000 m. How many kilometers is this?', 'km', 2.04, 'Divide: 2,040 ÷ 1,000.', '2,040 ÷ 1,000 = 2.04 km', 'This is about 2 km. Find this distance in the answers.'),
+    ],
+    () => [
+      C('Look at the quiet and the loud sound in your table. Did they have the same speed?', 'Yes', 'No', 'Compare the two times for the same distance.', 'Loudness does not change the speed.'),
+      C('Two sounds start together and have the same speed. Which one arrives first?', 'Neither: they arrive together', 'The loud one', 'Same distance and same speed mean the same time.', 'It is the same for the drums and the flutes.'),
+    ],
+  ],
+  tone: [
+    ({ h, w }) => [
+      C(`All the waves of one second fill a line of 340 m. There are ${K(h)} of them. What must you do to find one wave?`, 'Divide 340 by the number of waves', 'Multiply 340 by the number of waves', 'You share the line between all the waves.', 'Each wave gets an equal part of the line.'),
+      N('How long is one wave?', 'm', w, `Calculate: 340 ÷ ${h}.`, `340 ÷ ${K(h)} = ${w} m`),
+    ],
+    () => [
+      C('Compare the quiet and the loud tone in your table. Is the wavelength the same?', 'Yes', 'No', 'Look at the column with the wavelength.', 'The speed is the same, too.'),
+      C('Look at the curve of the pressure. What is bigger when the tone is loud?', 'Its height', 'Its length', 'Compare the two curves.', 'A higher curve means stronger pushes.'),
+    ],
+    () => [
+      C('A higher tone has more swings each second. Is its wave longer or shorter?', 'Shorter', 'Longer', 'More waves must fit into the same 340 m.', 'At 50,000 Hz a wave is only about 7 mm long.'),
+      C('What does a small insect do with such a short wave?', 'It throws it back', 'The wave goes around it', 'A long wave goes around small things. This one is as short as the insect.', 'So the bat hears an echo.'),
+    ],
+  ],
+  pipe: [
+    ({ l, h }) => [
+      N(`The wave is 2 times as long as the pipe. The pipe is ${l} m long. How long is the wave?`, 'm', 2 * l, `Multiply: 2 × ${l}.`, `2 × ${l} = ${rd(2 * l)} m`, 'Tone = speed ÷ wavelength.'),
+      N('The speed of sound is 340 m/s. What tone is this?', 'Hz', h, `Divide: 340 ÷ ${rd(2 * l)}.`, `340 ÷ ${rd(2 * l)} = ${K(h)} Hz`),
+    ],
+    () => [
+      C('The air above the water works like a pipe. The water rises. What happens to this pipe?', 'It gets shorter', 'It gets longer', 'The water takes the room of the air.', 'Less and less air is above the water.'),
+      C('Does a shorter pipe give a higher or a lower tone?', 'Higher', 'Lower', 'Compare two lengths in your table.', 'So the sound rises with the water.'),
+    ],
+    () => [
+      C('What decides the tone in your table?', 'The length of the pipe and its end', 'The loudness', 'Which two controls changed the tone?', 'So the flute must change one of these.'),
+      C('A hole is open in the middle of the flute. Where does the pipe end for the air?', 'At the open hole', 'Always at the far end', 'At an open hole the air can move freely, as at an open end.', 'So the fingers make the pipe shorter or longer.'),
+    ],
+  ],
+  horn: [
+    ({ u, w }) => { const s = +(u / 340).toFixed(2); return [
+      C('Look at the circles in front of the train. Are they closer together or farther apart?', 'Closer together', 'Farther apart', 'The train runs after its own waves.', 'So the waves in front are shorter than 1 m.'),
+      N(`In one swing the horn moves ${s} m closer. The wave was 1 m long. How long is it now?`, 'm', w, `Subtract: 1 − ${s}.`, `1 − ${s} = ${w} m`),
+    ]; },
+    () => [
+      C('Which person hears the higher tone: in front of the train or behind it?', 'In front of the train', 'Behind the train', 'Look at your table.', 'The train comes toward this person.'),
+      C('The echo from the blood is higher. So in which direction does the blood move?', 'Toward the instrument', 'Away from the instrument', 'It is like the train that comes closer.', 'A higher tone means: it comes closer.'),
+    ],
+    () => [
+      C('The plane is faster than its waves. Can the waves run ahead of it?', 'No', 'Yes', 'A slower runner cannot be in front.', 'So all the waves stay behind the front of the plane.'),
+      C('Many waves come to the same place. What do they make together?', 'One strong wave', 'Silence', 'Many small pushes at the same moment add up.', 'This is the boom that you hear.'),
+    ],
+  ],
+  chain: [
+    ({ n, r }) => [
+      N('In your table 4 times the stiffness gave 2 times the speed, and 2 × 2 = 4. ' + `Now the springs are ${n} times stiffer. Which number multiplied by itself gives ${n}?`, 'times', r, `Try 3 × 3, 4 × 4, 5 × 5. Or use the √ key: √${n}.`, `√${n} = ${r}`, `The push is ${r} times faster.`),
+      N('Before, the push passed 10 balls each second. How many does it pass now?', 'balls', 10 * r, `Multiply: 10 × ${r}.`, `10 × ${r} = ${10 * r} balls`),
+    ],
+    () => [
+      C('Two things decide the speed in your chain: mass and stiffness. What did heavier balls do?', 'They made the push slower', 'They made the push faster', 'Look at your tests with different masses.', 'Steel has heavy atoms. So the mass cannot be the reason.'),
+      C('What is left as the reason?', 'The stiffness', 'The color', 'What did stiffer springs do in your table?', 'Try to press a piece of steel together, and then the air in a pump.'),
+    ],
+    () => [
+      C('What carries the wave in a crystal?', 'The atoms that swing', 'The empty space', 'Look at your chain. What moves?', 'So a wave needs atoms.'),
+      C('Is there anything between two neighbor atoms that could swing?', 'No', 'Yes', 'Between two balls of your chain there is only the spring, the force.', 'So a much shorter wave has nothing that carries it.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Music Hall: sound. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -715,7 +832,7 @@ const r1 = {
       () => { if (l !== null) beep(q.b === 60 ? 980 : 760); $('#m1m').innerHTML = meter(l); const z = L.add(q, { l }), got = l === null ? 'Without air, the bell was shaking, but there was no sound.' : `With ${AIR[q.a]}, the meter showed ${f(l, 0)} dB.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); if (l === null) c.goal('none', got); else c.near('none', 'You can still measure a sound. Take out more air.'); }); };
   },
   questions() { const [d, x] = pick([[40, 100], [60, 1000], [80, 10000]]); return [
-    { ask: `One sound is ${d} dB louder than another. Each 20 dB more means that the pushes of the air are 10 times stronger. How many times stronger are the pushes?`, unit: 'times', ans: x, why: `${d} dB is ${d / 20} steps of 20 dB. Each step multiplies by 10: ${Array(d / 20).fill(10).join(' × ')} = ${K(x)}.`, bad: [[d / 20 * 10, 'Each step multiplies by 10. Do not add the tens.'], [d / 20, 'This is the number of steps. Each step means 10 times.']], hint: 'How many steps of 20 dB are there? Multiply by 10 for every step.' },
+    { n: { d, x }, ask: `One sound is ${d} dB louder than another. Each 20 dB more means that the pushes of the air are 10 times stronger. How many times stronger are the pushes?`, unit: 'times', ans: x, why: `${d} dB is ${d / 20} steps of 20 dB. Each step multiplies by 10: ${Array(d / 20).fill(10).join(' × ')} = ${K(x)}.`, bad: [[d / 20 * 10, 'Each step multiplies by 10. Do not add the tens.'], [d / 20, 'This is the number of steps. Each step means 10 times.']], hint: 'How many steps of 20 dB are there? Multiply by 10 for every step.' },
     { ask: 'In a film, a spaceship explodes far out in space, and you hear a loud bang. What is wrong?', why: 'Between the ships there is almost nothing that can pass the push on. You would see the light, but you would hear nothing.', opts: [{ t: 'In empty space no sound can travel', ok: 1 }, { t: 'The bang must come later than the light', no: 'On Earth this is right. But what did the meter show without air?' }, { t: 'Nothing is wrong', no: 'What did the meter show without air?' }] },
     { ask: 'Two astronauts stand on the Moon. Their radios are broken. They put their helmets together and shout. Can they hear each other?', why: 'Sound does not need air. It needs any material: air, water, glass or metal. The push goes from the air in one helmet through the two helmets into the other air.', opts: [{ t: 'Yes: the sound goes through the helmets', ok: 1 }, { t: 'No: there is no air on the Moon', no: 'There is no air between them, but the helmets touch. Can a hard material pass a push on?' }, { t: 'Yes: the Moon has enough air for this', no: 'The Moon has almost no air. What else connects the two astronauts?' }] }]; },
   know: 'sound is a push that runs through a material. Each part pushes the next part and then goes back to its place. Without any material there is no sound.', breaks: 'a push needs time to go from air to air. How much time? And does a loud sound arrive sooner?',
@@ -739,7 +856,7 @@ const r2 = {
       () => { $('#m2t').textContent = `${f(tt, 2)} s`; $('#m2p').innerHTML = ''; beep(q.s === 'loud' ? 440 : 660); const z = L.add(q, { t: tt }), got = z.k === 's' ? `The quiet sound and the loud sound both needed ${f(tt, 2)} s.` : `The ${q.s} sound needed ${f(tt, 2)} s for ${K(q.d)} m of ${MAT[q.m].replace('a steel', 'steel')}.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); }); };
   },
   questions() { const t = pick([2, 4, 6, 3]); return [
-    { ask: `You shout toward a high rock. The echo comes back after ${t} s. The sound travels 340 m each second. How far away is the rock?`, unit: 'm', ans: 170 * t, why: `In ${t} s the sound travels 340 × ${t} = ${340 * t} m. But it goes to the rock and back, so the rock is at half of this: ${170 * t} m.`, bad: [[340 * t, 'This is the whole trip, to the rock and back. How far is it to the rock only?']], hint: 'First find how far the sound travels. Then think: it goes there and back.' },
+    { n: { t }, ask: `You shout toward a high rock. The echo comes back after ${t} s. The sound travels 340 m each second. How far away is the rock?`, unit: 'm', ans: 170 * t, why: `In ${t} s the sound travels 340 × ${t} = ${340 * t} m. But it goes to the rock and back, so the rock is at half of this: ${170 * t} m.`, bad: [[340 * t, 'This is the whole trip, to the rock and back. How far is it to the rock only?']], hint: 'First find how far the sound travels. Then think: it goes there and back.' },
     { ask: 'You see lightning, and 6 seconds later you hear the thunder. About how far away is the storm?', why: 'Light arrives almost at once. The sound needs about 3 seconds for each kilometer (1,000 ÷ 340). So 6 seconds mean about 2 km. If you hear thunder, go inside.', opts: [{ t: 'About 2 km', ok: 1 }, { t: 'About 6 km', no: 'How long does the sound need for 1,000 m of air? Look at your table.' }, { t: 'About 200 m', no: 'For 500 m the sound needs only 1.5 s. Here it needed 6 s.' }] },
     { ask: 'An orchestra plays far away in a big stadium. Do the loud drums arrive before the quiet flutes?', why: 'All tones, loud and quiet, high and low, travel with the same speed in air. If this were not true, music would fall apart at the last row.', opts: [{ t: 'No: both arrive together', ok: 1 }, { t: 'Yes: loud sounds are faster', no: 'Compare the quiet and the loud sound in your table.' }, { t: 'No: the flutes arrive first', no: 'Compare the speed in your table. Does the loudness change it?' }] }]; },
   know: 'in air of 15 °C sound travels about 340 m each second. Loud and quiet sounds are equally fast. In water sound is about 4 times as fast, and in steel about 15 times as fast.', breaks: 'if all sounds have the same speed, what is the difference between a high tone and a low tone?',
@@ -763,7 +880,7 @@ const r3 = {
       () => { $('#m3w').innerHTML = wave(q, 0); beep(q.f); const e = X + M * w; $('#m3l').innerHTML = `<path d="M${X} 352H${e}m-10 -7l10 7l-10 7M${X + 10} 345l-10 7l10 7" fill="none" stroke="${RED}" stroke-width="4"/><text x="${Math.min(X + 8, e)}" y="386" font-size="23" ${bold} fill="${RED}">wavelength: ${w} m</text>`; $('#m3l').insertAdjacentHTML('afterbegin', `<rect x="${X}" y="363" width="250" height="31" rx="6" fill="#fff"/>`); const z = L.add(q, { w }), got = `The tone of ${q.f} Hz had a wavelength of ${w} m.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); if (w === .5) c.goal('half', got); else c.near('half', `This wave is ${w} m long. Which tone makes a shorter one?`); }); };
   },
   questions() { const [h, w] = pick([[1700, .2], [850, .4], [3400, .1], [136, 2.5]]); return [
-    { ask: `A tone has ${K(h)} Hz. In one second the sound travels 340 m, and ${K(h)} waves fit into this distance. How long is one wave?`, unit: 'm', ans: w, why: `340 ÷ ${K(h)} = ${w} m. In general: wavelength = speed ÷ number of swings each second.`, bad: [[h / 340, 'You divided the wrong number. Share 340 m between all the waves.'], [340 * h, 'Do not multiply. Share 340 m between all the waves.']], hint: `Share 340 m between ${K(h)} waves.` },
+    { n: { h, w }, ask: `A tone has ${K(h)} Hz. In one second the sound travels 340 m, and ${K(h)} waves fit into this distance. How long is one wave?`, unit: 'm', ans: w, why: `340 ÷ ${K(h)} = ${w} m. In general: wavelength = speed ÷ number of swings each second.`, bad: [[h / 340, 'You divided the wrong number. Share 340 m between all the waves.'], [340 * h, 'Do not multiply. Share 340 m between all the waves.']], hint: `Share 340 m between ${K(h)} waves.` },
     { ask: 'A person sings a tone and then sings the same tone louder. What changes?', why: 'The number of swings each second and the wavelength stay the same. Only the pushes get stronger.', opts: [{ t: 'Only the strength of the pushes', ok: 1 }, { t: 'The wavelength', no: 'Compare the quiet and the loud tone in your table.' }, { t: 'The speed of the sound', no: 'Look at the last column of your table.' }] },
     { ask: 'People hear tones from about 20 Hz to 20,000 Hz. A bat calls with 50,000 Hz and listens to the echo. Why does such a high tone help to find a small insect?', why: 'The wave of the bat is only about 7 mm long. A small insect throws such a short wave back. A long wave just goes around the insect.', opts: [{ t: 'The wave is very short, so even a small insect makes an echo', ok: 1 }, { t: 'High tones are faster', no: 'Look at the speed in your table. It is the same for all tones.' }, { t: 'The insect cannot fly at this tone', no: 'It is about the echo. How long is the wave compared with the insect?' }] }]; },
   know: 'a high tone has more swings each second and a shorter wave. A loud tone has stronger pushes. Wavelength × swings each second = speed.', breaks: 'a loudspeaker can play any tone. But a flute has no motor. How does a simple pipe find its tone?',
@@ -788,7 +905,7 @@ const r4 = {
       () => { beep(h); $('#m4t').textContent = `tone: ${f(h, 0)} Hz`; const z = L.add(q, { h }), got = `The pipe of ${q.L} m with ${END[q.e]} gave ${f(h, 0)} Hz.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); const s = seen[h] = seen[h] || new Set(); s.add(q.L + q.e); if (s.size > 1) c.goal('two'); else c.near('two', `This pipe gives ${f(h, 0)} Hz. Now change both the length and the end, and try to get the same tone.`); }); };
   },
   questions() { const [l, h] = pick([[2, 85], [.2, 850], [.1, 1700], [.4, 425]]); return [
-    { ask: `A flute works like a pipe with two open ends, so its wave is 2 times as long as the pipe. The pipe is ${l} m long. The speed of sound is 340 m/s. What tone does it play?`, unit: 'Hz', ans: h, why: `The wave is 2 × ${l} = ${2 * l} m long. 340 ÷ ${2 * l} = ${h} Hz.`, bad: [[340 / l, 'The wave is 2 times as long as the pipe.'], [170 * l, 'Divide the speed by the length of the wave.'], [h / 2, 'This is right for a pipe with one closed end.']], hint: 'First find the length of the wave: 2 times the pipe. Then divide 340 by it.' },
+    { n: { l, h }, ask: `A flute works like a pipe with two open ends, so its wave is 2 times as long as the pipe. The pipe is ${l} m long. The speed of sound is 340 m/s. What tone does it play?`, unit: 'Hz', ans: h, why: `The wave is 2 × ${l} = ${2 * l} m long. 340 ÷ ${2 * l} = ${h} Hz.`, bad: [[340 / l, 'The wave is 2 times as long as the pipe.'], [170 * l, 'Divide the speed by the length of the wave.'], [h / 2, 'This is right for a pipe with one closed end.']], hint: 'First find the length of the wave: 2 times the pipe. Then divide 340 by it.' },
     { ask: 'You fill a bottle with water while you listen. Why does the sound get higher and higher?', why: 'The air above the water is a pipe with one closed end. The water rises, the pipe gets shorter, and a shorter pipe gives a higher tone.', opts: [{ t: 'The air space gets shorter', ok: 1 }, { t: 'The water falls faster', no: 'The water falls the same as before. What happens to the space with air?' }, { t: 'The water gets warmer', no: 'The water stays the same. How long is the "pipe" of air above it?' }] },
     { ask: 'A flute player covers and opens holes with the fingers. What does this do?', why: 'At an open hole the air can move freely, as at an open end. So the pipe works as if it ended there, and it gives a higher tone.', opts: [{ t: 'It changes the working length of the pipe', ok: 1 }, { t: 'It changes the speed of sound', no: 'The air in the flute stays the same. What decides the tone in your table?' }, { t: 'It only changes the loudness', no: 'Then no song could be played. What decides the tone in your table?' }] }]; },
   know: 'in a pipe only waves with a fitting length can live. A pipe with two open ends holds half a wave, and a pipe with one closed end holds a quarter. A shorter pipe gives a higher tone.', breaks: 'all this was true for things that stand still. What happens to the tone when the horn itself moves?',
@@ -811,7 +928,7 @@ const r5 = {
       () => { $('#m5f').textContent = `${K(z.front)} Hz`; $('#m5b').textContent = `${K(z.back)} Hz`; const r = L.add(q, z), got = q.u ? `At ${q.u} m/s the horn of ${K(q.h)} Hz sounded like ${K(z.front)} Hz in front and ${K(z.back)} Hz behind.` : `The train stood still, and both people heard ${K(q.h)} Hz.`; c.read(r.html, got); if (q.u) c.fact('drop', got); if (r.k) c.goal(r.k, got); if (!q.u) c.goal('eq', got); else c.near('eq', 'The tones are different. How must the train move, so that both are the same?'); }); };
   },
   questions() { const [u, w] = pick([[34, .9], [68, .8], [17, .95], [102, .7]]); return [
-    { ask: `A horn of 340 Hz stands still, and its waves are 1 m long. Now the horn moves toward you with ${u} m/s. In one swing it moves ${+(u / 340).toFixed(2)} m. How long are the waves that reach you?`, unit: 'm', ans: w, why: `The horn follows its own wave, so each new wave starts ${+(u / 340).toFixed(2)} m closer: 1 − ${+(u / 340).toFixed(2)} = ${w} m. Shorter waves mean a higher tone.`, bad: [[+(1 + u / 340).toFixed(2), 'This is right behind the horn. Are the waves in front longer or shorter?'], [+(u / 340).toFixed(2), 'This is how far the horn moves. How long is the wave now?']], hint: 'The horn runs after its wave. Subtract its step from 1 m.' },
+    { n: { u, w }, ask: `A horn of 340 Hz stands still, and its waves are 1 m long. Now the horn moves toward you with ${u} m/s. In one swing it moves ${+(u / 340).toFixed(2)} m. How long are the waves that reach you?`, unit: 'm', ans: w, why: `The horn follows its own wave, so each new wave starts ${+(u / 340).toFixed(2)} m closer: 1 − ${+(u / 340).toFixed(2)} = ${w} m. Shorter waves mean a higher tone.`, bad: [[+(1 + u / 340).toFixed(2), 'This is right behind the horn. Are the waves in front longer or shorter?'], [+(u / 340).toFixed(2), 'This is how far the horn moves. How long is the wave now?']], hint: 'The horn runs after its wave. Subtract its step from 1 m.' },
     { ask: 'A doctor sends sound into a blood vessel and listens to the echo from the blood. The echo has a higher tone. What does this mean?', why: 'The moving blood changes the tone, as the train does. A higher tone means that the blood comes closer. In this way doctors measure how fast blood flows, without cutting.', opts: [{ t: 'The blood flows toward the instrument', ok: 1 }, { t: 'The blood flows away from the instrument', no: 'Which person hears the higher tone: the one in front of the train or the one behind?' }, { t: 'The blood is very warm', no: 'The change comes from motion. Which person hears the higher tone?' }] },
     { ask: 'A plane flies faster than sound. What happens to its waves?', why: 'The plane runs ahead of its own waves. They pile up into one strong wave behind it. When this wave passes you, you hear a loud boom.', opts: [{ t: 'They pile up into one strong wave behind it', ok: 1 }, { t: 'They run ahead of the plane', no: 'The plane is faster than the waves. Can they be ahead of it?' }, { t: 'There are no waves', no: 'The engine still pushes the air. Where do these waves go, if the plane is faster?' }] }]; },
   know: 'when a source of sound moves toward you, its waves get shorter and the tone is higher. When it moves away, the waves get longer and the tone is lower. This is called the Doppler effect.', breaks: 'we know now how sound moves. But why is it so fast in steel and so slow in air? For this we must look at the atoms.',
@@ -834,7 +951,7 @@ const r6 = {
       () => { $('#m6c').innerHTML = chain(q, null); $('#m6t').textContent = `${f(E, 1)} s`; $('#m6v').textContent = `${f(v, 0)} balls each second`; beep(300 + v * 20); const z = L.add(q, { v }), got = `With balls of ${q.m} kg and springs of ${q.k} N/m, the push passed ${f(v, 0)} balls each second.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); const s = seen[v] = seen[v] || new Set(); s.add(q.m + ' ' + q.k); if (s.size > 1) c.goal('two'); else c.near('two', `Here the speed is ${f(v, 0)} balls each second. Change both the mass and the stiffness, and try to get the same speed.`); }); };
   },
   questions() { const [n, r] = pick([[9, 3], [16, 4], [25, 5]]); return [
-    { ask: `In a chain a push passes 10 balls each second. You take springs that are ${n} times stiffer. The balls stay the same. How many balls does the push pass each second now?`, unit: 'balls', ans: 10 * r, why: `The speed grows with the square root of the stiffness. ${r} × ${r} = ${n}, so the speed is ${r} times bigger: ${10 * r} balls each second.`, bad: [[10 * n, 'Look at your table: 4 times the stiffness gave only 2 times the speed.'], [10 / r, 'Stiffer springs pass the push on faster, not slower.']], hint: `4 times the stiffness gives 2 times the speed. Which number times itself gives ${n}?` },
+    { n: { n, r }, ask: `In a chain a push passes 10 balls each second. You take springs that are ${n} times stiffer. The balls stay the same. How many balls does the push pass each second now?`, unit: 'balls', ans: 10 * r, why: `The speed grows with the square root of the stiffness. ${r} × ${r} = ${n}, so the speed is ${r} times bigger: ${10 * r} balls each second.`, bad: [[10 * n, 'Look at your table: 4 times the stiffness gave only 2 times the speed.'], [10 / r, 'Stiffer springs pass the push on faster, not slower.']], hint: `4 times the stiffness gives 2 times the speed. Which number times itself gives ${n}?` },
     { ask: 'Steel is much heavier than air. But sound is about 15 times as fast in steel. Why?', why: 'The heavy atoms do slow the sound down. But steel is so much stiffer than air that the stiffness wins.', opts: [{ t: 'Steel is very much stiffer than air', ok: 1 }, { t: 'Heavy materials always carry sound faster', no: 'Look at your table: what did heavier balls do to the speed?' }, { t: 'Steel is colder than air', no: 'Both can have the same temperature. Two things decide the speed in your chain. Which ones?' }] },
     { ask: 'Can a sound wave in a crystal be much shorter than the distance between two atoms?', why: 'Between two atoms there is nothing that could show the wave. So every crystal has a shortest wave and a highest tone.', opts: [{ t: 'No: between two atoms there is nothing that can swing', ok: 1 }, { t: 'Yes: a wave can have any length', no: 'In smooth water this seems right. But what swings between two balls of your chain?' }, { t: 'Yes, if the sound is loud enough', no: 'Loudness changes the strength, not the length. What swings between two balls?' }] }]; },
   know: 'sound in a crystal is a push that goes from atom to atom. Stiff forces make it fast, and heavy atoms make it slow. The speed is the square root of stiffness ÷ mass. If you know the speed of sound, you know something about forces between atoms.',

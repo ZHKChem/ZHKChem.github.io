@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -665,6 +691,99 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K, is } = PH.steps;
+PH.solve = {
+  dust: [
+    () => [
+      C('Show the atoms and look at the grain. From which sides do they hit it?', 'From all sides', 'Only from one side', 'Watch the grain for a few seconds.', 'The hits push the grain in all directions.'),
+      C('In one short moment, is the number of hits from the left always the same as from the right?', 'No, it is only almost the same', 'Yes, always', 'The atoms fly by chance.', 'The side with more hits wins for a moment, and then another side.'),
+    ],
+    () => [
+      C('Compare the cold air and the hot air with the atoms shown. What is different?', 'The motion of the atoms', 'The size of the atoms', 'Look at one atom in both tests. Does it grow?', 'The atoms keep their size and their number.'),
+      C('Do the atoms in hot air move faster or more slowly?', 'Faster', 'More slowly', 'Compare the two tests again.', 'A faster atom also hits harder.'),
+    ],
+    ({ a }) => [
+      N('Both widths must have the same unit. The grain is 6 µm wide, and 1 µm = 1,000 nm. How many nanometers is this?', 'nm', 6000, 'Multiply: 6 × 1,000.', '6 × 1,000 = 6,000 nm', 'Now both numbers are in nanometers.'),
+      N(`One atom is ${a} nm wide. How many atoms fit into 6,000 nm?`, 'atoms', 6000 / a, `Divide: 6,000 ÷ ${a}.`, `6,000 ÷ ${a} = ${K(6000 / a)} atoms`),
+    ],
+  ],
+  box: [
+    ({ V, p, k }) => [
+      N(`The volume goes from ${V} L to ${V / k} L. How many times smaller is it?`, 'times', k, `Divide: ${V} ÷ ${V / k}.`, `${V} ÷ ${V / k} = ${k}`, `With less room the atoms hit the walls more often. The pressure gets ${k} times bigger.`),
+      N(`The pressure was ${p} kPa. What is it now?`, 'kPa', p * k, `Multiply: ${p} × ${k}.`, `${p} × ${k} = ${p * k} kPa`),
+    ],
+    ({ t }) => [
+      N(`First change ${t} °C into kelvins. Add 273.`, 'K', t + 273, `${t} + 273`, `${t} + 273 = ${t + 273} K`, 'The pressure grows with the temperature in kelvins.', .5),
+      N('The pressure must be 2 times bigger. So the temperature in kelvins must be 2 times bigger, too.', 'K', 2 * (t + 273), `Multiply: ${t + 273} × 2.`, `${t + 273} × 2 = ${2 * (t + 273)} K`, 'The question asks for °C.', .5),
+      N('Change it back into °C. Subtract 273.', '°C', 2 * (t + 273) - 273, `${2 * (t + 273)} − 273`, `${2 * (t + 273)} − 273 = ${2 * (t + 273) - 273} °C`, '', 1),
+    ],
+    () => [
+      C('Hot atoms are faster. How often do they hit the walls?', 'More often', 'Less often', 'A fast atom crosses the box in less time.', 'This is the first reason: more hits.'),
+      C('How strong is each hit of a fast atom?', 'Stronger', 'Weaker', 'Which ball hurts more, a slow one or a fast one?', 'This is the second reason: harder hits.'),
+    ],
+  ],
+  speed: [
+    ({ k, r, v }) => [
+      C('At the same temperature all atoms have the same average ½ × mass × speed × speed. Which atoms must be faster?', 'The light ones', 'The heavy ones', 'If the mass is smaller, the speed must be bigger.', 'So gas B is faster.'),
+      N(`The atoms of B are ${k} times lighter, so speed × speed must be ${k} times bigger. Which number multiplied by itself gives ${k}?`, 'times', r, `Try 2 × 2, 3 × 3, 4 × 4. Or use the √ key: √${k}.`, `√${k} = ${r}`, `The atoms of B are ${r} times faster.`),
+      N(`The speed in gas A is ${v} m/s. What is the speed in gas B?`, 'm/s', v * r, `Multiply: ${v} × ${r}.`, `${v} × ${r} = ${K(v * r)} m/s`),
+    ],
+    () => [
+      C('Look at the bars for the speeds. Do all the atoms have the same speed?', 'No, some are much faster', 'Yes, all are equal', 'Look at the right end of the bars.', 'It is the same in water of 20 °C.'),
+      C('A very fast molecule is at the surface of the puddle. What can it do?', 'Fly away', 'Nothing special', 'Its neighbors pull it, but it is very fast.', 'One by one the fastest molecules leave, and the puddle dries.'),
+    ],
+    () => [
+      C('Watch the bars at the end of the experiment. Do they still change much?', 'No', 'Yes', 'They only tremble a little.', 'The pattern stays.'),
+      C('Do the atoms still hit each other and change their speeds?', 'Yes', 'No', 'The atoms never stop moving.', 'Each atom changes, but the whole pattern stays.'),
+    ],
+  ],
+  stir: [
+    ({ m, d }) => [
+      N(`1 kg of water needs 4.2 kJ for 1 °C. How much does it need for ${d} °C?`, 'kJ', 4.2 * d, `Multiply: 4.2 × ${d}.`, `4.2 × ${d} = ${rd(4.2 * d)} kJ`, 'This is for 1 kg.'),
+      N(`You have ${m} kg of water. How much energy is this?`, 'kJ', 4.2 * m * d, `Multiply: ${rd(4.2 * d)} × ${m}.`, `${rd(4.2 * d)} × ${m} = ${rd(4.2 * m * d)} kJ`),
+    ],
+    () => [
+      C('Temperature tells you the average energy of one molecule. Which molecules have more energy, in the tea or in the lake?', 'In the tea', 'In the lake', 'The tea is hot, and the lake is cold.', 'But this is only for one molecule.'),
+      C('Where are many more molecules?', 'In the lake', 'In the cup', 'How many cups of water are in a lake?', 'A huge number of small portions is more than a few bigger ones.'),
+    ],
+    () => [
+      C('The carts stopped. What happened to their atoms?', 'They move faster now', 'They stopped, too', 'What happens to clay when it is pressed hard? It gets a little warmer.', 'Warmer means faster atoms.'),
+      C('Think of the paddle in the water. Where did the work of the falling weight go?', 'Into the heat of the water', 'It disappeared', 'The water got warmer each time.', 'It is the same with the carts.'),
+    ],
+  ],
+  engine: [
+    ({ h, k, w }) => [
+      N(`First find the heat that goes to the cold side: 1,000 × ${k} ÷ ${h}.`, 'J', 1000 * k / h, `1,000 × ${k} = ${K(1000 * k)}. Then divide by ${h}.`, `1,000 × ${k} ÷ ${h} ${is(1000 * k / h)} J`, 'The engine gives this part away.'),
+      N('The engine took 1,000 J. The rest is work. How much is it?', 'J', w, `Subtract: 1,000 − ${rd(1000 * k / h)}.`, `1,000 − ${rd(1000 * k / h)} = ${rd(w)} J`),
+    ],
+    () => [
+      C('The hot gas pushes the piston out and gives work. What does the engine need to press the gas back?', 'Work', 'Nothing', 'Press a bicycle pump that is closed at the end.', 'So a part of the work goes back into the gas.'),
+      C('The cold side is as warm as the hot side. Is it easier to press the gas back than it was to push out?', 'No, it costs the same', 'Yes, it is much easier', 'Look at the graph for 400 K and 400 K. How big is the green area?', 'So nothing is left at the end.'),
+    ],
+    () => [
+      C('What did the engine do when both sides had the same temperature?', 'It gave no work', 'It gave a lot of work', 'Look at your test with 400 K and 400 K.', 'An engine needs a hot side and a cold side.'),
+      C('The ship has only the warm water. Does it have a colder side?', 'No', 'Yes', 'The water around the ship has one temperature.', 'So the heat of the ocean alone cannot drive the ship.'),
+    ],
+  ],
+  count: [
+    ({ n }) => [
+      N('One atom has 2 ways: left or right. For each of these ways a second atom also has 2 ways. How many ways do 2 atoms have?', 'ways', 4, 'Multiply: 2 × 2.', '2 × 2 = 4', 'Every new atom doubles the number.'),
+      N(`Now there are ${n} atoms. Multiply 2 by itself, once for each atom.`, 'ways', 2 ** n, `${Array(n).fill(2).join(' × ')}. On the calculator: 2 ^ ${n}.`, `${Array(n).fill(2).join(' × ')} = ${2 ** n} ways`),
+    ],
+    () => [
+      C('In your last experiment the energy moved between the atoms. Who decided where it goes?', 'Only chance', 'The cold side', 'The game threw dice for each step.', 'Chance can go to many places.'),
+      C('Which has more ways: all the energy on one side, or the energy spread over both sides?', 'Spread over both sides', 'All on one side', 'There is only one method to have everything on one side, but very many to share it.', 'By chance you almost always get the state with the most ways.'),
+    ],
+    () => [
+      C('Which has more ways: one whole egg, or a broken egg on the floor?', 'The broken egg', 'The whole egg', 'The pieces can lie in very many places.', 'The whole egg is one very special order.'),
+      C('Does chance lead from very many ways to very few?', 'No, practically never', 'Yes, often', 'Did 100 atoms ever go back to one side by chance?', 'So a film that shows this must run backward.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Atom Dance. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -726,7 +845,7 @@ const r1 = {
   questions() { const a = pick([.1, .2, .25]); return [
     { ask: 'Why does the grain move in a zigzag?', why: 'At each moment a few more atoms hit one side than the other. This small difference pushes the grain, now here, now there.', opts: [{ t: 'At each moment the hits from the two sides are not exactly equal', ok: 1 }, { t: 'The grain is alive', no: 'Robert Brown first thought so too. But dust from stones dances in the same way.' }, { t: 'Wind blows it around', no: 'The air is still. Wind would push all grains in the same direction.' }] },
     { ask: 'The air gets hotter. What changes for the atoms?', why: 'Temperature is a measure of the energy of this motion. Hotter means faster atoms and harder hits.', opts: [{ t: 'They move faster and hit harder', ok: 1 }, { t: 'They become bigger', no: 'The atoms keep their size. Look at their motion in the two tests.' }, { t: 'There are more of them', no: 'Heating does not make new atoms.' }] },
-    { ask: `An atom is about ${a} nm wide (nanometers). The big grain in this room is 6 µm wide, and 1 µm = 1,000 nm. How many atoms fit in a row across the grain?`, unit: 'atoms', ans: 6000 / a, why: `6 µm = 6,000 nm, and 6,000 nm ÷ ${a} nm = ${(6000 / a).toLocaleString('en-US')}. No normal microscope can show such small things, but the dance shows that they are there.`, bad: [[6000 * a, 'You multiplied. Ask how many small pieces fit into 6,000 nm.'], [6 / a, 'You divided µm by nm. First change 6 µm into nm.'], [1000 / a, 'This is the number for 1 µm. The grain is 6 µm wide.']], hint: 'Divide the width of the grain by the width of one atom, both in nm.' }]; },
+    { n: { a }, ask: `An atom is about ${a} nm wide (nanometers). The big grain in this room is 6 µm wide, and 1 µm = 1,000 nm. How many atoms fit in a row across the grain?`, unit: 'atoms', ans: 6000 / a, why: `6 µm = 6,000 nm, and 6,000 nm ÷ ${a} nm = ${(6000 / a).toLocaleString('en-US')}. No normal microscope can show such small things, but the dance shows that they are there.`, bad: [[6000 * a, 'You multiplied. Ask how many small pieces fit into 6,000 nm.'], [6 / a, 'You divided µm by nm. First change 6 µm into nm.'], [1000 / a, 'This is the number for 1 µm. The grain is 6 µm wide.']], hint: 'Divide the width of the grain by the width of one atom, both in nm.' }]; },
   know: 'everything is made of atoms, and they never stop moving. We cannot see them, but we can see what they do.', breaks: 'we know that atoms hit things. Can we use this to calculate something, for example the pressure in a tire?',
   home: 'put a drop of food color into a glass of cold water and another into hot water. Do not stir. Which one spreads faster?', fact: 'the botanist Robert Brown described this dance in 1827. In 1905 Albert Einstein calculated it, and Jean Perrin measured it. After that almost nobody doubted that atoms are real.',
 };
@@ -747,8 +866,8 @@ const r2 = {
       () => { beep(520); const p = P.pressure(o); const z = L.add(q, { p }); c.read(z.html, `Pressure ${f(p, 0)} kilopascals.`); fair(c, z, [['V', 'v', 'volume'], ['T', 't', 'temperature'], ['N', 'n', 'number of atoms']]); const h = z.k === 'V' && z.all.slice(0, -1).find((l) => l.V === 2 * q.V || q.V === 2 * l.V); if (h) { const [a, b] = h.V > q.V ? [h, z.me] : [z.me, h]; c.fact('half', `At ${a.V} L the pressure was ${f(a.p, 0)} kPa. At ${b.V} L it was ${f(b.p, 0)} kPa.`); } if (z.k) c.goal({ V: 'v', T: 't', N: 'n' }[z.k]); }); };
   },
   questions() { const p = pick([100, 120, 150]), k = pick([2, 3, 4]), V = 12, t = pick([27, 47, 77]); return [
-    { ask: `A gas has ${V} L and a pressure of ${p} kPa. You press it to ${V / k} L. The temperature stays the same. What is the pressure now?`, unit: 'kPa', ans: p * k, why: `The volume is ${k} times smaller, so the pressure is ${k} times bigger. Pressure × volume stays the same.`, bad: [[p / k, 'Less space means more hits, not fewer.'], [p, 'The hits become more frequent. The pressure must change.']], hint: 'Pressure × volume is the same before and after.' },
-    { ask: `A closed bottle of gas is at ${t} °C. At what temperature in °C is its pressure 2 times bigger? (0 °C = 273 K)`, unit: '°C', ans: 2 * (t + 273) - 273, tol: 1, why: `${t} °C = ${t + 273} K. Two times this is ${2 * (t + 273)} K = ${2 * (t + 273) - 273} °C. Doubling works only with kelvin.`, bad: [[2 * t, 'You doubled the Celsius number. Change to kelvin first.'], [2 * (t + 273), 'This is in kelvin. Subtract 273 to get °C.']], hint: 'Change to kelvin, double it, and change back to °C.' },
+    { n: { V, p, k }, ask: `A gas has ${V} L and a pressure of ${p} kPa. You press it to ${V / k} L. The temperature stays the same. What is the pressure now?`, unit: 'kPa', ans: p * k, why: `The volume is ${k} times smaller, so the pressure is ${k} times bigger. Pressure × volume stays the same.`, bad: [[p / k, 'Less space means more hits, not fewer.'], [p, 'The hits become more frequent. The pressure must change.']], hint: 'Pressure × volume is the same before and after.' },
+    { n: { t }, ask: `A closed bottle of gas is at ${t} °C. At what temperature in °C is its pressure 2 times bigger? (0 °C = 273 K)`, unit: '°C', ans: 2 * (t + 273) - 273, tol: 1, why: `${t} °C = ${t + 273} K. Two times this is ${2 * (t + 273)} K = ${2 * (t + 273) - 273} °C. Doubling works only with kelvin.`, bad: [[2 * t, 'You doubled the Celsius number. Change to kelvin first.'], [2 * (t + 273), 'This is in kelvin. Subtract 273 to get °C.']], hint: 'Change to kelvin, double it, and change back to °C.' },
     { ask: 'Why does heating a gas raise the pressure in two ways at once?', why: 'Speed counts twice: more hits, and harder hits. So the pressure grows like speed × speed, and this is why it follows the temperature.', opts: [{ t: 'Faster atoms hit more often, and each hit is harder', ok: 1 }, { t: 'There are more atoms, and they are bigger', no: 'The number and the size of the atoms do not change.' }, { t: 'The walls get softer', no: 'The walls did not change in the experiment.' }] }]; },
   know: 'pressure × volume grows with the number of atoms and the temperature in kelvin: PV = nRT. We got it only from flying atoms and the laws of Newton.', breaks: 'we gave the gas one temperature. Do all its atoms have the same speed?',
   home: 'put an empty plastic bottle, tightly closed, into the freezer for an hour. Look at its shape, and then let it warm up again.', fact: 'Daniel Bernoulli explained pressure in this way in 1738, long before most people believed in atoms.',
@@ -773,7 +892,7 @@ const r3 = {
       () => { beep(520); av /= n; const z = L.add(q, { av }); c.read(z.html, `The average speed is ${f(av, 0)} meters per second. The calculated value is ${f(vm, 0)}.`); fair(c, z, [['T', 't', 'temperature'], ['g', 'm', 'gas']]); const sp = A.map((a) => Math.hypot(...a.v)); c.goal('s', `At the start every atom had ${K(P.vrms(M, q.T))} m/s. After the hits, the slowest atom had ${K(Math.min(...sp))} m/s and the fastest one ${K(Math.max(...sp))} m/s.`); if (z.k) c.goal(z.k === 'T' ? 't' : 'm'); }); };
   },
   questions() { const [k, r] = pick([[4, 2], [9, 3], [16, 4]]), v = pick([300, 400, 500]); return [
-    { ask: `Two gases have the same temperature. The atoms of gas B are ${k} times lighter than the atoms of gas A. The atoms of A have an average speed of ${v} m/s. What is the average speed in gas B?`, unit: 'm/s', ans: v * r, why: `Same temperature means the same average energy, ½mv². ${k} times less mass needs ${k} times more v², so v is ${r} times bigger.`, bad: [[v * k, `The energy has speed × speed. Which number times itself gives ${k}?`], [v / r, 'Light atoms are faster, not slower.']], hint: `Both gases have the same ½mv². Find the number that gives ${k} when multiplied by itself.` },
+    { n: { k, r, v }, ask: `Two gases have the same temperature. The atoms of gas B are ${k} times lighter than the atoms of gas A. The atoms of A have an average speed of ${v} m/s. What is the average speed in gas B?`, unit: 'm/s', ans: v * r, why: `Same temperature means the same average energy, ½mv². ${k} times less mass needs ${k} times more v², so v is ${r} times bigger.`, bad: [[v * k, `The energy has speed × speed. Which number times itself gives ${k}?`], [v / r, 'Light atoms are faster, not slower.']], hint: `Both gases have the same ½mv². Find the number that gives ${k} when multiplied by itself.` },
     { ask: 'A puddle dries at 20 °C, although water boils at 100 °C. Why?', why: 'The fastest molecules leave, and the slow ones stay. This is also why sweat cools you.', opts: [{ t: 'Some molecules are much faster than the average and fly away', ok: 1 }, { t: 'All molecules have the speed for boiling', no: 'Then the whole puddle would boil at once.' }, { t: 'The water goes only into the ground', no: 'A puddle on glass or metal dries too.' }] },
     { ask: 'The atoms still hit each other all the time. What happens to the curve after a long time?', why: 'Single atoms change their speed all the time, but the curve stays. This is called equilibrium.', opts: [{ t: 'It keeps its shape, although each atom changes its speed again and again', ok: 1 }, { t: 'It slowly goes back to one bar', no: 'All the speeds would have to become equal by chance. Did you see that?' }, { t: 'It moves to higher speeds', no: 'The total energy is constant, so the average cannot grow.' }] }]; },
   know: 'temperature is the average energy of the atoms. At one temperature there are always slow and fast atoms, in a fixed pattern: the Maxwell distribution.', breaks: 'in the Crash Lab motion turned into heat. Can we now prove that this heat is really the same energy?',
@@ -796,7 +915,7 @@ const r4 = {
       () => { beep(520); const z = L.add(q, r); c.read(z.html, `The water is ${f(r.dT)} degrees warmer.`); fair(c, z, [['n', 'd', 'number of falls'], ['m', 'w', 'amount of water']]); c.goal('a', `The weight fell ${q.n === 1 ? '1 time' : q.n + ' times'}. The thermometer went from 20.00 °C to ${f(20 + r.dT)} °C.`); if (z.k) c.goal(z.k === 'n' ? 'd' : 'w'); }); };
   },
   questions() { const m = pick([1, 2, 3]), d = pick([5, 10, 20]); return [
-    { ask: `To heat 1 kg of water by 1 °C you need about 4.2 kJ. How much energy heats ${m} kg of water by ${d} °C?`, unit: 'kJ', ans: 4.2 * m * d, why: `4.2 × ${m} × ${d} = ${f(4.2 * m * d, 0)} kJ.`, bad: m === 1 ? [[4.2 + d, 'Multiply, do not add.']] : [[4.2 * d, `This is for 1 kg only. You have ${m} kg.`], [4.2 * m, `This is for 1 °C only. You need ${d} °C.`]], hint: 'Energy = 4.2 kJ × kilograms × degrees.' },
+    { n: { m, d }, ask: `To heat 1 kg of water by 1 °C you need about 4.2 kJ. How much energy heats ${m} kg of water by ${d} °C?`, unit: 'kJ', ans: 4.2 * m * d, why: `4.2 × ${m} × ${d} = ${f(4.2 * m * d, 0)} kJ.`, bad: m === 1 ? [[4.2 + d, 'Multiply, do not add.']] : [[4.2 * d, `This is for 1 kg only. You have ${m} kg.`], [4.2 * m, `This is for 1 °C only. You need ${d} °C.`]], hint: 'Energy = 4.2 kJ × kilograms × degrees.' },
     { ask: 'Which has more heat energy (energy of moving atoms): a cup of hot tea or a cold lake?', why: 'Temperature is the average energy of one atom. The lake is colder, but it has so many more molecules that their sum is far bigger.', opts: [{ t: 'The cold lake, because it has so many more molecules', ok: 1 }, { t: 'The tea, because it is hotter', no: 'Hotter means more energy for each molecule. But how many molecules are there?' }, { t: 'Both have the same', no: 'Compare the number of molecules.' }] },
     { ask: 'In the Crash Lab 3 J of motion "disappeared". Where are they now?', why: 'The orderly motion of the carts became the disorderly motion of atoms. No energy is lost.', opts: [{ t: 'In the faster, disorderly motion of the atoms', ok: 1 }, { t: 'They do not exist any more', no: 'The falling weights showed: the work comes back as heat, always the same amount.' }, { t: 'In the momentum of the carts', no: 'Momentum is another number. It did not change at all.' }] }]; },
   know: 'heat is energy: the hidden motion of atoms. Work can always be changed into heat, and energy is conserved. This is the first law of thermodynamics.', breaks: 'all work can become heat. Can all heat become work again?',
@@ -818,7 +937,7 @@ const r5 = {
     $('#go').onclick = () => { draw(); const q = get(); let t = 0; anim((dt) => { t = Math.min(6, t + dt); pose(Math.round(t / 6 * 240)); return t < 6; }, () => { beep(520); const w = P.work(pt); const z = L.add(q, { w }); c.read(z.html, `Work ${f(w, 0)} joules.`); const want = c.room.sel; fair(c, z, [['h', '', 'temperature of the hot side'], ['k', 'c', 'temperature of the cold side']]); if (w <= 499 && (w > 300 || want === 'h')) c.near('h', `The work was ${f(w, 0)} J. You need 500 J or more. Make the difference between the two temperatures bigger.`); if (q.h !== q.k) c.fact('part', `The engine took 1,000 J from the fire at ${q.h} K. It gave ${f(w, 0)} J of work, and ${K(1000 - w)} J of heat went to the cold side at ${q.k} K.`); if (q.h === q.k) c.goal('z'); if (w > 499) c.goal('h'); if (z.k === 'k') c.goal('c'); }); };
   },
   questions() { const [h, k] = pick([[500, 300], [400, 300], [600, 450], [1000, 300]]), w = 1000 * (1 - k / h); return [
-    { ask: `The best possible engine takes 1,000 J from a hot side of ${h} K. The cold side has ${k} K. It must give away 1,000 J × ${k} ÷ ${h}. How much work does it do?`, unit: 'J', ans: w, why: `It gives away ${f(1000 * k / h, 0)} J. The rest is work: 1,000 − ${f(1000 * k / h, 0)} = ${f(w, 0)} J.`, bad: [[1000 * k / h, 'This is the heat for the cold side. The rest is work.']], hint: 'First find the heat for the cold side. Then subtract it from 1,000 J.' },
+    { n: { h, k, w }, ask: `The best possible engine takes 1,000 J from a hot side of ${h} K. The cold side has ${k} K. It must give away 1,000 J × ${k} ÷ ${h}. How much work does it do?`, unit: 'J', ans: w, why: `It gives away ${f(1000 * k / h, 0)} J. The rest is work: 1,000 − ${f(1000 * k / h, 0)} = ${f(w, 0)} J.`, bad: [[1000 * k / h, 'This is the heat for the cold side. The rest is work.']], hint: 'First find the heat for the cold side. Then subtract it from 1,000 J.' },
     { ask: 'The hot side and the cold side have the same temperature. Why does the engine give no work?', why: 'The gas pushes the piston out, but the same amount of work is needed to press it back. Only a difference of temperature can drive an engine.', opts: [{ t: 'Pressing the gas back costs as much work as the gas gave', ok: 1 }, { t: 'There is no heat in the gas', no: 'At 400 K the atoms move fast. There is a lot of heat, but it cannot be used.' }, { t: 'The piston has too much friction', no: 'This engine has no friction.' }] },
     { ask: 'The warm ocean has a huge amount of heat. Can a ship take this heat, cool the water, and use only that to drive its engine?', why: 'Energy would be conserved, but it still does not work. This rule is the second law of thermodynamics.', opts: [{ t: 'No, it also needs a colder place for a part of the heat', ok: 1 }, { t: 'Yes, energy is conserved', no: 'Energy is not the only rule. Remember the engine with two equal temperatures.' }, { t: 'No, water has no heat energy', no: 'All moving molecules have energy.' }] }]; },
   know: 'an engine needs a hot side and a cold side. Even the best one changes only a part of the heat into work: 1 − T(cold) ÷ T(hot). This is the second law of thermodynamics.', breaks: 'why is heat worse than work? The laws of Newton for single atoms do not know this rule. Something new appears when there are very many atoms.',
@@ -845,7 +964,7 @@ const r6 = {
       () => { const way = N === 4 ? '16' : N === 10 ? '1,024' : 'about 10<sup>30</sup>'; beep(520); c.read(`All ${N} atoms came back to the left half <b>${back} ${back === 1 ? 'time' : 'times'}</b>. Each atom can be left or right, so there are ${way} ways, and only 1 of them is "all left".`, `They came back ${back} times.`); if (N === 4) { if (back) c.goal('few', `With 4 atoms, all of them came back to the left half ${back} ${back === 1 ? 'time' : 'times'} in 20 s.`); else c.near('few', 'This time the 4 atoms did not come back together. It is pure chance. Press "Start" again.'); } else if (N === 100) c.goal('many', `With 100 atoms this happened ${back} times in 12 s. There are ${way} ways to put 100 atoms into the two halves, and only 1 of them is "all left".`); }); };
   },
   questions() { const n = pick([3, 5, 6, 8]); return [
-    { ask: `${n} atoms fly in a box. Each can be in the left or in the right half. How many different ways are there?`, unit: 'ways', ans: 2 ** n, why: `2 ways for each atom: ${Array(n).fill(2).join(' × ')} = ${2 ** n}. "All left" is only one of them.`, bad: [[2 * n, 'Each new atom doubles the number of ways. Multiply, do not add.'], [n * n, 'Multiply 2 by itself, once for each atom.']], hint: 'Multiply 2 by itself, once for each atom.' },
+    { n: { n }, ask: `${n} atoms fly in a box. Each can be in the left or in the right half. How many different ways are there?`, unit: 'ways', ans: 2 ** n, why: `2 ways for each atom: ${Array(n).fill(2).join(' × ')} = ${2 ** n}. "All left" is only one of them.`, bad: [[2 * n, 'Each new atom doubles the number of ways. Multiply, do not add.'], [n * n, 'Multiply 2 by itself, once for each atom.']], hint: 'Multiply 2 by itself, once for each atom.' },
     { ask: 'A hot body touches a cold body. Why does heat flow from hot to cold and not back?', why: 'Chance moves the energy in both directions. But there are far more ways to have it spread out than to have it all on one side.', opts: [{ t: 'There are many more ways to spread the energy than to collect it', ok: 1 }, { t: 'The cold body pulls the heat', no: 'Nothing pulls. The units of energy in your experiment moved by pure chance.' }, { t: 'Atoms can give energy only to slower atoms', no: 'In one hit a slow atom can also give energy to a fast one. It is only the sum of all hits that has a direction.' }] },
     { ask: 'A film shows an egg that jumps from the floor and becomes whole again. No atom in it breaks a law of motion. How do you know that the film runs backward?', why: 'This is the arrow of time. It does not come from the laws for single atoms, but from counting.', opts: [{ t: 'It goes from very many possible ways to very few, and this never happens by chance', ok: 1 }, { t: 'Energy is not conserved in it', no: 'The heat of the floor would be enough. The energy is right.' }, { t: 'Gravity would point up', no: 'Gravity still pulls down in this film.' }] }]; },
   know: 'nature does not choose. It simply goes where there are the most ways. The number of ways, counted in a special way, is called entropy, and it grows. From this one idea follow temperature, pressure and the pattern of energies (the Gibbs distribution).',

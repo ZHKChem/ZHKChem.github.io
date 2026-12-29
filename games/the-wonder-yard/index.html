@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -668,6 +694,98 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, K } = PH.steps;
+PH.solve = {
+  shadow: [
+    ({ d, k }) => [
+      N(`Start with an easy one. "2 times as wide" means 2 balls side by side. The ball is ${d} cm wide. How wide are 2 balls together?`, 'cm', 2 * d, `${d} + ${d}, or ${d} × 2.`, `${d} × 2 = ${2 * d} cm`, 'So you multiply the width by the number.'),
+      N(`The shadow is ${k} times as wide as the ball. How wide is it?`, 'cm', d * k, `Do the same with ${k}: ${d} × ${k}.`, `${d} × ${k} = ${d * k} cm`),
+    ],
+    () => [
+      C('Where is the sun in the evening?', 'Low, near the ground', 'High above your head', 'Think of a sunset.', 'So the light comes from the side.'),
+      C('Hold a lamp low beside a cup. What does the shadow look like?', 'Long', 'Short', 'Try it with the lamp of a phone.', 'Your body does the same with the light of the low sun.'),
+    ],
+    () => [
+      C('Is it bright or dark right behind the ball?', 'Dark', 'Bright', 'Look at the wall behind the ball.', 'The light does not get there.'),
+      C('What would you see behind the ball if light could go around it?', 'No dark place', 'A darker shadow', 'Then light would come to every place.', 'But there is a shadow. So light does not turn around the ball.'),
+    ],
+  ],
+  float: [
+    ({ g, o }) => [
+      C(`100 cm³ of the material weigh ${g} g. The same amount of water weighs 100 g. Which one is lighter?`, o ? 'The material' : 'The water', o ? 'The water' : 'The material', `Compare the two numbers: ${g} and 100.`, 'Both have the same size, so you can compare them.'),
+      C('Which things can the water carry?', 'Things that are lighter than so much water', 'Things that are heavier than so much water', 'Think of the wood and the iron in your tests.', 'Now use this for the material.'),
+    ],
+    ({ a, b }) => [
+      C('The stone hangs in the water. Who carries it?', 'The scale and the water together', 'Only the scale', 'The scale shows less than before. Who carries the rest?', `Together they carry ${b} g.`),
+      N(`The scale carries ${a} g. How many grams does the water carry?`, 'g', b - a, `Subtract: ${b} − ${a}.`, `${b} − ${a} = ${b - a} g`),
+    ],
+    () => [
+      C('What is inside a large iron ship?', 'Mostly air', 'Only iron', 'People, rooms and machines must fit into the ship.', 'Air is very light.'),
+      C('Take the ship with all its air. Is it heavier or lighter than the same amount of water?', 'Lighter', 'Heavier', 'Things that are heavier than so much water sink. Does the ship sink?', 'So the water can carry it.'),
+    ],
+  ],
+  hands: [
+    ({ n }) => [
+      N('You cut one magnet into 2 pieces. Each piece is a whole magnet. Now you cut both of them. How many magnets do you have?', 'magnets', 4, 'Each of the 2 magnets becomes 2: 2 × 2.', '2 × 2 = 4', 'The number doubles each time.'),
+      N(`After 2 times you have 4 magnets. How many do you have after ${n} times?`, 'magnets', 2 ** n, `Go on and double: ${Array.from({ length: n }, (_, i) => (i === n - 1 && n > 2 ? '?' : 2 ** (i + 1))).join(', ')}.`, `${Array(n).fill(2).join(' × ')} = ${2 ** n}`),
+    ],
+    () => [
+      C('Which charges push each other away?', 'Equal ones', 'Different ones', 'Look at your test with glass and glass.', 'Two equal charges push each other away.'),
+      C('Rubbed glass is plus. The stick pushes it away. What is the stick?', 'Plus, too', 'Minus', 'Minus and plus pull each other.', 'So the stick has the same kind of charge.'),
+    ],
+    () => [
+      C('A compass needle is a small magnet. What can turn a small magnet from far away?', 'Another magnet', 'The wind', 'The needle is inside a closed box, and it still turns.', 'There must be a big magnet somewhere.'),
+      C('The needle points north at every place on the Earth. Where is the big magnet?', 'The Earth itself', 'In the house next door', 'A small magnet nearby could not work everywhere.', 'So the whole Earth is a magnet.'),
+    ],
+  ],
+  heat: [
+    ({ m, d, n, k }) => [
+      N(`The bridge is ${m} m long. How many pieces of 10 m is this?`, 'pieces', n, `Divide: ${m} ÷ 10.`, `${m} ÷ 10 = ${n}`, `If it gets 8 °C warmer, each piece grows by 1 mm.`),
+      N(`It gets ${d} °C warmer. How many times 8 °C is this?`, 'times', k, `Divide: ${d} ÷ 8.`, `${d} ÷ 8 = ${k}`, `So each piece grows by ${k} mm.`),
+      N(`There are ${n} pieces, and each one grows by ${k} mm. How much longer is the bridge?`, 'mm', n * k, `Multiply: ${n} × ${k}.`, `${n} × ${k} = ${n * k} mm`),
+    ],
+    () => [
+      C('Every part of the ring grows when it gets hot. Think of the ring as a long bar that is bent into a circle. What does the bar do?', 'It gets longer', 'It gets shorter', 'Most things grow when they get warmer.', 'A longer bar makes a bigger circle.'),
+      C('Look at the column "Width of the hole" in your table. What does it say for the hot ring?', 'The number is bigger', 'The number is smaller', 'Compare a cold ring and a hot ring.', 'So the hole grows together with the ring.'),
+    ],
+    () => [
+      C('What does a liquid do when it gets warmer?', 'It needs more room', 'It needs less room', 'Most things grow when they get warmer, also liquids.', 'It must go somewhere.'),
+      C('The liquid is in a closed glass with a thin tube on top. Where can it go?', 'Up into the thin tube', 'Down through the glass', 'The bottom is closed.', 'So the liquid rises when it is warm.'),
+    ],
+  ],
+  air: [
+    ({ a, b }) => [
+      N(`Find the area of the cover first: width × length. It is ${a} cm wide and ${b} cm long.`, 'cm²', a * b, `Multiply: ${a} × ${b}.`, `${a} × ${b} = ${K(a * b)} cm²`, 'The air presses on each of these square centimeters like the weight of 1 kg.'),
+      N(`How many kilograms is this for ${K(a * b)} square centimeters?`, 'kg', a * b, `1 kg for each square centimeter: ${K(a * b)} × 1.`, `${K(a * b)} × 1 = ${K(a * b)} kg`),
+    ],
+    () => [
+      C('Your ball was full of air (100%). Could the outside air hold the two halves together?', 'No', 'Yes', 'How much weight could this ball carry?', 'The air inside pressed back equally.'),
+      C('Is there pressure inside your body, too?', 'Yes, the same as outside', 'No, it is empty', 'An empty ball is pressed together strongly. Are you?', 'So the two pushes balance.'),
+    ],
+    () => [
+      C('You suck at the straw. What happens to the air inside the straw?', 'There is less of it', 'There is more of it', 'You take air into your mouth.', 'So the air in the straw presses less than before.'),
+      C('What still presses on the drink in the glass?', 'The air outside', 'Nothing', 'The glass is open at the top.', 'This push is stronger now, and it moves the drink up the straw.'),
+    ],
+  ],
+  string: [
+    ({ h, k }) => [
+      C('Look at your tests with a long and a short string. Which one swings faster?', 'The short one', 'The long one', 'Compare 30 cm and 60 cm in your table.', 'Half the length gives two times as many swings.'),
+      N(`The string is ${k} times shorter, so it swings ${k} times as fast. Before it was ${h} Hz. What is it now?`, 'Hz', h * k, `Multiply: ${h} × ${k}.`, `${h} × ${k} = ${h * k} Hz`),
+    ],
+    () => [
+      C('You change the thickness and also the length. The tone changes. Do you know which of the two did it?', 'No', 'Yes', 'Both could be the reason.', 'So two changes at once tell you nothing sure.'),
+      C('How can you be sure?', 'Change one thing only', 'Change even more things', 'With one change there is only one possible reason.', 'This is a fair test.'),
+    ],
+    () => [
+      C('What is between the string and your ear when you hear a guitar?', 'Air that shakes', 'Nothing', 'The sound must go through something.', 'The air carries the sound to you.'),
+      C('Is there air on the Moon?', 'No', 'Yes', 'You can read it in the question.', 'So nothing carries the sound to the others.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Wonder Yard: the first game, no formulas needed. PHYS is separate from the pictures, so tests.js can check it. Never use the ids sc, su, ea. */
 const PHYS = {
@@ -708,7 +826,7 @@ const r1 = {
       anim((dt) => { t = Math.min(1, t + dt / 3); const y = 60 + 140 * t; $('#mo').setAttribute('cy', y); $('#ml').setAttribute('y', y - 26); const k = (y - 200) * .3; $('#sh').setAttribute('d', `M470 ${y - 17}L584 ${y + k - 11}V${y + k + 11}L470 ${y + 17}Z`); $('#sp').setAttribute('opacity', t > .97 ? 1 : 0); return t < 1; }, () => { beep(660); c.read('<b>An eclipse of the sun!</b> The sun is the lamp, the Moon is the ball, and the Earth is the wall. In the small dark spot it becomes night in the middle of the day. If the Earth stands between the sun and the Moon, the Moon becomes dark: an eclipse of the Moon.'); c.goal('ecl'); }); };
   },
   questions() { const [d, k] = pick([[10, 3], [8, 2], [5, 4], [6, 5]]); return [
-    { ask: `The wall is ${k} times as far from the lamp as the ball. So the shadow is ${k} times as wide as the ball. The ball is ${d} cm wide. How wide is the shadow?`, unit: 'cm', ans: d * k, why: `${d} × ${k} = ${d * k} cm.`, bad: [[d / k, 'The shadow is larger than the ball, not smaller.'], [d + k, `"${k} times as wide" means: multiply.`]], hint: 'Multiply the width of the ball.' },
+    { n: { d, k }, ask: `The wall is ${k} times as far from the lamp as the ball. So the shadow is ${k} times as wide as the ball. The ball is ${d} cm wide. How wide is the shadow?`, unit: 'cm', ans: d * k, why: `${d} × ${k} = ${d * k} cm.`, bad: [[d / k, 'The shadow is larger than the ball, not smaller.'], [d + k, `"${k} times as wide" means: multiply.`]], hint: 'Multiply the width of the ball.' },
     { ask: 'Why is your shadow very long in the evening?', why: 'In the evening the sun is low. Its light comes from the side, so your body blocks the light for a long part of the ground.', opts: [{ t: 'The sun is low, and its light comes from the side', ok: 1 }, { t: 'The sun is weaker in the evening', no: 'A weaker lamp makes a paler shadow, not a longer one.' }, { t: 'You are farther from the sun', no: 'The distance to the sun is almost the same all day.' }] },
     { ask: 'What do shadows tell us about light?', why: 'If light could go around corners, the ball would have no sharp shadow.', opts: [{ t: 'Light goes in straight lines', ok: 1 }, { t: 'Light goes around things', no: 'Then the place behind the ball would be bright.' }, { t: 'Light goes through everything', no: 'Then there would be no shadows at all.' }] }]; },
   know: 'light travels in straight lines. A shadow is the place that the light cannot reach. The same simple rule explains the shadow of a hand and an eclipse of the sun.', breaks: 'if you look at the edge of a shadow very, very closely, it is not perfectly sharp. Light has a secret. You will find it in The Light House.',
@@ -732,8 +850,8 @@ const r2 = {
       () => { put('bl', 260, r.u < 1 ? Y - 43 + B * r.u : end); beep(r.u < 1 ? 620 : 260); (seen[q.t] = seen[q.t] || {})[q.l] = 1; const z = L.add(q, r); c.read(z.html, r.u < 1 ? 'It floats.' : 'It sinks.'); const pot = seen.potato; if (z.k) c.goal(z.k); if (pot && pot.water && pot.salt) c.goal('p', `In water the potato went down to the bottom. In very salty water it stayed at the top, with ${f(P.under(P.THING.potato[1], P.LIQ.salt[1]) * 100, 0)}% of it under the surface.`); else if (q.t === 'potato' && q.l !== 'oil') c.near('p', `1 of 2 liquids done. Now try the potato in ${pot.water ? 'very salty water' : 'water'}.`); else again(c, z, { t: 'the thing', l: 'the liquid' }); }); };
   },
   questions() { const [g, o] = pick([[70, 1], [95, 1], [85, 1], [130, 0], [110, 0]]), [a, b] = pick([[300, 500], [400, 700], [600, 900]]); return [
-    { ask: `100 cm³ of a material weigh ${g} g. 100 cm³ of water weigh 100 g. What does the material do in water?`, why: `${g} g is ${o ? 'less' : 'more'} than 100 g, so the water ${o ? 'can' : 'cannot'} carry it.`, opts: [{ t: 'It floats', ...(o ? { ok: 1 } : { no: 'Compare the two numbers. Which one is heavier for the same size?' }) }, { t: 'It sinks', ...(o ? { no: 'Compare the two numbers. Which one is heavier for the same size?' } : { ok: 1 }) }, { t: 'It hangs in the middle', no: 'For this both numbers must be equal.' }] },
-    { ask: `A stone weighs ${b} g. When it hangs in water on a scale, the scale shows only ${a} g. With how many grams does the water help to carry the stone?`, unit: 'g', ans: b - a, why: `${b} − ${a} = ${b - a} g. This is exactly the weight of the water that the stone pushed away.`, bad: [[a, 'This is what the scale still carries.'], [a + b, 'The water carries a part of the weight. Take the difference.']], hint: 'The scale and the water share the weight.' },
+    { n: { g, o }, ask: `100 cm³ of a material weigh ${g} g. 100 cm³ of water weigh 100 g. What does the material do in water?`, why: `${g} g is ${o ? 'less' : 'more'} than 100 g, so the water ${o ? 'can' : 'cannot'} carry it.`, opts: [{ t: 'It floats', ...(o ? { ok: 1 } : { no: 'Compare the two numbers. Which one is heavier for the same size?' }) }, { t: 'It sinks', ...(o ? { no: 'Compare the two numbers. Which one is heavier for the same size?' } : { ok: 1 }) }, { t: 'It hangs in the middle', no: 'For this both numbers must be equal.' }] },
+    { n: { a, b }, ask: `A stone weighs ${b} g. When it hangs in water on a scale, the scale shows only ${a} g. With how many grams does the water help to carry the stone?`, unit: 'g', ans: b - a, why: `${b} − ${a} = ${b - a} g. This is exactly the weight of the water that the stone pushed away.`, bad: [[a, 'This is what the scale still carries.'], [a + b, 'The water carries a part of the weight. Take the difference.']], hint: 'The scale and the water share the weight.' },
     { ask: 'Iron is much heavier than water. Why does a large iron ship float?', why: 'Inside the ship there is mostly air. Ship and air together are lighter than the same amount of water.', opts: [{ t: 'It is full of air, so all together it is lighter than so much water', ok: 1 }, { t: 'The engine holds it up', no: 'A ship also floats when its engine is off.' }, { t: 'The sea is very deep', no: 'The ship floats in a harbor, too, where the water is not deep.' }] }]; },
   know: 'water pushes things up. A thing floats if it is lighter than the same amount of the liquid. Not the weight alone decides, but the weight for the same size.', breaks: 'the water pushes up. And what about the air around us? Does it push, too?',
   home: 'put an egg into a glass of water. It sinks if it is fresh. Now stir in salt, one spoon after the other. At some moment the egg begins to float.', fact: 'Archimedes found this law more than 2,200 years ago in the Greek city of Syracuse. The story says that he found it in his bathtub.',
@@ -759,7 +877,7 @@ const r3 = {
     $('#cu').onclick = () => { stop(); if (cuts > 2) cuts = 0; cutScene(0); let t = 0; const before = cuts; cuts++; anim((dt) => { t = Math.min(1, t + dt / 1.2); cutScene(t * 100 / 2 ** before / 2); return t < 1; }, () => { beep(500); c.read(`Now you have <b>${2 ** cuts} magnets</b>. Each one has a north pole and a south pole.${cuts < 3 ? ' Cut again!' : ' You could go on until only one atom is left: it is still a small magnet.'}`); if (cuts > 1) c.goal('cut', 'After the first cut, the left piece had an N end and an S end, and so did the right piece. After the second cut, it was the same for all 4 pieces.'); else c.near('cut', '1 of 2 cuts done. Press "Cut a magnet" again.'); }); };
   },
   questions() { const n = pick([2, 3, 4]); return [
-    { ask: `You cut a magnet into 2 pieces, then each piece into 2 again, and so on, ${n} times. How many magnets do you have?`, unit: 'magnets', ans: 2 ** n, tol: .1, why: `Each cut doubles the number: ${Array.from({ length: n }, (_, i) => 2 ** (i + 1)).join(', ')}. All of them have an N and an S.`, bad: [...(n > 2 ? [[2 * n, 'Each time ALL pieces are cut, so the number doubles.']] : []), [n, 'This is the number of times you cut.']], hint: 'Start with 1 and double it each time.' },
+    { n: { n }, ask: `You cut a magnet into 2 pieces, then each piece into 2 again, and so on, ${n} times. How many magnets do you have?`, unit: 'magnets', ans: 2 ** n, tol: .1, why: `Each cut doubles the number: ${Array.from({ length: n }, (_, i) => 2 ** (i + 1)).join(', ')}. All of them have an N and an S.`, bad: [...(n > 2 ? [[2 * n, 'Each time ALL pieces are cut, so the number doubles.']] : []), [n, 'This is the number of times you cut.']], hint: 'Start with 1 and double it each time.' },
     { ask: 'A stick pushes away a rubbed glass stick. What do we know about it?', why: 'Only equal charges push each other away. Rubbed glass is plus, so this stick is plus, too.', opts: [{ t: 'It has the same kind of charge as the glass', ok: 1 }, { t: 'It has the other kind of charge', no: 'Different charges pull each other. Look at glass and amber.' }, { t: 'It has no charge', no: 'Without a charge it would not push the glass away.' }] },
     { ask: 'A compass needle is a small magnet. Why does its N end point to the north?', why: 'The Earth is a huge magnet. It turns the small needle from far away, without touching it.', opts: [{ t: 'The whole Earth works like a big magnet', ok: 1 }, { t: 'The needle is heavier on one side', no: 'Weight pulls down, not to the north.' }, { t: 'It is always colder in the north', no: 'A needle does not feel cold. What turns a small magnet?' }] }]; },
   know: 'some things push or pull without touching. Equal poles or equal charges push each other away, different ones pull each other. Magnetic poles always come in pairs.', breaks: 'magnets and charges follow such similar rules. Is there a hidden connection between them? You will find it in Faraday\'s Workshop.',
@@ -781,7 +899,7 @@ const r4 = {
     $('#go').onclick = () => { draw(); const q = get(), r = run(q), end = r.ok ? 318 : Y - 34; let y = 110; anim((dt) => { y = Math.min(end, y + 130 * dt); put('ba', X, y); return y < end; }, () => { beep(r.ok ? 620 : 260); const z = L.add(q, r); c.read(z.html, r.ok ? 'The ball goes through.' : 'The ball is too wide.'); if (q.b === 300 && q.r === 20) c.fact('hot', `The hot ball was ${f(r.x)} mm wide. The hole of the cold ring was ${f(r.y)} mm wide. The ball stopped on the ring.`); if (z.k) c.goal(z.k); if (q.b === 300 && r.ok) c.goal('fit'); else if (q.b === 300) c.near('fit', `Not yet: the ball is ${f(r.x)} mm wide, but the hole is only ${f(r.y)} mm wide.`); else again(c, z, { b: 'the temperature of the ball', r: 'the temperature of the ring' }); }); };
   },
   questions() { const [m, d] = pick([[100, 32], [200, 24], [300, 40], [500, 16]]), n = m / 10, k = d / 8; return [
-    { ask: `A steel bridge grows by about 1 mm for each 10 m of length and each 8 °C. A bridge is ${m} m long, and in summer it is ${d} °C warmer than in winter. How much longer is it in summer?`, unit: 'mm', ans: n * k, why: `${m} m = ${n} × 10 m, and ${d} °C = ${k} × 8 °C. So ${n} × ${k} = ${n * k} mm. Builders leave gaps for this.`, bad: [[k, 'This is the growth of only 10 m.'], [n, 'This is the growth for only 8 °C.'], [m * d, 'You forgot to divide by 10 m and by 8 °C.']], hint: 'How many times 10 m? How many times 8 °C? Multiply the two numbers.' },
+    { n: { m, d, n, k }, ask: `A steel bridge grows by about 1 mm for each 10 m of length and each 8 °C. A bridge is ${m} m long, and in summer it is ${d} °C warmer than in winter. How much longer is it in summer?`, unit: 'mm', ans: n * k, why: `${m} m = ${n} × 10 m, and ${d} °C = ${k} × 8 °C. So ${n} × ${k} = ${n * k} mm. Builders leave gaps for this.`, bad: [[k, 'This is the growth of only 10 m.'], [n, 'This is the growth for only 8 °C.'], [m * d, 'You forgot to divide by 10 m and by 8 °C.']], hint: 'How many times 10 m? How many times 8 °C? Multiply the two numbers.' },
     { ask: 'You heat only the ring. What happens to its hole?', why: 'Every part of the ring grows, also the inner edge. So the hole becomes wider, as if it were made of brass, too.', opts: [{ t: 'It becomes wider', ok: 1 }, { t: 'It becomes narrower', no: 'Look at the width of the hole in your table.' }, { t: 'It stays the same', no: 'Look at the width of the hole in your table.' }] },
     { ask: 'How does a thermometer with a colored liquid work?', why: 'The liquid grows when it is warm. In the thin tube even a small growth moves it a long distance.', opts: [{ t: 'The warm liquid needs more room and rises in the thin tube', ok: 1 }, { t: 'Warm air sucks the liquid up', no: 'The tube is closed. What happens to the liquid itself?' }, { t: 'The liquid becomes lighter and flies up', no: 'It does not fly. It needs more room.' }] }]; },
   know: 'most things grow a little when they become warmer and shrink when they cool down. We use this to measure temperature.', breaks: 'why do warm things need more room? What happens inside them? You will see it in The Atom Dance.',
@@ -805,7 +923,7 @@ const r5 = {
       () => { beep(r.m < .5 ? 240 : 520); $('#kg').textContent = kg(r.m); const z = L.add(q, r); c.read(z.html, `The air holds ${kg(r.m)}.`); if (!q.p && q.w === 'sea') c.fact('empty', `The ball was ${q.d} cm wide, with no air inside. It opened only when the weight was ${kg(r.m)}.`); if (z.k) c.goal(z.k); again(c, z, { p: 'the air inside', d: 'the size of the ball', w: 'the place' }); }); };
   },
   questions() { const [a, b] = pick([[20, 30], [10, 40], [50, 60], [30, 50]]); return [
-    { ask: `Air presses on each square centimeter about as strongly as the weight of 1 kg. A book cover is ${a} cm wide and ${b} cm long. How many kilograms is this for the whole cover?`, unit: 'kg', ans: a * b, why: `${a} × ${b} = ${K(a * b)} square centimeters, so ${K(a * b)} kg! You can still lift the book, because the air presses from below, too.`, bad: [[a + b, 'For the area, multiply the width by the length.'], [2 * (a + b), 'This is the distance around the cover, not its area.']], hint: 'First find the area in square centimeters.' },
+    { n: { a, b }, ask: `Air presses on each square centimeter about as strongly as the weight of 1 kg. A book cover is ${a} cm wide and ${b} cm long. How many kilograms is this for the whole cover?`, unit: 'kg', ans: a * b, why: `${a} × ${b} = ${K(a * b)} square centimeters, so ${K(a * b)} kg! You can still lift the book, because the air presses from below, too.`, bad: [[a + b, 'For the area, multiply the width by the length.'], [2 * (a + b), 'This is the distance around the cover, not its area.']], hint: 'First find the area in square centimeters.' },
     { ask: 'The air presses on your body from all sides with the weight of many tons. Why are you not crushed?', why: 'Inside your body the pressure is the same as outside. The two pushes balance, as in the ball that is full of air.', opts: [{ t: 'The inside of your body presses back equally', ok: 1 }, { t: 'Air has no weight', no: 'The empty ball showed how strongly air can press.' }, { t: 'Your bones are stronger than iron', no: 'They are not. Think of the ball with 100% air inside.' }] },
     { ask: 'You drink with a straw. What pushes the drink up?', why: 'You take some air out of the straw. Then the air outside presses on the drink and pushes it up into your mouth.', opts: [{ t: 'The air outside, which presses on the drink', ok: 1 }, { t: 'The straw pulls the drink', no: 'The straw is only a tube. It cannot pull.' }, { t: 'The empty space pulls the drink', no: 'Empty space cannot pull. What presses from outside?' }] }]; },
   know: 'air has weight and presses on everything from all sides. We do not feel it, because it also presses from inside. High on a mountain there is less air above us, so it presses less.', breaks: 'why does air press at all? It is not a hard thing. You will find the answer in The Atom Dance.',
@@ -830,7 +948,7 @@ const r6 = {
       () => { wave(0, 0, q); const id = [q.l, q.t, q.d].join(), H = Math.round(r.h), same = [...seen].find(([k, v]) => k !== id && v === H); const n = L.log.length, z = L.add(q, r); if (!n && L.log.length > 1) seen.set('60,100,0.5', Math.round(P.tone(60, 100, .5))); const two = same || [...seen].find(([k, v]) => k !== id && v === H); seen.set(id, H); c.read(z.html + (two ? '<p><b>The same tone from two different strings!</b> Different changes can lead to the same result.</p>' : ''), `${H} hertz.`); const s = c.room.sel, o = z.k === 'l' && z.all.find((x) => x.l === 2 * q.l || q.l === 2 * x.l); if (o) c.fact('half', [o, z.me].sort((a, b) => b.l - a.l).map((x) => `The ${x.l} cm string made ${f(x.h, 0)} swings each second.`).join(' ') + ' More swings each second mean a higher tone.'); if (z.k) c.goal(z.k); if (two) c.goal('two'); else if (s === 'two') c.near('two', seen.size < 2 ? '1 of 2 strings done. Now change something and play again.' : `Not yet: you tried ${seen.size} different strings, and each one has its own tone. Change something else and look for the same number twice.`); else again(c, z, { l: 'the length', t: 'the pull', d: 'the thickness' }); }); };
   },
   questions() { const h = pick([110, 150, 200, 220]), k = pick([2, 3]); return [
-    { ask: `A string swings ${h} times each second. You make it ${k} times shorter and change nothing else. How many swings each second now?`, unit: 'Hz', ans: h * k, why: `${k} times shorter means ${k} times faster: ${h} × ${k} = ${h * k} Hz.`, bad: [[h / k, 'A shorter string swings faster, not slower.'], [h + k, `"${k} times" means: multiply.`]], hint: 'Look at your tests for 30 cm and 60 cm.' },
+    { n: { h, k }, ask: `A string swings ${h} times each second. You make it ${k} times shorter and change nothing else. How many swings each second now?`, unit: 'Hz', ans: h * k, why: `${k} times shorter means ${k} times faster: ${h} × ${k} = ${h * k} Hz.`, bad: [[h / k, 'A shorter string swings faster, not slower.'], [h + k, `"${k} times" means: multiply.`]], hint: 'Look at your tests for 30 cm and 60 cm.' },
     { ask: 'You want to know what the thickness of a string does. How should you test it?', why: 'If you change two things at once, you cannot know which of them changed the tone. This is the most important rule for every experiment.', opts: [{ t: 'Change only the thickness and keep all other things the same', ok: 1 }, { t: 'Change everything and listen', no: 'Then you do not know what made the difference.' }, { t: 'Ask who made the string', no: 'You can find it out yourself with a fair test.' }] },
     { ask: 'On the Moon there is no air. An astronaut plays a guitar there, outside. What do the others hear?', why: 'The string swings as usual. But sound needs something that shakes and carries it, and in empty space there is nothing.', opts: [{ t: 'Nothing: there is no air to carry the sound', ok: 1 }, { t: 'A very loud tone', no: 'What carries the sound from the string to the ear?' }, { t: 'A lower tone', no: 'The string swings as fast as before. But does the sound arrive?' }] }]; },
   know: 'this is how physicists find a law. Change only one thing, see what happens, then the next one. At the end put all answers together: 2 times shorter gives a 2 times higher tone, 4 times more pull also, and 2 times thinner also. One short rule now tells you the tone of every steel string, even of one that nobody has built yet.', breaks: 'our rule tells us about strings, but not how things move and fall. This is one of the oldest questions of all. Go to Galileo\'s Ramp.',

@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -668,6 +694,99 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  heat: [
+    ({ g }) => [
+      N('1 g of ice needs 334 J. How much do 2 g need?', 'J', 668, '334 + 334, or 334 × 2.', '334 × 2 = 668 J', 'Every gram needs the same amount. So you multiply.'),
+      N(`How much heat do ${g} g need?`, 'J', 334 * g, `Multiply: 334 × ${g}.`, `334 × ${g} = ${K(334 * g)} J`),
+    ],
+    () => [
+      C('Look at your graph. What does the line do at 100 °C while the water boils?', 'It stays flat', 'It goes up', 'Look at the longest part of the graph.', 'The water does not get hotter than 100 °C.'),
+      C('You give more heat. Where does the extra heat go?', 'Into more steam', 'Into hotter water', 'The line at 100 °C is flat for every power.', 'The potatoes are in water of 100 °C in both cases.'),
+    ],
+    () => [
+      C('Which part of your graph took the longest time?', 'Boiling the water away', 'Melting the ice', 'Compare the two flat parts of the line.', 'So the steam holds a lot of heat.'),
+      C('Steam touches your cooler skin and becomes water again. What happens to this heat?', 'It goes into the skin', 'It disappears', 'Energy never disappears.', 'Hot water does not have this extra heat.'),
+    ],
+  ],
+  mix: [
+    ({ i, w, t, x }) => [
+      N(`Count the heat in simple units: grams × degrees. The warm water has ${w} g and ${t} °C.`, 'units', w * t, `Multiply: ${w} × ${t}.`, `${w} × ${t} = ${K(w * t)}`, 'This is all the heat that we have.'),
+      N(`Melting the ice takes grams × 80. There are ${i} g of ice.`, 'units', i * 80, `Multiply: ${i} × 80.`, `${i} × 80 = ${K(i * 80)}`, 'This part of the heat is used up for melting.'),
+      N('How much heat is left?', 'units', w * t - i * 80, `Subtract: ${K(w * t)} − ${K(i * 80)}.`, `${K(w * t)} − ${K(i * 80)} = ${K(w * t - i * 80)}`, `This heat is now shared by all the water: ${w} g + ${i} g = ${w + i} g.`),
+      N('What is the temperature at the end?', '°C', x, `Divide the heat by all the grams: ${K(w * t - i * 80)} ÷ ${w + i}.`, `${K(w * t - i * 80)} ÷ ${w + i} = ${x} °C`),
+    ],
+    () => [
+      C('Both have 0 °C. What must the ice do that the cold water does not need to do?', 'Melt', 'Mix', 'Ice is solid. What happens to it in a warm drink?', 'Melting needs a lot of heat.'),
+      C('Where does the ice take this heat from?', 'From your drink', 'From nowhere', 'The heat must come from something warm.', 'So the drink gets colder.'),
+    ],
+    () => [
+      C('Melting ice takes heat in. What does water do when it freezes?', 'It gives this heat off', 'It takes even more heat in', 'Freezing is melting backward.', 'So freezing water is like a small heater.'),
+      C('The water freezes on the flowers. Who gets the heat?', 'The flowers', 'Nobody', 'The ice touches the flowers.', 'So the flowers stay near 0 °C and do not get colder.'),
+    ],
+  ],
+  boil: [
+    ({ h }) => [
+      N(`For each kilometer the boiling point falls by 3.3 °C. The mountain is ${h} km high. How much does it fall?`, '°C', 3.3 * h, `Multiply: 3.3 × ${h}.`, `3.3 × ${h} = ${rd(3.3 * h)} °C`, 'It falls, so you must subtract.'),
+      N('At the sea, water boils at 100 °C. At what temperature does it boil on the mountain?', '°C', +(100 - 3.3 * h).toFixed(1), `Subtract: 100 − ${rd(3.3 * h)}.`, `100 − ${rd(3.3 * h)} = ${rd(100 - 3.3 * h)} °C`, '', .3),
+    ],
+    () => [
+      C('Look at your table. What does less pressure do to the boiling point?', 'It makes it lower', 'It makes it higher', 'You made water of 20 °C boil. Was the pressure high or low?', 'So more pressure does the opposite.'),
+      C('The pressure in the pot is two times as big. Is the boiling point above or below 100 °C?', 'Above 100 °C', 'Below 100 °C', 'More pressure means a higher boiling point.', 'Hotter water cooks faster.'),
+    ],
+    () => [
+      C('Is the air pressure on a high mountain bigger or smaller than at the sea?', 'Smaller', 'Bigger', 'There is less air above you.', 'So water boils at a lower temperature there.'),
+      C('Can boiling water get hotter if you make a bigger fire?', 'No, there is only more steam', 'Yes', 'Think of the flat line in the first room.', 'The egg is in water that is not hot enough.'),
+    ],
+  ],
+  lake: [
+    ({ h, k, x }) => [
+      N('In your table 4 times the days gave 2 times the ice, and 2 × 2 = 4. ' + `Now there are ${k} times as many days. Which number multiplied by itself gives ${k}?`, 'times', Math.sqrt(k), `Try 2 × 2 and 3 × 3. Or use the √ key: √${k}.`, `√${k} = ${Math.sqrt(k)}`, `The ice gets ${Math.sqrt(k)} times as thick.`),
+      N(`The ice was ${h} cm thick. How thick is it now?`, 'cm', x, `Multiply: ${h} × ${Math.sqrt(k)}.`, `${h} × ${Math.sqrt(k)} = ${x} cm`),
+    ],
+    () => [
+      C('Ice floats on water. So is the same amount of ice bigger or smaller than the water was?', 'Bigger', 'Smaller', 'A thing that floats is lighter for its size.', 'Water needs more room when it freezes.'),
+      C('The bottle is full and closed. Is there more room for the ice?', 'No', 'Yes', 'The bottle is full to the top.', 'So the ice presses on the glass until it breaks.'),
+    ],
+    () => [
+      C('Heavy ice does not float. Where does it go?', 'To the bottom', 'It stays on top', 'Think of a stone in water.', 'Now the top of the lake is open water again.'),
+      C('The air is still very cold. What happens to the open water on top?', 'New ice forms and sinks, too', 'It gets warm', 'The cold air cools the water again and again.', 'So the ice collects from the bottom up.'),
+    ],
+  ],
+  salt: [
+    ({ t, k, x }) => [
+      C(`You add water, so the salt is ${k} times thinner. Look at 5 g and 10 g in your table. What does less salt do?`, 'The freezing point comes closer to 0 °C', 'The freezing point gets even colder', 'Which amount gave the colder number?', 'So the number gets smaller, but it stays below zero.'),
+      N(`The freezing point was −${t} °C. Divide it by ${k}. Do not forget the minus sign.`, '°C', -x, `${t} ÷ ${k} = ${x}. With the minus sign it is −${x}.`, `−${t} ÷ ${k} = −${x} °C`),
+    ],
+    () => [
+      C('Look at your table. Does salt water with 10 g of salt freeze at −5 °C?', 'No, it needs to be colder', 'Yes', 'It freezes only at about −6.6 °C.', 'So at −5 °C this salt water is liquid.'),
+      C('The salt touches the ice on the road. What forms there?', 'Liquid salt water', 'Harder ice', 'What happened to the ice in your bucket?', 'The road is not cold enough to freeze it again.'),
+    ],
+    () => [
+      C('Sand does not dissolve, and it did nothing. So what must be in the water?', 'Dissolved particles', 'Only weight', 'The sand was heavy, too.', 'The number of dissolved particles counts.'),
+      C('A sugar molecule is big and heavy. How many of them are in 10 g, compared with the particles of salt?', 'Fewer', 'More', 'If each piece is heavier, fewer pieces make 10 g.', 'Fewer particles do less.'),
+    ],
+  ],
+  line: [
+    () => [
+      C('Compare 20 °C and 28 °C in your table. What does the density of the liquid do?', 'It gets smaller', 'It gets bigger', 'Look at the column for the liquid.', 'The liquid gets lighter.'),
+      C('And what does the density of the gas do?', 'It gets bigger', 'It gets smaller', 'Look at the column for the gas.', 'One goes down and the other goes up. So they meet.'),
+    ],
+    () => [
+      C('What is special above 31 °C?', 'There is no line between liquid and gas', 'Everything is ice', 'Look at the tube at 32 °C or more.', 'There is only one material, and you cannot say which it is.'),
+      C('Press the liquid strongly, warm it above 31 °C, and then let it expand. Do you ever see a line?', 'No', 'Yes', 'Above 31 °C there is no line at all.', 'So you went around the end of the line, and it did not boil.'),
+    ],
+    () => [
+      C('How do the molecules stand in ice?', 'In rows, like seats in a theater', 'Without order, like a crowd', 'Think of the shape of a snowflake.', 'Ice has an order.'),
+      C('How do the molecules stand in a liquid and in a gas?', 'Without rows in both', 'In rows in both', 'Liquid and gas both flow.', 'Liquid and gas can become the same. Ice is different from both.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* The Steam Kitchen: ice, water and steam. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -719,7 +838,7 @@ const r1 = {
       () => { beep(560); const z = L.add(q, a), got = `The thermometer stayed at 0 °C for ${f(a.melt, 1)} minutes while the ice melted.`; c.read(z.html, got); c.fact('flat', got); if (z.k) c.goal(z.k, got); const k = f(a.melt, 1), s = seen[k] = seen[k] || new Set(); s.add(q.P + ' ' + q.m); if (s.size > 1) c.goal('two'); else c.near('two', `This ice melts in ${k} minutes. Now change both the plate and the ice, and try to get the same time.`); }); };
   },
   questions() { const g = pick([20, 5, 10, 50]); return [
-    { ask: `To melt 1 g of ice you need 334 J of heat. How much heat do you need for ${g} g?`, unit: 'J', ans: 334 * g, why: `${g} × 334 = ${334 * g} J. The temperature does not change at all. This is called latent heat, which means "hidden heat".`, bad: [[334, 'This is the heat for 1 g only.'], [334 / g, 'More ice needs more heat. Multiply.']], hint: 'Each gram needs the same amount.' },
+    { n: { g }, ask: `To melt 1 g of ice you need 334 J of heat. How much heat do you need for ${g} g?`, unit: 'J', ans: 334 * g, why: `${g} × 334 = ${334 * g} J. The temperature does not change at all. This is called latent heat, which means "hidden heat".`, bad: [[334, 'This is the heat for 1 g only.'], [334 / g, 'More ice needs more heat. Multiply.']], hint: 'Each gram needs the same amount.' },
     { ask: 'The water in your pot is boiling. You turn the heat up to the maximum. Do the potatoes get done faster?', why: 'Boiling water stays at 100 °C. More heat only makes more steam. You can turn the heat down and save energy.', opts: [{ t: 'No: the water stays at 100 °C and only boils away faster', ok: 1 }, { t: 'Yes: the water gets much hotter than 100 °C', no: 'Look at your graph: what does the line do at 100 °C?' }, { t: 'Yes: the steam cooks the potatoes from above', no: 'Most of the steam only leaves the pot. How hot is the water around the potatoes?' }] },
     { ask: 'Steam of 100 °C burns your skin much worse than the same amount of water of 100 °C. Why?', why: 'When steam becomes water on your skin, it gives back all the heat that was needed to boil it: 2,256 J for each gram. Be careful near a boiling pot!', opts: [{ t: 'It gives a lot of extra heat when it becomes water', ok: 1 }, { t: 'Steam of 100 °C is hotter than water of 100 °C', no: 'The temperature is the same. Which part of your graph took the longest time?' }, { t: 'Steam is heavier', no: 'The amount is the same. Think of the heat that went in while the water boiled away.' }] }]; },
   know: 'ice melts at 0 °C and water boils at 100 °C. During this time the heat does not raise the temperature. It frees the molecules from each other. Boiling water away needs almost 7 times as much heat as melting the ice.', breaks: 'melting ice takes in a lot of heat. Can it take this heat from warm water? How cold does the water get?',
@@ -743,7 +862,7 @@ const r2 = {
       () => { beep(z.T < 5 ? 340 : 560); const r = L.add(q, { e: z.T, left: z.left }), got = `With ${q.m} g of ${KIND[q.k]} in 200 g of water of ${q.T} °C, the temperature after stirring was ${deg(z.T)}.`; c.read(r.html, got); if (q.k === 'ice' && q.m === 200 && q.T === 80) c.fact('eighty', got); if (r.k) c.goal(r.k, got); }); };
   },
   questions() { const [i, w, t, x] = pick([[100, 400, 50, 24], [100, 300, 60, 25], [100, 400, 40, 16], [50, 350, 40, 25]]); return [
-    { ask: `You put ${i} g of ice (0 °C) into ${w} g of water of ${t} °C. Melting takes as much heat as warming the same amount of water by 80 °C. What is the temperature at the end?`, unit: '°C', ans: x, why: `The warm water has ${w} × ${t} = ${w * t} heat units. Melting takes ${i} × 80 = ${i * 80}. The rest, ${w * t - i * 80}, is for all the ${w + i} g: ${w * t - i * 80} ÷ ${w + i} = ${x} °C.`, bad: [[w * t / (w + i), 'This is right for cold water. But the ice must also melt first.'], [t / 2, 'The amounts are different, and the ice must also melt.']], hint: `Multiply grams by degrees for the warm water. Subtract ${i} × 80 for the melting. Divide the rest by all the grams.` },
+    { n: { i, w, t, x }, ask: `You put ${i} g of ice (0 °C) into ${w} g of water of ${t} °C. Melting takes as much heat as warming the same amount of water by 80 °C. What is the temperature at the end?`, unit: '°C', ans: x, why: `The warm water has ${w} × ${t} = ${w * t} heat units. Melting takes ${i} × 80 = ${i * 80}. The rest, ${w * t - i * 80}, is for all the ${w + i} g: ${w * t - i * 80} ÷ ${w + i} = ${x} °C.`, bad: [[w * t / (w + i), 'This is right for cold water. But the ice must also melt first.'], [t / 2, 'The amounts are different, and the ice must also melt.']], hint: `Multiply grams by degrees for the warm water. Subtract ${i} × 80 for the melting. Divide the rest by all the grams.` },
     { ask: 'You want to cool a warm drink. What works better: 50 g of ice of 0 °C or 50 g of water of 0 °C?', why: 'Both have the same temperature. But the ice must melt, and it takes the heat for this from your drink.', opts: [{ t: 'The ice, because melting takes much heat', ok: 1 }, { t: 'Both are equal: both have 0 °C', no: 'Compare cold water and ice in your table.' }, { t: 'The cold water, because it mixes faster', no: 'It is faster, but how low does the temperature go? Look at your table.' }] },
     { ask: 'A frosty night is coming. Fruit farmers spray water on their trees, and the water freezes on the flowers. How does this help the flowers?', why: 'Freezing is melting backward: the water gives its hidden heat to the flowers. As long as it is freezing, the flowers stay near 0 °C, and this they can survive.', opts: [{ t: 'Water gives off heat when it freezes', ok: 1 }, { t: 'Ice is warmer than water', no: 'Both have 0 °C while the water freezes. Where does the hidden heat go now?' }, { t: 'The flowers like to drink ice water', no: 'It is not about drinking. What happens to the hidden heat when water becomes ice?' }] }]; },
   know: 'heat goes from warm to cold until both have the same temperature, and no heat gets lost. Ice takes extra heat to melt: as much as the same amount of water gives when it cools by 80 °C.', breaks: 'we always said that water boils at 100 °C. Is this true everywhere, for example on a high mountain?',
@@ -767,7 +886,7 @@ const r3 = {
       () => { beep(b ? 700 : 340); $('#ck').textContent = b ? 'It boils!' : 'It does not boil'; const z = L.add(q, { b }), got = `At ${q.p.toLocaleString('en-US')} hPa, water of ${q.T} °C ${b ? 'boiled' : 'did not boil'}.`; c.read(z.html, got); if (z.k) c.goal(z.k, got); if (q.T === 20) { if (b) c.goal('cold', got); else c.near('cold', 'Not yet: there is still too much air. Go to a lower pressure.'); } }); };
   },
   questions() { const h = pick([2, 3, 4]); return [
-    { ask: `At the sea, water boils at 100 °C. For each kilometer up, the boiling point falls by about 3.3 °C. At what temperature does water boil on a mountain of ${h} km?`, unit: '°C', ans: +(100 - 3.3 * h).toFixed(1), tol: .3, why: `${h} × 3.3 = ${f(3.3 * h, 1)}. Then 100 − ${f(3.3 * h, 1)} = ${f(100 - 3.3 * h, 1)} °C.`, bad: [[3.3 * h, 'This is how much it falls. Now subtract it from 100.'], [100 + 3.3 * h, 'Up on the mountain there is less air pressure. Does water boil earlier or later?']], hint: 'First find how much the boiling point falls. Then subtract it from 100.' },
+    { n: { h }, ask: `At the sea, water boils at 100 °C. For each kilometer up, the boiling point falls by about 3.3 °C. At what temperature does water boil on a mountain of ${h} km?`, unit: '°C', ans: +(100 - 3.3 * h).toFixed(1), tol: .3, why: `${h} × 3.3 = ${f(3.3 * h, 1)}. Then 100 − ${f(3.3 * h, 1)} = ${f(100 - 3.3 * h, 1)} °C.`, bad: [[3.3 * h, 'This is how much it falls. Now subtract it from 100.'], [100 + 3.3 * h, 'Up on the mountain there is less air pressure. Does water boil earlier or later?']], hint: 'First find how much the boiling point falls. Then subtract it from 100.' },
     { ask: 'A pressure cooker is a pot with a tight lid. The steam stays inside, and the pressure doubles. Why does food get done faster in it?', why: 'At two times the normal pressure, water boils only at about 120 °C. Hotter water cooks much faster.', opts: [{ t: 'The water gets hotter than 100 °C before it boils', ok: 1 }, { t: 'The water boils at a lower temperature', no: 'Less pressure means a lower boiling point. What does more pressure do?' }, { t: 'The pressure crushes the food', no: 'The food is not crushed. How does the boiling point change with the pressure?' }] },
     { ask: 'On a very high mountain you cook an egg in boiling water for 10 minutes, but the egg is still not hard. Why?', why: 'At 500 hPa water boils at about 81 °C. It cannot get hotter, no matter how strong the fire is. The egg needs much more time.', opts: [{ t: 'The water boils, but it is not hot enough', ok: 1 }, { t: 'The fire is too weak', no: 'A stronger fire makes only more steam. How hot is water that boils at low pressure?' }, { t: 'The egg is frozen inside', no: 'Boiling water would melt it. Look at the last column of your table.' }] }]; },
   know: 'water boils when the pressure of its steam is as big as the pressure of the air. With less air, it boils at a lower temperature. So "100 °C" is true only at normal air pressure.', breaks: 'we know when water becomes steam. The other end is just as strange: why is the ice always on top of a lake and never at the bottom?',
@@ -792,7 +911,7 @@ const r4 = {
       () => { t = E; show(); beep(q.k === 'real' ? 560 : 260); const z = L.add(q, { h }), got = q.k === 'real' ? `After ${q.d} days at ${f(q.T, 0)} °C the ice was ${f(h, 0)} cm thick, and the water at the bottom had 4 °C.` : 'The ice sank, and the lake filled with ice from the bottom.'; c.read(z.html, got); if (q.k === 'real') c.fact('bottom', got); if (z.k) c.goal(z.k, got); }); };
   },
   questions() { const [h, k, x] = pick([[10, 4, 20], [8, 9, 24], [12, 4, 24], [5, 9, 15]]); return [
-    { ask: `After some cold days the ice on a lake is ${h} cm thick. The cold stays the same. How thick is the ice after ${k} times as many days?`, unit: 'cm', ans: x, why: `${k} times the days give only ${Math.sqrt(k)} times the thickness: ${h} × ${Math.sqrt(k)} = ${x} cm. The ice itself keeps the cold out, so it grows more and more slowly.`, bad: [[h * k, 'Compare 5 days and 20 days in your table. Is the ice 4 times thicker?'], [h, 'The ice still grows. Compare 5 days and 20 days.']], hint: `In your table, 4 times the days gave 2 times the thickness. Which number times itself gives ${k}?` },
+    { n: { h, k, x }, ask: `After some cold days the ice on a lake is ${h} cm thick. The cold stays the same. How thick is the ice after ${k} times as many days?`, unit: 'cm', ans: x, why: `${k} times the days give only ${Math.sqrt(k)} times the thickness: ${h} × ${Math.sqrt(k)} = ${x} cm. The ice itself keeps the cold out, so it grows more and more slowly.`, bad: [[h * k, 'Compare 5 days and 20 days in your table. Is the ice 4 times thicker?'], [h, 'The ice still grows. Compare 5 days and 20 days.']], hint: `In your table, 4 times the days gave 2 times the thickness. Which number times itself gives ${k}?` },
     { ask: 'A full bottle of water breaks in the freezer. Why?', why: 'Water needs about 9% more room when it becomes ice. Nothing can hold it back: it breaks bottles, pipes and even rocks.', opts: [{ t: 'Water needs more room when it freezes', ok: 1 }, { t: 'Glass melts in the cold', no: 'Glass melts only when it is very hot. What did the ice on the lake tell you about its size?' }, { t: 'The air in the freezer presses on it', no: 'The air presses in the same way as before. What changes inside the bottle?' }] },
     { ask: 'What would happen if ice were heavier than water?', why: 'The ice would sink, and new water would freeze on top again and again. In a long winter many lakes would freeze from the bottom to the top.', opts: [{ t: 'Lakes would fill with ice from the bottom', ok: 1 }, { t: 'Lakes would never freeze', no: 'The air would still cool the water. Where would the new ice go?' }, { t: 'Nothing would change', no: 'Test the imagined water and watch the bottom.' }] }]; },
   know: 'most materials shrink when they freeze. Water is different: ice needs more room, so it floats. Water is heaviest at 4 °C. That is why a lake freezes from the top and the bottom stays at about 4 °C.', breaks: 'at −5 °C a lake freezes. But the sea and a salted road often do not. What does salt do to ice?',
@@ -816,7 +935,7 @@ const r5 = {
       () => { beep(Z < -10 ? 260 : 520); const z = L.add(q, { T: Z }), got = `With ${q.g} g of ${STUFF[q.s]} the temperature went from 0 °C to ${deg(Z)}.`; c.read(z.html, got); if (q.s === 'salt') c.fact('fall', got); if (z.k) c.goal(z.k, got); if (Z < -10) c.goal('deep'); else c.near('deep', q.s === 'salt' ? 'It is not cold enough yet. Try more salt.' : 'It is not cold enough. Try another material.'); }); };
   },
   questions() { const [t, k, x] = pick([[6, 3, 2], [8, 2, 4], [9, 3, 3], [10, 5, 2]]); return [
-    { ask: `Salt water freezes at −${t} °C. You add fresh water, until there is ${k} times as much water with the same salt. At about what temperature does it freeze now?`, unit: '°C', ans: -x, why: `The salt is ${k} times thinner, so it does ${k} times less: −${t} ÷ ${k} = −${x} °C.`, bad: [[x, 'The number is right. But is it above or below zero?'], [-t * k, 'With more water the salt is weaker. Then it freezes closer to 0 °C.'], [-t, 'The salt is spread in more water now.']], hint: 'Compare 5 g and 10 g in your table. Half the salt does about half as much.' },
+    { n: { t, k, x }, ask: `Salt water freezes at −${t} °C. You add fresh water, until there is ${k} times as much water with the same salt. At about what temperature does it freeze now?`, unit: '°C', ans: -x, why: `The salt is ${k} times thinner, so it does ${k} times less: −${t} ÷ ${k} = −${x} °C.`, bad: [[x, 'The number is right. But is it above or below zero?'], [-t * k, 'With more water the salt is weaker. Then it freezes closer to 0 °C.'], [-t, 'The salt is spread in more water now.']], hint: 'Compare 5 g and 10 g in your table. Half the salt does about half as much.' },
     { ask: 'On a winter day of −5 °C, people put salt on an icy road. Why does the ice melt?', why: 'Salt water with 10 g of salt freezes only at −6.6 °C. So at −5 °C it stays liquid, and the ice next to it melts.', opts: [{ t: 'Salt water is still liquid at −5 °C', ok: 1 }, { t: 'Salt is warm and heats the road', no: 'The salt is as cold as the road. In your bucket the salt even made things colder.' }, { t: 'Salt pushes the ice away', no: 'Sand would push in the same way. What did the sand do in your test?' }] },
     { ask: 'The same amount of sugar lowers the temperature much less than salt. Why?', why: 'Only the number of dissolved particles counts. A sugar molecule is big and heavy, so 10 g of sugar has far fewer particles than 10 g of salt.', opts: [{ t: '10 g of sugar has far fewer particles than 10 g of salt', ok: 1 }, { t: 'Sugar is sweet and salt is not', no: 'The ice does not taste it. Think about how many particles are in 10 g.' }, { t: 'Sugar does not dissolve in cold water', no: 'It does dissolve. But how many molecules are in 10 g, if each one is big and heavy?' }] }]; },
   know: 'dissolved particles get between the water molecules and make it harder to build ice. So salt water freezes below 0 °C. The more particles, the lower the freezing point. When salt melts ice, the mixture gets colder.', breaks: 'until now there was always a clear line between ice, water and steam. Can this line disappear?',

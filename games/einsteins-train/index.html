@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -667,6 +693,100 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  late: [
+    ({ d }) => [
+      N(`Write ${d} million as a full number. 1 million is 1,000,000.`, 'km', d * 1e6, `Multiply: ${d} × 1,000,000. Write six zeros after ${d}.`, `${d} × 1,000,000 = ${K(d * 1e6)} km`, 'Time = distance ÷ speed.'),
+      N('Light moves 300,000 km each second. How many seconds does it need?', 's', d * 1e6 / 3e5, `Divide: ${K(d * 1e6)} ÷ 300,000.`, `${K(d * 1e6)} ÷ 300,000 = ${K(d * 10 / 3)} s`),
+    ],
+    ({ s }) => [
+      N(`Light moves 300,000 km each second. How far does the flash fly in ${s} s?`, 'km', 3e5 * s, `Multiply: 300,000 × ${s}.`, `300,000 × ${s} = ${K(3e5 * s)} km`, 'This is the distance to the Moon and back.'),
+      N('The Moon is at half of this distance. How far away is it?', 'km', 150000 * s, `Divide: ${K(3e5 * s)} ÷ 2.`, `${K(3e5 * s)} ÷ 2 = ${K(150000 * s)} km`),
+    ],
+    () => [
+      N('The star is 100 light-years away. Light flies one light-year in one year. How many years was the light on its journey?', 'years', 100, 'One year for each light-year.', '100 × 1 = 100 years', 'This light arrives tonight.'),
+      C('So when did this light leave the star?', '100 years ago', 'Tonight', 'Light needs time for its journey.', 'The light shows the star at the moment when it left.'),
+    ],
+  ],
+  wind: [
+    ({ u, v, d }) => [
+      N(`The river pushes the boat back. The boat does ${u} m/s, and the river flows at ${v} m/s against it. How fast is the boat compared to the ground?`, 'm/s', u - v, `Subtract: ${u} − ${v}.`, `${u} − ${v} = ${u - v} m/s`, 'This is the real speed along the river.'),
+      N(`The boat must go ${d} m. How long does it need?`, 's', d / (u - v), `Time = distance ÷ speed: ${d} ÷ ${u - v}.`, `${d} ÷ ${u - v} = ${d / (u - v)} s`),
+    ],
+    () => [
+      C('The Earth moves around the Sun. Did the light in your instrument show this motion?', 'No', 'Yes', 'Compare the times in January and in July.', 'Light had the same speed in all directions.'),
+      C('The spaceship also moves steadily, only faster. Is the rule for light different there?', 'No, it is the same rule', 'Yes, speeds add up there', 'The rule for boats does not work for light.', 'Every steady observer measures the same speed of light.'),
+    ],
+    () => [
+      C('With a wind of ether, the light would need different times in different directions. Did it?', 'No', 'Yes', 'Look at your tests with the light.', 'So the instrument found no wind.'),
+      C('Is there anything in your tests that shows the ether?', 'No', 'Yes', 'The ether was only an idea. People looked for it and did not find it.', 'So we do not need it. Light moves through empty space.'),
+    ],
+  ],
+  clock: [
+    ({ g, a, b }) => [
+      C(`The clock in the ship runs ${g} times slower than yours. Which clock shows more hours at the end?`, 'Yours', 'The one in the ship', 'A slow clock shows less.', 'So your number must be bigger than the number in the ship.'),
+      N(`In the ship ${a} hours go by. How many hours go by for you?`, 'h', b, `Multiply: ${a} × ${g}.`, `${a} × ${g} = ${b} h`),
+    ],
+    () => [
+      C('You sit in the train. How does the light in the clock move for you?', 'Straight up and down', 'Along a slanted line', 'The clock moves with you, so it stands still for you.', 'This is the short path. The clock ticks as always.'),
+      C('Hearts and thoughts slow down together with the clock. Can the passengers notice it?', 'No', 'Yes', 'They have nothing in the train that runs at another speed.', 'Everything in the train fits together.'),
+    ],
+    () => [
+      C('How fast were the trains in your experiment, compared with a real car?', 'Many million times faster', 'About the same', 'They moved at a large part of the speed of light.', 'A car is very slow compared with light.'),
+      C('What happens to the effect when the speed is small?', 'It almost disappears', 'It gets bigger', 'Look at the slowest train in your table.', 'So nobody sees it in a car.'),
+    ],
+  ],
+  same: [
+    ({ a, b }) => [
+      N(`Light moves 300 m in 1 µs. The far lamp is ${a} m away. How long does its light need?`, 'µs', a / 300, `Divide: ${a} ÷ 300.`, `${K(a)} ÷ 300 = ${a / 300} µs`, 'This is the far lamp.'),
+      N(`The near lamp is ${b} m away. How long does its light need?`, 'µs', b / 300, `Divide: ${b} ÷ 300.`, `${b} ÷ 300 = ${b / 300} µs`, 'Both flashes arrive together. So the far lamp had to flash earlier.'),
+      N('How much earlier did the far lamp flash?', 'µs', (a - b) / 300, `Subtract: ${a / 300} − ${b / 300}.`, `${a / 300} − ${b / 300} = ${(a - b) / 300} µs`),
+    ],
+    () => [
+      C('Is there a test that shows who is "really" at rest?', 'No', 'Yes', 'At rest compared to what? The platform moves with the Earth.', 'So neither of the two is special.'),
+      C('Both know how long the light needs, and both measure correctly. Is one of them wrong?', 'No', 'Yes', 'They only move differently.', '"At the same time" depends on the motion of the observer.'),
+    ],
+    ({ g, l, s }) => [
+      C('Is a moving train longer or shorter for you?', 'Shorter', 'Longer', 'You can read it in the question.', `So your number must be smaller than ${l} m.`),
+      N(`It is shorter by the factor ${g}. How long is the train for you?`, 'm', s, `Divide: ${l} ÷ ${g}.`, `${l} ÷ ${g} = ${s} m`),
+    ],
+  ],
+  lift: [
+    ({ k, a }) => [
+      C('Compare 1 and 2 radii in your table. 2 times the distance makes the angle:', '2 times smaller', '4 times smaller', '4 times smaller is the rule for the force of gravity. Look at your numbers.', 'For light the distance counts only once.'),
+      N(`At the edge the angle is 1.75″. Now the light passes ${k} times farther away. How big is the angle?`, '″', a, `Divide: 1.75 ÷ ${k}.`, `1.75 ÷ ${k} = ${a}″`),
+    ],
+    ({ m, g }) => [
+      C('The rocket is far from every planet. Why does the scale show anything?', 'The floor speeds the person up', 'Gravity pulls the person down', 'There is no planet near the rocket.', 'So you need the rule force = mass × acceleration.'),
+      N(`The mass is ${m} kg, and the speed grows by ${g} m/s in every second. What force does the floor need?`, 'N', m * g, `Multiply: ${m} × ${g}.`, `${m} × ${g} = ${m * g} N`),
+    ],
+    () => [
+      C('Is there gravity 400 km above the ground?', 'Yes, almost as strong as here', 'No', 'Gravity also holds the Moon, and the Moon is much farther away.', 'So gravity pulls the station and the people.'),
+      C('In which of your rooms did the ball fly in a straight line, although there was gravity?', 'In the falling elevator', 'In the room on the ground', 'The room and the ball did the same thing there.', 'The station is like this room.'),
+    ],
+  ],
+  inter: [
+    ({ t, d, o }) => [
+      N(`Own time² = time² − distance². First calculate time²: ${t} × ${t}.`, '', t * t, `Multiply ${t} by itself.`, `${t} × ${t} = ${t * t}`, 'This is the first square.'),
+      N(`Now calculate distance²: ${d} × ${d}.`, '', d * d, `Multiply ${d} by itself.`, `${d} × ${d} = ${d * d}`, 'This is the second square.'),
+      N('Subtract the second square from the first one.', '', o * o, `${t * t} − ${d * d}`, `${t * t} − ${d * d} = ${o * o}`, 'This is the square of the own time, not the own time.'),
+      N(`Which number multiplied by itself gives ${o * o}?`, 'years', o, `Use the √ key: √${o * o}.`, `√${o * o} = ${o} years`),
+    ],
+    () => [
+      C('Look at two rows of your table with the same trip and different observers. Do they have the same time?', 'No', 'Yes', 'Compare the two numbers for the time.', 'The distance is different, too.'),
+      C('Which column has the same number in both rows?', 'Time² − distance²', 'Time', 'Look at the columns one after the other.', 'All observers agree on this number.'),
+    ],
+    () => [
+      C('Think of Galileo\'s Ramp. How did nature choose the path of the ball?', 'One number was the smallest', 'By chance', 'You moved the points of the path and watched one number.', 'You looked at the whole path at once.'),
+      C('What was the name of this number?', 'Action', 'Friction', 'It was the kinetic part minus the potential part, added over the time.', 'The longest own time means the least action.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Einstein's Train. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -713,8 +833,8 @@ const r1 = {
       () => { beep(620); const r = run(q), z = L.add(q, r); c.read(z.html, q.a ? `We see it ${f(r.t, 0)} seconds late.` : 'This is the nearest place.'); if (q.a) c.fact('away', `The Earth was ${f(r.x, 0)} million km farther from Jupiter than at the nearest place. You saw the shadow ${f(r.t, 0)} s late.`); c.goal(q.a === 0 ? 'near' : q.a === 180 ? 'far' : 'mid'); }); };
   },
   questions() { const [n, d] = pick([['the Sun', 150], ['Mars (at one moment)', 225], ['Venus (at one moment)', 60]]), s = pick([2.4, 2.5, 2.6]); return [
-    { ask: `The distance to ${n} is ${d} million km. Light moves at 300,000 km/s. How long does its light need to reach us?`, unit: 's', ans: d * 1e6 / 3e5, why: `${K(d * 1e6)} km ÷ 300,000 km/s = ${d * 10 / 3} s. We always see the past.`, bad: [[d / 3e5, 'Do not forget the word "million".']], hint: 'Time = distance ÷ speed. Write the million with six zeros.' },
-    { ask: `Astronauts left a mirror on the Moon. A laser flash goes there and back in ${s} s. How far away is the Moon? (Use 300,000 km/s.)`, unit: 'km', ans: 150000 * s, why: `The light flies ${s} s × 300,000 km/s = ${K(3e5 * s)} km there and back. Half of it is ${K(150000 * s)} km.`, bad: [[3e5 * s, 'This is the distance there and back.']], hint: 'First find the whole distance of the flash. It goes there and back, so take half.' },
+    { n: { d }, ask: `The distance to ${n} is ${d} million km. Light moves at 300,000 km/s. How long does its light need to reach us?`, unit: 's', ans: d * 1e6 / 3e5, why: `${K(d * 1e6)} km ÷ 300,000 km/s = ${d * 10 / 3} s. We always see the past.`, bad: [[d / 3e5, 'Do not forget the word "million".']], hint: 'Time = distance ÷ speed. Write the million with six zeros.' },
+    { n: { s }, ask: `Astronauts left a mirror on the Moon. A laser flash goes there and back in ${s} s. How far away is the Moon? (Use 300,000 km/s.)`, unit: 'km', ans: 150000 * s, why: `The light flies ${s} s × 300,000 km/s = ${K(3e5 * s)} km there and back. Half of it is ${K(150000 * s)} km.`, bad: [[3e5 * s, 'This is the distance there and back.']], hint: 'First find the whole distance of the flash. It goes there and back, so take half.' },
     { ask: 'A star is 100 light-years away. A light-year is the distance that light flies in one year. What do you see when you look at the star tonight?', why: 'The light that arrives tonight left the star 100 years ago. A telescope is also a time machine.', opts: [{ t: 'The star as it was 100 years ago', ok: 1 }, { t: 'The star as it is now', no: 'Its light from today is still near the star.' }, { t: 'The star as it will be in 100 years', no: 'Light brings news only from the past.' }] }]; },
   know: 'light is very fast, but it needs time: it moves 300,000 km in one second. So we see everything as it was in the past.', breaks: 'a speed is always compared to something: a boat to the water, sound to the air. To what do we compare the speed of light?',
   home: 'stand far away from a friend who claps two pieces of wood together. You see the clap first and hear it a little later. Sound needs time, too, much more than light.', fact: 'Ole Roemer explained the late moon in 1676. In 1862 Léon Foucault measured the speed of light in a laboratory with a fast turning mirror.',
@@ -741,7 +861,7 @@ const r2 = {
         () => { beep(300); c.read(`With an ether wind the stripes must move by ${f(m)} of a stripe. We see <b>no shift</b> (less than 0.01, and this is only the error of the measurement). Both beams need the same time in every direction.`, 'No shift. Both beams need the same time.'); c.goal(q.e, q.e === 'l1' ? `In January the stripes moved by less than 0.01 of a stripe. With an ether wind they must move by ${f(m)}.` : 'In July the stripes also moved by less than 0.01 of a stripe.'); }); };
   },
   questions() { const [u, v, d] = pick([[5, 3, 160], [5, 4, 60], [10, 6, 200], [8, 3, 100]]); return [
-    { ask: `A boat does ${u} m/s in still water. It goes ${d} m against a river that flows at ${v} m/s. How long does it need?`, unit: 's', ans: d / (u - v), why: `Against the river it moves ${u} − ${v} = ${u - v} m/s compared to the ground: ${d} ÷ ${u - v} = ${d / (u - v)} s. For boats speeds add and subtract.`, bad: [[d / u, 'The river pushes the boat back.'], [d / (u + v), 'This is the time with the river, not against it.']], hint: 'First find the speed compared to the ground: subtract the speed of the river.' },
+    { n: { u, v, d }, ask: `A boat does ${u} m/s in still water. It goes ${d} m against a river that flows at ${v} m/s. How long does it need?`, unit: 's', ans: d / (u - v), why: `Against the river it moves ${u} − ${v} = ${u - v} m/s compared to the ground: ${d} ÷ ${u - v} = ${d / (u - v)} s. For boats speeds add and subtract.`, bad: [[d / u, 'The river pushes the boat back.'], [d / (u + v), 'This is the time with the river, not against it.']], hint: 'First find the speed compared to the ground: subtract the speed of the river.' },
     { ask: 'A spaceship flies toward a star at half the speed of light. The crew measures the speed of the light that comes from this star. What do they find?', why: 'It is always 300,000 km/s. This is the strangest fact in this game, and everything else follows from it.', opts: [{ t: '300,000 km/s, as always', ok: 1 }, { t: '450,000 km/s, because they fly against the light', no: 'This would be right for boats. What did the light in the instrument do?' }, { t: '150,000 km/s', no: 'Light did not care about the motion of the Earth. Does it care about the motion of the ship?' }] },
     { ask: 'What is the simplest explanation of the missing wind?', why: 'Einstein threw the ether away in 1905. Light needs nothing that carries it, and its speed is a law of nature for all steady observers.', opts: [{ t: 'There is no ether, and light has the same speed for everybody', ok: 1 }, { t: 'The Earth does not move', no: 'It moves around the Sun, and in July in the opposite direction from January.' }, { t: 'The instrument was too bad to see it', no: 'It could see a shift 40 times smaller than the one we expected.' }] }]; },
   know: 'light has no wind. Its speed is the same in every direction and for every steady observer, no matter how fast the observer moves.', breaks: 'if you and I move, but both of us measure the same speed for the same light, then something else must be different for us. Perhaps our clocks?',
@@ -767,7 +887,7 @@ const r3 = {
       () => { beep(700); c.read(`Muons live only 2.2 millionths of a second. In this time even light moves only 660 m. So almost no muon should reach the ground: fewer than 1 in 1,000. But <b>${n} of 1,000 arrive</b>. They move at 99.5% of light speed, and their inner clocks run ${f(P.gamma(m.v), 0)} times slower for us.`, `${n} of 1,000 muons arrive.`); c.goal('mu'); }); };
   },
   questions() { const [g, a, b] = pick([[1.25, 8, 10], [1.25, 20, 25], [2, 15, 30], [1.5, 12, 18]]); return [
-    { ask: `A clock in a very fast ship runs ${g} times slower than yours. In the ship ${a} hours go by. How many hours go by for you?`, unit: 'h', ans: b, why: `${a} h × ${g} = ${b} h. More time goes by for you.`, bad: [[a / g, 'The clock in the ship is the slow one. More time goes by for you, not less.'], [a, 'The clocks do not run equally fast.']], hint: 'The slow clock shows less. So your clock shows more: multiply.' },
+    { n: { g, a, b }, ask: `A clock in a very fast ship runs ${g} times slower than yours. In the ship ${a} hours go by. How many hours go by for you?`, unit: 'h', ans: b, why: `${a} h × ${g} = ${b} h. More time goes by for you.`, bad: [[a / g, 'The clock in the ship is the slow one. More time goes by for you, not less.'], [a, 'The clocks do not run equally fast.']], hint: 'The slow clock shows less. So your clock shows more: multiply.' },
     { ask: 'What do the passengers notice about their own clock?', why: 'For them the clock stands still in the train, and the light goes straight up and down. Everything in the train is slow in the same way: clocks, hearts and thoughts.', opts: [{ t: 'Nothing special: for them it runs as always', ok: 1 }, { t: 'It runs slowly, and they become bored', no: 'Their hearts and thoughts are clocks, too.' }, { t: 'It stops', no: 'Look at your table: for them each tick takes 20 ns.' }] },
     { ask: 'Why do we not notice slow clocks when we drive a car?', why: 'At 100 km/h a clock loses less than one second in a million years. But exact atomic clocks in airplanes have shown the effect.', opts: [{ t: 'A car is far too slow, so the effect is much too small to notice', ok: 1 }, { t: 'It works only for trains', no: 'It works for everything that moves.' }, { t: 'It works only with light clocks', no: 'The muons have no mirrors. All clocks run slowly in the same way.' }] }]; },
   know: 'the speed of light is the same for everybody, so time is not. A moving clock runs slowly, by the factor 1 ÷ √(1 − v²/c²). At 60% of light speed this is 1.25, and at 80% it is 1.67.', breaks: 'if clocks do not agree, can we still agree that two things happened at the same time?',
@@ -793,9 +913,9 @@ const r4 = {
       () => { beep(520); const s = P.seen(q.v), z = L.add(q, r); c.read(z.html + `<p class="fair">${q.w === 't' ? `Your watch: front flash at ${f(s.front)} µs, back flash at ${f(s.back)} µs. Both came ${f(r.half, 0)} m.` : `The watch of the passenger: front flash at ${f(s.front)} µs, back flash at ${f(s.back)} µs.`}</p>`, q.w === 't' ? `The front was struck ${f(r.back - r.front)} microseconds earlier.` : 'Both ends were struck at the same time.'); c.goal(q.w, q.w === 't' ? `On the train at ${q.v * 100}% of light speed, the strike at the front came at ${sg(r.front)} µs and the strike at the back at ${sg(r.back)} µs.` : ''); if (z.k === 'v' && q.w === 't') c.goal('v'); else if (q.w === 't') c.near('v', '1 of 2 speeds done. Stay on the train and change only its speed.'); else if (z.k === 'v') c.near('v', 'You changed the speed, but you watched from the platform. Now do the same on the train.'); }); };
   },
   questions() { const [a, b] = pick([[900, 300], [1200, 300], [900, 600], [1500, 600]]), [g, l, s] = pick([[1.25, 500, 400], [1.25, 250, 200], [2, 300, 150]]); return [
-    { ask: `One lamp is ${a} m to your left, another is ${b} m to your right. You see both flash at the same moment. How much earlier did the far lamp flash? (Light moves 300 m in 1 µs.)`, unit: 'µs', ans: (a - b) / 300, why: `The light needs ${a / 300} µs from one lamp and ${b / 300} µs from the other. The difference is ${(a - b) / 300} µs. To see at the same time is not the same as to happen at the same time.`, bad: [[a / 300, 'This is the time for the far lamp only. Compare it with the near lamp.'], [(a + b) / 300, 'Subtract the two times.']], hint: 'Find the travel time of each light and subtract.' },
+    { n: { a, b }, ask: `One lamp is ${a} m to your left, another is ${b} m to your right. You see both flash at the same moment. How much earlier did the far lamp flash? (Light moves 300 m in 1 µs.)`, unit: 'µs', ans: (a - b) / 300, why: `The light needs ${a / 300} µs from one lamp and ${b / 300} µs from the other. The difference is ${(a - b) / 300} µs. To see at the same time is not the same as to happen at the same time.`, bad: [[a / 300, 'This is the time for the far lamp only. Compare it with the near lamp.'], [(a + b) / 300, 'Subtract the two times.']], hint: 'Find the travel time of each light and subtract.' },
     { ask: 'The person on the platform says: "at the same time". The passenger says: "the front first". Who is right?', why: 'Each one measures correctly. There is no single "now" for the whole universe.', opts: [{ t: 'Both, each for their own motion', ok: 1 }, { t: 'Only the person on the platform, because the platform is at rest', no: 'At rest compared to what? The laws are the same for all steady observers.' }, { t: 'Nobody: it is an illusion', no: 'The passenger already took the travel time of the light into account.' }] },
-    { ask: `For you, the lightning marks show where both ends of the moving train are at the same time. This makes the train shorter for you. For the passengers a train is ${l} m long. It moves so fast that its clocks run ${g} times slower, and it is shorter for you by the same factor. How long is it for you?`, unit: 'm', ans: s, why: `${l} m ÷ ${g} = ${s} m. Moving bodies are shorter in the direction of their motion.`, bad: [[l * g, 'A moving train is shorter, not longer.']], hint: 'Shorter by this factor means: divide.' }]; },
+    { n: { g, l, s }, ask: `For you, the lightning marks show where both ends of the moving train are at the same time. This makes the train shorter for you. For the passengers a train is ${l} m long. It moves so fast that its clocks run ${g} times slower, and it is shorter for you by the same factor. How long is it for you?`, unit: 'm', ans: s, why: `${l} m ÷ ${g} = ${s} m. Moving bodies are shorter in the direction of their motion.`, bad: [[l * g, 'A moving train is shorter, not longer.']], hint: 'Shorter by this factor means: divide.' }]; },
   know: '"at the same time" is not the same for everybody. So moving clocks are slow, and moving bodies are short. All this follows from one fact: the speed of light is the same for all.', breaks: 'all our observers moved steadily, without shaking or speeding up. What happens in a rocket that speeds up?',
   fact: 'Einstein found this in 1905, when he worked in the patent office in Bern and was 26 years old. He really used a train and a platform to explain it.',
 };
@@ -819,8 +939,8 @@ const r5 = {
       anim((dt) => { t = Math.min(2.4, t + dt); const x = 24 + 711 * t / 2.4; $('#ry').setAttribute('d', x < 380 ? `M24 ${y}H${x}` : `M24 ${y}H380L${x} ${y + (x - 380) * k}`); return t < 2.4; }, () => { beep(620); $('#ap').setAttribute('opacity', 1); const z = L.add(q, { a }); c.read(z.html + '<p class="fair">1″ is a 3,600th part of a degree.</p>', `The light bends by ${f(a)} seconds of arc.`); if (z.k) c.goal('sun'); else c.near('sun', '1 of 2 distances done. Now change "Light at" and send the starlight again.'); }); };
   },
   questions() { const [k, a] = pick([[5, .35], [7, .25], [3.5, .5], [2.5, .7]]), m = pick([50, 60, 80]), g = pick([2, 3, 5]); return [
-    { ask: `At the edge of the Sun light bends by 1.75″. How much does it bend when it passes ${k} times farther from the center of the Sun?`, unit: '″', ans: a, why: `${k} times the distance means ${k} times less: 1.75 ÷ ${k} = ${a}″.`, bad: [[1.75 / k / k, 'This is the rule for the force of gravity. Look at your table: 1, 2 and 4 radii.'], [1.75 * k, 'Farther away the light bends less.']], hint: 'Compare 1 and 2 radii in your table. How many times smaller does the angle become?' },
-    { ask: `A rocket in empty space speeds up by ${g} m/s in every second. A person of ${m} kg stands on a scale. How many newtons does the scale show?`, unit: 'N', ans: m * g, why: `The floor must push with F = m × a = ${m} × ${g} = ${m * g} N. The person feels this push as weight.`, bad: [[m * 9.81, 'This is the weight on the Earth. The rocket is far from the Earth.'], [0, 'The engine is on. The floor pushes the person.']], hint: 'Force = mass × acceleration.' },
+    { n: { k, a }, ask: `At the edge of the Sun light bends by 1.75″. How much does it bend when it passes ${k} times farther from the center of the Sun?`, unit: '″', ans: a, why: `${k} times the distance means ${k} times less: 1.75 ÷ ${k} = ${a}″.`, bad: [[1.75 / k / k, 'This is the rule for the force of gravity. Look at your table: 1, 2 and 4 radii.'], [1.75 * k, 'Farther away the light bends less.']], hint: 'Compare 1 and 2 radii in your table. How many times smaller does the angle become?' },
+    { n: { m, g }, ask: `A rocket in empty space speeds up by ${g} m/s in every second. A person of ${m} kg stands on a scale. How many newtons does the scale show?`, unit: 'N', ans: m * g, why: `The floor must push with F = m × a = ${m} × ${g} = ${m * g} N. The person feels this push as weight.`, bad: [[m * 9.81, 'This is the weight on the Earth. The rocket is far from the Earth.'], [0, 'The engine is on. The floor pushes the person.']], hint: 'Force = mass × acceleration.' },
     { ask: 'Astronauts in a space station float, only 400 km above the ground. Why?', why: 'Gravity there is almost as strong as here. But the station and the people fall together around the Earth, as in the falling elevator.', opts: [{ t: 'They and the station fall together all the time', ok: 1 }, { t: 'There is no gravity so high up', no: 'Without gravity the station would fly away in a straight line. Remember Newton\'s mountain.' }, { t: 'There is no air', no: 'Air does not make weight. The Moon has no air, and people walk there.' }] }]; },
   know: 'inside a small room nobody can tell gravity from speeding up. Einstein called this the happiest thought of his life. So gravity is not a force like others: mass bends space and time, and free bodies and light follow this shape.', breaks: 'we have clocks that disagree, lengths that change and bent light. Is there anything in this world that is the same for everybody?',
   home: 'make a small hole near the bottom of a paper cup and fill the cup with water. Water runs out of the hole. Now drop the cup (outside!): while it falls, no water runs out.', fact: 'in 1919 two British expeditions photographed stars near the Sun during a total eclipse. The stars were in the "wrong" places, as Einstein had calculated. When the result was announced in London, he became world famous.',
@@ -843,7 +963,7 @@ const r6 = {
       () => { beep(620); const z = L.add(q, r); c.read(z.html, `Own time of the traveler: ${f(r.own, 1)} years. At home: 10 years.`); if (r.own <= 6.0001) c.goal('tw', `At ${q.x * 20}% of light speed the traveler turned at ${f(q.x, 1)} light-years. During the trip 10 years went by at home and ${f(r.own, 1)} years on the clock of the traveler.`); if (q.x === 0) c.goal('lon'); if (z.k === 'u' && q.x > 0) c.goal('in'); else if (z.k === 'u') c.near('in', 'You changed only the observer, but this traveler stays at home. Move "Turn at" and compare two observers for a real trip.'); if (q.x >= 2) c.near('tw', `The traveler came back ${f(10 - r.own, 1)} years younger. You need 4 years.`); else if (q.x && q.x <= 1) c.near('lon', `Almost: the own time is ${f(r.own, 1)} years. There is a trip with a longer one.`); }); };
   },
   questions() { const [t, d, o] = pick([[5, 3, 4], [5, 4, 3], [13, 12, 5], [10, 6, 8], [10, 8, 6]]); return [
-    { ask: `For us a ship flies ${d} light-years in ${t} years, straight and at a constant speed. How much time goes by on the clock of the ship?`, unit: 'years', ans: o, why: `Own time² = time² − distance² = ${t * t} − ${d * d} = ${o * o}, so the own time is ${o} years.`, bad: [[t - d, 'Subtract the squares, not the numbers.'], [o * o, 'This is the square. Now take the square root.'], [t, 'This is our time. The moving clock shows less.']], hint: 'Own time² = time² − distance². Then take the square root.' },
+    { n: { t, d, o }, ask: `For us a ship flies ${d} light-years in ${t} years, straight and at a constant speed. How much time goes by on the clock of the ship?`, unit: 'years', ans: o, why: `Own time² = time² − distance² = ${t * t} − ${d * d} = ${o * o}, so the own time is ${o} years.`, bad: [[t - d, 'Subtract the squares, not the numbers.'], [o * o, 'This is the square. Now take the square root.'], [t, 'This is our time. The moving clock shows less.']], hint: 'Own time² = time² − distance². Then take the square root.' },
     { ask: 'Two observers in different ships watch the same trip. They measure different times and different distances. What is the same for both?', why: 'It is called the interval. It is like the length of a stick: turn the stick, and its shadows on the walls change, but its length stays.', opts: [{ t: 'Time² − distance²', ok: 1 }, { t: 'Time + distance', no: 'Try it with two rows of your table.' }, { t: 'Nothing: everything depends on the observer', no: 'Look at your table again. One column is the same in all rows with the same trip.' }] },
     { ask: 'A stone flies freely between two moments. Among all possible paths nature takes the one with the longest own time. Which old friend is this?', why: 'The action of a free body is only its own time multiplied by −mc². Longest own time means least action. From this one idea come Newton\'s laws for slow bodies and the bent paths near stars.', opts: [{ t: 'The principle of least action', ok: 1 }, { t: 'Friction', no: 'A free body has no friction.' }, { t: 'The ether', no: 'There is no ether. Think of the last rooms of the other games.' }] }]; },
   know: 'space and time are one: spacetime. Observers cut it into time and distance in different ways, but time² − distance² (the interval, with distance in light-years and time in years) is the same for all. A free body takes the path with the longest own time.',

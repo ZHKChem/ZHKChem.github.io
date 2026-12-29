@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -670,6 +696,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd, K } = PH.steps;
+PH.solve = {
+  circle: [
+    () => [
+      C('The current flows around a circle. You open the circle at one place. Where does the current stop?', 'Everywhere', 'Only at this place', 'Think of children who hold hands in a circle and walk. One of them stops.', 'One gap stops the whole circle.'),
+      C('In your test the gap was not next to the lamp. Was the lamp dark?', 'Yes', 'No', 'Look at your test with a gap once more.', 'So the place of the gap does not matter.'),
+    ],
+    () => [
+      C('How many wires did your lamp need to shine?', 'Two', 'One', 'You tried it with only one wire first.', 'One wire brings the current, and one takes it back.'),
+      C('What did plastic do in your test?', 'It stopped the current', 'It let the current through', 'Look at the things that made the lamp dark.', 'So plastic keeps the two wires apart.'),
+    ],
+    ({ n }) => [
+      N('One battery has 1.5 V. How much do two batteries in a row have?', 'V', 3, '1.5 + 1.5', '1.5 + 1.5 = 3 V', 'The pushes add up.'),
+      N(`How much do ${n} batteries have?`, 'V', 1.5 * n, `Multiply: ${n} × 1.5.`, `${n} × 1.5 = ${1.5 * n} V`),
+    ],
+  ],
+  ohm: [
+    ({ V, R }) => [
+      C('More resistance gives less current. So what must you do with the resistance?', 'Divide the voltage by it', 'Multiply the voltage by it', 'If you multiply, more resistance would give more current.', 'Current = voltage ÷ resistance.'),
+      N(`The voltage is ${V} V and the resistance is ${R} Ω. What is the current?`, 'A', V / R, `Divide: ${V} ÷ ${R}.`, `${V} ÷ ${R} = ${V / R} A`),
+    ],
+    ({ U, I }) => [
+      C('Resistance tells you how many volts you need for 1 A. How do you find it?', 'Voltage ÷ current', 'Voltage × current', 'Take one line of your table and try both.', 'Share the volts between the amperes.'),
+      N(`The voltage is ${U} V and the current is ${I} A. What is the resistance?`, 'Ω', U / I, `Divide: ${U} ÷ ${I}.`, `${U} ÷ ${I} = ${U / I} Ω`),
+    ],
+    () => [
+      C('Look at the two round meters in your experiment. Do they show the same current before and after the thin wire?', 'Yes', 'No', 'Compare the two numbers.', 'No electron gets lost.'),
+      C('What does the lamp take from the electrons?', 'Energy', 'Some of the electrons', 'The lamp gives light and heat. What does it need for this?', 'So the same number of electrons comes out.'),
+    ],
+  ],
+  wire: [
+    ({ R, k, j }) => [
+      N(`First change only the length. The wire is ${k} times longer, so the resistance is ${k} times bigger. It was ${R} Ω.`, 'Ω', R * k, `Multiply: ${R} × ${k}.`, `${R} × ${k} = ${R * k} Ω`, 'A long wire is harder for the current.'),
+      N(`Now change the area. It is ${j} times bigger, so the current has more room, and the resistance is ${j} times smaller.`, 'Ω', R * k / j, `Divide: ${R * k} ÷ ${j}.`, `${R * k} ÷ ${j} = ${R * k / j} Ω`),
+    ],
+    () => [
+      C('The cable and the wires inside are parts of one circle. Is the current in them different?', 'No, it is the same', 'Yes, there is more inside', 'Think of your two round meters.', 'So the current is not the reason.'),
+      C('The wires inside are thin and made of nichrome. What does this do to the resistance?', 'It makes it big', 'It makes it small', 'Compare copper and nichrome, and thick and thin, in your table.', 'A big resistance makes a lot of heat.'),
+    ],
+    () => [
+      C('The cable is very long. What does this do to the resistance?', 'It makes it bigger', 'It makes it smaller', 'Compare a short and a long wire in your table.', 'A big resistance makes the cable hot. You must bring it down again.'),
+      C('What makes the resistance smaller?', 'Thick wires of copper', 'Thin wires of iron', 'Look at the thickness and at the metals in your table.', 'Now look for this cable in the answers.'),
+    ],
+  ],
+  lamps: [
+    ({ n, I }) => [
+      N(`Side by side, every lamp has its own path. One lamp takes ${I} A. How much do 2 lamps take together?`, 'A', 2 * I, `${I} + ${I}`, `${I} + ${I} = ${rd(2 * I)} A`, 'The battery must feed all the paths. So the currents add up.'),
+      N(`How much do ${n} lamps take together?`, 'A', n * I, `Multiply: ${n} × ${I}.`, `${n} × ${I} = ${rd(n * I)} A`),
+    ],
+    ({ V, k }) => [
+      N('In your experiment two equal lamps in a row shared 6 V. How much did each one get?', 'V', 3, 'Divide: 6 ÷ 2.', '6 ÷ 2 = 3 V', 'Equal lamps get equal parts.'),
+      N(`Now ${k} equal lamps share ${V} V. How much does each one get?`, 'V', V / k, `Divide: ${V} ÷ ${k}.`, `${V} ÷ ${k} = ${V / k} V`),
+    ],
+    () => [
+      C('You took one lamp out of the row. What did the other lamp do?', 'It went dark', 'It still shone', 'In a row there is only one path.', 'Your home does not work like this.'),
+      C('You took one lamp out side by side. What did the other lamp do?', 'It still shone', 'It went dark', 'Every lamp has its own path.', 'At home you can also switch off one lamp, and the others still shine.'),
+    ],
+  ],
+  home: [
+    ({ I }) => [
+      C('Power = voltage × current. You know the power and the voltage. How do you find the current?', 'Power ÷ voltage', 'Power × voltage', 'You know the product and one of the two numbers.', 'You must divide.'),
+      N(`The power is ${K(120 * I)} W and the voltage is 120 V. What is the current?`, 'A', I, `Divide: ${120 * I} ÷ 120.`, `${K(120 * I)} ÷ 120 = ${I} A`),
+    ],
+    () => [
+      C('What happens to a cable when the current is too big?', 'It gets hot', 'It gets thicker', 'Think of the damaged cable in your test.', 'A hot cable inside a wall is dangerous.'),
+      C('Someone puts in a bigger breaker. Does the cable get thicker?', 'No, it is the same cable', 'Yes', 'The cable is still in the wall.', 'Now up to 30 A can flow in a cable that is too thin for it.'),
+    ],
+    () => [
+      C('What pushes a current through a body?', 'A difference in voltage between two places', 'A high voltage at one place only', 'Think of a battery: it needs two ends.', 'So compare the two feet of the bird.'),
+      C('Both feet are on the same wire, close together. Is the voltage at the feet very different?', 'No, almost the same', 'Yes, very different', 'A short piece of thick wire needs almost no voltage.', 'So there is almost no push through the bird.'),
+    ],
+  ],
+  inside: [
+    ({ l }) => [
+      N(`The speed is in millimeters. So change ${l} cm into millimeters. 1 cm is 10 mm.`, 'mm', l * 10, `Multiply: ${l} × 10.`, `${l} × 10 = ${l * 10} mm`, 'Now both numbers are in millimeters.'),
+      N(`The electron moves 0.1 mm in each second. How many seconds does it need for ${l * 10} mm?`, 's', l * 100, `Divide: ${l * 10} ÷ 0.1.`, `${l * 10} ÷ 0.1 = ${K(l * 100)} s`),
+    ],
+    () => [
+      C('Is the cable empty before you press the switch?', 'No, it is full of electrons', 'Yes, it is empty', 'Metals are always full of tiny charges that can move.', 'So there are already electrons in the lamp, too.'),
+      C('Pull a bicycle chain at one end. When does the other end move?', 'At once', 'After some minutes', 'All the links push or pull each other.', 'The electrons do the same: all of them start together.'),
+    ],
+    () => [
+      C('What do the atoms do when the wire gets hotter?', 'They tremble more', 'They stop', 'Compare the big balls in your cold and warm tests.', 'Then the electrons are thrown off their path more often.'),
+      C('Look at 77 K and 293 K in your table. Where did the same current need more voltage?', 'At 293 K', 'At 77 K', 'Compare the two voltages for copper.', 'More voltage for the same current means more resistance.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Volta's Lamps: electric circuits. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -735,7 +852,7 @@ const r1 = {
   questions() { const n = pick([3, 4, 6]); return [
     { ask: 'A lamp hangs on the ceiling. The switch is far away on the wall. Where in the circle must a switch be?', why: 'The current is the same all around the circle. If you open it at any place, everything stops.', opts: [{ t: 'Anywhere: one gap stops the whole current', ok: 1 }, { t: 'Only between the + end and the lamp', no: 'What happens if the way back is open?' }, { t: 'Only right next to the lamp', no: 'Your gap was not next to the lamp, and it still made the lamp dark.' }] },
     { ask: 'You look inside the cable of a lamp. There are two wires, each one covered with plastic. Why?', why: 'One wire brings the current and the other one takes it back. The plastic stops the current, so the two wires never touch.', opts: [{ t: 'One wire to the lamp, one back. Plastic keeps them apart', ok: 1 }, { t: 'The second wire is there in case the first one breaks', no: 'Remember your test with only one wire.' }, { t: 'Two wires carry two times more light', no: 'Light does not travel in the wire. What did the lamp need to shine?' }] },
-    { ask: `One battery has 1.5 V. You put ${n} of them in a row, + to −. What voltage do they give together?`, unit: 'V', ans: 1.5 * n, why: `In a row the pushes add up: ${n} × 1.5 V = ${f(1.5 * n, 1)} V.`, bad: [[1.5, 'Each battery adds its own push.'], [n, 'Each battery has 1.5 V, not 1 V.']], hint: 'Two batteries gave 3 V.' }]; },
+    { n: { n }, ask: `One battery has 1.5 V. You put ${n} of them in a row, + to −. What voltage do they give together?`, unit: 'V', ans: 1.5 * n, why: `In a row the pushes add up: ${n} × 1.5 V = ${f(1.5 * n, 1)} V.`, bad: [[1.5, 'Each battery adds its own push.'], [n, 'Each battery has 1.5 V, not 1 V.']], hint: 'Two batteries gave 3 V.' }]; },
   know: 'electrons flow only in a closed circle. This circle is called a circuit. Metals and pencil lead let the current through: they are conductors. Wood, plastic and glass stop it: they are insulators.', breaks: 'with the pencil lead the lamp was weaker. So "flows" and "does not flow" is not enough. How much flows?',
   home: 'take a small 1.5 V battery, a flashlight bulb and one piece of wire. Can you find a way to make it shine? Never join the two ends of a battery with only a wire: it gets hot. And never experiment with a wall outlet: it can kill.', fact: 'Alessandro Volta built the first battery in 1800: a pile of silver and zinc discs with wet cardboard between them. The volt is named after him.',
 };
@@ -757,8 +874,8 @@ const r2 = {
       () => { beep(300 + 400 * Math.min(1, I)); $('#m1').textContent = $('#m2').textContent = show(I); const z = L.add(q, { I }); c.read(z.html, `The current is ${show(I)} amperes.`); const want = c.room.sel; fair(c, z, [['n', 'v', 'number of batteries'], ['R', 'r', 'thin wire']]); if (want === 'aim' && Math.abs(I - .3) > 1e-6) c.near('aim', `The meters showed ${show(I)} A. You need a ${I < .3 ? 'bigger' : 'smaller'} current: 0.30 A.`); const h = z.k === 'n' && z.all.slice(0, -1).find((l) => (l.n === 1 && q.n === 2) || (l.n === 2 && q.n === 1)); if (h) { const [a, b] = q.n === 2 ? [h, z.me] : [z.me, h]; c.fact('two', `With 1 battery (1.5 V) the current was ${show(a.I)} A. With 2 batteries (3 V) it was ${show(b.I)} A.`); } if (z.k === 'n') c.goal('v'); if (z.k === 'R') c.goal('r'); if (Math.abs(I - .3) < 1e-6) c.goal('aim'); }); };
   },
   questions() { const [V, R] = pick([[12, 4], [9, 3], [6, 2], [12, 3], [24, 8]]), [U, I] = pick([[6, 2], [12, 2], [9, .5], [6, .5]]); return [
-    { ask: `A battery of ${V} V is connected to a wire of ${R} Ω. What is the current?`, unit: 'A', ans: V / R, why: `Current = voltage ÷ resistance: ${V} ÷ ${R} = ${V / R} A.`, bad: [[V * R, 'More resistance means less current, so do not multiply.'], [R / V, 'It is the other way around: voltage divided by resistance.']], hint: 'In every line of your table: divide the voltage by the resistance.' },
-    { ask: `A heater is connected to ${U} V. The meter shows ${f(I, I % 1 ? 1 : 0)} A. What is the resistance of the heater?`, unit: 'Ω', ans: U / I, why: `Resistance = voltage ÷ current: ${U} ÷ ${I} = ${U / I} Ω.`, bad: [[U * I, 'Voltage × current is not the resistance.'], [I / U, 'It is the other way around: voltage divided by current.']], hint: 'Take one line of your table. How can you get the resistance from the other two numbers?' },
+    { n: { V, R }, ask: `A battery of ${V} V is connected to a wire of ${R} Ω. What is the current?`, unit: 'A', ans: V / R, why: `Current = voltage ÷ resistance: ${V} ÷ ${R} = ${V / R} A.`, bad: [[V * R, 'More resistance means less current, so do not multiply.'], [R / V, 'It is the other way around: voltage divided by resistance.']], hint: 'In every line of your table: divide the voltage by the resistance.' },
+    { n: { U, I }, ask: `A heater is connected to ${U} V. The meter shows ${f(I, I % 1 ? 1 : 0)} A. What is the resistance of the heater?`, unit: 'Ω', ans: U / I, why: `Resistance = voltage ÷ current: ${U} ÷ ${I} = ${U / I} Ω.`, bad: [[U * I, 'Voltage × current is not the resistance.'], [I / U, 'It is the other way around: voltage divided by current.']], hint: 'Take one line of your table. How can you get the resistance from the other two numbers?' },
     { ask: 'A current of 0.50 A flows into a lamp. How big is the current that flows out of the lamp?', why: 'No electron disappears in the lamp. The lamp takes energy, not electrons.', opts: [{ t: '0.50 A', ok: 1 }, { t: 'Less, because the lamp uses some of it', no: 'Compare the two round meters in your experiment.' }, { t: '0 A, because the lamp uses it all', no: 'Then nothing would come back to the battery.' }] }]; },
   know: 'current = voltage ÷ resistance. This is Ohm\'s law. The current is the same before and after the thin wire: only energy stays there, as heat.', breaks: 'our thin wire kept its resistance. In a real lamp the wire gets white hot, and then its resistance is about ten times bigger. And why does a wire have a resistance at all?',
   home: 'look at the small print on a phone charger. It tells you the voltage (V) and the biggest current (A) that it can give.', fact: 'Georg Ohm was a school teacher. He made his own wires for the tests and published the law in 1827. At first many scientists did not believe him.',
@@ -781,7 +898,7 @@ const r3 = {
       () => { $('#ck').textContent = f(R, 3) + ' Ω'; beep(520); const z = L1.add(q, { R }); c.read(z.html, `Resistance ${f(R, 3)} ohms.`); fair(c, z, [['L', 'l', 'length'], ['A', 'a', 'area'], ['m', 'm', 'metal']]); if (z.k === 'L') c.goal('l'); if (z.k === 'A') { const [a, b] = z.all.slice(-2).sort((x, y) => x.A - y.A); c.goal('a', `The wire with an area of ${a.A} mm² had a resistance of ${f(a.R, 3)} Ω. The wire with ${b.A} mm² had ${f(b.R, 3)} Ω.`); } if (z.k === 'm') c.goal('m'); }); };
   },
   questions() { const [R, k, j] = pick([[6, 2, 3], [4, 3, 2], [10, 4, 2], [9, 2, 3]]); return [
-    { ask: `A wire has a resistance of ${R} Ω. A second wire of the same metal is ${k} times longer, and its area is ${j} times bigger. What is the resistance of the second wire?`, unit: 'Ω', ans: R * k / j, why: `${k} times longer: ${R} × ${k} = ${R * k} Ω. ${j} times more area: ${R * k} ÷ ${j} = ${R * k / j} Ω.`, bad: [[R * k * j, 'A thicker wire has less resistance. Divide by the area.'], [R * k, 'Do not forget the area.'], [R * j / k, 'It is the other way around: longer means more, thicker means less.']], hint: 'First change only the length. Then change only the area.' },
+    { n: { R, k, j }, ask: `A wire has a resistance of ${R} Ω. A second wire of the same metal is ${k} times longer, and its area is ${j} times bigger. What is the resistance of the second wire?`, unit: 'Ω', ans: R * k / j, why: `${k} times longer: ${R} × ${k} = ${R * k} Ω. ${j} times more area: ${R * k} ÷ ${j} = ${R * k / j} Ω.`, bad: [[R * k * j, 'A thicker wire has less resistance. Divide by the area.'], [R * k, 'Do not forget the area.'], [R * j / k, 'It is the other way around: longer means more, thicker means less.']], hint: 'First change only the length. Then change only the area.' },
     { ask: 'In a toaster the cable stays cool, but the wires inside glow red. The same current flows in both. Why?', why: 'The wires inside are thin and made of nichrome, so their resistance is high. That is where the energy becomes heat.', opts: [{ t: 'The wires inside have a much bigger resistance', ok: 1 }, { t: 'More current flows in the wires inside', no: 'It is one circle, so the current is the same everywhere.' }, { t: 'The cable is cooled by the wall', no: 'Compare copper and nichrome in your table.' }] },
     { ask: 'You need a very long cable for a strong garden machine. Which one do you buy?', why: 'A long cable has more resistance. A thick one brings it down again, so the cable stays cool.', opts: [{ t: 'One with thick copper wires', ok: 1 }, { t: 'One with thin copper wires: it is lighter', no: 'Long and thin: both make the resistance bigger, and the cable gets hot.' }, { t: 'One with iron wires: iron is stronger', no: 'Look at iron and copper in your table.' }] }]; },
   know: 'the resistance grows with the length and falls with the area of the wire. It also depends on the metal: copper is about 60 times better than nichrome.', breaks: 'we had only one thing in the circle. What happens with two or three lamps?',
@@ -808,8 +925,8 @@ const r4 = {
       () => { beep(z.I ? 600 : 200); const r = L.add(q, z); c.read(r.html, z.I ? `The battery gives ${f(z.I)} amperes. Each lamp has ${f(z.V, 1)} volts.` : 'All lamps are dark.'); if (q.u && q.n > 1) outs.add(q.k); if (q.u && q.n === 1) c.near('out', 'There was only 1 place, so no other lamp could shine. Choose 2 or 3 places and take one lamp out.'); else if (q.u && outs.size < 2) c.near('out', `1 of 2 connections done. Now take one lamp out ${q.k === 'row' ? 'side by side' : 'in a row'}.`); else fair(c, r, [['k', 'k', 'connection'], ['n', 'n', 'number of lamps'], ['u', '', 'empty socket']]); const h = r.k === 'n' && q.k === 'row' && !q.u && r.all.slice(0, -1).find((l) => l.n + q.n === 3 && l.n !== q.n); if (h) { const [a, b] = q.n === 2 ? [h, r.me] : [r.me, h]; c.fact('row', `One lamp alone gave ${f(a.P)} W. With two lamps in a row, the first lamp gave ${f(b.P)} W and the second lamp gave ${f(b.P)} W.`); } if (r.k === 'k') c.goal('k'); if (r.k === 'n') c.goal('n'); if (outs.size > 1) c.goal('out'); }); };
   },
   questions() { const [n, I] = pick([[3, .5], [4, .5], [5, .2], [4, .3]]), [V, k] = pick([[12, 4], [12, 3], [24, 6], [120, 40]]); return [
-    { ask: `${n} equal lamps are connected side by side. Each lamp takes ${I} A. What current does the battery give?`, unit: 'A', ans: n * I, why: `Side by side the currents add up: ${n} × ${I} = ${f(n * I, 1)} A.`, bad: [[I, 'This is the current of one lamp only.'], [I / n, 'More paths let more current through, not less.']], hint: 'Look at your table: side by side with 1, 2 and 3 lamps.' },
-    { ask: `${k} equal lamps are connected in a row to ${V} V. What voltage does each lamp get?`, unit: 'V', ans: V / k, why: `In a row the lamps share the voltage: ${V} ÷ ${k} = ${V / k} V.`, bad: [[V, 'Each lamp gets the full voltage only side by side.'], [V * k, 'The lamps cannot get more than the battery gives.']], hint: 'What did two lamps in a row get from the 6 V?' },
+    { n: { n, I }, ask: `${n} equal lamps are connected side by side. Each lamp takes ${I} A. What current does the battery give?`, unit: 'A', ans: n * I, why: `Side by side the currents add up: ${n} × ${I} = ${f(n * I, 1)} A.`, bad: [[I, 'This is the current of one lamp only.'], [I / n, 'More paths let more current through, not less.']], hint: 'Look at your table: side by side with 1, 2 and 3 lamps.' },
+    { n: { V, k }, ask: `${k} equal lamps are connected in a row to ${V} V. What voltage does each lamp get?`, unit: 'V', ans: V / k, why: `In a row the lamps share the voltage: ${V} ÷ ${k} = ${V / k} V.`, bad: [[V, 'Each lamp gets the full voltage only side by side.'], [V * k, 'The lamps cannot get more than the battery gives.']], hint: 'What did two lamps in a row get from the 6 V?' },
     { ask: 'How are the lamps and machines in your home connected, and how do you know?', why: 'You can switch off one lamp and all the others still shine, and every machine gets the full voltage. This works only side by side.', opts: [{ t: 'Side by side: one can be off while the others work', ok: 1 }, { t: 'In a row: the current goes from room to room', no: 'Then one lamp that is off would make the whole home dark.' }, { t: 'In a row: this saves wire and gives more light', no: 'Compare the light of each lamp in your two tests.' }] }]; },
   know: 'in a row there is one current, and the lamps share the voltage. Side by side every lamp gets the full voltage, and the currents add up. Engineers say "in series" and "in parallel".', breaks: 'side by side every new lamp makes the current in the cable bigger. Can we add more and more?',
   home: 'if you have an old string of small lights, take one lamp out while it is not plugged in. Then plug it in. Are the others dark?', fact: 'Gustav Kirchhoff found the two rules for all circuits in 1845, when he was still a student: at every branch the currents add up, and around every circle the voltages add up.',
@@ -841,7 +958,7 @@ const r5 = {
         const large = q.on.filter((i) => i !== 'l'); if (!z.trip && c.room.sel === 'one' && !(large.length === 1 && on('k'))) c.near('one', 'Now switch on only the kettle. The toaster and the microwave must be off.'); if (!q.bad && z.trip && large.length === 2) c.near('two', `The two machines took ${f(z.I, 1)} A, and the limit is 15 A. Choose two big machines that take less power.`); if (c.room.sel === 'trip' && q.bad) c.near('trip', 'Here the damaged cable made the breaker switch off. Now do it with a good cable.'); else if (c.room.sel === 'trip' && !z.trip) c.near('trip', `The current was ${f(z.I, 1)} A. The breaker switches off above 15 A. Switch on more machines.`); if (!q.bad && on('k') && on('t') && !on('m')) c.fact('dark', `With the kettle and the toaster on, the current was ${f(z.I, 1)} A. The limit of the breaker is 15 A, and it switched off.`); if (!q.bad && large.length === 1 && on('k')) c.goal('one'); if (z.trip && !q.bad) c.goal('trip'); if (!z.trip && large.length === 2) c.goal('two'); if (q.bad) c.goal('bad'); }); };
   },
   questions() { const I = pick([4, 5, 8, 10]); return [
-    { ask: `A machine takes ${120 * I} W from an outlet with 120 V. What is the current?`, unit: 'A', ans: I, why: `Power = voltage × current, so current = power ÷ voltage: ${120 * I} ÷ 120 = ${I} A.`, bad: [[120 * I * 120, 'Divide the power by the voltage, do not multiply.'], [120 * I, 'This is the power in watts, not the current.']], hint: 'Take one line of your table and divide the power by the current. What do you get?' },
+    { n: { I }, ask: `A machine takes ${120 * I} W from an outlet with 120 V. What is the current?`, unit: 'A', ans: I, why: `Power = voltage × current, so current = power ÷ voltage: ${120 * I} ÷ 120 = ${I} A.`, bad: [[120 * I * 120, 'Divide the power by the voltage, do not multiply.'], [120 * I, 'This is the power in watts, not the current.']], hint: 'Take one line of your table and divide the power by the current. What do you get?' },
     { ask: 'A breaker of 15 A switches off again and again. Someone wants to put in a breaker of 30 A for the same cable. Is this a good idea?', why: 'The breaker protects the cable. With 30 A the thin cable can become so hot that the wall starts to burn.', opts: [{ t: 'No: the cable could get too hot and start a fire', ok: 1 }, { t: 'Yes: then all machines can run', no: 'The cable is still the same. What does a big current do to it?' }, { t: 'Yes: a breaker is only a normal switch', no: 'A breaker opens the circle by itself. What does it protect?' }] },
     { ask: 'A bird sits with both feet on one bare high-voltage wire. Why is it not hurt?', why: 'Both feet have almost the same voltage, so there is almost no push through the bird. If it also touched the ground or another wire, it would die.', opts: [{ t: 'There is almost no voltage between its two feet', ok: 1 }, { t: 'Birds do not conduct electricity', no: 'All animals and people conduct. That is why electricity is dangerous.' }, { t: 'The wire has no current when a bird sits on it', no: 'The current goes on. Which circle would it need to go through the bird?' }] }]; },
   know: 'power = voltage × current. All machines on one cable are side by side, so their currents add up. A big current makes the cable hot. A breaker opens the circle in time.', breaks: 'we know the rules, but what do the electrons really do inside the metal, and why does a wire get warm?',
@@ -869,7 +986,7 @@ const r6 = {
       () => { beep(on ? 520 : 300); if (!on) { c.read('<b>Without a push</b> the electrons fly in all directions. On average they go nowhere, so there is no current.'); if (c.room.sel === 'cold' || c.room.sel === 'zero') c.near(c.room.sel, 'The current was off. Set "Current" to 1 A and start again.'); c.goal('off'); return; } const z = L.add(q, { V }); c.read(z.html, `The voltage is ${V ? f(V, 1) : 0} millivolts.`); fair(c, z, [['m', '', 'metal'], ['T', 'cold', 'temperature']]); if (V && q.T <= 20) c.near('zero', `Almost: at ${q.T} K the ${NAME[q.m]} wire still needed ${f(V, 1)} mV. Change the metal or the temperature.`); if (q.m === 'cu' && q.T === 293) c.fact('drift', 'The electrons flew around fast in all directions. But the push moved them forward only a little: for a lamp cable with 1 A, a calculation gives about 0.1 mm in each second.'); if (z.k === 'T') c.goal('cold'); if (!V) c.goal('zero'); }); };
   },
   questions() { const l = pick([30, 60, 90]); return [
-    { ask: `The electrons in a lamp cable move forward by 0.1 mm in each second. The cable is ${l} cm long. How many seconds does one electron need for this distance?`, unit: 's', ans: l * 100, why: `${l} cm = ${l * 10} mm. ${l * 10} ÷ 0.1 = ${(l * 100).toLocaleString('en-US')} s. This is about ${Math.round(l * 100 / 60)} minutes!`, bad: [[l * 10, 'This is the length in millimeters. Now divide it by the speed.'], [l, 'First change centimeters into millimeters.'], [l / .1, 'The speed is in millimeters for each second, but the length is in centimeters.']], hint: 'First write the length in millimeters. Then divide it by the distance for one second.' },
+    { n: { l }, ask: `The electrons in a lamp cable move forward by 0.1 mm in each second. The cable is ${l} cm long. How many seconds does one electron need for this distance?`, unit: 's', ans: l * 100, why: `${l} cm = ${l * 10} mm. ${l * 10} ÷ 0.1 = ${(l * 100).toLocaleString('en-US')} s. This is about ${Math.round(l * 100 / 60)} minutes!`, bad: [[l * 10, 'This is the length in millimeters. Now divide it by the speed.'], [l, 'First change centimeters into millimeters.'], [l / .1, 'The speed is in millimeters for each second, but the length is in centimeters.']], hint: 'First write the length in millimeters. Then divide it by the distance for one second.' },
     { ask: 'The electrons are so slow. Why does the lamp still shine at once?', why: 'The whole cable is already full of electrons. The push runs along the cable almost as fast as light, and all electrons start together, like a full bicycle chain.', opts: [{ t: 'Electrons are everywhere in the circle, and all start at the same moment', ok: 1 }, { t: 'The first electrons are much faster than the others', no: 'All of them move forward equally slowly.' }, { t: 'The lamp stores electrons from the last time', no: 'The lamp needs a current that flows, not a store.' }] },
     { ask: 'You heat a copper wire. What happens to its resistance, and why?', why: 'Hot atoms tremble more, so the electrons are thrown off their path more often.', opts: [{ t: 'It grows: the atoms tremble more', ok: 1 }, { t: 'It falls: warm electrons are faster', no: 'Compare 77 K and 293 K in your table.' }, { t: 'It stays the same: it is still copper', no: 'Look at the voltage for the same current in your table.' }] }]; },
   know: 'the push of the battery gives all electrons a slow common motion. Trembling atoms disturb it: this is the resistance, and it makes the wire warm. When it is colder, the atoms disturb less. Some metals, like lead, lose their resistance completely below a certain temperature. They become superconductors.',

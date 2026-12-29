@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -666,6 +692,97 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd } = PH.steps;
+PH.solve = {
+  seesaw: [
+    ({ W, d, w, x }) => [
+      N(`Calculate force × distance on the left side: ${W} N and ${d} m.`, 'N·m', W * d, `${W} × ${d}`, `${W} × ${d} = ${W * d} N·m`, 'In balance the right side must give the same number.'),
+      N(`The box on the right pushes with ${w} N. Which distance gives ${W * d}?`, 'm', x, `Divide: ${W * d} ÷ ${w}.`, `${W * d} ÷ ${w} = ${x} m`),
+    ],
+    ({ F, r }) => [
+      C('How did you find the turning effect of a box on the seesaw?', 'Force × distance from the middle', 'Force ÷ distance from the middle', 'A box far from the middle has a bigger effect.', 'A door turns around its hinges. So here you need the distance from the hinges.'),
+      N(`The force is ${F} N and the distance is ${r} m. How big is the turning effect?`, 'N·m', F * r, `Multiply: ${F} × ${r}.`, `${F} × ${r} = ${rd(F * r)} N·m`),
+    ],
+    () => [
+      N('You push with 100 N on a short wrench, 0.1 m from the screw. Calculate force × distance.', 'N·m', 10, '100 × 0.1', '100 × 0.1 = 10 N·m', 'This is the turning effect with the short wrench.'),
+      N('Now you push with the same 100 N on a long wrench, 0.4 m from the screw. Calculate again.', 'N·m', 40, '100 × 0.4', '100 × 0.4 = 40 N·m', 'The same force does more now.'),
+    ],
+  ],
+  race: [
+    ({ E }) => [
+      N(`One third of the energy is in the spinning. Divide ${E} J into three equal parts. How big is one part?`, 'J', E / 3, `${E} ÷ 3`, `${E} ÷ 3 = ${E / 3} J`, 'This part is in the spinning.'),
+      N('The rest is in the motion forward. How much is it?', 'J', E * 2 / 3, `Subtract: ${E} − ${E / 3}.`, `${E} − ${E / 3} = ${E * 2 / 3} J`),
+    ],
+    () => [
+      C('Look at your tests with 1 kg and 4 kg. Did the mass change the time?', 'No', 'Yes', 'Compare the two times in your table.', 'So the heavy ball is not faster.'),
+      C('Look at your tests with 5 cm and 10 cm. Did the radius change the time?', 'No', 'Yes', 'Compare the two times in your table.', 'So the big ball is not faster either.'),
+    ],
+    () => [
+      C('Which body in your race was slow because all its mass was far from the middle?', 'The ring', 'The solid ball', 'Think of the shape that is empty in the middle.', 'Mass far from the middle is hard to spin.'),
+      C('The rim of a bicycle wheel is like this ring. What must a heavy rim do when you speed up?', 'Move forward and also spin', 'Only move forward', 'The wheel turns when the bicycle moves.', 'So mass at the rim costs energy twice.'),
+    ],
+  ],
+  merry: [
+    ({ m, r, I }) => [
+      N(`The rule is mass × distance × distance. First calculate mass × distance: ${m} kg and ${r} m.`, 'kg·m', m * r, `${m} × ${r}`, `${m} × ${r} = ${m * r} kg·m`, 'The distance counts two times.'),
+      N('Multiply by the distance one more time.', 'kg·m²', I, `${m * r} × ${r}`, `${m * r} × ${r} = ${I} kg·m²`),
+    ],
+    ({ v, k }) => [
+      C(`The second wheel has a ${k} times bigger moment of inertia. Is it easier or harder to turn?`, 'Harder', 'Easier', 'The moment of inertia tells us how hard it is to change the spinning.', 'The same pull gives less speed. So you must divide.'),
+      N(`The first wheel reaches ${v} turns each second. What does the second wheel reach?`, 'turns/s', v / k, `Divide: ${v} ÷ ${k}.`, `${v} ÷ ${k} = ${rd(v / k)} turns each second`),
+    ],
+    () => [
+      C('Where is most of the long pole: near the person or far from the person?', 'Far from the person', 'Near the person', 'Think of the two long ends.', 'This is like the children at the edge.'),
+      C('What did the children at the edge do to the merry-go-round?', 'They made it harder to turn', 'They made it easier to turn', 'Compare the edge and the middle in your table.', 'So person and pole also turn slowly, and tipping over is a kind of turning.'),
+    ],
+  ],
+  chair: [
+    ({ I, n, J, N: Z }) => [
+      N(`At the start the moment of inertia is ${I} kg·m² and the skater makes ${n === 1 ? '1 turn' : n + ' turns'} each second. Multiply the two numbers.`, '', I * n, `${I} × ${n}`, `${I} × ${n} = ${I * n}`, 'This product (the angular momentum) stays the same.'),
+      N(`At the end the moment of inertia is ${J} kg·m². Which speed gives ${I * n} again?`, 'turns/s', Z, `Divide: ${I * n} ÷ ${J}.`, `${I * n} ÷ ${J} = ${Z} turns each second`),
+    ],
+    () => [
+      C('You spin with heavy weights in your hands and pull them in. Is it hard or easy?', 'Hard', 'Easy', 'The weights want to move away from you.', 'You need force, and the weights move inward. Force over a distance is work.'),
+      C('Who does this work?', 'Your muscles', 'The chair', 'The chair has no motor.', 'Work gives energy. So you know where the energy comes from.'),
+    ],
+    () => [
+      C('The diver stretches out. Is more of the body far from the middle now, or less?', 'More', 'Less', 'Think of the arms and the legs.', 'So the moment of inertia is bigger.'),
+      C('What does a bigger moment of inertia do to the turning?', 'It makes it slower', 'It makes it faster', 'On the chair, what happened with the arms stretched out?', 'A slow turn is easy to control.'),
+    ],
+  ],
+  gyro: [
+    ({ t, k }) => [
+      C('Look at your table: 4 turns and then 8 turns each second. What happened to the time for one trip around the rope?', 'It got longer', 'It got shorter', 'Compare the two times in your table.', 'A faster wheel goes around the rope more slowly. So you must multiply.'),
+      N(`One trip took ${t} s. The wheel spins ${k} times faster now. How long does one trip take?`, 's', t * k, `Multiply: ${t} × ${k}.`, `${t} × ${k} = ${t * k} s`),
+    ],
+    () => [
+      C('In your table, which wheel went around the rope faster?', 'The one with slow spin', 'The one with fast spin', 'Compare the times. Less time means faster.', 'So when the top slows down, its axis moves around faster.'),
+      C('What did the wheel do that did not spin at all?', 'It fell', 'It stayed up', 'Think of your first test in this room.', 'So the top falls in the end, too.'),
+    ],
+    () => [
+      C('Today the axis of the Earth points to the North Star. The axis slowly moves around. Does it always point to the same place in the sky?', 'No', 'Yes', 'The axis changes its direction, like the axis of your wheel.', 'It points to other stars later.'),
+      C('So is the North Star always in the north?', 'No, only for some time', 'Yes, forever', 'The north of the sky is where the axis points.', 'The axis moves around, but the Earth does not fall over.'),
+    ],
+  ],
+  book: [
+    () => [
+      C('Look at the yellow arrow, the angular momentum. Did it change while the book turned over?', 'No', 'Yes', 'Watch only the arrow, not the book.', 'With no torque, the angular momentum stays the same.'),
+      C('There is also no friction. Does the book lose energy?', 'No', 'Yes', 'Energy could only leave as heat, and for this you need friction.', 'So two things stay the same.'),
+    ],
+    () => [
+      C('Look at your tests around the middle axis with an error of 1° and of 0.1°. Did the book turn over in both?', 'Yes', 'No', 'Look at the column "First time upside down".', 'A small error does not stop it.'),
+      C('What was different with the smaller error?', 'It took a little longer', 'It took 10 times longer', 'Compare the two times in your table.', 'The error grows again and again, so it needs only a little more time.'),
+    ],
+    () => [
+      C('Around the long axis the mass is close to the axis. How big is the moment of inertia?', 'The smallest of the three', 'The biggest of the three', 'Mass close to the axis is easy to turn.', 'In your test the book was calm around this axis.'),
+      C('Around the short axis the mass is far from the axis, so this moment of inertia is the biggest. What did the book do there?', 'It was calm, too', 'It turned over', 'Look at this axis in your table.', 'Only the axis in the middle of the list is wild.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Euler's Top: things that turn. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -716,8 +833,8 @@ const r1 = {
       () => { pose(d ? 11 * Math.sign(d) : 0); beep(d ? 260 : 780); $('#ck').textContent = d ? (d > 0 ? 'The blue side goes down.' : 'The red side goes down.') : 'Balance!'; const z = L.add(q, { d }); c.read(z.html, d ? (d > 0 ? 'The blue side goes down.' : 'The red side goes down.') : 'Balance.'); if (!d && q.w < 300) c.fact('light', `The blue box of ${q.w} N was ${q.p} m from the middle, and the red box of 300 N was 2 m from the middle. The seesaw stayed in balance.`); if (z.k === 'w') c.goal('w'); if (z.k === 'p') c.goal('p'); const s = { w: 'weight', p: 'place' }[c.room.sel]; if (!z.k && s) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${s} of the blue box and let go again.`); if (!d) fit.add(q.w); if (fit.size > 1) c.goal('bal'); else if (!d) c.near('bal', '1 of 2 blue boxes found. Now take a box with another weight and find its place.'); }); };
   },
   questions() { const [W, d, w, x] = pick([[300, 2, 200, 3], [400, 1.5, 300, 2], [600, 1, 200, 3], [500, 2, 400, 2.5]]), F = pick([20, 30, 40]), r = pick([.8, .9, .7]); return [
-    { ask: `On the left a box of ${W} N sits ${d} m from the middle. Where must a box of ${w} N sit on the right for balance?`, unit: 'm', ans: x, why: `Left: ${W} × ${d} = ${W * d} N·m. Right: ${W * d} ÷ ${w} = ${x} m.`, bad: [[d * w / W, 'The lighter box must sit farther from the middle, not closer.'], [d, 'At the same distance the heavier box wins.'], [W * d, 'This is force × distance. Now divide it by the force on the right.']], hint: 'In balance, force × distance is the same on both sides.' },
-    { ask: `You push a door with ${F} N at the handle, ${f(r, 1)} m from the hinges. How big is the turning effect?`, unit: 'N·m', ans: F * r, why: `Force × distance from the turning point: ${F} × ${f(r, 1)} = ${f(F * r, 0)} N·m. This is called torque.`, bad: [[F, 'This is only the force. How far from the hinges does it act?'], [F / r, 'Multiply, do not divide. Farther from the hinges the door turns more easily.']], hint: 'Do the same as on the seesaw: multiply the force by the distance.' },
+    { n: { W, d, w, x }, ask: `On the left a box of ${W} N sits ${d} m from the middle. Where must a box of ${w} N sit on the right for balance?`, unit: 'm', ans: x, why: `Left: ${W} × ${d} = ${W * d} N·m. Right: ${W * d} ÷ ${w} = ${x} m.`, bad: [[d * w / W, 'The lighter box must sit farther from the middle, not closer.'], [d, 'At the same distance the heavier box wins.'], [W * d, 'This is force × distance. Now divide it by the force on the right.']], hint: 'In balance, force × distance is the same on both sides.' },
+    { n: { F, r }, ask: `You push a door with ${F} N at the handle, ${f(r, 1)} m from the hinges. How big is the turning effect?`, unit: 'N·m', ans: F * r, why: `Force × distance from the turning point: ${F} × ${f(r, 1)} = ${f(F * r, 0)} N·m. This is called torque.`, bad: [[F, 'This is only the force. How far from the hinges does it act?'], [F / r, 'Multiply, do not divide. Farther from the hinges the door turns more easily.']], hint: 'Do the same as on the seesaw: multiply the force by the distance.' },
     { ask: 'A screw sits very tight. You have a short wrench and a long one. Which one is better, and why?', why: 'With the long wrench your force acts farther from the screw, so its torque is bigger.', opts: [{ t: 'The long one: the same force gives a bigger torque', ok: 1 }, { t: 'The short one: it is easier to hold', no: 'Remember the light box that won because it was far from the middle.' }, { t: 'Both are equal: the screw feels only the force', no: 'On the seesaw the same box had a different effect at different places.' }] }]; },
   know: 'turning depends on force × distance from the turning point. This is called torque. In balance, the torques on both sides are equal.', breaks: 'balance is easy now. But what happens when the torques are not equal, and a body starts to turn? Does every body turn equally easily?',
   home: 'try to close a door with one finger: first near the handle, and then very close to the hinges. Feel the difference.', fact: 'Archimedes wrote down the law of the lever in Sicily more than 2,200 years ago.',
@@ -742,7 +859,7 @@ const r2 = {
     $('#go').onclick = () => { const q = draw(), E = P.time(q.s); let t = 0; anim((dt) => { t = Math.min(E, t + dt); pose(q, t); return t < E; }, () => { pose(q, E); beep(560); const z = L.add(q, { t: E }); c.read(z.html, `The ${SHN[q.s]} needs ${f(E)} seconds.`); const o = (s) => L.log.some((l) => l.s === s && l.m === q.m && l.r === q.r), w = { s: 'shape', m: 'mass', r: 'radius' }[c.room.sel]; if (o('ring') && o('ball')) c.fact('rb', `For the ramp of 2 m the ring needed ${f(P.time('ring'))} s and the ball needed ${f(P.time('ball'))} s. Both had a mass of ${q.m} kg and a radius of ${q.r} cm.`); if (z.k) c.goal(z.k); else if (w) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${w} and let them go again.`); }); };
   },
   questions() { const E = pick([12, 30, 60, 90]); return [
-    { ask: `A solid cylinder rolls. One third of its energy of motion is in the spinning. It has ${E} J of energy of motion. How much is in the motion forward?`, unit: 'J', ans: E * 2 / 3, why: `Spinning: ${E} ÷ 3 = ${E / 3} J. The rest is forward: ${E} − ${E / 3} = ${E * 2 / 3} J.`, bad: [[E / 3, 'This is the energy of the spinning. How much is left?'], [E, 'A rolling body also spins, and spinning needs energy.']], hint: 'First find one third. Then subtract it.' },
+    { n: { E }, ask: `A solid cylinder rolls. One third of its energy of motion is in the spinning. It has ${E} J of energy of motion. How much is in the motion forward?`, unit: 'J', ans: E * 2 / 3, why: `Spinning: ${E} ÷ 3 = ${E / 3} J. The rest is forward: ${E} − ${E / 3} = ${E * 2 / 3} J.`, bad: [[E / 3, 'This is the energy of the spinning. How much is left?'], [E, 'A rolling body also spins, and spinning needs energy.']], hint: 'First find one third. Then subtract it.' },
     { ask: 'A small heavy ball and a big light ball, both solid, roll down a ramp. Which one is first?', why: 'Your table shows that mass and radius do not change the time. Only the way the mass is spread counts: near the middle or far from it.', opts: [{ t: 'Both arrive together', ok: 1 }, { t: 'The heavy one', no: 'Compare 1 kg and 4 kg in your table.' }, { t: 'The big one', no: 'Compare 5 cm and 10 cm in your table.' }] },
     { ask: 'Why do racing bicycles have very light rims and tires?', why: 'The rim is far from the middle of the wheel, so its mass is hard to spin up.', opts: [{ t: 'Mass at the rim must move forward and also spin, so it costs more energy', ok: 1 }, { t: 'Light rims roll without any friction', no: 'The friction does not disappear. Think of the ring in the race.' }, { t: 'A light rim is stronger', no: 'It is not. What did the mass far from the middle do to the ring?' }] }]; },
   know: 'a rolling body needs energy to move forward and also to spin. The farther its mass is from the middle, the harder it is to spin. This property is called moment of inertia.', breaks: 'we only let gravity do the work. How do force and mass act together when we start a big wheel ourselves?',
@@ -766,8 +883,8 @@ const r3 = {
       () => { beep(560); const r = L.add(q, z); c.read(r.html, `Moment of inertia ${f(z.I, 1)}. Speed ${f(z.w)} turns each second.`); const o = (d) => L.log.find((l) => l.F === q.F && l.n === q.n && l.r === d), i = o(.5), e = o(1.5), w = { F: 'force', r: 'place of the children', n: 'number of children' }[c.room.sel]; if (i && e) c.fact('edge', `With ${q.n} children at 0.5 m from the middle, the merry-go-round reached ${f(i.w)} turns each second after 5 s. With the children at the edge and the same force, it reached ${f(e.w)} turns each second.`); if (r.k) c.goal(r.k); else if (w) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${w} and pull again.`); }); };
   },
   questions() { const [m, r, I] = pick([[2, 3, 18], [5, 3, 45], [4, 3, 36], [3, 4, 48]]), [v, k] = pick([[.6, 3], [.8, 2], [1.2, 4], [.9, 3]]); return [
-    { ask: `A small ball of ${m} kg moves in a circle, ${r} m from the middle. Its moment of inertia is mass × distance × distance. How big is it?`, unit: 'kg·m²', ans: I, why: `${m} × ${r} × ${r} = ${I} kg·m².`, bad: [[m * r, 'The distance counts two times: multiply by it again.'], [m * r * 2, 'Multiply by the distance twice. Do not multiply by 2.']], hint: 'Mass × distance, and then × distance one more time.' },
-    { ask: `You pull a wheel for some time, and it reaches ${f(v, 1)} turns each second. A second wheel has a ${k} times bigger moment of inertia. You pull it with the same force for the same time, at the same distance from its middle. What speed does it reach?`, unit: 'turns/s', ans: v / k, why: `${k} times harder to turn means ${k} times less speed: ${f(v, 1)} ÷ ${k} = ${f(v / k, 1)}.`, bad: [[v * k, 'A bigger moment of inertia makes the wheel slower, not faster.'], [v, 'The second wheel is harder to turn.']], hint: 'It is like mass: 2 times the mass, half the speed.' },
+    { n: { m, r, I }, ask: `A small ball of ${m} kg moves in a circle, ${r} m from the middle. Its moment of inertia is mass × distance × distance. How big is it?`, unit: 'kg·m²', ans: I, why: `${m} × ${r} × ${r} = ${I} kg·m².`, bad: [[m * r, 'The distance counts two times: multiply by it again.'], [m * r * 2, 'Multiply by the distance twice. Do not multiply by 2.']], hint: 'Mass × distance, and then × distance one more time.' },
+    { n: { v, k }, ask: `You pull a wheel for some time, and it reaches ${f(v, 1)} turns each second. A second wheel has a ${k} times bigger moment of inertia. You pull it with the same force for the same time, at the same distance from its middle. What speed does it reach?`, unit: 'turns/s', ans: v / k, why: `${k} times harder to turn means ${k} times less speed: ${f(v, 1)} ÷ ${k} = ${f(v / k, 1)}.`, bad: [[v * k, 'A bigger moment of inertia makes the wheel slower, not faster.'], [v, 'The second wheel is harder to turn.']], hint: 'It is like mass: 2 times the mass, half the speed.' },
     { ask: 'A person walks on a rope high above the ground with a very long pole in the hands. How does the pole help?', why: 'The ends of the pole are far from the middle, so the moment of inertia is big. The person tips over slowly and has time to correct it. A low, bending pole also brings the weight down.', opts: [{ t: 'Person and pole tip over more slowly, so there is time to correct', ok: 1 }, { t: 'The pole makes the person lighter', no: 'The pole adds weight. What does its length do?' }, { t: 'The pole pushes against the air', no: 'The air is much too thin for that. Think of children at the edge.' }] }]; },
   know: 'a torque changes the speed of spinning, just as a force changes the speed of motion. The moment of inertia plays the part of the mass. For each piece of mass it is mass × distance².', breaks: 'the children can climb to another place while the wheel turns. Nobody pulls the rope then. Does the speed stay the same?',
   home: 'hold a broom in the middle and turn it quickly left and right. Then do the same with two equal books held close together. The broom resists more.', fact: 'Leonhard Euler gave the moment of inertia its name and wrote the laws of turning bodies in the 1750s and 1760s. In his last years he was almost blind, and he still wrote hundreds of papers.',
@@ -791,7 +908,7 @@ const r4 = {
       () => { pose(q, q.r, a, z.n2); beep(640); const r = L.add(q, z); c.read(r.html, `The speed went from ${f(q.n)} to ${f(z.n2)} turns each second.`); const w = { r: 'place where your hands end', m: 'weights', n: 'speed at the start' }[c.room.sel]; c.fact('in', `Your hands came from 80 cm to ${q.r * 100} cm from the middle. The speed went from ${f(q.n)} to ${f(z.n2)} turns each second.`); if (r.k) c.goal(r.k); else if (w) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${w} and spin again.`); }); };
   },
   questions() { const [I, n, J, N] = pick([[6, 1, 2, 3], [4, 1, 2, 2], [5, 1, 2, 2.5], [3, 2, 1.5, 4]]); return [
-    { ask: `A skater spins with ${n} turns each second. The moment of inertia is ${I} kg·m². The skater pulls in the arms, and now it is ${J} kg·m². How fast is the spin now?`, unit: 'turns/s', ans: N, why: `The product stays the same: ${I} × ${n} = ${I * n}. Then ${I * n} ÷ ${J} = ${N} turns each second.`, bad: [[n * J / I, 'A smaller moment of inertia means a faster spin.'], [n, 'Look at your table: did the speed stay the same?'], [I * n, 'This is the product. Now divide it by the new moment of inertia.']], hint: 'Multiply speed and I at the start in your table. Do the same at the end.' },
+    { n: { I, n, J, N }, ask: `A skater spins with ${n} turns each second. The moment of inertia is ${I} kg·m². The skater pulls in the arms, and now it is ${J} kg·m². How fast is the spin now?`, unit: 'turns/s', ans: N, why: `The product stays the same: ${I} × ${n} = ${I * n}. Then ${I * n} ÷ ${J} = ${N} turns each second.`, bad: [[n * J / I, 'A smaller moment of inertia means a faster spin.'], [n, 'Look at your table: did the speed stay the same?'], [I * n, 'This is the product. Now divide it by the new moment of inertia.']], hint: 'Multiply speed and I at the start in your table. Do the same at the end.' },
     { ask: 'After you pull in your arms, you have more energy of motion than before. Who gave you this energy?', why: 'It is hard to pull in heavy weights while you spin. The work of your muscles becomes energy of motion.', opts: [{ t: 'Your own muscles', ok: 1 }, { t: 'Nobody: energy came from nothing', no: 'Energy is never made from nothing. Is it easy to pull the weights in?' }, { t: 'The chair', no: 'The chair only carries you and has no motor.' }] },
     { ask: 'A diver turns over and over in the air with the knees at the chest. Just before the water, the diver stretches out. Why?', why: 'A stretched body has a big moment of inertia, so the turning becomes slow, and the diver goes in straight.', opts: [{ t: 'A long body turns slowly, so it is easier to go in straight', ok: 1 }, { t: 'A long body falls faster', no: 'The shape hardly changes the falling here. What does it do to the turning?' }, { t: 'A long body stops falling for a moment', no: 'Nothing can switch off gravity.' }] }]; },
   know: 'moment of inertia × speed of spinning is called angular momentum. If no torque acts from outside, it stays the same. Smaller moment of inertia, faster spin.', breaks: 'we changed only how fast a body spins. But the axis of the spin also has a direction. What happens if a torque tries to tip this axis?',
@@ -819,7 +936,7 @@ const r5 = {
       () => { if (!q.n) { pose(q, 0, Math.PI / 2, 0); $('#fl').textContent = 'It falls!'; } beep(q.n ? 640 : 180); const z = L.add(q, { t: E }); c.read(z.html, q.n ? `One trip takes ${f(E, 1)} seconds.` : 'The wheel falls and hangs down.'); if (q.n) c.fact('spin', `The wheel with ${q.n} turns each second made one trip around the rope in ${f(E, 1)} s. Its axle stayed level all the time.`); if (!q.n) c.goal('no'); else if (z.k === 'n' && z.all.filter((l) => l.n).length > 1) c.goal('n'); else if (z.k === 'n') c.near('n', 'A wheel that does not spin makes no trip. Compare two speeds that are not 0.'); if (z.k === 'd' && q.n) c.goal('d'); else if (z.k === 'd') c.near('d', 'You changed only the distance, but this wheel does not spin. Do the same with a spinning wheel.'); const w = { n: 'speed of the wheel', d: 'distance between rope and wheel' }[c.room.sel]; if (q.n && !z.k && w) c.near(c.room.sel, `1 of 2 tests done. Now change only the ${w} and let go again.`); }); };
   },
   questions() { const [t, k] = pick([[5, 2], [4, 3], [6, 2], [3, 4]]); return [
-    { ask: `A spinning wheel needs ${t} s for one trip around the rope. Now it spins ${k} times faster. How long does one trip take?`, unit: 's', ans: t * k, why: `${k} times more spin means ${k} times slower around the rope: ${t} × ${k} = ${t * k} s.`, bad: [[t / k, 'Look at your table: a faster wheel goes around the rope more slowly.'], [t, 'The spin changes the time. Compare two tests.']], hint: 'Compare 4 and 8 turns each second in your table.' },
+    { n: { t, k }, ask: `A spinning wheel needs ${t} s for one trip around the rope. Now it spins ${k} times faster. How long does one trip take?`, unit: 's', ans: t * k, why: `${k} times more spin means ${k} times slower around the rope: ${t} × ${k} = ${t * k} s.`, bad: [[t / k, 'Look at your table: a faster wheel goes around the rope more slowly.'], [t, 'The spin changes the time. Compare two tests.']], hint: 'Compare 4 and 8 turns each second in your table.' },
     { ask: 'A toy top spins on its tip and does not fall. After some time it slows down. What happens then?', why: 'With less spin the axis moves around faster and swings wider, until the top touches the floor.', opts: [{ t: 'It wobbles faster and wider, and then it falls', ok: 1 }, { t: 'It stands still and upright', no: 'What did the wheel without spin do?' }, { t: 'It wobbles more and more slowly', no: 'In your table the slower wheel went around in less time.' }] },
     { ask: 'The Earth spins like a top. The Sun and the Moon pull a little at its thicker middle. So its axis slowly moves around, one time in about 26,000 years. What do people see?', why: 'The axis slowly points to other places in the sky. In about 12,000 years the bright star Vega will be near the north pole of the sky.', opts: [{ t: 'The North Star will not always show the north', ok: 1 }, { t: 'The Earth will tip over and fall', no: 'The spinning wheel did not tip over either.' }, { t: 'The days become much shorter', no: 'The direction of the axis changes, not the speed of the spin.' }] }]; },
   know: 'angular momentum has a direction: the axis of the spin. A torque that tries to tip a spinning body moves this axis to the side. This slow motion is called precession. The faster the spin, the slower the precession.', breaks: 'here a rope and gravity acted on the wheel. What does a body do that spins quite freely, with no torque at all? Will it spin calmly forever?',

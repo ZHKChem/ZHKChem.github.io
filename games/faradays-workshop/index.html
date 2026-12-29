@@ -82,6 +82,7 @@ h4{font:bold 16px "Trebuchet MS","Segoe UI",sans-serif;color:var(--h);margin:10p
 .onward.top{border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;margin:0 0 8px!important;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}.onward.top p{margin:0;flex:1 1 180px}
 .rest{margin:0;padding-left:20px;display:grid;gap:8px}#bk{margin-top:10px}.bar #bk{margin-top:0}
 .hints{margin-top:8px}#hint:not(:disabled){border-color:var(--tipl);color:var(--ink);background:var(--tip)}
+.sv li{align-items:flex-start}.sv li>:last-child{flex:1;min-width:0}.sv .at{font-weight:normal;padding:8px 10px 8px 6px}.sv .at p{margin:0 0 6px}.sv .opts{margin:0}.sv .num label{flex:1 1 100%}.sv .num button{padding:4px 11px}.sv #sq:focus{outline:none;box-shadow:none}#ssh{border-color:var(--tipl);color:var(--ink)}.svn{margin:8px 0 0!important}
 .num{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.num input{font:inherit;font-weight:bold;width:110px;padding:6px 8px;border:2px solid var(--btx);border-radius:9px;text-align:center;background:var(--card);color:var(--ink)}.qt{font-size:17px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .won{float:right;margin:0 0 4px 10px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b030 60%,#b97d10);color:#5a3a00;font:bold 36px/62px Arial;text-align:center;box-shadow:0 4px 10px rgba(80,50,0,.4)}
@@ -133,6 +134,7 @@ fieldset{border:1.5px solid var(--line);border-radius:12px;margin:0 0 10px;paddi
    finished experiment, "Almost" messages (c.near), "Show me" after 3 tries, and "Back to the experiment" in the questions. Games without cards.js work as before.
    PH.cards = { room id: { key: [goals or c.fact names that test the prediction], shown: 'the measurement if the student did not make it', why: { wrong option: 'why it seemed right' },
      rest: { goal: 'what this experiment shows' }, show: { goal: steps like in guide.js, for goals whose guide ends with "Your turn" } } }
+   A game with solve.js (PH.solve) gets "Solve it with me" after the last hint of a question: small steps that lead to the answer (format at the top of Alhazens Eye\\solve.js).
    Settings (text size, colors, motion, sound, voice, help) are shared by all games: localStorage physics.settings.
    URL options: ?seed=7 (same numbers), ?student=1 (locks also in a local file), ?teacher=1 (everything open), ?hub=1 (link back to the course page). */
 const CODE = document.currentScript.textContent;   // the demo runs the same game in a small separate page
@@ -330,9 +332,32 @@ const PH = (() => {
 
   // hints come one by one; the shown ones stay when the task is drawn again
   const hintBtn = `<button type="button" id="hint"></button>`, hintHTML = () => `<div class="hints">${hintBtn}<div id="hb" role="status"></div></div>`;
-  const hints = (id, list) => {
-    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; };
-    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); }; draw();
+  const hints = (id, list, more) => {
+    const H = cur.hints = cur.hints || {}, b = $('#hint'), draw = () => { const n = H[id] || 0; b.innerHTML = ic('hint') + (n ? n < list.length ? 'Next hint' : 'No more hints' : 'Hint'); b.disabled = n >= list.length; $('#hb').innerHTML = n ? `<div class="msg tip">${list.slice(0, n).map((t, i) => `<p><b>Hint ${i + 1}:</b> ${t}</p>`).join('')}</div>` : ''; if (more && n >= list.length) { $('#hb').insertAdjacentHTML('beforeend', `<div class="msg tip offer"><p>Is it still hard? Then solve it together with the game, step by step. You can still get the star.</p><button type="button" id="svb">${ic('guide')}Solve it with me</button></div>`); $('#svb').onclick = more; } };
+    b.onclick = () => { H[id] = (H[id] || 0) + 1; draw(); if (SET.voice) speak(list[H[id] - 1]); $('#hb').scrollIntoView({ block: 'nearest' }); if ($('#svb')) $('#svb').focus({ preventScroll: true }); }; draw();
+  };
+
+  // short forms for solve.js. N = a small calculation: question, unit, answer, help, the calculation, what follows, tolerance. C = a small choice: question, right, wrong, why it is wrong, what follows
+  const rd = (x) => +x.toFixed(4), steps = { N: (ask, unit, ans, help, calc, say, tol) => ({ ask, unit, ans, help, calc, say: say || '', ...(tol ? { tol } : {}) }), C: (ask, yes, not, no, say) => ({ ask, opts: [yes, not], no, say }), rd, K: (x) => rd(x).toLocaleString('en-US', { maximumFractionDigits: 6 }), is: (x) => (Math.abs(rd(x) - x) < 1e-9 ? '= ' : '≈ ') + rd(x) };
+
+  // "Solve it with me": the question in small steps. A wrong step brings help, a second wrong one shows the step, so everybody comes to the answer
+  const solve = (good) => {
+    const me = cur, i = me.q, q = me.qs[i], L = PH.solve[me.R.id][i](q.n || {}), all = me.sv = me.sv || {}, st = all[i] = all[i] || { at: 0, miss: 0, done: [] }, box = $('#sv'); $('.hints').hidden = true;
+    const next = (shown) => {
+      const s = L[st.at]; st.done.push(`${s.calc ? `<b>${glue(s.calc)}.</b> ` : ''}${s.say ? glue(s.say) : ''}`); st.at++; st.miss = 0; st.o = null; draw();
+      if (!q.opts && st.at === L.length) { $('#ans').value = +q.ans.toFixed(4); $('#ans').readOnly = true; good(shown ? 'This is the answer.' : 'Right.'); return; }
+      focus(); if (SET.voice) speak(box.innerText);
+    };
+    const miss = (t) => { st.miss++; if (st.miss > 1 && !L[st.at].opts) { next(true); return; } $('#sm').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${glue(t)}</p></div>${L[st.at].opts ? '' : '<button type="button" id="ssh">Show me this step</button>'}`; if ($('#ssh')) $('#ssh').onclick = () => next(true); if (SET.voice) speak('Not yet. ' + t); $('#sm').scrollIntoView({ block: 'nearest' }); };
+    const focus = () => { const e = $('#sans') || $('#sq') || $$('#desk [data-o]').find((b) => !b.disabled); if (!e) return; e.focus({ preventScroll: true }); (e.closest('.at') || (st.at < L.length ? e : $('.qt'))).scrollIntoView({ block: 'nearest' }); };
+    const draw = () => {
+      const s = L[st.at];
+      box.innerHTML = `<h4>Solve it step by step</h4><ol class="guide sv">${st.done.map((t, k) => `<li class="ok"><span class="n" aria-hidden="true">✓</span><span><span class="sr">Step ${k + 1}, done: </span>${t}</span></li>`).join('')}${s ? `<li class="at"><span class="n" aria-hidden="true">${st.at + 1}</span><div>${s.opts ? `<p id="sq" tabindex="-1">${glue(s.ask)}</p><ul class="opts">${(st.o = st.o || shuffle([0, 1])).map((k) => `<li><button type="button" data-s="${k}">${s.opts[k]}</button></li>`).join('')}</ul>` : `<form class="num" id="sf0"><label for="sans">${glue(s.ask)}</label><input id="sans" inputmode="decimal" autocomplete="off">${s.unit ? `<span>${s.unit}</span>` : ''}<button class="go">Check this step</button><button type="button" id="svc">Calculator</button></form>`}<div id="sm" role="status"></div></div></li>` : ''}</ol>${!s && q.opts ? '<p class="svn"><b>Now choose your answer above.</b></p>' : ''}`; CALC.use(); if (!s) return;
+      if (s.opts) { $$('#sv [data-s]').forEach((b) => b.onclick = () => { if (b.dataset.s === '0') next(); else { b.disabled = true; b.classList.add('bad'); miss(s.no); } }); return; }
+      $('#svc').hidden = !$('#calc').hidden; $('#svc').onclick = () => { CALC.toggle(true); $('#svc').hidden = true; };
+      $('#sf0').onsubmit = (e) => { e.preventDefault(); const v = CALC.value($('#sans').value.trim().replace(/(\d)\s*[a-zµΩ°″"%][^\d()]*[²³]?$/i, '$1')); if (!isFinite(v)) { $('#sm').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - s.ans) <= (s.tol ?? Math.abs(s.ans) * .02) + 1e-9) next(); else miss(s.help); };
+    };
+    draw(); return focus;
   };
 
   // the demo: the same room in a small separate page, so the student's own tests stay untouched
@@ -346,11 +371,12 @@ const PH = (() => {
 
   const ask = () => {
     const q = cur.qs[cur.q];
-    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab; hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q]); CALC.use();
-    const good = () => { $('.hints').hidden = true; if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>Right.</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak('Right. ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
+    desk(2, `<h3>Question ${cur.q + 1}</h3><p class="rd qt">${q.ask}</p>${q.opts ? `<ul class="opts rd">${(q.o = shuffle(q.opts)).map((o, k) => `<li><button data-o="${k}"><span class="ab" aria-hidden="true">${'ABCD'[k]}</span>${o.t}</button></li>`).join('')}</ul>` : `<form class="num"><label for="ans">${q.label || 'Answer'}:</label><input id="ans" inputmode="decimal" autocomplete="off"><span>${q.unit}</span><button class="go">Check</button></form>`}${hintHTML()}<div id="sv"></div><div id="msg" role="status"></div>${PH.cards ? '<button type="button" id="bk">Back to the experiment</button>' : ''}`); if ($('#bk')) $('#bk').onclick = lab;
+    const good = (lead = 'Right.') => { $('.hints').hidden = true; if ($('#sv .at')) $('#sv').replaceChildren(); if ($('.svn')) $('.svn').remove(); CALC.use(); if ($('#bk')) $('#bk').hidden = true; $('#msg').innerHTML = `<div class="msg yes"><p><b>${lead}</b> ${q.why}</p></div><button class="go big" id="nx">${cur.q + 1 < cur.qs.length ? 'Next question' : 'Finish the room'}</button>`; if (SET.voice) speak(lead + ' ' + q.why.replace(/<.*?>/g, '')); $('#nx').onclick = () => { if (++cur.q < cur.qs.length) ask(); else end(); }; $('#nx').focus({ preventScroll: true }); $('#nx').scrollIntoView({ block: 'nearest' }); };
     const bad = (t) => { cur.clean = false; $('#msg').innerHTML = `<div class="msg no"><p><b>Not yet.</b> ${t}</p></div>`; if (SET.voice) speak('Not yet. ' + t.replace(/<.*?>/g, '')); };
     if (q.opts) $$('#desk [data-o]').forEach((b) => b.onclick = () => { const o = q.o[+b.dataset.o]; if (o.ok) { $$('#desk [data-o]').forEach((x) => x.disabled = true); b.classList.add('good'); good(); } else { b.disabled = true; b.classList.add('bad'); bad(o.no); } });
     else $('.num').onsubmit = (e) => { e.preventDefault(); if ($('#nx')) return; const v = parseFloat($('#ans').value.trim().replace(',', '.').replace('−', '-')); if (!isFinite(v)) { $('#msg').innerHTML = '<div class="msg tip"><p>Type a number.</p></div>'; return; } if (Math.abs(v - q.ans) <= (q.tol ?? Math.abs(q.ans) * .02 + 1e-9)) { $('#ans').readOnly = true; CALC.use(); good(); } else { const k = (q.bad || []).find((b) => Math.abs(b[0] - v) < 1e-6 + Math.abs(b[0]) * .01); bad(k ? k[1] : q.hint); } };
+    hints('q' + cur.q, PH.hints[cur.R.id].q[cur.q], PH.solve ? () => solve(good)() : null); if (cur.sv && cur.sv[cur.q]) solve(good); CALC.use();
     head();
   };
 
@@ -368,7 +394,7 @@ const PH = (() => {
     load();
     const shell = document.createElement('div'); shell.id = 'app'; document.body.append(shell);
     shell.innerHTML = `<a class="skip" href="#main">Skip to the task</a><header><h1>${g.name}</h1><a class="hbtn" href="../../physics-by-experiment.html">All games</a><button id="bMenu">All rooms</button><button id="bCalc" aria-expanded="false" aria-controls="calc">Calculator</button><button id="bHow">Help</button><button id="bSet">Settings</button><button id="bSnd"></button></header><main id="main"></main><div id="dock" role="region" aria-label="What to do now" hidden></div><div id="live" class="sr" role="status"></div>
-      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
+      <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">How it works</h2><ol><li><b>Predict.</b> Say what you think will happen.</li><li><b>Experiment.</b> Change things, run it, and measure.</li><li><b>Find the law.</b> Use your own numbers to answer.</li><li><b>Next question.</b> See where the idea stops working.</li></ol><h3>You do not know what to do?</h3><ul><li><b>Watch how</b> plays a short demo. A hand sets the controls and starts the experiment.</li><li><b>Guide me</b> shows the steps one by one and marks the control that you need.</li><li><b>Hint</b> helps you think. It never gives the answer.</li>${PH.solve ? '<li><b>Solve it with me</b> comes after the last hint of a question. The game solves the question together with you, in small steps.</li>' : ''}${PH.cards ? '<li><b>Go to Find the law</b> opens after one finished experiment. The other experiments are optional.</li><li><b>Show me</b> comes after 3 tries. The game does the experiment for you.</li>' : ''}<li><b>Bigger picture</b> fills the screen with the experiment. On a phone, move the picture with a finger, or turn the phone.</li></ul><p>All help is free: you can still get the star. You can do the experiments of a room in any order.</p><p>The motion is calculated from the laws of physics. It is a model: it shows what the laws say, so also try the real experiments when you see "Try it for real".</p><button class="go" id="dx">Close</button></dialog>
       <dialog id="dset" aria-labelledby="kset"><h2 id="kset">Settings</h2><p>They work in all physics games on this computer.</p>${PICK.map(([k, n, o]) => `<fieldset><legend>${n}</legend>${o.map(([v, t]) => `<label><input type="radio" name="s_${k}" value="${v}" ${SET[k] === v ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}<fieldset><legend>Sound</legend><label><input type="checkbox" id="s_sound"> Sounds</label><label><input type="checkbox" id="s_voice"> Read every task aloud</label></fieldset><button class="go" id="sx">Close</button></dialog>
       <dialog id="vid" aria-labelledby="vt"><div class="vh"><h2><span class="tag">Demo</span> <span id="vt"></span></h2><button type="button" id="vx">Close</button></div><div id="vbox"></div></dialog>`;
     const snd = () => { $('#bSnd').textContent = SET.sound ? 'Sound on' : 'Sound off'; $('#bSnd').setAttribute('aria-pressed', SET.sound); $('#s_sound').checked = SET.sound; $('#s_voice').checked = SET.voice; }; snd();
@@ -379,7 +405,7 @@ const PH = (() => {
     $('#vx').onclick = closeVideo; $('#vid').onclose = () => { if ($('#vid').open) return; $('#vbox').replaceChildren(); if (paused) pause(false); if ($('#vidb')) $('#vidb').focus({ preventScroll: true }); };
     menu();
   };
-  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
+  return { $, $$, rnd, pick, int, shuffle, noise, f, anim, stop, beep, start, reduced, say, speak, hush, ic, SET, pause, busy: () => busy, isPaused: () => paused, big, letters, speed: (r) => { rate = r; }, state: () => cur, room, redraw: () => experiment(), askAgain: () => ask(), video, hints: {}, guide: {}, cards: null, solve: null, steps, flag: () => flag, showMe: (k) => showMe(cur.R.goals.find((g) => g[0] === k)) };
 })();
 
 /* Shared drawing helpers for the physics games: DRAW.svg, DRAW.T (text), DRAW.ball ...
@@ -455,7 +481,7 @@ const CALC = (() => {
   const show = (v) => { const r = plain(v), a = Math.abs(r); if (a && (a >= 1e10 || a < 1e-5)) { const [m, e] = r.toExponential().split('e'); return `${(+(+m).toFixed(6) + '').replace('-', '−')} × 10<sup>${(+e + '').replace('-', '−')}</sup>`; } return (r + '').replace('-', '−'); };
   const KEYS = [['7'], ['8'], ['9'], ['÷', 'divide'], ['DEL', 'DEL, delete the last character'], ['4'], ['5'], ['6'], ['×', 'times'], ['C', 'clear'], ['1'], ['2'], ['3'], ['−', 'minus'], ['(', 'open bracket'], ['0'], ['.', 'point'], ['+', 'plus'], ['^', 'to the power'], [')', 'close bracket'], ['√(', 'square root'], ['x²', 'x², squared'], ['sin(', 'sin, sine'], ['cos(', 'cos, cosine'], ['tan(', 'tan, tangent'], ['π', 'pi'], ['Ans', 'Ans, last answer'], ['=', 'equals']];
   const equals = () => { const v = value(text); if (!text.trim()) return; if (isNaN(v)) { $('#cout').textContent = 'Check what you typed'; return; } ans = plain(v); fresh = true; $('#cout').innerHTML = '= ' + show(v); use(); };
-  const use = () => { const b = $('#cuse'), a = $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
+  const use = () => { const b = $('#cuse'), a = $('#sans') || $('#ans'); if (b) b.disabled = !(a && !a.readOnly && fresh); };
   const key = (k) => {
     if (k === '=') return equals();
     if (k === 'C') { text = ''; $('#cout').textContent = ''; fresh = false; } else if (k === 'DEL') { text = text.replace(/(sqrt\(|√\(|sin\(|cos\(|tan\(|Ans|.)$/, ''); fresh = false; }
@@ -468,7 +494,7 @@ const CALC = (() => {
     $('#cin').value = text; if (fresh) $('#cout').innerHTML = '= ' + show(ans);
     $('#cin').oninput = (e) => { text = e.target.value; fresh = false; $('#cout').textContent = ''; use(); }; $('#cin').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); equals(); } };
     c.querySelectorAll('[data-key]').forEach((b) => b.onclick = () => key(b.dataset.key));
-    $('#cuse').onclick = () => { const a = $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
+    $('#cuse').onclick = () => { const a = $('#sans') || $('#ans'); if (a && !a.readOnly) { a.value = ans + ''; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest' }); } };
     place();
   };
   const place = () => { const c = $('#calc'), b = $('#bCalc'); b.hidden = !c; b.textContent = open ? 'Close calculator' : 'Calculator'; b.setAttribute('aria-expanded', open); if (!c) return; c.hidden = !open; $('.set').classList.toggle('wc', open); use(); };
@@ -667,6 +693,99 @@ PH.cards = {
   },
 };
 
+/* "Solve it with me": small steps for each question. Format: PH.steps in _kit/kit.js. */
+{
+const { N, C, rd } = PH.steps;
+PH.solve = {
+  coul: [
+    ({ F, k }) => [
+      N(`The distance counts two times. The charges are ${k} times farther apart. Multiply this number by itself.`, 'times', k * k, `${k} × ${k}`, `${k} × ${k} = ${k * k}`, `So the force is ${k * k} times weaker.`),
+      N(`The force was ${F} µN. What is it now?`, 'µN', F / k / k, `Divide: ${F} ÷ ${k * k}.`, `${F} ÷ ${k * k} = ${F / k / k} µN`),
+    ],
+    ({ G }) => [
+      N(`First give 3 times more charge only to the left ball. The force was ${G} µN. What is it now?`, 'µN', 3 * G, `Multiply: ${G} × 3.`, `${G} × 3 = ${3 * G} µN`, 'The force grows with the charge of this ball.'),
+      N('Now the right ball also gets 3 times more charge. What is the force?', 'µN', 9 * G, `Multiply again: ${3 * G} × 3.`, `${3 * G} × 3 = ${9 * G} µN`),
+    ],
+    () => [
+      C('What is inside every atom?', 'Both + and −', 'Only +', 'Think of the nucleus and the electrons.', 'The two amounts are equal in a normal body.'),
+      C('A push and a pull are equally strong. What is left?', 'Nothing', 'A double force', 'Two people pull a rope equally in opposite directions.', 'So the chair and you do not feel each other.'),
+    ],
+  ],
+  field: [
+    ({ E, q }) => [
+      N(`The field pushes 1 nC with ${E} µN. What is the force on 2 nC?`, 'µN', 2 * E, `${E} + ${E}, or ${E} × 2.`, `${E} × 2 = ${2 * E} µN`, 'Every nC gets the same push. So you multiply.'),
+      N(`What is the force on ${q} nC?`, 'µN', E * q, `Multiply: ${E} × ${q}.`, `${E} × ${q} = ${E * q} µN`),
+    ],
+    () => [
+      C('Which kind of charge did we use to draw the arrows?', 'A + charge', 'A − charge', 'Read the text of the experiment again: "a small + test charge".', 'The arrows show the push on a + charge.'),
+      C('A big + charge pushes a small + charge away. What does it do to a small − charge?', 'It pulls it', 'It pushes it away, too', 'Opposite signs pull each other.', 'So the force on a − charge has the opposite direction.'),
+    ],
+    () => [
+      C('In the middle both distances are equal. Which charge pushes harder there?', 'The 40 nC', 'The 10 nC', 'More charge means a stronger push.', 'So the field is not zero in the middle.'),
+      C('The weak charge needs help. Should the place be closer to it or farther from it?', 'Closer to the 10 nC', 'Farther from the 10 nC', 'Close to a charge its push is stronger.', 'Somewhere on this side the two pushes are equal.'),
+    ],
+  ],
+  oersted: [
+    ({ B, k }) => [
+      C('Compare 5 cm and 10 cm in your table, with the same current. 2 times the distance makes the field of the wire:', '2 times weaker', '4 times weaker', '4 times weaker is the rule for a single charge. Look at your numbers for the wire.', 'For a long wire the distance counts only once.'),
+      N(`At 5 cm the field is ${B} µT. ${5 * k} cm is ${k} times farther. What is the field there?`, 'µT', B / k, `Divide: ${B} ÷ ${k}.`, `${B} ÷ ${k} = ${B / k} µT`),
+    ],
+    () => [
+      C('You reversed the current. Did the needles still turn away from north?', 'Yes', 'No', 'Look at your test with the reversed current.', 'So there is still a field.'),
+      C('Did they turn to the same side as before?', 'No, to the opposite side', 'Yes, to the same side', 'Compare one needle in the two tests.', 'The circles of the field are reversed.'),
+    ],
+    () => [
+      C('One piece of wire makes a weak field. You want many pieces close to one place. What can you do with a long wire?', 'Wind it up', 'Stretch it out', 'In a straight wire most pieces are far away.', 'Many turns of wire lie close together now.'),
+      C('What do the fields of all the turns do inside?', 'They add up', 'They cancel', 'The current goes around in the same direction in all the turns.', 'This wire with many turns is called a coil.'),
+    ],
+  ],
+  coil: [
+    ({ V, k, j }) => [
+      N(`First think only about the turns. There are ${k} times more. The voltage was ${V} V. What is it with the new coil?`, 'V', V * k, `Multiply: ${V} × ${k}.`, `${V} × ${k} = ${rd(V * k)} V`, 'Each turn helps.'),
+      N(`The magnet is also ${j} times faster. What is the voltage now?`, 'V', V * k * j, `Multiply again: ${rd(V * k)} × ${j}.`, `${rd(V * k)} × ${j} = ${rd(V * k * j)} V`),
+    ],
+    () => [
+      C('The magnet lies still for one hour. Does the field in the coil change?', 'No', 'Yes', 'Nothing moves.', 'A coil gives a voltage only when the field changes.'),
+      C('What did the lamp do when the magnet rested in the coil?', 'It stayed dark', 'It glowed', 'Look at your test with the magnet at rest.', 'It is the same with a very strong magnet.'),
+    ],
+    () => [
+      C('What makes a voltage in a coil?', 'A magnetic field that changes', 'A magnetic field that stays the same', 'Think of the magnet at rest and the magnet in motion.', 'So the pad must make a changing field.'),
+      C('The phone has no wire to the pad. Where is the voltage made?', 'In a coil inside the phone', 'In the glass of the phone', 'The changing field goes through the glass.', 'So you need two coils: one in the pad and one in the phone.'),
+    ],
+  ],
+  gen: [
+    ({ p, t }) => [
+      N(`${p} W means ${p} J in each second. How much energy is this in 2 seconds?`, 'J', 2 * p, `Multiply: ${p} × 2.`, `${p} × 2 = ${2 * p} J`, 'Energy = power × time.'),
+      N(`How much energy is it in ${t} seconds?`, 'J', p * t, `Multiply: ${p} × ${t}.`, `${p} × ${t} = ${p * t} J`),
+    ],
+    () => [
+      C('What flows in the coil only when a lamp is on?', 'A current', 'Water', 'Without a lamp the circle is open.', 'A wire with a current feels a magnet.'),
+      C('In which direction does this force work: with your hand or against it?', 'Against it', 'With it', 'Then the crank would turn by itself, and you would get energy for nothing.', 'This is why the crank gets harder to turn.'),
+    ],
+    () => [
+      C('Compare the last two columns of your table. Did the lamps ever get more energy than you gave?', 'No', 'Yes', 'Look at every line.', 'A generator only changes the form of the energy.'),
+      C('Real machines also rub and get warm. What happens to the energy of the motion?', 'It gets smaller', 'It gets bigger', 'The heat must come from somewhere.', 'Nobody gives new energy after the first push.'),
+    ],
+  ],
+  one: [
+    ({ E, B, R }) => [
+      N(`The rule is: E² − (c × B)² is the same for both. First calculate E² for you: ${E} × ${E}.`, '', E * E, `Multiply ${E} by itself.`, `${E} × ${E} = ${E * E}`, 'This is the first square.'),
+      N(`Now calculate (c × B)²: ${B} × ${B}.`, '', B * B, `Multiply ${B} by itself.`, `${B} × ${B} = ${B * B}`, 'This is the second square.'),
+      N('Subtract the second square from the first one.', '', R * R, `${E * E} − ${B * B}`, `${E * E} − ${B * B} = ${R * R}`, 'Your friend measures no magnetic field. So this number is E² for your friend.'),
+      N(`Which number multiplied by itself gives ${R * R}?`, 'V/m', R, `Use the √ key: √${R * R}.`, `√${R * R} = ${R} V/m`),
+    ],
+    () => [
+      C('Is there a test that shows who is "really" at rest?', 'No', 'Yes', 'At rest compared to what? The Earth moves, too.', 'So neither observer is special.'),
+      C('Both instruments work well. Can both numbers be right?', 'Yes, each for its own motion', 'No, one must be wrong', 'Think of the crash that was seen from two trains.', 'They see two sides of the same field.'),
+    ],
+    () => [
+      C('Look at your two tests with the coil. What was the same in both?', 'How fast coil and magnet moved, compared with each other', 'The magnet always moved', 'In one test the magnet stood still.', 'The voltage was the same, too.'),
+      C('You sit on the magnet and the magnet moves to the coil. What do you see?', 'The coil comes to you', 'Nothing moves', 'It is like a train: the houses seem to come to you.', 'So the two cases are really the same case.'),
+    ],
+  ],
+};
+}
+
 'use strict';
 /* Faraday's Workshop. PHYS is separate from the pictures, so tests.js can check it. */
 const PHYS = {
@@ -720,8 +839,8 @@ const r1 = {
       () => { beep(F > 0 ? 330 : 520); const z = L1.add(q, { F: Math.abs(F) * (1 + noise(.004)) }); c.read(z.html, `Force ${f(Math.abs(F), 0)} micronewtons. The balls ${F > 0 ? 'push apart' : 'pull together'}.`); fair(c, z, [['a', 'q', 'charge of the left ball'], ['b', 'q', 'size of the right charge', (l) => Math.abs(l.b)], ['b', '', 'sign of the right charge', (l) => Math.sign(l.b)], ['r', 'r', 'distance']]); const h = z.k === 'r' && F > 0 && z.all.slice(0, -1).find((l) => l.r === 2 * q.r || q.r === 2 * l.r); if (h) { const [a, b] = h.r < q.r ? [h, z.me] : [z.me, h]; c.fact('twice', `At ${a.r} cm the balls pushed each other with ${f(a.F, 0)} µN. At ${b.r} cm the force was ${f(b.F, 0)} µN.`); } c.goal(F > 0 ? 'same' : 'opp'); if (z.k === 'r') c.goal('r'); if (z.k === 'a' || z.k === 'b') c.goal('q'); }); };
   },
   questions() { const [F, k] = pick([[360, 2], [360, 3], [720, 3], [800, 4]]), G = pick([30, 50, 70]); return [
-    { ask: `Two charges push each other with ${F} µN. You move them ${k} times farther apart. What is the force now?`, unit: 'µN', ans: F / k / k, why: `${k} times the distance means ${k} × ${k} = ${k * k} times less force: ${F} ÷ ${k * k} = ${F / k / k} µN.`, bad: [[F / k, `The force falls faster than that. Divide by ${k} two times.`], [F * k * k, 'Farther apart means a weaker force.']], hint: 'The force falls like 1 ÷ (distance × distance).' },
-    { ask: `Two balls push each other with ${G} µN. Now each ball gets 3 times more charge. The distance stays the same. What is the force?`, unit: 'µN', ans: 9 * G, why: `3 times more from the first ball and 3 times more from the second: ${G} × 3 × 3 = ${9 * G} µN.`, bad: [[3 * G, 'This is right if only one ball gets more charge. Here both do.'], [6 * G, 'Multiply 3 × 3, do not add.']], hint: 'The force grows with the first charge and also with the second charge.' },
+    { n: { F, k }, ask: `Two charges push each other with ${F} µN. You move them ${k} times farther apart. What is the force now?`, unit: 'µN', ans: F / k / k, why: `${k} times the distance means ${k} × ${k} = ${k * k} times less force: ${F} ÷ ${k * k} = ${F / k / k} µN.`, bad: [[F / k, `The force falls faster than that. Divide by ${k} two times.`], [F * k * k, 'Farther apart means a weaker force.']], hint: 'The force falls like 1 ÷ (distance × distance).' },
+    { n: { G }, ask: `Two balls push each other with ${G} µN. Now each ball gets 3 times more charge. The distance stays the same. What is the force?`, unit: 'µN', ans: 9 * G, why: `3 times more from the first ball and 3 times more from the second: ${G} × 3 × 3 = ${9 * G} µN.`, bad: [[3 * G, 'This is right if only one ball gets more charge. Here both do.'], [6 * G, 'Multiply 3 × 3, do not add.']], hint: 'The force grows with the first charge and also with the second charge.' },
     { ask: 'All atoms contain charges, and their force is huge. Why does a chair not pull you strongly?', why: 'The pushes and pulls of + and − cancel almost exactly. We see the force only when a body has a little too much of one kind.', opts: [{ t: 'You and the chair have equal amounts of + and −', ok: 1 }, { t: 'Only metal has charges', no: 'Every atom has + in its nucleus and − in its electrons.' }, { t: 'The chair is too heavy', no: 'The electric force does not depend on the mass.' }] }]; },
   know: 'equal signs push apart, opposite signs pull together. The force grows with both charges and falls as 1/r². This is Coulomb\'s law, and it looks just like the law of gravity.', breaks: 'nothing is between the balls. How does one ball know that the other one is there?',
   home: 'rub a balloon on your hair and hold it near a thin stream of water from the tap. The water bends!', fact: 'Charles Coulomb measured this force in 1785 with a rod on a very thin wire. A tiny force was enough to twist the wire.',
@@ -745,7 +864,7 @@ const r2 = {
       () => { beep(s.end === 'stay' ? 780 : 420); c.read(s.end === 'stay' ? '<b>It stays!</b> Here the two pushes cancel exactly, and the field is zero.' : s.end === 'hit' ? (q.b < 0 ? '<b>It flew to the − charge.</b>' : '<b>It got so much speed from one charge that it hit the other one.</b>') : q.b < 0 ? '<b>It missed the − charge.</b> Start closer to the − charge, for example at x = 42 cm. Then it flies there.' : s.end === 'out' ? '<b>It was pushed off the table.</b>' : 'The push is very weak here, so it moves slowly.'); if (q.b > 0 && s.end !== 'stay') { const E = Math.hypot(...P.field(L, q.x, q.y)); c.near('zero', E < 1 ? `Almost: the field was only ${f(E, 1)} kN/C, but the test charge still moved. Move the starting place a little and try again.` : `The field at your starting place was ${f(E, 1)} kN/C. Move the test charge and look for a place with 0.0 kN/C.`); } if (q.b === 10 && s.end === 'stay') c.fact('mid', 'In the middle between two charges of +10 nC the field was 0.0 kN/C. After you let the small charge go, its speed was 0 cm/s.'); if (!q.b) c.goal('one'); if (q.b < 0) c.goal('dip'); if (q.b > 0 && s.end === 'stay') c.goal('zero'); }); };
   },
   questions() { const E = pick([4, 6, 8]), q = pick([3, 5]); return [
-    { ask: `At one place a field pushes a charge of 1 nC with ${E} µN. What is the force on a charge of ${q} nC at the same place?`, unit: 'µN', ans: E * q, why: `The field gives ${E} µN for each nC: ${E} × ${q} = ${E * q} µN.`, bad: [[E, 'More charge feels a bigger push.'], [E / q, 'More charge means more force, not less.']], hint: 'Force = field × charge.' },
+    { n: { E, q }, ask: `At one place a field pushes a charge of 1 nC with ${E} µN. What is the force on a charge of ${q} nC at the same place?`, unit: 'µN', ans: E * q, why: `The field gives ${E} µN for each nC: ${E} × ${q} = ${E * q} µN.`, bad: [[E, 'More charge feels a bigger push.'], [E / q, 'More charge means more force, not less.']], hint: 'Force = field × charge.' },
     { ask: 'You put a small negative charge into the field. Which way is it pushed?', why: 'The arrows are drawn for a + charge. For a − charge every push is reversed.', opts: [{ t: 'Against the arrows', ok: 1 }, { t: 'Along the arrows', no: 'The arrows are made for a + test charge.' }, { t: 'It feels nothing', no: 'Every charge feels the field.' }] },
     { ask: 'A + charge of 10 nC is on the left and a + charge of 40 nC is on the right. Where is the field zero?', why: 'The weaker charge can win only if it is closer. The two pushes are equal where the distance to the 40 nC is 2 times the distance to the 10 nC.', opts: [{ t: 'Between them, closer to the 10 nC', ok: 1 }, { t: 'Exactly in the middle', no: 'There the charge of 40 nC pushes 4 times harder.' }, { t: 'Between them, closer to the 40 nC', no: 'There the strong charge is even closer, so it wins.' }] }]; },
   know: 'a charge changes the space around it: it makes a field. Another charge feels the field at its own place. The fields of many charges simply add up, arrow by arrow.', breaks: 'charges at rest make an electric field. What do moving charges make?',
@@ -770,7 +889,7 @@ const r3 = {
       () => { turn(to); beep(520); const z = L.add(q, { B }); c.read(z.html, `The field of the wire is ${f(B, 0)} microtesla.`); fair(c, z, [['I', '', 'current'], ['d', 'rev', 'direction of the current'], ['r', 'r', 'distance']]); const a = f(Math.abs(P.needle(q.I, q.r, Math.PI / 2)), 0), ew = q.d > 0 ? ['west', 'east'] : ['east', 'west']; c.goal('on', `Before, all needles pointed north. With ${q.I} A, the needle on the north side of the wire turned ${a}° toward the ${ew[0]}. The needle on the south side turned ${a}° toward the ${ew[1]}.`); if (z.k === 'd') c.goal('rev'); if (z.k === 'r') c.goal('r'); }); };
   },
   questions() { const [B, k] = pick([[60, 2], [60, 3], [80, 4], [90, 3]]); return [
-    { ask: `At 5 cm from a long wire the magnetic field is ${B} µT. What is the field at ${5 * k} cm, with the same current?`, unit: 'µT', ans: B / k, why: `The distance is ${k} times bigger, so the field is ${k} times weaker: ${B / k} µT. For a long wire the field falls as 1/r, not as 1/r².`, bad: [[B / k / k, 'This is the rule for a single charge. Look at your table for the wire: 5 cm and 10 cm.'], [B * k, 'Farther away the field is weaker.']], hint: 'Compare 5 cm and 10 cm in your table. How many times weaker does the field become?' },
+    { n: { B, k }, ask: `At 5 cm from a long wire the magnetic field is ${B} µT. What is the field at ${5 * k} cm, with the same current?`, unit: 'µT', ans: B / k, why: `The distance is ${k} times bigger, so the field is ${k} times weaker: ${B / k} µT. For a long wire the field falls as 1/r, not as 1/r².`, bad: [[B / k / k, 'This is the rule for a single charge. Look at your table for the wire: 5 cm and 10 cm.'], [B * k, 'Farther away the field is weaker.']], hint: 'Compare 5 cm and 10 cm in your table. How many times weaker does the field become?' },
     { ask: 'You reverse the current. What happens to the field?', why: 'The circles stay, but the direction around them is reversed.', opts: [{ t: 'It goes around the wire in the opposite direction', ok: 1 }, { t: 'It disappears', no: 'There is still a current, so there is still a field.' }, { t: 'Nothing changes', no: 'Compare the needles in your two tests.' }] },
     { ask: 'How can you make a strong magnet from a wire?', why: 'Inside a coil the fields of all the turns add up. With iron inside it becomes much stronger. This is an electromagnet, and you can switch it off.', opts: [{ t: 'Wind it into a coil with many turns and send a current through it', ok: 1 }, { t: 'Make the wire very long and straight', no: 'Far parts of a straight wire help very little.' }, { t: 'Heat the wire', no: 'The current makes the field, not the heat.' }] }]; },
   know: 'electric current makes a magnetic field that goes around the wire in circles. Electricity and magnetism belong together.', breaks: 'electricity makes magnetism. Can magnetism also make electricity?',
@@ -795,7 +914,7 @@ const r4 = {
       () => { $('#gl').setAttribute('opacity', 0); beep(q.a === 'rest' ? 200 : 620); const z = L.add(q, { m }); c.read(z.html, `Highest voltage ${f(m, 1)} volts.`); done.add(q.a); if (q.a === 'rest') { c.goal('rest', 'The magnet lay still inside the coil: the voltage was 0 V, and the lamp stayed dark.'); return; } if (!(done.has('in') && done.has('out')) && ['rest', 'out'].includes(c.room.sel)) c.near('out', `1 of 2 movements done. Now ${q.a === 'in' ? 'pull the magnet out' : 'push the magnet in'}.`); else fair(c, z, [['a', '', 'movement of the magnet'], ...(z.all.some((l) => l.a === 'rest') ? [] : [['v', 'v', 'speed']]), ['N', 'n', 'number of turns']]); if (Math.abs(m) > 1) c.fact('move', `When you ${q.a === 'in' ? 'pushed the magnet in' : 'pulled the magnet out'} at ${f(q.v, 1)} m/s, the highest voltage was ${f(Math.abs(m), 1)} V, and the lamp lit up. When the magnet stopped, the lamp was dark again.`); if (done.has('in') && done.has('out')) c.goal('out'); if (z.k === 'v') c.goal('v'); if (z.k === 'N') c.goal('n'); }); };
   },
   questions() { const V = pick([.5, .8, 1.5]), k = pick([2, 4]), j = pick([3, 5]); return [
-    { ask: `A magnet moves into a coil and gives ${f(V, 1)} V. Now you take a coil with ${k} times more turns, and you move the magnet ${j} times faster. What is the voltage?`, unit: 'V', ans: V * k * j, why: `${f(V, 1)} × ${k} × ${j} = ${f(V * k * j, 1)} V.`, bad: [[V * k, 'You forgot the speed.'], [V * j, 'You forgot the turns.'], [V * (k + j), 'Multiply the two numbers, do not add them.']], hint: 'The voltage grows with the turns and also with the speed.' },
+    { n: { V, k, j }, ask: `A magnet moves into a coil and gives ${f(V, 1)} V. Now you take a coil with ${k} times more turns, and you move the magnet ${j} times faster. What is the voltage?`, unit: 'V', ans: V * k * j, why: `${f(V, 1)} × ${k} × ${j} = ${f(V * k * j, 1)} V.`, bad: [[V * k, 'You forgot the speed.'], [V * j, 'You forgot the turns.'], [V * (k + j), 'Multiply the two numbers, do not add them.']], hint: 'The voltage grows with the turns and also with the speed.' },
     { ask: 'A very strong magnet lies inside a coil for one hour. How much voltage does it give?', why: 'The field is strong, but it does not change. No change means no voltage.', opts: [{ t: 'None', ok: 1 }, { t: 'A small voltage all the time', no: 'Look at your test with the magnet at rest.' }, { t: 'A high voltage, because the magnet is strong', no: 'Strength alone is not enough. Something must change.' }] },
     { ask: 'A phone can charge on a pad without a cable. How does the energy get into the phone?', why: 'The current in the pad changes direction many thousand times each second. Its changing field makes a voltage in the coil of the phone.', opts: [{ t: 'A coil in the pad makes a changing magnetic field, and a coil in the phone feels it', ok: 1 }, { t: 'A strong magnet at rest in the pad pushes the current', no: 'A magnet at rest gives no voltage.' }, { t: 'Electrons jump through the air into the phone', no: 'No charge crosses the gap. Only the field does.' }] }]; },
   know: 'a changing magnetic field makes a voltage. Faster change and more turns make it bigger. This is called electromagnetic induction.', breaks: 'the lamp gives light, and light is energy. But we have no battery. So who pays for the light?',
@@ -818,7 +937,7 @@ const r5 = {
       () => { beep(520); const z = L.add(q, r); c.read(z.html, `Your force is ${f(r.F, 1)} newtons. You give ${f(r.P)} watts.`); const h = z.k === 'n' && z.all.slice(0, -1).find((l) => !l.n !== !q.n); if (!q.n && (z.k === 'w' || c.room.sel === 'fast')) c.near('fast', 'No lamp was on. Switch on a lamp first. Then test both speeds with it.'); else if (z.k === 'n' && !h) c.near('load', 'Both tests had a lamp. Now turn the crank at the same speed without a lamp and compare.'); else fair(c, z, [['n', 'load', 'number of lamps'], ['w', 'fast', 'speed']]); if (!q.n) c.goal('free'); if (h) { const l = q.n ? z.me : h; c.goal('load', `Without a lamp your force was 0.0 N. With ${l.n === 1 ? '1 lamp' : l.n + ' lamps'} at the same speed it was ${f(l.F, 1)} N.`); } if (z.k === 'w' && q.n) c.goal('fast'); }); };
   },
   questions() { const p = pick([5, 10, 20]), t = pick([30, 40, 60]); return [
-    { ask: `A lamp needs ${p} W. How much energy must you give to keep it on for ${t} seconds, if nothing is lost?`, unit: 'J', ans: p * t, why: `${p} W means ${p} J in each second: ${p} × ${t} = ${p * t} J.`, bad: [[p, 'This is the energy for one second only.'], [p + t, 'Multiply, do not add.']], hint: 'Energy = power × time. One watt is one joule in each second.' },
+    { n: { p, t }, ask: `A lamp needs ${p} W. How much energy must you give to keep it on for ${t} seconds, if nothing is lost?`, unit: 'J', ans: p * t, why: `${p} W means ${p} J in each second: ${p} × ${t} = ${p * t} J.`, bad: [[p, 'This is the energy for one second only.'], [p + t, 'Multiply, do not add.']], hint: 'Energy = power × time. One watt is one joule in each second.' },
     { ask: 'Why does the crank become harder to turn when the lamp is on?', why: 'The current in the coil feels the magnets, and this force always works against the motion. If it helped the motion, we would get energy for nothing.', opts: [{ t: 'The current in the coil makes a force against the motion', ok: 1 }, { t: 'The lamp makes the coil heavier', no: 'The mass did not change.' }, { t: 'The magnets become stronger', no: 'The magnets are the same. What is new in the coil when the lamp is on?' }] },
     { ask: 'You connect a generator to a motor, and the motor turns the generator. You give one push to start. What happens?', why: 'The generator can never give more energy than it gets. A real machine also loses some energy as heat, so it stops.', opts: [{ t: 'It slows down and stops', ok: 1 }, { t: 'It runs forever and also lights a lamp', no: 'Then the light would cost nothing. Look at the last two columns of your table.' }, { t: 'It becomes faster and faster', no: 'Where would the energy come from?' }] }]; },
   know: 'a generator does not make energy. It only changes your work into electricity. The current always works against the change that makes it: this is Lenz\'s rule.', breaks: 'you move the magnet, or you move the coil: the lamp lights up in both cases. Is this just luck?',
@@ -848,7 +967,7 @@ const r6 = {
       () => { beep(520); rows.set(b, [OB[b], f(z.E, 0), f(z.B, 0), `${f(z.E ** 2, 0)} − ${f(z.B ** 2, 0)} = <b>${f(z.E ** 2 - z.B ** 2, 0)}</b>`]); c.read(table('When the charge is closest', ['You', 'E (V/m)', 'c × B (V/m)', 'E² − (c × B)²'], [...rows.keys()].sort().map((k) => rows.get(k))), `E is ${f(z.E, 0)}, c times B is ${f(z.B, 0)}. The difference of the squares is ${f(z.E ** 2 - z.B ** 2, 0)}.`); if (b && !(rows.has(.6) && rows.has(.8))) c.near('fly', `1 of 2 speeds done. Now fly past the charge at ${b === .6 ? 80 : 60}% of light speed.`); if (b) c.fact('past', `You flew past at ${OB[b]}. When the charge was closest, the electric field E was ${f(z.E, 0)} V/m, and the magnetic field c × B was ${f(z.B, 0)} V/m.`); if (!b) c.goal('still'); if (rows.has(.6) && rows.has(.8)) c.goal('fly'); }); };
   },
   questions() { const [E, B, R] = pick([[5, 3, 4], [13, 5, 12], [10, 6, 8], [17, 8, 15]]); return [
-    { ask: `You fly past a charge and measure E = ${E} V/m and c × B = ${B} V/m. A friend rests next to the charge at the same place and measures no magnetic field. What electric field does the friend measure?`, unit: 'V/m', ans: R, why: `E² − (c × B)² is the same for both: ${E * E} − ${B * B} = ${R * R}. For the friend B = 0, so E = √${R * R} = ${R} V/m.`, bad: [[E - B, 'Subtract the squares, not the numbers. Then take the square root.'], [R * R, 'This is E². Now take the square root.'], [E, 'The two observers do not measure the same electric field.']], hint: 'E² − (c × B)² is the same for all observers.' },
+    { n: { E, B, R }, ask: `You fly past a charge and measure E = ${E} V/m and c × B = ${B} V/m. A friend rests next to the charge at the same place and measures no magnetic field. What electric field does the friend measure?`, unit: 'V/m', ans: R, why: `E² − (c × B)² is the same for both: ${E * E} − ${B * B} = ${R * R}. For the friend B = 0, so E = √${R * R} = ${R} V/m.`, bad: [[E - B, 'Subtract the squares, not the numbers. Then take the square root.'], [R * R, 'This is E². Now take the square root.'], [E, 'The two observers do not measure the same electric field.']], hint: 'E² − (c × B)² is the same for all observers.' },
     { ask: 'You stand next to a charge and measure no magnetic field. A friend flies past and measures one. Who is right?', why: 'There is one electromagnetic field. How much of it looks electric and how much looks magnetic depends on the motion of the observer.', opts: [{ t: 'Both: each one measures a different side of the same field', ok: 1 }, { t: 'Only you, because you are at rest', no: 'At rest compared to what? The laws are the same for all steady observers.' }, { t: 'Only your friend, because the friend has a better instrument', no: 'Both instruments work well.' }] },
     { ask: 'The magnet moves to the coil, or the coil moves to the magnet. Why is the voltage the same?', why: 'It cannot matter which one we call "at rest". Einstein started from this thought in 1905.', opts: [{ t: 'Only their motion compared to each other counts', ok: 1 }, { t: 'It is an accident', no: 'It works for every magnet, every coil and every steady speed.' }, { t: 'The coil always moves a little, too', no: 'In the first case the coil stands still, and there is still a voltage.' }] }]; },
   know: 'the electric and the magnetic field are two sides of one electromagnetic field. Different observers divide it in different ways, but they agree on E² − (c × B)². If charges exist and all steady observers have the same laws, there must be magnetism.',
