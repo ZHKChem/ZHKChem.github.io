@@ -1,0 +1,63 @@
+/* One picture for each course (Chemistry, Mathematics, Biology, Physics, Organic chemistry). Source: _build/course_pictures. Works with fit.css. */
+.scenes{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.scenes.few{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),clamp(300px,calc((100vh - 445px)*1.78),587px)));gap:24px}
+.scenes a{position:relative;display:flex;flex-direction:column;height:100%;box-sizing:border-box;background:#fff;color:var(--ink);text-decoration:none;border:1px solid #c3ced4;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(22,36,46,.08),0 6px 16px rgba(22,36,46,.1);transition:transform .2s,box-shadow .2s,border-color .2s}
+.scenes .pic{display:block;width:100%;height:auto;aspect-ratio:16/9;flex:none}
+.scenes.few .pic{aspect-ratio:auto;height:clamp(130px,calc(100vh - 445px),330px)}
+.scenes h2{font-size:25px;line-height:1.2;color:var(--c);margin:0;padding:13px 18px 0}
+.scenes .t{display:block;font-size:17px;line-height:1.35;padding:3px 18px 0}
+.scenes a::after{content:"";height:15px;flex:none}
+/* the same small banner as before on the subject pages */
+main:has(.few) .banner h1{font-size:clamp(27px,3vw,42px)}main:has(.few) .banner p{font-size:17px;margin:3px 0 10px}main:has(.few) .banner svg{height:120px}
+@media (max-width:820px){.scenes.few{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}main:has(.few) .banner svg{height:96px}.scenes.few .pic{height:auto;aspect-ratio:16/9}}
+/* the round arrow on the picture: this card is a link */
+.scenes a::before{content:"";position:absolute;z-index:1;right:9px;top:9px;width:30px;height:30px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316242e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h11M12.5 7l5 5-5 5'/%3E%3C/svg%3E") center/74% no-repeat;box-shadow:0 1px 5px rgba(0,0,0,.35);transition:transform .2s}
+.scenes a:hover{border-color:var(--c);box-shadow:0 3px 6px rgba(22,36,46,.12),0 14px 30px rgba(22,36,46,.22)}.scenes a:hover h2{text-decoration:underline;text-decoration-thickness:1.5px}
+.scenes a:focus-visible{outline:4px solid #0b5fb0;outline-offset:2px}
+@media screen{[data-fit~="side"] .scenes a::before{right:auto;left:calc(var(--p) - 34px);top:6px;width:24px;height:24px}}
+@media (prefers-contrast:more){.scenes a{border:2px solid var(--ink)}}
+@media (forced-colors:active){.scenes a::before{border:1px solid LinkText}}
+/* the pictures move only while the mouse or the keyboard is on the card, and never when the student asked for less motion */
+.scenes [class^="a-"]{transform-box:view-box}
+.a-flame{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.scenes a:hover,.scenes a:focus-visible{transform:translateY(-3px)}.scenes a:hover::before{transform:translateX(3px)}
+.scenes a:is(:hover,:focus-visible) .a-rise{animation:rise 1.6s ease-in-out infinite}.scenes a:is(:hover,:focus-visible) .late{animation-delay:.3s}
+.a-turn{transform-origin:160px 90px}.scenes a:is(:hover,:focus-visible) .a-turn{animation:turn 9s linear infinite}
+.a-spin{transform-origin:160px 82px}.scenes a:is(:hover,:focus-visible) .a-spin{animation:turn 14s linear infinite}
+.a-rock{transform-origin:160px 146px}.scenes a:is(:hover,:focus-visible) .a-rock{animation:rock 3s ease-in-out infinite}
+.a-sway{transform-origin:160px 122px}.scenes a:is(:hover,:focus-visible) .a-sway{animation:rock 3.4s ease-in-out infinite}
+.a-draw{stroke-dasharray:100}.scenes a:is(:hover,:focus-visible) .a-draw{animation:draw 2.6s ease-in-out infinite}
+.scenes a:is(:hover,:focus-visible) .a-ride{animation:ride 5s linear infinite}
+.scenes a:is(:hover,:focus-visible) .a-cable{animation:cable 5s ease-in-out infinite}
+.a-shear{transform-origin:0 0}.scenes [class="a-shear"]{transform-box:view-box}.scenes a:is(:hover,:focus-visible) .a-shear{animation:shear 4s ease-in-out infinite}
+.a-fanl,.a-fanr{transition:transform .35s}.scenes a:is(:hover,:focus-visible) .a-fanl{transform:translateX(-22px)}.scenes a:is(:hover,:focus-visible) .a-fanr{transform:translateX(22px)}
+.a-left{transform-origin:114px 40px}.a-right{transform-origin:206px 40px}.scenes a:is(:hover,:focus-visible) .a-left{animation:left 1.7s infinite}.scenes a:is(:hover,:focus-visible) .a-right{animation:right 1.7s infinite}
+.a-lift{transition:transform .9s ease-in-out}.a-flame{transition:opacity .2s}.scenes a:is(:hover,:focus-visible) .a-lift{transform:translateY(-15px)}.scenes a:is(:hover,:focus-visible) .a-flame{opacity:1}
+.a-pop,.a-bloom{transition:transform .35s}.a-pop{transform-origin:160px 140px}.scenes a:is(:hover,:focus-visible) .a-pop{transform:scale(1.06)}
+.a-bloom{transform-origin:160px 120px}.scenes a:is(:hover,:focus-visible) .a-bloom{transform:rotate(72deg) scale(1.1)}
+.scenes a:is(:hover,:focus-visible) .a-hop{animation:hop .9s ease-in-out infinite}
+.scenes a:is(:hover,:focus-visible) .a-train{animation:train 4s ease-in-out infinite}
+.a-flag{transform-origin:160px 10px}.scenes a:is(:hover,:focus-visible) .a-flag{animation:flag 1s ease-in-out infinite}
+.scenes a:is(:hover,:focus-visible) .a-snow{animation:snow 2.4s linear infinite}
+.a-burst{transform-origin:160px 60px}.scenes a:is(:hover,:focus-visible) .a-burst{animation:burst 1.5s ease-out infinite}
+.a-mist{transform-origin:178px 36px}.scenes a:is(:hover,:focus-visible) .a-mist{animation:burst 1.8s ease-out infinite}
+.a-beam{transform-origin:246px 48px}.scenes a:is(:hover,:focus-visible) .a-beam{animation:beam 3.4s ease-in-out infinite}
+.scenes a:is(:hover,:focus-visible) .a-bob{animation:bob 2.6s ease-in-out infinite}
+}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes rise{50%{transform:translateY(-7px)}}
+@keyframes rock{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes draw{0%{stroke-dashoffset:100}65%,100%{stroke-dashoffset:0}}
+@keyframes cable{50%{transform:translate(78px,-10.1px)}}
+@keyframes shear{50%{transform:matrix(1,.12,-.35,.9,0,0)}}
+@keyframes left{0%,50%,100%{transform:rotate(0);animation-timing-function:ease-out}25%{transform:rotate(28deg);animation-timing-function:ease-in}}
+@keyframes right{0%,50%,100%{transform:rotate(0);animation-timing-function:ease-out}75%{transform:rotate(-28deg);animation-timing-function:ease-in}}
+@keyframes hop{50%{transform:translateY(-13px)}}
+@keyframes train{50%{transform:translateX(46px)}}
+@keyframes flag{50%{transform:skewY(9deg)}}
+@keyframes snow{0%{transform:translateY(-14px);opacity:0}25%,75%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+@keyframes burst{0%{transform:scale(.5);opacity:.3}40%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes beam{50%{transform:rotate(-13deg)}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes ride{0.00%{transform:translate(0.0px,0.0px) rotate(0.0deg)}6.25%{transform:translate(18.4px,3.2px) rotate(19.3deg)}12.50%{transform:translate(33.9px,11.0px) rotate(32.9deg)}18.75%{transform:translate(44.3px,18.7px) rotate(40.2deg)}25.00%{transform:translate(48.0px,21.9px) rotate(42.4deg)}31.25%{transform:translate(44.3px,18.7px) rotate(40.2deg)}37.50%{transform:translate(33.9px,11.0px) rotate(32.9deg)}43.75%{transform:translate(18.4px,3.2px) rotate(19.3deg)}50.00%{transform:translate(0.0px,0.0px) rotate(0.0deg)}56.25%{transform:translate(-18.4px,3.2px) rotate(-19.3deg)}62.50%{transform:translate(-33.9px,11.0px) rotate(-32.9deg)}68.75%{transform:translate(-44.3px,18.7px) rotate(-40.2deg)}75.00%{transform:translate(-48.0px,21.9px) rotate(-42.4deg)}81.25%{transform:translate(-44.3px,18.7px) rotate(-40.2deg)}87.50%{transform:translate(-33.9px,11.0px) rotate(-32.9deg)}93.75%{transform:translate(-18.4px,3.2px) rotate(-19.3deg)}100.00%{transform:translate(-0.0px,0.0px) rotate(-0.0deg)}}
