@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find my starting point: Next Stop Science</title><meta name="description" content="A free check for algebra and trigonometry: find the right place to start before precalculus."><link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0b1c31;--purple:#193e6d;--deep:#102542;--teal:#0b6660;--gold:#ffd34d;--line:#8eb3e5;--soft:#ebf2fa}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font:1rem/1.42 "Segoe UI",Verdana,Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,#d9e6f6,#fdeee3)}
+header{display:flex;align-items:center;gap:.4em 1em;padding:.45em 1em;background:linear-gradient(90deg,var(--deep),var(--purple));color:#fff}
+h1{font-size:1.1rem;margin:0;white-space:nowrap}
+#tabs{list-style:none;display:flex;flex:1;justify-content:center;margin:0;padding:0;font-size:.88rem}
+#tabs li{display:flex;align-items:center;gap:.45em;white-space:nowrap}
+#tabs li+li::before{content:"";width:2.2em;height:3px;margin:0 .6em;border-radius:2px;background:#6c9ddc}
+#tabs b{display:grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%;border:2px solid #bed3f0;font-size:max(.9em,11.5px)}
+#tabs .done b{background:var(--teal);border-color:#fff}#tabs [aria-current]{font-weight:700}#tabs [aria-current] b{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+button{font:inherit;cursor:pointer;border-radius:.7em;border:2px solid var(--purple);background:#fff;color:var(--purple);font-weight:600;padding:.45em 1em;min-height:max(2.4em,32px)}
+button:hover{background:var(--soft)}
+button.go{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 .15em .5em #0b666055}button.go:hover{background:#084d49}
+button.xl{font-size:1.3rem;padding:.55em 1.5em}
+header button{background:transparent;color:#fff;border-color:#bed3f0;font-size:.88rem}header button:hover{background:#ffffff26}
+:focus-visible{outline:.22em solid #0a58ca;outline-offset:.15em}header :focus-visible{outline-color:var(--gold)}h2:focus,#main:focus{outline:none}
+.skip{position:absolute;left:-99em}.skip:focus{left:.5em;top:.5em;z-index:9;background:#fff;color:var(--deep);padding:.5em 1em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#main{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:.8em}
+.card{min-height:100%;max-width:74em;margin:0 auto;background:#fff;border-radius:1.2em;box-shadow:0 .3em 1.4em #10254230;overflow:hidden;display:flex}
+h2{position:relative;margin:0 0 .3em;font-size:1.65rem;line-height:1.18;text-wrap:balance;color:var(--deep)}p{margin:.5em 0}
+i{font-family:Georgia,"Times New Roman",serif;font-size:1.08em}.eq{white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.12}.fr span+span{border-top:.1em solid}.fr span{padding:0 .28em}
+/* picture: fills what is left */
+.pic{position:relative;overflow:hidden;min-width:0;min-height:0;background:#91b6e5}.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.txt{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.wide .pic{flex:1.12 1 0}.wide .txt{flex:1 1 0;padding:1em 1.6em}
+.tall .hero,.tall .res{flex-direction:column}.tall .txt{flex:none;padding:.7em 1.1em 1em}.tall .pic{flex:1 1 0;min-height:9.5em}
+.facts{list-style:none;margin:.6em 0 1em;padding:0;display:grid;gap:.45em}.facts li{display:flex;gap:.7em;align-items:center}.facts svg{flex:none;width:2em;height:2em}
+.picks{display:grid;gap:.6em;margin:.5em 0}.pick{text-align:left;padding:.7em 1.1em;border-color:var(--teal);background:#e4f4f2;color:var(--ink);font-weight:400}.pick:hover{background:#cfeae6}.pick b{display:block;font-size:1.25rem;color:var(--teal)}
+/* question */
+.qq{display:block;font-size:1.4rem;line-height:1.35}.ans{display:flex;flex-wrap:wrap;align-items:center;gap:.4em .8em;margin:.8em 0}#v{font:inherit;font-size:1.4rem;width:7em;padding:.3em .5em;border:2px solid var(--purple);border-radius:.6em;color:inherit;background:#fff}
+.side{flex:0 0 15em;background:linear-gradient(170deg,var(--purple),var(--deep));color:#fff;padding:1.4em 1.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.7em}
+.side .ic{flex:none;display:grid;place-items:center;width:4.6em;height:4.6em;border-radius:50%;background:var(--gold);color:var(--deep);font:700 1.5rem Georgia,serif}
+.side .nm{font-size:1.15rem;font-weight:700;line-height:1.25}
+.dots{display:flex;gap:.3em}.dots span{width:.8em;height:.8em;border-radius:50%;border:2px solid #fff}.dots .on{background:#fff}.dots .now{background:var(--gold);border-color:var(--gold)}
+.quiz form{flex:1;min-width:0;padding:1.2em 1.8em;display:flex;flex-direction:column;justify-content:center}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;font-size:1.4rem;margin-bottom:.7em;line-height:1.35}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}.opts.one{grid-template-columns:minmax(0,1fr)}
+.opts label{display:flex;align-items:center;gap:.7em;min-height:3.1em;padding:.35em .9em;border:2px solid var(--line);border-radius:.8em;font-size:1.15rem;cursor:pointer;background:#fff}
+.opts label:hover{border-color:var(--purple);background:var(--soft)}.opts .idk{grid-column:1/-1;font-size:1rem;min-height:2.6em}
+.opts input{appearance:none;flex:none;margin:0;width:1.25em;height:1.25em;border:2px solid var(--purple);border-radius:50%;background:#fff}
+.opts input:checked{border:.4em solid var(--teal)}.opts label:has(:checked){border-color:var(--teal);box-shadow:0 0 0 2px var(--teal);background:#e4f4f2}
+.opts label:has(:focus-visible){outline:.22em solid #0a58ca;outline-offset:.15em}.opts input:focus-visible{outline:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:.8em;margin-top:.9em}#msg{margin:0;font-weight:600;color:#8c1d18;flex:1;text-align:center}
+.tall .quiz{flex-direction:column}.tall .side{flex:none;flex-direction:row;flex-wrap:wrap;padding:.8em 1em;text-align:left;justify-content:flex-start}.tall .side .ic{width:2.8em;height:2.8em;font-size:1rem}.tall .side .nm{flex:1;font-size:1.05rem}.tall .dots{width:100%}.tall .dots span{flex:1;border-radius:.4em;height:.6em}.tall .side .cnt{display:none}
+.tall .quiz form{padding:1em;justify-content:flex-start}.tall legend{font-size:1.25rem}
+/* results */
+.ready{list-style:none;padding:0;display:flex;gap:.6em;margin:.2em 0 .6em}.ready li{flex:1;min-width:0;border-radius:.7em;padding:.35em .8em;border:2px solid var(--line);line-height:1.25;font-size:.92rem}.ready b{display:block;font-size:1.08rem}.ready .yes{background:var(--teal);border-color:var(--teal);color:#fff}
+.mods{list-style:none;margin:0;padding:0;display:grid;gap:.16em;font-size:.92rem;line-height:1.25}
+.mods li{display:grid;grid-template-columns:1.6em 1fr auto 6.6em;align-items:center;gap:.4em;padding:.16em .7em;border-radius:.5em;border-left:.35em solid var(--line)}
+.mods .no,.mods .sc{font-weight:700}.mods .learn{background:#e1ebf8;border-color:#52739f}.mods .ok{background:#e4f4f2;border-color:var(--teal)}.mods .next{background:#fff3c4;border-color:#b07b00;font-weight:700}.mods .re{background:var(--soft);border-color:var(--purple)}
+.res .nav{justify-content:flex-start;flex-wrap:wrap;margin-top:.7em}.res h2{font-size:1.45rem}.res #msg:empty{display:none}.res #msg{flex:none;width:100%;text-align:left;color:var(--ink)}
+.tall .res .pic{min-height:8em}
+/* no room: the picture is left out, the same facts are in the text */
+.tight .pic{display:none}.tight #main{padding:.35em}.tight .side{padding:.5em .8em}.tight.wide .side{flex-basis:10em}.tight .quiz form{padding:.5em 1em}.tight legend{font-size:1.15rem;margin-bottom:.35em}.tight .opts label{min-height:2.4em;font-size:1rem}.tight .opts{gap:.35em}.tight .nav{margin-top:.4em}.tight h2{font-size:1.25rem}.tight.wide .mods{grid-template:repeat(5,auto)/1fr 1fr;grid-auto-flow:column;column-gap:.6em}.tight.wide .ready b{display:inline;margin-left:.5em}.tight.wide .res #msg{order:3;width:auto;flex:1}.tight.wide .txt{padding-block:.5em}
+.tall .mods li{padding-inline:.4em;gap:.3em}.tight .qq{font-size:1.15rem}.tight .pick{padding:.35em .9em}.tight .res .nav{gap:.5em}.res button{padding-inline:.8em}
+.stop{background:transparent;color:#fff;border-color:#bed3f0;font-size:.88rem}.stop:hover{background:#ffffff26}.side :focus-visible{outline-color:var(--gold)}.tall .stop{order:1}.tall .side .dots{order:2}.tight.tall .ready li{padding-block:.1em}.tight.tall .mods{gap:.08em}.tight.tall .mods li{padding-block:.03em}.tight.tall .ready li{padding-inline:.45em}.tight.tall .res button{font-size:.9rem;min-height:32px;padding:.2em .6em}.tight.tall .res .nav{margin-top:.4em;gap:.35em}.tight.tall .txt{padding-block:.5em}
+.tight .mods{font-size:.85rem}.tight .mods li{grid-template-columns:1.5em 1fr auto 6.5em;gap:.3em}
+/* small header */
+.tall header{flex-wrap:wrap;padding:.4em .7em}.tall h1{flex:1}.tall #tabs{order:3;flex:none;width:100%;font-size:.84rem;justify-content:space-between}.tall #tabs li+li::before{width:1em;margin:0 .25em}
+/* larger text: the top bar names only the step you are on */
+.big #tabs li:not([aria-current]) .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.big #tabs li{position:relative}.big #tabs li+li::before{width:.8em;margin:0 .2em}.big header button{font-size:.8rem;padding:.3em .6em}.big h1{font-size:1rem}
+.big .ready{flex-wrap:wrap}.big .ready li{flex:1 1 9em}.big.tall .mods li{grid-template-columns:1.6em 1fr auto}.big.tall .mods li b{grid-column:2}.big .nav{flex-wrap:wrap}
+/* the student's choices */
+.sp body{letter-spacing:.07em;word-spacing:.16em;line-height:1.7}.sp p,.sp .facts{margin:.9em 0}
+.hc{--ink:#000;--purple:#000;--deep:#000;--teal:#00403c;--line:#000;--soft:#fff}.hc body{background:#fff}.hc .card{border:3px solid #000;box-shadow:none}.hc header,.hc .side{background:#000}.hc #tabs li+li::before{background:#fff}.hc .pick{background:#fff}.hc .mods li{border:2px solid #000;background:#fff}.hc .mods .next{border-width:.3em}.hc .opts label:has(:checked){background:#fff;box-shadow:0 0 0 4px #000}
+dialog{border:0;border-radius:1.1em;padding:1.2em 1.6em;width:min(30em,94vw);max-height:94vh;overflow:auto;color:var(--ink);box-shadow:0 1em 3em #0007}dialog::backdrop{background:#0b1c3199}
+dialog fieldset{margin:.7em 0}dialog legend{font-size:1rem;font-weight:700;margin:0 0 .3em}dialog label{display:flex;align-items:center;gap:.6em;padding:.35em 0;min-height:2em}dialog input{width:1.25em;height:1.25em;accent-color:var(--teal);flex:none}
+@media (prefers-reduced-motion:no-preference){.walk{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}button,.opts label{transition:background .15s,border-color .15s}}
+@media (forced-colors:active){.card,.side,.mods li,.ready li{border:2px solid CanvasText}.opts input{appearance:auto}.dots .on,.dots .now{background:Highlight}}
+.todo{align-self:center;color:var(--teal)}.big .todo{width:100%}
+/* Find my starting point: only what is different from start.css */
+.one .mods li{grid-template-columns:1.6em 1fr 6.8em}.tight .one .mods li{grid-template-columns:1.5em 1fr 6.8em}.big.tall .one .mods li{grid-template-columns:1.6em 1fr}
+.plan{margin:.1em 0 .4em}.tight .plan{margin:0 0 .2em;font-size:.92rem}
+.sk .txt{flex:1;padding:1em 1.6em}.sks{list-style:none;margin:.3em 0 0;padding:0;display:grid;gap:.4em}.wide .sks{grid-template-columns:1fr 1fr}
+.sks li{display:grid;grid-template-columns:1.6em 1fr;gap:.4em;padding:.35em .7em;border-radius:.5em;border-left:.35em solid #2f6db5;background:var(--soft);line-height:1.3}
+.sks .no{font-weight:700}.sks .wh{display:block}.sks .tg{font-size:.88em;font-weight:700;white-space:nowrap}
+.sks .next{background:#fff1cf;border-color:#8a5a00}.sks .ok{background:#e2f6e8;border-color:#12703f}
+.sks li>span{min-width:0;overflow-wrap:anywhere}.tight .sks .tg{font-size:1em}.big .sks .tg{white-space:normal}.big .sks,.big.wide .sks{grid-template-columns:minmax(0,1fr)}
+.tight .sk .txt{padding:.4em .8em}.tight .sks{gap:.2em}.tight .sks li{padding:.12em .5em;font-size:.88rem}
+.hc .sks li{background:#fff;border:2px solid #000}.hc .sks .next{border-width:.3em}
+@media (forced-colors:active){.sks li{border:2px solid CanvasText}}
+
+/* the voice: two buttons in the header, and the caption */
+header .vob{flex:none;width:2.3em;min-width:32px;height:2.3em;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}.vob svg{width:1.35em;height:1.35em;min-width:20px;min-height:20px;display:block}
+#vob[aria-pressed=true] .xx,#vob[aria-pressed=false] .wv{display:none}
+header h1{flex:1 1 auto}@media(max-width:1560px){header:has(#rank){gap:8px}header:has(#rank) button:not(.vob){padding-left:9px;padding-right:9px}header:has(#rank) #clock{display:none}}
+.vhid{opacity:0!important}.bub.vsay.lg{font-size:.88em;line-height:1.18}.bub.vsay.xs{font-size:max(12px,.76em);line-height:1.12;padding-top:.2em;padding-bottom:.2em}
+#vcap{position:fixed;margin:0;border:0;padding:0;background:none;color:#fff;pointer-events:none;overflow:hidden;inset:auto;box-sizing:border-box;font-weight:600}
+#vcap:popover-open{display:flex;align-items:center}
+#vcap.hd{top:0;font-size:13px;line-height:1.15}
+#vcap.hd.sm{font-size:12px;line-height:1.1}
+#vcap.in{color:#0b1c31;font-size:inherit;line-height:1.25}
+#vcap.top,#vcap.bot,#vcap.mid{left:50%;transform:translateX(-50%);width:max-content;max-width:min(860px,calc(100vw - 16px));padding:5px 14px;border-radius:14px;background:#14263a;border:2px solid #ffd34d;font-size:15px;line-height:1.2}
+#vcap.top{top:3px}#vcap.bot{bottom:4px}.big #vcap.top,.big #vcap.bot,.big #vcap.mid{font-size:20px}
+
+/* narrow pages of a place: the minutes make room for the caption (they are also in My progress) */
+@media(max-width:1000px){header:has(.mapb) #clock{display:none}header:has(.mapb) #vob{margin-left:auto}}
+/* small landscape screens: four parts and two voice buttons in one row */
+@media(max-width:760px) and (max-height:430px){html:not(.tall) header:has(.mapb){gap:6px;padding-left:6px;padding-right:6px}html:not(.tall) header:has(.mapb) #tabs{flex:0 1 auto}html:not(.tall) #tabs button{padding:.15em .45em .15em .2em;gap:.25em}html:not(.tall) #tabs button+button{margin-left:.25em}html:not(.tall) #tabs button+button::before{display:none}html:not(.tall) header:has(.mapb) button:not(.vob):not(#tabs button){padding-left:8px;padding-right:8px}}
+@media(max-width:600px) and (max-height:430px){html:not(.tall) header:has(.mapb){gap:4px}html:not(.tall) header:has(.mapb) button:not(.vob){font-size:.92em}}
+
+/* THEME: the colors of the course. High contrast (.hc) keeps its own colors. */
+:root:not(.hc){--ink:#1c2b3f;--purple:#1d3f72;--deep:#1d3f72;--teal:#1f5fa6;--gold:#ffc857;--line:#6f8bb0;--soft:#e8f1fb;--f1:#2b5a9b;--f2:#1d3f72;--h1:#1d3f72;--h2:#285392;--rd1:#fff;--rd2:#1d3f72}
+:root:not(.hc) body{background:#e8f1fb}
+:root:not(.hc) header,:root:not(.hc) #home header{background:#1d3f72!important}
+:root:not(.hc) header button,:root:not(.hc) #tabs [aria-current]{border-color:#bfd3ea}
+:root:not(.hc) #rank{background:#142c52}
+/* gold = the next step */
+:root:not(.hc) button.go:not(:disabled):not(.isyes):not(.isno){background:#ffc857;border-color:#1d3f72;color:#1d3f72;font-weight:700;box-shadow:0 .16em 0 #1d3f72}
+:root:not(.hc) button.go:not(:disabled):not(.isyes):not(.isno):hover{background:#ffd980}
+:root:not(.hc) button.go:not(:disabled):active{transform:translateY(.1em);box-shadow:0 .05em 0 #1d3f72}
+:root:not(.hc) button.go:disabled{background:#dbe4ef;border-color:#6f8bb0;color:#44566e}
+/* chosen = blue */
+:root:not(.hc) .opt[aria-pressed=true]:not(.isyes):not(.isno):not(.no),:root:not(.hc) .opts label:has(:checked){background:#e8f1fb}
+:root:not(.hc) .pick{background:#fff;border-color:#1d3f72}:root:not(.hc) .pick:hover{background:#e8f1fb}
+:root:not(.hc) .rule{background:#e8f1fb;border-color:#2f6db5}
+/* work area: white, frames navy */
+:root:not(.hc).dr .brd .card,:root:not(.hc) .qz0 .qp,:root:not(.hc) #pc,:root:not(.hc) .foot,:root:not(.hc) .sg1,:root:not(.hc) .say{background:#fff}
+:root:not(.hc) .qz0 .qp,:root:not(.hc) .foot,:root:not(.hc) .sg1{border-color:#1d3f72}
+:root:not(.hc) .say{border-top-color:#1d3f72}:root:not(.hc) .say>p[role],:root:not(.hc) .say>p[role]::before{border-color:#bfd3ea}
+:root:not(.hc) .nbk{background:repeating-linear-gradient(#0000 0 1.44em,#d3e2f3 1.44em 1.5em) 0 .45em,#fff}
+:root:not(.hc) .pc{box-shadow:0 .35em 1em #0b1f3f88,0 0 0 .18em #1d3f72}:root:not(.hc) .me .pc{box-shadow:0 0 0 .22em #1d3f72,0 0 1.8em .5em #ffc857}
+:root:not(.hc) .nm1{background:#1d3f72}:root:not(.hc) .ar{color:#1d3f72}
+:root:not(.hc) .act{border-color:#bfd3ea}:root:not(.hc) .act:hover{border-color:#1d3f72;background:#f4f7fb}
+:root:not(.hc) .act.first{border-color:#1d3f72;box-shadow:0 0 0 4px #ffc857}:root:not(.hc) .tag{background:#ffc857;color:#1d3f72;border:2px solid #1d3f72}
+:root:not(.hc) .ban div{background:#1d3f72}
+/* quiet background while the student reads and solves */
+:root:not(.hc) .scn .cv,:root:not(.hc) .scn{filter:none}:root:not(.hc) .scn::after{background:#e8f1fbb8}
+/* games: name board and level cards */
+:root:not(.hc) .gm{background:#1d3f72}
+:root:not(.hc) .mtop{background:#1d3f72;border-color:#fff;box-shadow:0 .3em 1em #0b1f3f77}:root:not(.hc) .mtop>div{background:none}
+:root:not(.hc) .stone{background:#fff;box-shadow:inset 0 0 0 3px #1d3f72,0 .3em .8em #0b1f3f77}:root:not(.hc) .stone:hover{background:#e8f1fb}
+:root:not(.hc) .no1{background:#1d3f72;border-color:#fff}:root:not(.hc) .lit .no1{background:#ffc857;color:#1d3f72;box-shadow:0 0 0 3px #1d3f72}
+:root:not(.hc) .stone.lock,:root:not(.hc) .stone.lock:hover{background:#dbe4ef}:root:not(.hc) .lock .no1{background:#4d5f78}
+:root:not(.hc) .bar{background:#1d3f72;border-color:#142c52}
+/* results: known = green with its sign, next = gold */
+:root:not(.hc) .mods .ok{background:#e2f6e8;border-color:#12703f}:root:not(.hc) .mods .next{background:#fff1cf;border-color:#8a5a00}:root:not(.hc) .mods .learn,:root:not(.hc) .mods .re{background:#e8f1fb;border-color:#2f6db5}
+:root:not(.hc) .ready .yes{background:#12703f;border-color:#12703f}
+:root:not(.hc) #vcap.top,:root:not(.hc) #vcap.bot,:root:not(.hc) #vcap.mid{background:#142c52;border-color:#ffc857}
+/* the chosen level on the navy board */
+:root:not(.hc) .mtop button[aria-pressed]:not([aria-pressed=true]){background:#1d3f72;color:#fff;border-color:#bfd3ea}:root:not(.hc) .mtop button[aria-pressed=true]{background:#e8f1fb;color:#1d3f72;border-color:#fff}
+:root:not(.hc) .as{color:#44566e}
+/* the quiz is work too: quiet background */
+:root:not(.hc) .qz0>.scene{opacity:.35}:root:not(.hc) .gm:has(.qz0),:root:not(.hc) .gm.qz0,:root:not(.hc) .qz0{background:#e8f1fb}/* game: labels, boxes and cards in the shell colors; no pink or red before an answer */
+:root:not(.hc) .bar h2,:root:not(.hc) .bar .cnt2{background:#142c52;color:#fff}:root:not(.hc) .bar .ask{background:#fff;border-color:#bfd3ea;color:#1d3f72;box-shadow:none}
+:root:not(.hc) .bx:not(.isyes):not(.isno):not(.over){border-color:#1d3f72;background:linear-gradient(#8fb4dd 0 .5em,#fff .5em)}:root:not(.hc) .bx:not(.isyes):not(.isno):hover{background:linear-gradient(#ffc857 0 .5em,#fff .5em)}
+:root:not(.hc) .ln:not(.isyes):not(.isno){border-color:#1d3f72;background:#fff}:root:not(.hc) .ln:not(.isyes):not(.isno):hover{background:#e8f1fb}
+/* one gold button at a time: in a solution the next step comes first */
+:root:not(.hc) .pr{background:#ffc857;border-color:#1d3f72;color:#1d3f72;font-weight:700}:root:not(.hc) .pr:hover{background:#ffd980}
+:root:not(.hc) :has(>.pr)>button.go:not(:disabled):not(.isyes):not(.isno){background:#fff;box-shadow:none}
+:root:not(.hc) .pick{background:#ffc857}:root:not(.hc) .pick:hover{background:#ffd980}:root:not(.hc) .pick b{color:#1d3f72}:root:not(.hc) .prb:not(.isyes):not(.isno):not(.at){border-color:#1d3f72;background:#fff}:root:not(.hc) .prb:not(.isyes):not(.isno):not(.at):hover{background:#e8f1fb}:root:not(.hc) .prb.at{background:#ffc857;border-color:#1d3f72}
+:root:not(.hc) .txt:has(.fb.yes) .opt[aria-pressed=true]{background:#e2f6e8;border-color:#12703f;box-shadow:0 0 0 2px #12703f;color:#0b4a29}
+:root:not(.hc) #vcap.hd{background:#1d3f72}
+
+/* THE CALM DESIGN: a pale page, no scenery, one accent (gold) for the next step. High contrast (.hc) keeps its own colors. */
+:root:not(.hc) #main,:root:not(.hc) .world{background:#eaf3fb}:root:not(.hc) .land{opacity:1}
+/* map */
+:root:not(.hc) .pc{container-type:inline-size;display:grid;place-items:center;background:#fff;border:0;box-shadow:0 0 0 3px #1d3f72}:root:not(.hc) .me .pc{background:#ffc857;box-shadow:0 0 0 4px #1d3f72}:root:not(.hc) .full .pc{background:#e2f6e8}.hc .pc{container-type:inline-size;display:grid;place-items:center;background:#fff}
+.mxb{display:contents}.mx{display:block;font-weight:700;color:#1d3f72;white-space:nowrap;text-align:center;line-height:1.2}.hc .mx{color:#000}.mx sup,.mx sub{font-size:.68em;line-height:0}.mf{display:inline-grid;vertical-align:middle;line-height:1.12;text-align:center}.mf>span+span{border-top:.09em solid}
+:root .sg1{margin-top:.5em}:root:not(.hc) .sg1{border:0;box-shadow:none;padding:.2em .6em .25em}.sg1 b{line-height:1.2}
+#walk{width:2em;margin:-4em 0 0 -1em}.tall #walk,.tight #walk,.wide #walk{width:2em;margin:-3.5em 0 0 -.6em}#walk svg{filter:none}#walk.mv svg>*{animation:none!important}#walk.lf svg{transform:none}
+#road .ml,#road .ms,#road .r0,#road .r3,#road .r5{display:none}:root:not(.hc) #road .r1{stroke:#9dbbdb;stroke-width:9px}:root:not(.hc) #road .r2{stroke:#fff;stroke-width:4px}:root:not(.hc) #road .r4{stroke:#ffc857;stroke-width:5px}:root:not(.hc) #road .r6{stroke:#1f5fa6}
+:root:not(.hc) .foot{border-width:2px;box-shadow:none}
+/* card of a topic */
+.ban{height:auto!important;background:#1d3f72}.ban div{background:none!important;padding:.6em 1.4em .55em}.hc .ban{background:#000}
+.apic{background:#eaf3fb center/auto 76% no-repeat}.ic-lesson{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2080%22%20fill%3D%22none%22%20stroke%3D%22%231d3f72%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M50%2020C38%2010%2022%2010%2010%2014v52c12-4%2028-4%2040%206%2012-10%2028-10%2040-6V14c-12-4-28-4-40%206zM50%2020v52%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M20%2030q10-2%2020%203M20%2044q10-2%2020%203M60%2033q10-5%2020-3M60%2047q10-5%2020-3%22%20stroke%3D%22%23a36a00%22%2F%3E%3C%2Fsvg%3E")}.ic-train{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2080%22%20fill%3D%22none%22%20stroke%3D%22%231d3f72%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2062l-4%2012%2012-4%2052-52-8-8z%22%20fill%3D%22%23ffc857%22%2F%3E%3Cpath%20d%3D%22M62%2018l8%208M46%2072h40%22%2F%3E%3C%2Fsvg%3E")}.ic-game{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2080%22%20fill%3D%22none%22%20stroke%3D%22%231d3f72%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2240%22%20r%3D%2232%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2240%22%20r%3D%2218%22%20fill%3D%22%23ffc857%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2240%22%20r%3D%224%22%20fill%3D%22%231d3f72%22%2F%3E%3C%2Fsvg%3E")}.ic-quiz{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2080%22%20fill%3D%22none%22%20stroke%3D%22%231d3f72%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2224%22%20y%3D%226%22%20width%3D%2252%22%20height%3D%2268%22%20rx%3D%226%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M34%2024l5%205%209-10M34%2046l5%205%209-10%22%20stroke%3D%22%2312703f%22%2F%3E%3Cpath%20d%3D%22M56%2026h10M56%2048h10%22%2F%3E%3C%2Fsvg%3E")}
+/* lesson and trainer */
+:root:not(.hc) .scn{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22cv%22%20viewBox%3D%220%200%201200%20600%22%20preserveAspectRatio%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M0%200h1200v600H0z%22%20fill%3D%22%23eaf3fb%22%2F%3E%3Cpath%20d%3D%22M0%20400q300-130%20620-30t580-60v290H0z%22%20fill%3D%22%23dbe9f6%22%2F%3E%3Cpath%20d%3D%22M0%20500q340-90%20680-10t520-40v150H0z%22%20fill%3D%22%23cbdff1%22%2F%3E%3C%2Fsvg%3E") center/100% 100%}:root:not(.hc) .scn::after{display:none}
+:root .txt>.band{display:none}:root:not(.hc) .dr .pic,:root:not(.hc).dr .pic{background:#eaf3fb}:root:not(.hc) .brd{box-shadow:none;background:#1d3f72}:root:not(.hc) .bub{box-shadow:none;border:2px solid #9dbbdb}:root:not(.hc) .bub::before{border:solid #9dbbdb;border-width:0 0 2px 2px}:root:not(.hc) .nbk{box-shadow:none;border-width:2px;border-top-width:.5em}.gt .dog,.say .dog{filter:none!important}
+:root:not(.hc).dr .side.skills{background:#dbe9f6}.dr .side.skills::before{display:none}:root:not(.hc).dr .skills button:not([aria-current]){background:#fff;color:#1d3f72;border-color:#9dbbdb}:root:not(.hc).dr .skills button:not([aria-current]):hover{background:#eaf3fb}
+/* games: only the things that the student uses */
+:root:not(.hc) .gm{box-shadow:none}:root:not(.hc) .play3 .stage{background:#eaf3fb}.cook{display:none}
+:root:not(.hc) .stage :focus-visible{outline-color:#fff;box-shadow:0 0 0 .45em #0a58ca!important}
+:root:not(.hc) .k-ship .stage{background:linear-gradient(#dcebf7,#a8cbe8)}.shp{filter:none}
+:root:not(.hc) .ch:not(.isyes):not(.isno),:root:not(.hc) .floe:not(.isyes){background:#fff;border:3px solid #1d3f72;border-radius:.7em;box-shadow:none;color:#1d3f72}:root:not(.hc) .ch:not(.isyes):not(.isno):hover{background:#e8f1fb}:root:not(.hc) .ch.at:not(.isyes):not(.isno){box-shadow:0 0 0 .22em #ffc857}.ch.isyes,.ch.isno,.floe.isyes{border-radius:.7em;box-shadow:none}
+:root:not(.hc) .slate,:root:not(.hc) .scr{background:#fff;color:#1d3f72;border:3px solid #1d3f72;box-shadow:none}:root:not(.hc) .slate.isyes{background:#e2f6e8;border-color:#12703f;color:#0b4a29}
+:root:not(.hc) .choc{background:#fff;color:#1d3f72;border:3px solid #1d3f72;box-shadow:none}:root:not(.hc) .choc.isyes{background:#e2f6e8;border-color:#12703f;color:#0b4a29}:root:not(.hc) .rollers{background:radial-gradient(circle,#fff 0 .2em,#5d86b8 .24em .5em,#0000 .54em) 0 50%/1.4em 100%,#c5d8ec;border-color:#1d3f72}:root:not(.hc) .bx{box-shadow:none}
+:root:not(.hc) .door{background:#fff;border-color:#1d3f72;box-shadow:none}:root:not(.hc) .leaf,:root:not(.hc) .leaf.rt{background:#c5d8ec;border-color:#1d3f72}:root:not(.hc) .win{background:#eaf3fb;border:3px solid #1d3f72}:root:not(.hc) .cur:not(.isyes):not(.isno),:root:not(.hc) .dig:not(.isyes):not(.isno) b{background:#fff;border-color:#1d3f72;color:#1d3f72}:root:not(.hc) .cur{border-color:#1d3f72}:root:not(.hc) .dim{color:#44566e}:root:not(.hc) .wn,:root:not(.hc) .unit{background:#fff;color:#1c2b3f}
+:root:not(.hc) .rk:not(.isyes):not(.isno):not(.dimr){background:#fff;border:3px solid #1d3f72;color:#1d3f72}.rk,.rk:nth-child(even){border-radius:50%;box-shadow:none}:root:not(.hc) .rk:not(.isyes):not(.isno):not(.dimr):hover{background:#e8f1fb}:root:not(.hc) .rk.at:not(.isyes):not(.isno){background:#fff1cf;box-shadow:0 0 0 .22em #ffc857}:root:not(.hc) .rk.dimr{background:#d3dde9;color:#1c2b3f;border-color:#6f8bb0}:root:not(.hc) .tg:not(.sks .tg){background:#1d3f72}
+:root:not(.hc) .rail{background:linear-gradient(#5d86b8,#5d86b8) 0 78%/100% .16em no-repeat,linear-gradient(#5d86b8,#5d86b8) 0 90%/100% .16em no-repeat}
+:root:not(.hc) .shaft{background:#c5d8ec;border-color:#1d3f72}:root:not(.hc) .cab{border-color:#1d3f72;background:linear-gradient(90deg,#ffc857 0 48%,#1d3f72 48% 52%,#ffc857 52%)}:root:not(.hc) .cab.opn{background:linear-gradient(90deg,#ffc857 0 12%,#fff 12% 88%,#ffc857 88%)}
+:root:not(.hc) .yard{border-top-color:#1d3f72}:root:not(.hc) .hook,:root:not(.hc) .hook::after{border-color:#1d3f72}:root:not(.hc) .hook::after{border-top-color:#ffc857}:root:not(.hc) .twr u{border-color:#1d3f72}
+:root:not(.hc) .bl:not(.isyes):not(.isno){background:#fff}:root:not(.hc) .aim i{background:#1d3f72}
+:root:not(.hc) .slots li:not(.isyes){background:#fff;border-color:#5d86b8;color:#1d3f72;border-radius:.7em}:root:not(.hc) .slots .nx:not(.isyes){border:.2em solid #ffc857;box-shadow:0 0 0 2px #1d3f72}:root:not(.hc) .stn2:not(.isno){background:#fff;border-color:#1d3f72;color:#1d3f72;border-radius:.7em}:root:not(.hc) .stn2:not(.isno):hover{background:#e8f1fb}:root:not(.hc) .void{background:#cbdff1}:root:not(.hc) .ord{background:#fff}:root:not(.hc) .lnk{background:#1d3f72}
+:root:not(.hc) .pad,:root:not(.hc) .rv{background:#fff;box-shadow:none;border:2px solid #9dbbdb}
+/* the levels of a game, the end of a level */
+:root:not(.hc) .mtop{box-shadow:none}:root:not(.hc) .stone{box-shadow:inset 0 0 0 3px #1d3f72}:root:not(.hc) .lv .trail path{stroke:#9dbbdb}
+.lv .hk.pin{animation:none}
+:root:not(.hc) .qz0>.scene{opacity:1}
+@media (prefers-reduced-motion:no-preference){.rk,.bal{animation:none}}:root .lv .hk.pin{height:2.5em!important;bottom:calc(100% + .9em)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+:root:not(.hc) .rk:not(.isyes):not(.isno):not(.dimr):not(.at){background:#dbe4ef}.rk{border-radius:46% 54% 50% 50%/56% 44% 58% 42%}.rk:nth-child(even){border-radius:54% 46% 44% 56%/44% 56% 46% 54%}
+:root:not(.hc) .wall{background:#eaf3fb}
+
+/* one gold button: while an example or a question goes on, "Next" is quiet */
+:root:not(.hc) #main .card:has(.exn [data-a=ex]:not(.alt),[data-a=qn],[data-a=cmp]) .nav .go{background:#fff;color:#1d3f72;box-shadow:none}
+
+/* a window of its own */
+header .xwb{flex:none;width:2.3em;min-width:32px;height:2.3em;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}.xwb svg{width:1.35em;height:1.35em;min-width:20px;min-height:20px;display:block}
+@media(max-width:800px){header .xwb{display:none}}.xwl{margin-right:.6em}
+#xwc{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:14px;background:#e8f1fb;color:#14263a}#xwc>div{max-width:34em;padding:1.2em 1.6em;border:.25em solid #1d3f72;border-radius:1em;background:#fff}#xwc h2{margin:0;font-size:1.3em;color:#1d3f72}#xwc button{min-height:2.6em;padding:.3em 1.1em;margin:0 .5em .4em 0;border:2px solid #1d3f72;border-radius:.7em;background:#fff;color:#1d3f72;font:inherit;font-weight:600;cursor:pointer}#xw1{background:#ffc857!important}
+/* ---- pages without grades: smaller coral pointer, one full screen button, my code ---- */
+#walk,.tall #walk,.tight #walk,.wide #walk{width:1.4em!important;margin:-1.86em 0 0 -.7em!important}#walk svg{filter:drop-shadow(0 .08em .1em #0004)!important}
+header .fsb{white-space:nowrap}.infs header .fsb,.infs #home header #fs,.infs header #fs{background:#ffc857!important;color:#14263a!important;border-color:#fff!important;display:inline-block!important}
+#cod{width:min(40em,94vw);max-width:none;max-height:94vh;box-sizing:border-box;overflow:auto;border:0;border-radius:1.2em;padding:1em 1.5em;background:#fff;color:#14263a;box-shadow:0 1em 4em #000a}#cod::backdrop{background:#0a1626b3}
+#cod h2{margin:0 0 .3em;color:#1d3f72}#cod h2:focus{outline:none}#cod p{margin:.45em 0}#cod .cc{display:flex;flex-wrap:wrap;align-items:center;gap:.8em}#cod .cd{font:700 1.9em/1.3 Consolas,Menlo,monospace;letter-spacing:.06em;color:#1d3f72;background:#e8f1fb;border:2px solid #1d3f72;border-radius:.4em;padding:.05em .5em;white-space:nowrap;user-select:all}
+#cod form{border-top:2px solid #c5d8ec;margin-top:.7em;padding-top:.5em}#cod label{font-weight:700;display:block}#cod input{font:inherit;font-size:1.1em;text-transform:uppercase;width:8.5em;min-height:2.3em;border:2px solid #1d3f72;border-radius:.4em;padding:0 .5em;margin-right:.5em;background:#fff;color:#14263a}
+#cod .ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5em;border-top:2px solid #c5d8ec;margin-top:.6em;padding-top:.6em}.cline{margin:.3em 0}.cline b+b{font-family:Consolas,Menlo,monospace;font-size:1.15em;letter-spacing:.05em;white-space:nowrap}
+.hc #cod .cd{background:#fff;border-color:#000;color:#000}
+/* starting check: links to the modules */
+.mods a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.15em}.pic a{cursor:pointer}.pic a:hover circle{stroke:#d9402b;stroke-width:5}
+a.golink{display:inline-flex;align-items:center;min-height:2.5em;padding:0 1.1em;border-radius:.7em;border:2px solid #1d3f72;background:#ffc857;color:#14263a;font-weight:700;text-decoration:none}a.golink:hover{background:#ffd98a}
+:root a:focus-visible{outline:3px solid #0a58ca;outline-offset:2px}
+@media (forced-colors:active){#cod .cd,a.golink{border:2px solid CanvasText}}
+/* bar of a topic page: room for the title at every laptop width (a small window shows about 1073 px): no clock, no lines between the steps, small gaps */
+html:not(.tall) header:has(.mapb):has(.fsb){gap:.45em!important}html:not(.tall) header:has(.mapb):has(.fsb) #clock{display:none!important}html:not(.tall) header:has(.mapb):has(.fsb) h1{font-size:.95rem!important;line-height:1.15!important;flex:1 1 0!important;min-width:10em}
+html:not(.tall) header:has(.mapb):has(.fsb) #tabs{flex:0 0 auto!important;gap:.15em!important}html:not(.tall) header:has(.mapb):has(.fsb) #tabs button+button{margin-left:.15em!important}html:not(.tall) header:has(.mapb):has(.fsb) #tabs button::before{display:none!important}html:not(.tall) header:has(.mapb):has(.fsb) button:not(.vob){padding-inline:.6em!important}
+@media(max-width:1000px){html:not(.tall) header:has(.mapb):has(.fsb){gap:.3em!important}html:not(.tall) header:has(.mapb):has(.fsb) button:not(.vob){padding-inline:.42em!important}html:not(.tall) header:has(.mapb):has(.fsb) h1{font-size:max(.82rem,12px)!important}}
+@media(max-width:720px){header:has(.mapb) .fsb{display:none!important}}
+@media(min-width:541px) and (max-width:1000px){header:has(.fsb):not(:has(.mapb)){gap:.45em!important}header:has(.fsb):not(:has(.mapb)) button{padding-inline:.55em!important}header:has(.fsb):not(:has(.mapb)) h1{font-size:.92rem!important;line-height:1.15!important;min-width:9.5em}}
+/* phones: room for the pointer above the first row */
+.tall .path{padding-top:1.7em!important}
+/* the pointer takes the place of the finish flag; phones have no room for the full screen button; links of the final review */
+.nd.here .flag{display:none}@media(max-width:720px){.tall header .fsb{display:none}}.far a{color:#1d3f72;text-underline-offset:.15em}.hc .far a{color:#000}
+
+/* ---- soft moves ---- */
+.pgin .brd .card>*{animation:none!important}#main{overflow-x:hidden}
+.mvring{position:fixed;z-index:50;box-sizing:border-box;border-radius:50%;border:3px solid #ffc857;box-shadow:0 0 0 3px #ffc85766;pointer-events:none;opacity:0}
+.stp{cursor:pointer}.stp .nb0,.stp .hal{transform-box:fill-box;transform-origin:center}.fl{transform-box:fill-box;transform-origin:50% 100%}
+.stp:hover .nb0,.stp:focus-visible .nb0,.stp.go1 .nb0{transform:scale(1.22)}
+a.stp:hover .hal{stroke:none}a.stp:hover .cir{stroke:#d9402b;stroke-width:4}a.stp:focus-visible .cir{stroke:#0a58ca;stroke-width:6}:root a.stp:focus-visible{outline:none}
+.mt{display:block;width:100%;max-width:12em;height:7em;flex:0 1 auto;min-height:0;overflow:visible}.wide .side .dots{display:none}.tall .mt,.tinyp .mt{display:none}.tight .mt{height:4em}.tinyp.wide .side .dots{display:flex}
+#place{background:#eaf3fb}
+@media (forced-colors:active){a.stp:focus-visible .cir{stroke:Highlight}}
+@media (prefers-reduced-motion:no-preference){.stp .nb0{transition:transform .18s ease-out}.stp.go1 .nb0{animation:prs .7s ease-in-out infinite alternate}@keyframes prs{to{transform:scale(1.4)}}
+#nodes.in0 li{animation:nin .36s ease-out backwards}@keyframes nin{from{opacity:0}}}
+.allg{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;color:#fff;font:inherit;font-size:.92em;font-weight:600;text-decoration:none;border:2px solid #ffc857;border-radius:.6em;padding:.3em .8em;box-sizing:border-box;min-height:2.2em}.allg:hover{text-decoration:underline}.allg:focus-visible{outline:3px solid #fff!important;outline-offset:2px}.tall .allg{font-size:.8rem;padding:.2em .6em;min-height:32px}@media(max-width:1070px){header{flex-wrap:wrap}header h1{flex:1 0 auto!important;max-width:100%;overflow:visible!important}}</style><script>/* The activity in a window of its own. The first page stays open and keeps the connection: the new window saves through it. While the window is open, the first page waits; when it closes, the page goes on from the same place. */
+window.XW=(()=>{const D=document,find=(w=>{for(let i=0;i<12;i++){try{if(w!==window&&w.API)return w.API;if(w.parent===w)break;w=w.parent}catch(e){break}}return null}),real=find(window);
+ let op=null;try{if(window.opener&&opener!==window&&/^pcw/.test(name)&&opener.XW&&opener.XW.bridge)op=opener.XW}catch(e){}
+ const o={win:null,held:false,re:false,ok:false,at:'',pop:!!op},Z=f=>{try{return f()}catch(e){}},go=(f,...a)=>real?String(real[f](...a)):'false';
+ const init=()=>{if(real.PCON)return'true';const r=go('LMSInitialize','');if(r==='true')real.PCON=1;return r},end=()=>{real.PCON=0;return go('LMSFinish','')};
+ o.bridge=real?{LMSInitialize:init,LMSGetValue:k=>go('LMSGetValue',k),LMSSetValue:(k,v)=>go('LMSSetValue',k,v),LMSCommit:()=>go('LMSCommit',''),LMSFinish:()=>go('LMSCommit',''),LMSGetLastError:()=>'0'}:null;
+ o.api=op?op.bridge:real?{...o.bridge,LMSSetValue:(k,v)=>o.held?'true':go('LMSSetValue',k,v),LMSCommit:()=>o.held?'true':go('LMSCommit',''),LMSFinish:()=>o.held?'true':end()}:null;
+ o.flush=()=>{Z(()=>bye());Z(()=>save())};o.where=()=>Z(()=>open?open+':'+$('#place iframe').contentWindow.eval('P'):'')||'';
+ const say=(h,b)=>{let c=D.getElementById('xwc');if(!c){c=D.createElement('div');c.id='xwc';c.setAttribute('role','alertdialog');c.setAttribute('aria-labelledby','xwh');D.body.append(c)}c.innerHTML=`<div><h2 id="xwh" tabindex="-1">${h}</h2>${b}</div>`;for(const e of D.body.children)if(e!==c&&!/SCRIPT|STYLE/.test(e.tagName))e.inert=true;Z(()=>VO.stop());D.getElementById('xwh').focus()},
+  free=()=>{D.getElementById('xwc')?.remove();for(const e of D.body.children)e.inert=false};
+ const back=()=>{if(o.re)return;o.re=true;Z(()=>sessionStorage.setItem('pcat',o.at||''));location.reload()};
+ /* a browser that does not give the files to the new window: this page hands them over */
+ const hand=async()=>{if(o.ok||!o.win||o.win.closed)return;try{const t=await(await fetch(location.href)).text();if(o.ok)return;const d=o.win.document;o.fb=1;d.open();d.write(t);d.close()}catch(e){Z(()=>o.win.close())}};
+ o.src=async k=>URL.createObjectURL(await(await op.file('audio/'+k+'.mp3')).blob());o.file=u=>fetch(u);o.hand=!!(op&&op.fb);
+ o.open=()=>{if(op){D.fullscreenElement?D.exitFullscreen():D.documentElement.requestFullscreen().catch(()=>{});return}o.at=o.where();o.flush();o.ok=false;o.fb=0;D.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  o.win=window.open(location.href,'pcw'+Date.now(),`popup=1,left=0,top=0,width=${screen.availWidth},height=${screen.availHeight}`);
+  if(!o.win){say('The browser stopped the new window','<p>Allow pop-up windows for this page, and try again. You can also go on here.</p><p><button type="button" id="xw2">Go on here</button></p>');D.getElementById('xw2').onclick=free;return}
+  o.held=true;say('This activity is open in its own window','<p>Your work is saved there. Please keep this page open. When you close the window, you go on here.</p><p><button type="button" id="xw1">Go to the window</button> <button type="button" id="xw2">Go on here</button></p>');D.getElementById('xw1').onclick=()=>o.win.focus();D.getElementById('xw2').onclick=()=>{o.win.close()};
+  setTimeout(hand,6000);const T=setInterval(()=>{if(o.win.closed){clearInterval(T);back()}},400)};
+ o.lost=()=>say('The first page was closed','<p>Your work up to now is saved. To go on, close this window and open the activity again.</p>');
+ const inF=window.parent!==window;
+ o.button=(d,inner)=>{return;const L=d.querySelector('header [data-a=look]'),full=o.pop;if(!L||!inF&&!o.pop||full&&(!D.fullscreenEnabled||!inner&&D.getElementById('fs')))return;const t=full?'Full screen on or off':'Open in a new window',I=full?'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  const b=d.createElement('button');b.type='button';b.className='xwb';b.title=t;b.setAttribute('aria-label',t);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${I}</svg>`;(d.querySelector('header .vob')||L).before(b);const g=d.querySelector('#look [data-a=shut]'),c=d.createElement('button');c.type='button';c.className='xwl';c.textContent=t;g&&g.before(c);
+  for(const e of[b,c])e.addEventListener('click',v=>{v.stopPropagation();d.querySelectorAll('dialog[open]').forEach(q=>q.close());o.open()})};
+ addEventListener('pagehide',()=>{if(op)return;if(o.held&&!o.re){Z(()=>o.win.XW.flush());Z(()=>o.win.XW.lost());o.held=false;Z(end)}});
+ if(op){op.ok=true;setInterval(()=>{const a=Z(()=>open?($('#place iframe').contentWindow.eval('P')&&o.where()):'');if(a!==undefined)Z(()=>op.at=a)},400)}
+ D.addEventListener('DOMContentLoaded',()=>{o.button(D);const a=op?op.at:Z(()=>{const a=sessionStorage.getItem('pcat');sessionStorage.removeItem('pcat');return a});if(a)Z(()=>enter(a))});
+ return o})();</script><style>html:not(.tall) header{gap:.4em .5em!important}html:not(.tall) header button{padding-inline:.6em!important;white-space:nowrap}html:not(.tall) header h1{white-space:nowrap}html:not(.tall) header #tabs{gap:.7em!important}html:not(.tall) header #tabs li::before,html:not(.tall) header #tabs li::after{display:none!important}@media(max-width:860px){html:not(.tall) header h1{white-space:normal;font-size:max(.85rem,12px)!important;line-height:1.15}html:not(.tall) header #tabs{gap:.35em!important;font-size:max(.8rem,12px)}html:not(.tall) header button{padding-inline:.4em!important}}@media(max-width:720px){header .fsb{display:none!important}}</style><style>span.rt.rt{display:inline-block;position:relative;white-space:nowrap;padding:0 0 0 .57em;margin:0 .02em;border:0;line-height:1.05;vertical-align:baseline;text-indent:0}
+span.rt.rt3{padding-left:.74em}
+span.rt.rt>span.rs-ra{display:inline-block;border:0;padding:.04em .05em 0 .03em;margin:0;line-height:1.05;vertical-align:baseline}
+span.rt.rt>span.rs-rh{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%)}
+span.rt.rt>svg.rs-rg{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:calc(100% - .02em)!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;display:block!important;overflow:visible!important;filter:none!important;transform:none!important;animation:none!important;fill:none;stroke:currentColor;stroke-width:max(1.25px,.065em);stroke-linecap:round;pointer-events:none}
+span.rt.rt3>svg.rs-rg{left:.14em!important;width:calc(100% - .14em)!important}
+span.rt.rt>svg.rs-rg .rs-rk{stroke-width:max(1.6px,.105em)}
+span.rt.rt>sup.rs-rx{position:absolute;left:0;top:0;margin:0;font-size:.55em;line-height:1;vertical-align:baseline}
+span.rt.rt>span.rs-ra:has(sup){padding-top:.23em}</style><script>/* one drawn root sign: hook and line on top are one picture, so they can never come apart. Put into every page by build_root_sign.js. User 12/31/2026: "Fix the square root sign for each case". */
+(()=>{const NS='http://www.w3.org/2000/svg',RE=/[√∛∜]/,IX={'∛':3,'∜':4};
+window.ROOT=(k,inner,a='',z='')=>`<span class="rt${k===2?'':' rt3'}"><span class="rs-rh">${k===2?'√':k===3?'∛':'∜'}${a}</span>${k===2?'':`<sup class="rs-rx" aria-hidden="true">${k}</sup>`}<svg class="rs-rg" aria-hidden="true" focusable="false"><line x1=".03em" y1="64%" x2=".15em" y2="57%"/><line class="rs-rk" x1=".15em" y1="57%" x2=".31em" y2="96%"/><line x1=".31em" y1="96%" x2=".56em" y2=".06em"/><line x1=".56em" y1=".06em" x2="100%" y2=".06em"/></svg><span class="rs-ra">${inner}</span>${z?`<span class="rs-rh">${z}</span>`:''}</span>`;
+/* what stands under the root in plain text: (...) or one number or one letter, the same rule as in the equations */
+const under=(s,i)=>{if(s[i]==='('){let d=0;for(let j=i;j<s.length;j++){if(s[j]==='(')d++;if(s[j]===')'&&!--d)return{a:i+1,b:j,e:j+1,p:1}}return null}const m=/^[-−]?(\d+(?:[.,]\d+)?|[A-Za-zπθ□?])/.exec(s.slice(i));return m?{a:i,b:i+m[0].length,e:i+m[0].length}:null};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const conv=s=>{let o='',i=0;while(i<s.length){if(RE.test(s[i])){const u=under(s,i+1);if(u){o+=ROOT(IX[s[i]]||2,conv(s.slice(u.a,u.b)),u.p?'(':'',u.p?')':'');i=u.e;continue}}o+=esc(s[i++])}return o};
+const fit=p=>{const m=p.closest('.mx'),c=m&&m.closest('.pc');if(!c||!/cqw/.test(m.style.fontSize))return;/* the circles of the map: the sign stays inside */const g=document.createRange();g.selectNodeContents(m);const w=g.getBoundingClientRect().width,d=c.clientWidth;if(d&&w>d*.84)m.style.fontSize=(parseFloat(m.style.fontSize)*d*.84/w).toFixed(1)+'cqw'};
+const html=t=>{const p=t.parentElement;html1(t);if(p)fit(p)};
+const html1=t=>{const s=t.data,p=t.parentElement;
+ /* (...) with italic letters inside: √(<i>x</i> + 6) goes over several nodes */
+ const o=/[√∛∜]\((?![^]*[√∛∜]\()/.exec(s);if(o&&!under(s,o.index+1)){let d=0;for(const c of s.slice(o.index+1))d+=c==='('?1:c===')'?-1:0;const In=[];let n=t.nextSibling,end=-1;for(;n&&end<0;n=n.nextSibling){if(n.nodeType===3){let j=0;for(;j<n.data.length;j++){d+=n.data[j]==='('?1:n.data[j]===')'?-1:0;if(!d){end=j;break}}if(end>=0)break}In.push(n)}
+  if(end>=0){const b=document.createElement('span');b.append(s.slice(o.index+2));In.forEach(x=>b.append(x));b.append(n.data.slice(0,end));const q=document.createElement('template');q.innerHTML=ROOT(IX[s[o.index]]||2,b.innerHTML,'(',')');n.data=n.data.slice(end+1);n.before(q.content);t.data=s.slice(0,o.index);scan(n.previousSibling.querySelector('.rs-ra'));if(RE.test(t.data))html1(t);return}}
+ if(/[√∛∜]$/.test(s)&&t.nextElementSibling&&t.nextSibling===t.nextElementSibling&&/^(I|B|EM)$/.test(t.nextSibling.tagName)){const n=t.nextSibling,d=document.createElement('template');d.innerHTML=ROOT(IX[s.slice(-1)]||2,n.outerHTML);n.replaceWith(d.content);t.data=s.slice(0,-1);if(RE.test(t.data))html1(t);return}
+ const h=conv(s);if(!h.includes('class="rt'))return;const d=document.createElement('template');d.innerHTML=h;
+ /* in a flex or grid box the pieces would become separate boxes */
+ if(/flex|grid/.test(getComputedStyle(p).display)){const w=document.createElement('span');w.className='rs-rw';w.append(d.content);t.replaceWith(w)}else t.replaceWith(d.content)};
+/* text inside a picture (svg): measure the letters and draw the same sign there */
+const wait=new Set();
+const draw=T=>{let s=T.textContent;if(!RE.test(s)){if(T._rp){T._rp.remove();T._rp=null}return}
+ if(!T._rd||T._rd.out!==s){/* letters with their own style (italic tspans) keep it: one entry per letter */const Q=[];for(const n of T.childNodes){if(n.nodeType===3)for(const c of n.data)Q.push([c,null]);else if(n.nodeName==='tspan'&&!n.children.length)for(const c of n.textContent)Q.push([c,n.getAttribute('fill-opacity')==='0'?null:n]);else return}
+  const o=[],R=[],go=(i,end)=>{while(i<end){const c=Q[i][0];if(RE.test(c)){const u=under(Q.map(q=>q[0]).join('').slice(0,end),i+1);if(u){const r={k:IX[c]||2,at:o.length};o.push(['√',0],['\u2009',null]);R.push(r);r.a=o.length;go(u.a,u.b);r.b=o.length;i=u.e;continue}}o.push(Q[i++])}};go(0,Q.length);if(!R.length)return;
+  T.style.whiteSpace='pre';T.textContent='';for(let i=0;i<o.length;){const k=o[i][1];let j=i,x='';while(j<o.length&&o[j][1]===k&&(k!==0||j===i))x+=o[j++][0];if(k===null)T.append(x);else{const e=k===0?document.createElementNS(NS,'tspan'):k.cloneNode(false);if(k===0){e.setAttribute('fill-opacity','0');e.setAttribute('stroke-opacity','0')}e.textContent=x;T.append(e)}i=j}T._rd={out:T.textContent,R}}
+ let g;try{g=T._rd.R.map(r=>{const q=T.getExtentOfChar(r.at),f=T.getStartPositionOfChar(r.a),z=T.getEndPositionOfChar(r.b-1);return{r,x:q.x,f:f.x,z:z.x,y:f.y}});if(!g[0].f&&!g[0].z||g.some(q=>!(q.z>q.f)))throw 0}catch(e){wait.add(T);return}
+ wait.delete(T);const c=getComputedStyle(T),F=parseFloat(c.fontSize);if(T._rp)T._rp.remove();const G=document.createElementNS(NS,'g');G.setAttribute('class','rs-rp');G.setAttribute('fill','none');G.setAttribute('stroke',c.fill);G.setAttribute('stroke-linecap','round');G.setAttribute('stroke-linejoin','round');G.setAttribute('aria-hidden','true');if(T.getAttribute('transform'))G.setAttribute('transform',T.getAttribute('transform'));if(c.opacity!=='1')G.setAttribute('opacity',c.opacity);
+ const n=v=>v.toFixed(2);for(const q of g){const deep=T._rd.R.some(o=>o!==q.r&&o.at>=q.r.a&&o.at<q.r.b)?.12:/[²³⁴⁵⁶⁷⁸⁹ⁿ]/.test(T._rd.out.slice(q.r.a,q.r.b))?.1:0,top=q.y-F*(.86+deep),bot=q.y+F*.1,mid=q.y-F*.27,p=document.createElementNS(NS,'path'),w=q.f-q.x;p.setAttribute('d',`M${n(q.x+w*.04)} ${n(mid)}L${n(q.x+w*.24)} ${n(mid-F*.06)}L${n(q.x+w*.5)} ${n(bot)}L${n(q.x+w*.9)} ${n(top)}H${n(q.z+F*.06)}`);p.setAttribute('stroke-width',n(F*.07));G.append(p);
+  if(q.r.k>2){const t=document.createElementNS(NS,'text');t.setAttribute('x',n(q.x+w*.02));t.setAttribute('y',n(mid-F*.16));t.setAttribute('font-size',n(F*.5));t.setAttribute('stroke','none');t.setAttribute('fill',c.fill);t.setAttribute('font-weight','700');t.textContent=q.r.k;G.append(t)}}
+ T.after(G);T._rp=G};
+const scan=R=>{if(!R.isConnected)return;if(R.nodeType===3){const p=R.parentElement;if(!p||!RE.test(R.data))return;R=p}if(R.nodeType!==1)return;const svg=R.closest('text');if(svg){if(!svg.closest('.rs-rp'))draw(svg);return}if(R.closest('script,style,textarea,title,.sr,.rs-rh'))return;if(!RE.test(R.textContent))return;
+ const W=document.createTreeWalker(R,NodeFilter.SHOW_TEXT),L=[],S=new Set();for(let t;t=W.nextNode();)if(RE.test(t.data)){const p=t.parentElement,x=p.closest('text');if(x)S.add(x);else if(!p.closest('.rs-rh,script,style,textarea,title,option,.sr,svg'))L.push(t)}L.forEach(html);S.forEach(x=>{if(!x.closest('.rs-rp'))draw(x)})};
+const M=new MutationObserver(Q=>{const S=new Set();for(const m of Q){if(m.type==='characterData')S.add(m.target);else if(m.target.closest&&m.target.closest('text'))S.add(m.target);else for(const n of m.addedNodes)S.add(n)}S.forEach(scan);[...wait].forEach(t=>t.isConnected?draw(t):wait.delete(t))});
+const go=()=>{scan(document.body);M.observe(document.body,{childList:true,subtree:true,characterData:true})};document.body?go():document.addEventListener('DOMContentLoaded',go);
+addEventListener('resize',()=>[...wait].forEach(draw));document.addEventListener('toggle',()=>[...wait].forEach(draw),true)})();</script></head>
+<body><a class="skip" href="#main">Skip to the page</a><header><h1>Find my starting point</h1><ol id="tabs" aria-label="Steps"></ol><button data-a="look" aria-haspopup="dialog">Display</button><a class="allg" href="../../precalculus.html">All modules</a></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="look" aria-labelledby="lookh"><h2 id="lookh">Display</h2><fieldset><legend>Text size</legend><label><input type="radio" name="t" value="0">Fits my screen</label><label><input type="radio" name="t" value="1">Larger</label><label><input type="radio" name="t" value="2">Largest</label></fieldset><fieldset><legend>Easier to read</legend><label><input type="checkbox" name="c">High contrast</label><label><input type="checkbox" name="s">More space between letters and lines</label></fieldset><button class="go" data-a="shut">Done</button></dialog>
+<script>/* ---------- soft moves between screens (topic pages and the starting check). A last layer: it changes no answer, no text and no saved work.
+   MOVE(part, game) runs after every new screen. Nothing moves when the student's device asks for less motion. ---------- */
+window.MOVE=(()=>{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,E='cubic-bezier(.22,.7,.3,1)';
+let last=null,back=false,at=null,done=null,W=0;
+document.addEventListener('click',e=>{const b=e.target.closest('button');back=!!b&&(b.dataset.a==='back'||/^\W*(Back|Step before)/.test(b.textContent))},true);
+document.addEventListener('submit',()=>{back=false},true);
+const go=(L,F,ms=240,o={})=>L.forEach(e=>e&&e.animate(F,{duration:ms,easing:E,...o}));
+const slide=(L,b)=>go(L,[{opacity:0,transform:`translateX(${b?-26:26}px)`},{opacity:1,transform:'none'}]),fade=L=>go(L,[{opacity:0,transform:'scale(.985)'},{opacity:1,transform:'none'}],300);
+const txt=q=>($(q)?.textContent||'').trim(),box=()=>{const b=$('#tabs [aria-current] b');if(!b)return null;const r=b.getBoundingClientRect();return r.width?{x:r.left,y:r.top,w:r.width}:null},tick=()=>$$('#tabs>*').map(t=>t.classList.contains('done'));
+/* the gold ring glides from the old step to the new step of the top bar */
+const ring=(a,b)=>{const r=document.createElement('i');r.className='mvring';r.setAttribute('aria-hidden','true');r.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.w}px`;document.body.append(r);
+ const m=r.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px)`,opacity:1},{transform:'none',opacity:1,offset:.8},{transform:'none',opacity:0}],{duration:420,easing:E});m.onfinish=m.oncancel=()=>r.remove();setTimeout(()=>r.remove(),900)};
+return(part,game)=>{const now={part,h:txt('#main h2'),q:game?'':txt('#main .big')+txt('#main .story')+txt('#main .qq')+txt('#main legend'),x:game?'':txt('#exh')},p=last,b=box(),d=tick(),same=W===innerWidth;last=now;
+ const a=at,o=done,bk=back;at=b;done=d;W=innerWidth;back=false;if(!p||still())return'';let r='';
+ if(p.part!==part){fade([...$('#main').children]);if(a&&b&&same&&(a.x!==b.x||a.y!==b.y))ring(a,b);r='part'}
+ else if(p.h!==now.h||p.q!==now.q&&!now.x){const f=$$('#main .quiz form'),L=f.length?f:$$('#main .card>.txt,#main .card>.pic');slide(L.length?L:[...$('#main').children],bk);r=bk?'back':'next'}
+ else if(p.x!==now.x){slide([$('#main .ex')],bk);r='step'}
+ /* a part is finished: a short check mark, then the next step lights up */
+ if(o&&o.length===d.length){const T=$$('#tabs>*');d.forEach((v,i)=>{if(!v||o[i])return;go([T[i].querySelector('b')],[{transform:'scale(.4)'},{transform:'scale(1.45)',offset:.55},{transform:'none'}],480);
+  const n=T.findIndex((t,j)=>j>i&&!d[j]);if(n>0)go([T[n].querySelector('b')],[{boxShadow:'0 0 0 0 #ffc857'},{boxShadow:'0 0 0 .7em #ffc85700'}],700,{delay:480,iterations:2});r+=' done'})}
+ return r}})();
+/* ---------- the mountain of the starting check: a trail that draws itself, ten links, a moving pin. PT (the stops) and hiker (the pin) come with draw(); MODURL and MNAME come from the page. ---------- */
+const MTN=(()=>{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,E='cubic-bezier(.22,.7,.3,1)';let PT=[],hiker;
+const pos=k=>k>9?[350,96]:[PT[k][0]+(k===8?34:-34),PT[k][1]+26],line=()=>`M${PT.map(p=>p.join(' ')).join('L')}L380 84`;
+/* how far along the trail every stop is, 0 to 1 */
+const far=()=>{const L=[0],P=[...PT,[380,84]];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return L.map(v=>v/L[L.length-1])};
+const o={first:true,shown:'',area:0};
+o.draw=(st,at,all,pole,pt,pin)=>{PT=pt;hiker=pin;return`<mask id="mk" maskUnits="userSpaceOnUse" x="-16" y="0" width="656" height="420"><path class="mkp" d="${line()}" pathLength="1" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="1 1"/></mask><path mask="url(#mk)" d="${line()}" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round" stroke-linejoin="round"/><g class="fl">${pole(236,222,'Precalculus',132,'#0b6660',-1)}</g><g class="fl">${pole(382,78,'Calculus',104,'#b3261e',1)}</g>
+${PT.map(([X,Y],i)=>{const s=st?st[i]:'re',c={ok:'#0b6660',next:'#ffd34d',re:'#fff',learn:'#b8cfee'}[s];return`<a class="stp" data-n="${i}" href="${MODURL(i+1)}" target="_top"${st?' tabindex="-1"':''} aria-label="Module ${i+1}: ${MNAME[i]}"><circle cx="${X}" cy="${Y}" r="25" fill="${s==='next'?'#ffd34d':'#fff'}" fill-opacity="${s==='next'?.5:0}" class="hal"/><g class="nb0"><circle class="cir" cx="${X}" cy="${Y}" r="18" fill="${c}" stroke="#0b1c31" stroke-width="3"/><text x="${X}" y="${Y+6.5}" text-anchor="middle" font-size="18.5" font-weight="700" fill="${s==='ok'?'#fff':'#0b1c31'}">${i+1}</text></g></a>`}).join('')}<g class="mpin" pointer-events="none">${hiker(pos(all?10:at))}</g><g class="tip" style="display:none" aria-hidden="true"><rect rx="8" fill="#14263a"/><text font-size="21" font-weight="700" fill="#fff" text-anchor="middle"></text></g>`};
+/* the small trail beside the questions */
+o.mini=i=>`<svg class="mt" viewBox="26 100 404 300" aria-hidden="true"><path d="M${PT.map(p=>p.join(' ')).join('L')}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6" stroke-linejoin="round"/>${PT.map(([X,Y],j)=>`<circle cx="${X}" cy="${Y}" r="15" fill="${j<i?'#fff':j===i?'#ffc857':'#1d3f72'}" stroke="#fff" stroke-width="5"/>`).join('')}<g class="mpn"><g transform="translate(${PT[i][0]-27} ${PT[i][1]-74}) scale(.9)"><path d="M30 77C14 54 4 43 4 28a26 26 0 0 1 52 0c0 15-10 26-26 49z" fill="#d9402b" stroke="#fff" stroke-width="6"/><circle cx="30" cy="28" r="9" fill="#fff"/></g></g></svg>`;
+/* the name of a module, above its number. It stays while the pointer is on it; Escape closes it */
+let tm=0;const hide=()=>{const t=$('.tip');if(t)t.style.display='none'};
+const name=a=>{clearTimeout(tm);const t=$('.tip'),n=+a.dataset.n;if(!t)return;const x=t.querySelector('text'),r=t.querySelector('rect');x.textContent=`${n+1}. ${MNAME[n]}`;t.style.display='';/* above, below or beside the number: the first place that covers no other number; else at the foot of the mountain */
+ const w=x.getComputedTextLength()+28,cl=v=>Math.max(w/2-8,Math.min(632-w/2,v)),[a0,b0]=PT[n],free=([X,Y])=>Y>2&&Y+37<419&&!PT.some(([p,q])=>p+20>X-w/2&&p-20<X+w/2&&q+20>Y&&q-20<Y+37),[X,Y]=[[cl(a0),b0-66],[cl(a0),b0+27],[cl(a0+w/2+30),b0-18],[cl(a0-w/2-30),b0-18]].find(free)||[cl(a0),386];x.setAttribute('x',X);x.setAttribute('y',Y+26);for(const[k,v]of Object.entries({x:X-w/2,y:Y,width:w,height:37}))r.setAttribute(k,v)};
+document.addEventListener('pointerover',e=>{const a=e.target.closest?.('.stp');if(a)return name(a);clearTimeout(tm);if(!e.target.closest?.('.tip'))tm=setTimeout(()=>{if(!document.activeElement?.closest?.('.stp'))hide()},220)});
+document.addEventListener('focusin',e=>{const a=e.target.closest?.('.stp');a?name(a):hide()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+/* a pressed number answers at once; the module then loads as a new page */
+document.addEventListener('click',e=>{const a=e.target.closest?.('.stp');if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)a.classList.add('go1')});addEventListener('pageshow',()=>$$('.go1').forEach(a=>a.classList.remove('go1')));
+const A=(e,F,t)=>e&&e.animate(F,{easing:E,fill:'backwards',...t}),flags=d=>$$('.fl').forEach((f,i)=>A(f,[{opacity:0,transform:'scaleY(0)'},{opacity:1,transform:'scaleY(1.08)',offset:.7},{opacity:1,transform:'none'}],{duration:380,delay:d+i*170}));
+/* the pin goes from stop a to stop b along the trail */
+const walk=(e,a,b,ms,t={},P=pos)=>{if(!e||a===b)return;const z=P(b),s=b>a?1:-1,F=[];for(let k=a;k!==b+s;k+=s){const q=P(k);F.push({transform:`translate(${q[0]-z[0]}px,${q[1]-z[1]}px)`})}e.animate(F,{duration:ms,easing:'ease-in-out',fill:'backwards',...t})};
+/* step 0 = welcome, 1 = questions, 2 = results */
+o.play=(step,key)=>{const quiet=still(),R=route(D.a);
+ if(step===0&&$('.hero .pic svg')&&o.first){o.first=false;if(quiet)return;const L=far(),T=1350;A($('.mkp'),[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:T,easing:'linear',delay:150});
+  $$('.nb0').forEach((g,i)=>A(g,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.18)',offset:.65},{opacity:1,transform:'none'}],{duration:300,delay:100+L[i]*T}));A($('.mpin'),[{opacity:0,transform:'translateY(-46px)'},{opacity:1,transform:'none'}],{duration:380});flags(T+150)}
+ if(step===1){const i=R.area,p=o.area;o.area=i;if(p===i||quiet)return;walk($('.mpn'),p,i,650,{},k=>PT[k]);[$('.side .ic'),$('.side .nm')].forEach(x=>A(x,[{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}],{duration:320}))}
+ if(step===2){o.area=0;o.result(key,startOf(R.st))}};
+/* results of the starting check and of the final review. nx = the stop to start with, -1 = all are strong */
+o.result=(key,nx)=>{const g=$('.stp');if(!g||o.shown===key)return;o.shown=key;if(still())return;const end=nx<0?10:nx;/* low pages show no mountain: then the list comes in row by row */if(!g.getBoundingClientRect().height){$$('.mods li,.far li').forEach((l,i)=>A(l,[{opacity:0},{opacity:1}],{duration:260,delay:150+i*80}));return}
+  $$('.stp').forEach((a,i)=>{const c=a.querySelector('.cir'),t=a.querySelector('text'),d=250+i*110;A(c,[{fill:'#fff'},{fill:c.getAttribute('fill')}],{duration:260,delay:d});A(t,[{fill:'#0b1c31'},{fill:t.getAttribute('fill')}],{duration:260,delay:d});A(a.querySelector('.nb0'),[{transform:'none'},{transform:'scale(1.2)'},{transform:'none'}],{duration:300,delay:d,fill:'none'})});
+  const t=1450,ms=300+end*140;walk($('.mpin'),0,end,ms,{delay:t});if(nx>=0){const h=$$('.hal')[nx];A(h,[{opacity:0},{opacity:0}],{duration:t+ms});h.animate([{transform:'none',opacity:1},{transform:'scale(1.5)',opacity:0,offset:.8},{transform:'none',opacity:1}],{duration:900,delay:t+ms,iterations:3})}};
+return o})();
+</script>
+<script>const MODURL=n=>(["../number-road/index.html","../power-valley/index.html","../equation-trail/index.html","../line-railway/index.html","../polynomial-islands/index.html","../root-forest/index.html","../parabola-park/index.html","../function-city/index.html","../growth-garden/index.html","../wave-coast/index.html"])[n-1],MNAME=["Fractions and negative numbers","Expressions and exponents","Equations and inequalities","Lines and systems","Polynomials and factoring","Rational expressions and radicals","Quadratics","Functions","Exponentials and logarithms","Trigonometry"];</script>
+<script>
+'use strict';const ONLY='one';
+/* Shared look: the page picks a layout and a text size that fit the screen; the student can change the display. */
+const LOOK=(()=>{const R=document.documentElement,KEY='precalc.look',own=parseFloat(getComputedStyle(R).fontSize)/16||1;
+let O={t:0,c:0,s:0};try{O={...O,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+{const s=document.createElement('style');s.textContent='.nw1,.nw1 *{white-space:nowrap!important}';document.head.append(s)}
+let lk='',last=0,lt=false,kind='';
+const fit=k=>{const m=document.querySelector('#main');m.style.overflowY='hidden';try{fit0(k)}finally{m.style.overflowY=''}};
+const fit0=k=>{const same=!!k&&k===lk;lk=k||'';if(k)kind=k;/* games and maps never scroll: the text gets as large as the page allows */const one=/^(game|map)/.test(kind);const W=innerWidth,H=innerHeight,m=document.querySelector('#main');let wide=W>=540&&W/H>1.02;const lay=()=>{R.classList.toggle('wide',wide);R.classList.toggle('tall',!wide)};lay();R.classList.toggle('hc',!!O.c);R.classList.toggle('sp',!!O.s);R.classList.toggle('big',!one&&(O.t>0||own>1.05));R.classList.remove('tight','tinyp');
+ /* short answers: every answer on ONE line. The number of columns comes from the longest answer; a little smaller text is tried first. */
+ const line1=e=>{e.classList.add('nw1');const r=e.scrollWidth<=e.clientWidth+1;e.classList.remove('nw1');return r};
+ const cells=()=>{for(const g of m.querySelectorAll('.pk,.grid')){if(g.closest('.stage')||g.children.length<2)continue;const B=[...g.children],n=B.length,C=n===4?[4,2,1]:n===3?[3,2,1]:n===2?[2,1]:n===6?[3,2,1]:[2,1],put=(c,s)=>{g.style.setProperty('grid-template-columns','repeat('+c+',minmax(0,1fr))','important');B.forEach(b=>{b.style.fontSize=s?s+'em':'';b.style.paddingInline='.45em'})};let ok=null;const f0=(B[0].style.fontSize='',parseFloat(getComputedStyle(B[0]).fontSize)),out=()=>B.some(b=>b.scrollWidth>b.clientWidth+1)?999:0,full=()=>m.scrollHeight>m.clientHeight+1;
+  /* 1: two or more columns, one line each */for(const s of[0,.93,.86,.8]){if(s&&f0*s<12.9)break;for(const c of C)if(!ok&&c>1){put(c,s);if(B.every(b=>line1(b)))ok=[c,s]}if(ok)break}
+  /* 2: one column, when the page has room for it */if(!ok&&n<5)for(const s of[0,.9]){if(ok||s&&f0*s<12.9)break;put(1,s);if(B.every(b=>line1(b))&&!full())ok=[1,s]}
+  /* 3: long answers: two columns, or the lowest */if(!ok){const H=C.map(c=>{put(c,0);return[c,g.offsetHeight*(c>2?1.3:c<2&&n>2&&n<5?1.6:1)+out()]}).sort((a,b)=>a[1]-b[1]);ok=[H[0][0],0]}put(...ok);/* the page is full: the lowest arrangement */if(full()){const L=[0,.9].flatMap(s=>s&&f0*s<11.9?[]:C.map(c=>{put(c,s);return[c,s,g.offsetHeight+out()]})).sort((a,b)=>a[2]-b[2]);put(L[0][0],L[0][1])}}
+  for(const b of m.querySelectorAll('.txt>.big,.qp>.big')){if(b.querySelector('.fr,svg,br'))continue;b.style.fontSize='';if(line1(b))continue;const f=parseFloat(getComputedStyle(b).fontSize);b.style.fontSize=f*.84+'px';if(!line1(b))b.style.fontSize=''}};
+ const best=wide?Math.min(W/60,H/33,34):Math.min(W/23.5,H/42,26),low=13.5,set=f=>{R.style.fontSize=f+'px';/* long answers: one column */const o=document.querySelector('.opts');if(o){o.classList.remove('one');if([...o.children].some(l=>l.scrollWidth>l.clientWidth+1))o.classList.add('one')}if(!one)cells()},over=()=>m.scrollHeight>m.clientHeight||one&&(R.scrollWidth>W||!!window.CROWD&&CROWD()),/* text of a game button that does not fit into the button */cut=()=>[...m.querySelectorAll('.stage button')].some(e=>e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+2);
+ /* the student's own choice of larger text is never made smaller: then the page may scroll */
+ let f=Math.max(low,best)*Math.max(1,own)*[1,1.22,1.5][O.t];const free=!one&&(O.t||own>1.05);if(wide&&W/f<42&&free){wide=false;lay()}if(same&&last&&!free){R.classList.toggle('tight',lt);f=last}set(f);if(free)return;
+ while((over()||cut())&&f>low){f=Math.max(low,f-Math.max(.5,f*.05));set(f)}
+ if(over()||cut()){R.classList.add('tight');f=Math.max(low,best);set(f);while((over()||cut())&&f>low){f=Math.max(low,f-Math.max(.5,f*.05));set(f)}}
+ /* the smallest screens: only what is needed stays */if(over()){R.classList.add('tinyp');/* less on the page: the text may grow again */f=Math.max(low,best);set(f);while((over()||cut()&&f>low)&&f>12){f-=.5;set(f)}}/* low frames, as in a small window: free space on the page makes the text larger */if(!one&&!same&&wide&&!/^train/.test(kind)){const top=Math.min(W/60,H/27,20);while(f+.5<=top){set(f+.5);if(over()||cut()){set(f);break}f+=.5}}
+ last=f;lt=R.classList.contains('tight')};
+addEventListener('resize',()=>fit());
+return{fit,get:()=>O,set(k,v){O[k]=v;try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}fit()}}})();
+/* Question bank: every question is a pattern with new numbers for each attempt.
+   MAP[area] = 3 questions; o = 4 options [html, words, key], the first one is right.  FULL[area] = 2 questions; v = the number to type.
+   ok(key or v) = an independent check, used only by test_bank.js. */
+const m=(h,s)=>`<span class="eq" role="img" aria-label="${s}">${h}</span>`,x='<i>x</i>',y='<i>y</i>',fr=(p,q)=>`<span class="fr"><span>${p}</span><span>${q}</span></span>`,sup=(b,e)=>`${b}<sup>${e}</sup>`,sq=v=>sup(v,2);
+const N=v=>v<0?'−'+-v:''+v,W=v=>v<0?'negative '+-v:''+v,gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(b));
+const PW=(v,e)=>e===1?v:v+(e===2?' squared':e===3?' cubed':' to the '+e);
+/* plus or minus a number after something */
+const pm=b=>b<0?` − ${-b}`:` + ${b}`,pw=b=>b<0?` minus ${-b}`:` plus ${b}`;
+/* a polynomial from its coefficients: [html, words, function] */
+const pol=(cs,v='x')=>{let h='',s='';const V=`<i>${v}</i>`,d=cs.length-1;cs.forEach((c,i)=>{if(!c)return;const e=d-i,a=Math.abs(c),t=(a===1&&e?'':a)+(e?(e>1?sup(V,e):V):''),w=(a===1&&e?'':a+' ')+(e?PW(v,e):'');h+=h?(c<0?' − ':' + ')+t:(c<0?'−':'')+t;s+=s?(c<0?' minus ':' plus ')+w:(c<0?'negative ':'')+w});return[h,s.trim(),t=>cs.reduce((p,c)=>p*t+c,0)]};
+const XS=[1.3,2.7,4.1],keyOf=f=>XS.map(f),eqF=f=>k=>k.length===3&&k.every((v,i)=>same(v,f(XS[i])));
+const nu=v=>[N(v),W(v),v],xe=v=>[`${x} = ${N(v)}`,'x equals '+W(v),v],po=(cs,v)=>{const p=pol(cs,v);return[p[0],p[1],keyOf(p[2])]};
+/* fractions: rf = reduced, uf = as it is */
+const uf=(p,q)=>[(p<0?'−':'')+fr(Math.abs(p),q),(p<0?'negative ':'')+Math.abs(p)+' over '+q,p/q],rf=(p,q)=>{const g=gcd(p,q);return q/g===1?nu(p/g):uf(p/g,q/g)};
+const pt=(a,b)=>[`(${N(a)}, ${N(b)})`,`the point ${W(a)}, ${W(b)}`,[a,b]],lcm=(a,b)=>a*b/gcd(a,b);
+const TRI=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]],tri=r=>{const t=r.of(TRI);return r(0,1)?t:[t[1],t[0],t[2]]};
+const BANK={map:[
+ [r=>{const a=r(3,12),b=r(2,9);return{q:'Add: '+m(`−${a} + ${b}`,`negative ${a} plus ${b}`),o:[b-a,a-b,-a-b,a+b].map(nu),ok:k=>k+a===b}},
+  r=>{const b=r.of([2,3,4,5,6]),d=r.of([2,3,4,5,6,8]),a=r(1,b-1),c=r(1,d-1),L=lcm(b,d);if(b===d||gcd(a,b)>1||gcd(c,d)>1||L>24)return;return{q:'Add the fractions: '+m(fr(a,b)+' + '+fr(c,d),`${a} over ${b} plus ${c} over ${d}`),o:[rf(a*L/b+c*L/d,L),uf(a+c,b+d),uf(a+c,L),uf(a*c,b*d)],ok:k=>same(k-c/d,a/b)}},
+  r=>{const a=r(2,9),b=r(2,12);return{q:'Subtract: '+m(`−${a} − (−${b})`,`negative ${a} minus negative ${b}`),o:[b-a,-a-b,a+b,a-b].map(nu),ok:k=>k-b===-a}}],
+ [r=>{const a=r(2,5),b=r(1,9),n=r(2,5);return{q:'Find the value of '+m(a+x+' + '+b,`${a} x plus ${b}`)+' when '+m(`${x} = −${n}`,`x equals negative ${n}`)+'.',o:[b-a*n,a*n+b,a-n+b,-a*n-b].map(nu),ok:k=>(k-b)/a===-n}},
+  r=>{const a=r(2,5),p=r(2,5),n=r(2,3),t=(c,e)=>[c+sup(x,e),`${c} x to the ${e}`,keyOf(v=>c*v**e)];return{q:'Simplify: '+m(`(${a}${sup(x,p)})<sup>${n}</sup>`,`open parenthesis, ${a} ${PW('x',p)}, close parenthesis, ${n===2?'squared':'cubed'}`),o:[t(a**n,p*n),t(a,p*n),t(a**n,p+n),t(a,p+n)],ok:eqF(v=>(a*v**p)**n)}},
+  r=>{const p=r(3,7),q=r(2,6),d=r(2,5),t=e=>[sup(x,e),`x to the ${e}`,keyOf(v=>v**e)];if(p+q-d<2)return;return{q:`Simplify, when ${x} is not 0: `+m(fr(`${sup(x,p)} · ${sup(x,q)}`,sup(x,d)),`${PW('x',p)} times ${PW('x',q)}, over ${PW('x',d)}`),o:[p+q-d,p*q-d,p+q+d,p+q].map(t),ok:eqF(v=>v**p*v**q/v**d)}}],
+ [r=>{const a=r(2,9),b=r(a+1,a+9),L=r(0,1),t=(s,v)=>[`${x} ${s?'&lt;':'&gt;'} ${N(v)}`,`x is ${s?'less':'greater'} than ${W(v)}`,[s,v]];return{q:'Solve: '+m(`${x} + ${a} ${L?'&lt;':'&gt;'} ${b}`,`x plus ${a} is ${L?'less':'greater'} than ${b}`),o:[t(L,b-a),t(1-L,b-a),t(L,a+b),t(1-L,a+b)],ok:k=>[-30.5,b-a-.5,b-a+.5,60.5].every(v=>(k[0]?v<k[1]:v>k[1])===(L?v+a<b:v+a>b))}},
+  r=>{const a=r(1,9),b=r(2,5),s=r.nz(6),c=a-b*s;return{q:'Solve: '+m(`${a} − ${b}${x} = ${N(c)}`,`${a} minus ${b} x equals ${W(c)}`),o:[s,-s,a-c-b,c-a+b].map(xe),ok:k=>a-b*k===c}},
+  r=>{const a=r(2,5),b=r(1,5),s=r(2,9),c=(a-1)*s-a*b;if(!c)return;return{q:'Solve: '+m(`${a}(${x} − ${b}) = ${x}${pm(c)}`,`${a} times, x minus ${b}, equals x${pw(c)}`),o:[s,(b+c)%(a-1)?s+b:(b+c)/(a-1),-s,(a-1)*s].map(xe),ok:k=>a*(k-b)===k+c}}],
+ [r=>{const a=r(2,4),b=r(1,5),u=r(1,4),v=a*u+b;return{q:'Which point is on the line '+m(`${y} = ${a}${x} + ${b}`,`y equals ${a} x plus ${b}`)+'?',o:[pt(u,v),pt(v,u),pt(u,a*u-b),pt(u+1,v)],ok:k=>k[1]===a*k[0]+b}},
+  r=>{const s=r.nz(5),d=r(2,4),u=r(0,4),v=r(1,6),w=v+s*d;if(Math.abs(s)<2)return;return{q:`A line goes through the points ${pt(u,v)[0]} and ${pt(u+d,w)[0]}. What is its slope?`,o:[nu(s),uf(Math.sign(s),Math.abs(s)),nu(s*d),nu(d)],ok:k=>same(v+k*(u+d-u),w)}},
+  r=>{const b=r(1,6),a=b+r(1,6);return{q:m(`${x} + ${y} = ${a+b}`,`x plus y equals ${a+b}`)+' and '+m(`${x} − ${y} = ${a-b}`,`x minus y equals ${a-b}`)+`. What is ${x}?`,o:[a,b,2*b,2*a].map(nu),ok:k=>k-(a+b-k)===a-b}}],
+ [r=>{const k=r(2,4),b=r(1,4),a=b+r(2,5),A=pol([1,a,0]),B=pol([k,-b,0]);return{q:'Add: '+m(`(${A[0]}) + (${B[0]})`,`${A[1]}, plus, ${B[1]}`),o:[po([1+k,a-b,0]),po([1+k,a+b,0]),po([1+k+a-b,0,0]),po([k,a-b,0])],ok:eqF(t=>A[2](t)+B[2](t))}},
+  r=>{const a=r(2,5),b=r(a+1,7),s=r(0,1)?1:-1,P=pol([1,s*(a+b),a*b]),f=(u,w)=>[`(${x}${pm(u)})(${x}${pm(w)})`,`x${pw(u)}, times x${pw(w)}`,keyOf(t=>(t+u)*(t+w))];return{q:'Factor: '+m(P[0],P[1]),o:[f(s*a,s*b),f(-s*a,-s*b),f(s,s*a*b),f(-s,s*a*b)],ok:eqF(P[2])}},
+  r=>{const a=r(2,7),b=r(2,7);if(a===b)return;return{q:'Multiply: '+m(`(${x} + ${a})(${x} − ${b})`,`x plus ${a}, times x minus ${b}`),o:[po([1,a-b,-a*b]),po([1,b-a,-a*b]),po([1,0,-a*b]),po([1,-a-b,-a*b])],ok:eqF(t=>(t+a)*(t-b))}}],
+ [r=>{const a=r.nz(7),p=r(2,9);return{q:`Which value of ${x} is not allowed in `+m(fr(p,x+pm(-a)),`${p} over, x${pw(-a)}`)+'?',o:[a,0,-a,p].map(nu),ok:k=>k-a===0}},
+  r=>{const a=r.nz(9);if(Math.abs(a)<2)return;const A=Math.abs(a);return{q:`Simplify, when ${x} is not ${N(a)}: `+m(fr(`${sq(x)} − ${a*a}`,x+pm(-a)),`x squared minus ${a*a}, over x${pw(-a)}`),o:[po([1,a]),po([1,-a]),po([1,0,A]),[''+A,''+A,keyOf(()=>A)]],ok:eqF(t=>t===a?NaN:(t*t-a*a)/(t-a))}},
+  r=>{const k=r.of([2,3,5,6,7]),n=r.of([2,3,5]),t=(c,d)=>[`${c}√${d}`,`${c} square root of ${d}`,c*Math.sqrt(d)];return{q:'Simplify: '+m('√'+k*n*n,'square root of '+k*n*n),o:[t(n,k),t(k,n),t(n*n,k),t(n*k,k)],ok:v=>same(v*v,k*n*n)}}],
+ [r=>{const n=r(4,12);return{q:'Find all solutions: '+m(`${sq(x)} = ${n*n}`,`x squared equals ${n*n}`),o:[[`${n} and −${n}`,`${n} and negative ${n}`,[n,-n]],[`only ${n}`,`only ${n}`,[n]],[`only ${n*n/2}`,`only ${n*n/2}`,[n*n/2]],[`${n} and 0`,`${n} and 0`,[n,0]]],ok:k=>k.length===2&&k[0]!==k[1]&&k.every(v=>v*v===n*n)}},
+  r=>{const q=r(1,5),p=q+r(1,5),R=pol([p-q,p*q]);return{q:'Find all solutions: '+m(`${sq(x)} = ${R[0]}`,`x squared equals ${R[1]}`),o:[[p,-q],[-p,q],[p,q],[p]].map(k=>[k[1]===undefined?'only '+N(k[0]):N(k[0])+' and '+N(k[1]),k.map(W).join(' and '),k]),ok:k=>k.length===2&&k.every(v=>v*v===R[2](v))}},
+  r=>{const h=r.nz(6),k=r.nz(6);return{q:'What is the lowest point of the graph of '+m(`${y} = (${x}${pm(-h)})<sup>2</sup>${pm(k)}`,`y equals, x${pw(-h)}, squared,${pw(k)}`)+'?',o:[pt(h,k),pt(-h,k),pt(k,h),pt(h,-k)],ok:P=>{const f=t=>(t-h)**2+k;return f(P[0])===P[1]&&f(P[0]-.1)>P[1]&&f(P[0]+.1)>P[1]}}}],
+ [r=>{const a=r(2,5),b=r(1,6),n=r(2,5);return{q:m(`<i>f</i>(${x}) = ${a}${x} − ${b}`,`f of x equals ${a} x minus ${b}`)+'. What is '+m(`<i>f</i>(${n})`,`f of ${n}`)+'?',o:[a*n-b,a*n,n-b,a*n+b].map(nu),ok:k=>(k+b)/a===n}},
+  r=>{const n=r(2,5),k=r(1,6),a='<i>a</i>';return{q:m(`<i>f</i>(${x}) = ${sq(x)} + ${k}`,`f of x equals x squared plus ${k}`)+'. What is '+m(`<i>f</i>(${a} + ${n})`,`f of, a plus ${n}`)+'?',o:[po([1,2*n,n*n+k],'a'),po([1,0,n*n+k],'a'),po([1,0,n+k],'a'),po([1,n,n*n+k],'a')],ok:eqF(t=>(t+n)**2+k)}},
+  r=>{const a=r(2,4),b=r(1,5),n=r(2,4);return{q:m(`<i>f</i>(${x}) = ${a}${x} − ${b}`,`f of x equals ${a} x minus ${b}`)+' and '+m(`<i>g</i>(${x}) = ${sq(x)}`,'g of x equals x squared')+'. What is '+m(`<i>f</i>(<i>g</i>(${n}))`,`f of g of ${n}`)+'?',o:[a*n*n-b,(a*n-b)**2,(a*n)**2-b,2*a*n-b].map(nu),ok:k=>(k+b)/a===n**2}}],
+ [r=>{const a=r(2,5),n=r(2,3);return{q:'Find the value: '+m(sup(a,'−'+n),`${a} to the negative ${n}`),o:[uf(1,a**n),nu(-(a**n)),nu(-a*n),uf(1,a*n)],ok:k=>same(k*a**n,1)}},
+  r=>{const b=r(2,3),t=b===2?5:3,p=r(1,t),q=r(1,t);if(p===q||p+q<4)return;return{q:'Find the value: '+m(`log<sub>${b}</sub> ${b**p} + log<sub>${b}</sub> ${b**q}`,`log base ${b} of ${b**p}, plus log base ${b} of ${b**q}`),o:[p+q,p*q,b**p+b**q,b**(p+q)].map(nu),ok:k=>b**k===b**p*b**q}},
+  r=>{const b=r(2,3),p=r(3,b===2?6:4),a=r(1,p-1);return{q:'Solve: '+m(`${sup(b,x+' + '+a)} = ${b**p}`,`${b} to the power x plus ${a} equals ${b**p}`),o:[p-a,p,b**(p-1)-a,b**(p-1)].map(xe),ok:k=>b**(k+a)===b**p}}],
+ [r=>{const[a,b,c]=tri(r),s=[a,b,c].slice().sort((u,w)=>u-w);return{q:`A right triangle has sides ${s[0]} cm, ${s[1]} cm, and ${s[2]} cm. Angle <i>A</i> is across from the ${a} cm side. What is `+m('sin <i>A</i>','sine of A')+'?',o:[uf(a,c),uf(b,c),uf(a,b),uf(c,a)],ok:k=>same(k,Math.sin(Math.atan2(a,b)))}},
+  r=>{const[a,b,c]=tri(r),s=r(0,1),f=s?['sin','sine','cos','cosine','II']:['cos','cosine','sin','sine','IV'],th='<i>θ</i>';return{q:m(`${f[0]} ${th} = ${fr(a,c)}`,`${f[1]} of theta equals ${a} over ${c}`)+`, and the angle is in quadrant ${f[4]}. What is `+m(`${f[2]} ${th}`,`${f[3]} of theta`)+'?',o:[uf(-b,c),uf(b,c),uf(c-a,c),uf(a-c,c)],ok:k=>{const t=s?Math.PI-Math.asin(a/c):-Math.acos(a/c);return same(k,s?Math.cos(t):Math.sin(t))}}},
+  r=>{const T=r.of([['cos',3,1],['sin',6,1],['sin',3,3],['cos',6,3],['sin',4,2],['cos',4,2]]),H={1:uf(1,2),2:[fr('√2',2),'square root of 2, over 2',Math.SQRT2/2],3:[fr('√3',2),'square root of 3, over 2',Math.sqrt(3)/2]};return{q:'Find the exact value: '+m(`${T[0]} ${fr('<i>π</i>',T[1])}`,`${T[0]==='sin'?'sine':'cosine'} of pi over ${T[1]}`),o:[H[T[2]],...[1,2,3].filter(i=>i!==T[2]).map(i=>H[i]),nu(1)],ok:k=>same(k,Math[T[0]](Math.PI/T[1]))}}]],
+full:[
+ [r=>{const a=r(2,6),b=r(2,6),p=r(1,a-1),q=r(1,b-1),L=lcm(a,b),v=p*L/a-q*L/b;if(a===b||gcd(p,a)>1||gcd(q,b)>1||!v||L>20)return;return{q:'Find the value: '+m(`(${fr(p,a)} − ${fr(q,b)}) ÷ ${fr(1,L)}`,`${p} over ${a} minus ${q} over ${b}, all divided by 1 over ${L}`),v,ok:k=>same(k/L+q/b,p/a)}},
+  r=>{const a=r(2,6),b=r(2,3);return{q:'Find the value: '+m(`−${sup(a,2)} + (−${b})<sup>3</sup>`,`negative, ${a} squared, plus, negative ${b} in parentheses, cubed`),v:-a*a-b*b*b,ok:k=>k-(-b)*(-b)*(-b)===0-a**2}}],
+ [r=>{const p=r(2,5),q=r(2,5),d=r(2,6);if(p*q-d<2)return;return{q:'Simplify '+m(fr(`(${sup(x,p)})<sup>${q}</sup>`,sup(x,d)),`${PW('x',p)}, to the ${q}, over ${PW('x',d)}`)+` to one power of ${x}. What is the exponent?`,v:p*q-d,ok:k=>same(1.3**k*1.3**d,(1.3**p)**q)}},
+  r=>{const[b,n,d,v]=r.of([[8,2,3,4],[27,2,3,9],[16,3,4,8],[4,3,2,8],[9,3,2,27],[25,3,2,125],[64,2,3,16],[81,3,4,27],[32,3,5,8]]);return{q:'Find the value: '+m(sup(b,n+'/'+d),`${b} to the power ${n} over ${d}`),v,ok:k=>k>0&&k**d===b**n}}],
+ [r=>{const a=r(2,5),b=r(1,5),c=r(2,6),d=r(1,4),s=r.nz(6),e=a*(s-b)-c*(s+d);if(a===c||Math.abs(e)>40)return;return{q:'Solve: '+m(`${a}(${x} − ${b}) − ${c}(${x} + ${d}) = ${N(e)}`,`${a} times, x minus ${b}, minus ${c} times, x plus ${d}, equals ${W(e)}`),v:s,ok:k=>a*(k-b)-c*(k+d)===e}},
+  r=>{const a=r(1,6),b=r(a+1,12),s=r(0,1);return{q:'The equation '+m(`|${x} − ${a}| = ${b}`,`absolute value of x minus ${a}, equals ${b}`)+` has two solutions. What is the ${s?'smaller':'larger'} one?`,v:s?a-b:a+b,ok:k=>Math.abs(k-a)===b&&(s?k<a:k>a)}}],
+ [r=>{const k=r.nz(6),b=r.nz(5);if(Math.abs(k)<2)return;const P=pol([k,b]);return{q:'A line is perpendicular to '+m(`${y} = ${P[0]}`,`y equals ${P[1]}`)+'. What is its slope?',v:-1/k,ok:t=>same(t*k,-1)}},
+  r=>{const a=r(2,5),b=r(2,5),u=r(1,6),w=r.nz(5),d=u-w;if(!d)return;return{q:m(`${a}${x} + ${b}${y} = ${N(a*u+b*w)}`,`${a} x plus ${b} y equals ${W(a*u+b*w)}`)+' and '+m(`${x} − ${y} = ${N(d)}`,`x minus y equals ${W(d)}`)+`. What is ${x}?`,v:u,ok:k=>a*k+b*(k-d)===a*u+b*w}}],
+ [r=>{const a=r(2,7),b=r(2,7);if(a===b)return;return{q:m(`${x} + ${a}`,`x plus ${a}`)+' is a factor of '+m(`${sq(x)} + <i>k</i>${x} − ${a*b}`,`x squared plus k x minus ${a*b}`)+'. What is <i>k</i>?',v:a-b,ok:k=>a*a-k*a-a*b===0}},
+  r=>{const c=r(2,5),n=r(2,6),P=pol([c,0,-c*n*n,0]);return{q:'What is the largest solution of '+m(`${P[0]} = 0`,`${P[1]} equals 0`)+'?',v:n,ok:k=>P[2](k)===0&&[1,2,3,4,5,6,7,8,9,10,11,12,13].every(j=>P[2](k+j)>0)}}],
+ [r=>{const k=r(2,3),s=r(2,10),R=rf(k+1,k*s);if(!Number.isInteger(1/R[2])&&R[0].length<9)return;return{q:'Solve: '+m(`${fr(1,x)} + ${fr(1,k+x)} = ${R[0]}`,`1 over x, plus 1 over ${k} x, equals ${R[1]}`),v:s,ok:t=>same(1/t+1/(k*t),R[2])}},
+  r=>{const s=r(3,8),c=s*s-s;return{q:'Solve: '+m(`√(${x} + ${c}) = ${x}`,`square root of, x plus ${c}, equals x`),v:s,ok:k=>k>=0&&Math.sqrt(k+c)===k}}],
+ [r=>{const n=r.nz(9);if(Math.abs(n)<3)return;return{q:m(`${sq(x)}${n<0?' − ':' + '}${2*Math.abs(n)}${x} + <i>c</i>`,`x squared ${n<0?'minus':'plus'} ${2*Math.abs(n)} x plus c`)+' is a perfect square. What is <i>c</i>?',v:n*n,ok:c=>(2*n)**2-4*c===0}},
+  r=>{const k=r(2,4),n=r(1,5),P=pol([k,k*n-1,-n]);return{q:'What is the positive solution of '+m(`${P[0]} = 0`,`${P[1]} equals 0`)+'?',v:1/k,ok:t=>t>0&&Math.abs(P[2](t))<1e-9}}],
+ [r=>{const a=r(1,9),b=r(2,5),n=r(2,7);return{q:m(`<i>f</i>(${x}) = ${fr(`${x} + ${a}`,b)}`,`f of x equals, x plus ${a}, over ${b}`)+'. What is '+m(`<i>f</i><sup>−1</sup>(${n})`,`f inverse of ${n}`)+'?',v:b*n-a,ok:k=>(k+a)/b===n}},
+  r=>{const p=r(0,4),q=p+r(2,5);return{q:'What is the average rate of change of '+m(`<i>f</i>(${x}) = ${sq(x)}`,'f of x equals x squared')+' from '+m(`${x} = ${p}`,`x equals ${p}`)+' to '+m(`${x} = ${q}`,`x equals ${q}`)+'?',v:p+q,ok:k=>p*p+k*(q-p)===q*q}}],
+ [r=>{const b=r.of([2,3,4,5]),p=r(2,b>3?3:4);return{q:'Solve: '+m(`log<sub>${b}</sub> ${x} = ${p}`,`log base ${b} of x equals ${p}`),v:b**p,ok:k=>same(Math.log(k)/Math.log(b),p)}},
+  r=>{const i=r(1,4),j=r(0,i-1),a=2**i,d=a-2**j;return{q:'Solve: '+m(`log<sub>2</sub> ${x} + log<sub>2</sub>(${x} − ${d}) = ${i+j}`,`log base 2 of x, plus log base 2 of x minus ${d}, equals ${i+j}`),v:a,ok:k=>k>d&&same(Math.log2(k)+Math.log2(k-d),i+j)}}],
+ [r=>{const[f,n,d]=r.of([['sin',5,6],['sin',7,6],['sin',11,6],['cos',2,3],['cos',4,3],['cos',5,3],['sin',3,2]]);return{q:'Find the exact value: '+m(`${f} ${fr(n+'<i>π</i>',d)}`,`${f==='sin'?'sine':'cosine'} of ${n} pi over ${d}`),v:Math.round(2*Math[f](n*Math.PI/d))/2,ok:k=>same(k,Math[f](n*Math.PI/d))}},
+  r=>{const[f,c,v]=r.of([['cos',1,300],['cos',-1,240],['sin',1,150],['sin',-1,330]]);return{q:m(`2 ${f} <i>θ</i> = ${N(c)}`,`2 ${f==='sin'?'sine':'cosine'} theta equals ${W(c)}`)+', and <i>θ</i> is from 0° to 360°. What is the largest solution, in degrees?',v,ok:k=>{const g=t=>Math.abs(2*Math[f](t*Math.PI/180)-c)<1e-9;if(!g(k))return false;for(let t=k+1;t<=360;t++)if(g(t))return false;return true}}}]]};
+/* the same seed always gives the same question, so Back and coming back later show the same numbers */
+const makeQ=(k,n,seed)=>{let s=(seed*131+n*7919+(k==='full'?500009:0))>>>0;const u=()=>{s=s+0x6D2B79F5>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},r=(a,b)=>a+Math.floor(u()*(b-a+1));r.of=l=>l[r(0,l.length-1)];r.nz=a=>{const v=r(1,a);return r(0,1)?v:-v};
+ const p=k==='full'?2:3,g=BANK[k][Math.floor(n/p)][n%p];for(let i=0;i<500;i++){const q=g(r);if(q&&(k!=='map'||new Set(q.o.map(o=>JSON.stringify([].concat(o[2]).map(v=>typeof v==='number'?+v.toFixed(7):v)))).size===4))return q}throw Error('no question '+k+n)};
+/* Find my starting point: the harder questions, 3 in each area = the 2 of bank.js (full) + 1 new one here. SKILL = the name of the skill in every question, for the results. */
+const HARD3=[
+ r=>{const a=r(2,9),b=r(2,5),c=r(1,6),d=c+r(1,6);return{q:'Find the value: '+m(`${a} − ${b}(${c} − ${d})`,`${a} minus ${b} times, ${c} minus ${d}`),v:a+b*(d-c),ok:k=>k+b*(c-d)===a}},
+ r=>{const a=r(2,4),u=r(2,5),w=r(2,6);return{q:'Find the value of '+m(`${a}${sq(x)} − ${x}${y}`,`${a} x squared minus x y`)+' when '+m(`${x} = −${u}`,`x equals negative ${u}`)+' and '+m(`${y} = ${w}`,`y equals ${w}`)+'.',v:a*u*u+u*w,ok:k=>k+(-u)*w===a*(-u)**2}},
+ r=>{const b=r(2,6),n=r(1,9),c=r(1,9),a=c+b*n+r(0,b-1);return{q:'What is the largest whole number '+x+' for which '+m(`${a} − ${b}${x} ≥ ${c}`,`${a} minus ${b} x is greater than or equal to ${c}`)+' is true?',v:n,ok:k=>a-b*k>=c&&a-b*(k+1)<c}},
+ r=>{const s=r.nz(4),d=r(1,3),u=r(1,4),b=r.nz(8),v=s*u+b,w=v+s*d;if(!v||Math.abs(v)>12||Math.abs(w)>15)return;return{q:`A line goes through the points ${pt(u,v)[0]} and ${pt(u+d,w)[0]}. At which value of ${y} does it cross the ${y}-axis?`,v:b,ok:k=>(v-k)*(u+d)===(w-k)*u}},
+ r=>{const a=r(2,5),b=r(2,7);return{q:'Multiply: '+m(`(${a}${x} − ${b})<sup>2</sup>`,`open parenthesis, ${a} x minus ${b}, close parenthesis, squared`)+`. What number is in front of ${x} in the answer?`,v:-2*a*b,ok:k=>a*a+k+b*b===(a-b)**2}},
+ r=>{const p=r.of([2,3,5,6,7,10,11,13]),q=r(1,5);if(p===q*q)return;return{q:'Multiply, and simplify to one number: '+m(`(√${p} + ${q})(√${p} − ${q})`,`square root of ${p}, plus ${q}, times, square root of ${p}, minus ${q}`),v:p-q*q,ok:k=>same(k,(Math.sqrt(p)+q)*(Math.sqrt(p)-q))}},
+ r=>{const h=r.nz(5),c=r(-6,12),P=pol([1,-2*h,c]),f=P[2];if(!c||c===h*h)return;return{q:'What is the smallest value of '+m(`${y} = ${P[0]}`,`y equals ${P[1]}`)+'?',v:c-h*h,ok:k=>f(h)===k&&f(h-.1)>k&&f(h+.1)>k}},
+ r=>{const b=r(2,6),n=r(2,9);return{q:'What is the smallest value of '+x+' that you can put into '+m(`<i>f</i>(${x}) = √(${b}${x} − ${b*n})`,`f of x equals square root of, ${b} x minus ${b*n}`)+'?',v:n,ok:k=>b*k-b*n===0}},
+ r=>{const b=r.of([2,3,5]),a=r(1,4),c=r(1,5);return{q:'Solve: '+m(`${sup(b*b,`${x} − ${a}`)} = ${sup(b,`${x} + ${c}`)}`,`${b*b} to the power x minus ${a}, equals ${b} to the power x plus ${c}`),v:2*a+c,ok:k=>same((b*b)**(k-a),b**(k+c))}},
+ r=>{const a=r(2,6),b=r.of([2,3,4,5,6,8]),f=r(0,1);return{q:'What is the period of the graph of '+m(`${y} = ${a} ${f?'sin':'cos'}(${b}${x})`,`y equals ${a} ${f?'sine':'cosine'} of ${b} x`)+', in degrees?',v:360/b,ok:k=>k>0&&k*b===360}}];
+BANK.h=BANK.full.map((l,i)=>[...l,HARD3[i]]);
+const SKILL={b:[
+ ['adding negative numbers','adding fractions','subtracting negative numbers'],
+ ['the value of an expression','a power of a power','multiplying and dividing powers'],
+ ['simple inequalities','equations with a negative number','equations with parentheses'],
+ ['points on a line','slope','two equations with two unknowns'],
+ ['adding polynomials','factoring','multiplying polynomials'],
+ ['values that are not allowed','simplifying rational expressions','simplifying square roots'],
+ ['equations with a square','solving by factoring','the lowest point of a graph'],
+ ['the value of a function','an expression inside a function','a function inside a function'],
+ ['negative exponents','values of logarithms','exponential equations'],
+ ['sine in a right triangle','signs in the four quadrants','exact values of sine and cosine']],
+h:[
+ ['fractions in one calculation','powers of negative numbers','order of operations'],
+ ['rules of exponents','fractions as exponents','negative numbers in an expression'],
+ ['equations with two parentheses','absolute value','inequalities'],
+ ['perpendicular lines','systems of equations','the line through two points'],
+ ['factors of a polynomial','equations with a cube','the square of a binomial'],
+ ['equations with fractions','equations with square roots','multiplying square roots'],
+ ['completing the square','factoring with a number in front','the smallest value'],
+ ['inverse functions','average rate of change','the domain of a function'],
+ ['logarithms as powers','equations with logarithms','equations with two bases'],
+ ['exact values in all quadrants','equations with sine and cosine','the period of a graph']]};
+/* the question of an area: qOf(2,'h1',seed) */
+const qOf=(i,q,seed)=>makeQ(q[0]==='b'?'map':'h',i*3+ +q[1],seed+(q[0]==='b'?0:77777));
+/* Find my starting point: which question comes next, and what the answers say. Every student gets 2 or 3 questions from EACH of the 10 areas.
+   An answer is 0 = right, 1-3 = wrong, 9 = I don't know yet. b = basic question (choose), h = harder question (type).
+   Basic start: b0 b1; both right -> h0 (right = strong, wrong = practice); one right -> b2 (right = practice, wrong = learn); none right = learn.
+   Hard start (after a strong area): h0 h1; both right = strong; one right -> h2 (right = strong, it was a slip; wrong = practice); none right -> b2 (right = practice, wrong = learn). */
+const areaStep=(hard,l)=>{const r=l.map(v=>v===0),n=r.length;if(!n)return{q:hard?'h0':'b0'};if(n===1)return{q:hard?'h1':'b1'};
+ const c=r[0]+r[1];if(n===2){if(hard)return c===2?{s:'ok'}:{q:c?'h2':'b2'};return c===0?{s:'learn'}:{q:c===2?'h0':'b2'}}
+ if(hard)return{s:c?(r[2]?'ok':'re'):r[2]?'re':'learn'};return{s:c===2?(r[2]?'ok':'re'):r[2]?'re':'learn'}};
+/* all answers in a row -> {area, q} = the question now, or {done}; st = result of each finished area, log = [area, question, answer] */
+const route=a=>{const st=[],log=[];let p=0;for(let i=0;i<10;i++){const hard=i>0&&st[i-1]==='ok',l=[];for(;;){const x=areaStep(hard,l);if(x.s){st.push(x.s);break}if(p>=a.length)return{area:i,q:x.q,first:!l.length,st,log};log.push([i,x.q,a[p]]);l.push(a[p++])}}return{done:true,st,log}};
+/* ready: no area to learn, and at most 2 areas to practice (precalculus: areas 1-7, calculus: all 10) */
+const readyOf=st=>{const f=l=>!l.includes('learn')&&l.filter(s=>s==='re').length<3;return{pre:f(st.slice(0,7)),cal:f(st)}};
+/* the first area that is not strong (user, 12/30/2026: the areas build on each other); -1 = none */
+const startOf=st=>st.findIndex(s=>s!=='ok');
+/* the one number for the gradebook: strong areas (0-10), + 50 when ready for precalculus, + 90 when ready for calculus; after the point = the module to start with */
+const scoreOf=st=>{const R=readyOf(st);return(R.cal?90:R.pre?50:0)+st.filter(s=>s==='ok').length+(startOf(st)+1)/100};
+const $=q=>document.querySelector(q);
+/* the 10 areas; the questions are in bank.js */
+const MOD=['Fractions and negative numbers','Expressions and exponents','Equations and inequalities','Lines and systems','Polynomials and factoring','Rational expressions and radicals','Quadratics','Functions','Exponentials and logarithms','Trigonometry'].map(n=>({n}));
+/* ---------- the mountain ---------- */
+const PT=[[54,372],[134,350],[212,366],[296,340],[232,300],[152,276],[240,240],[330,214],[402,176],[338,138]];
+const tree=()=>'';
+const cloud=()=>'';
+const hiker=([X,Y])=>`<g transform="translate(${X-17} ${Y-62}) scale(.56)"><path d="M30 77C14 54 4 43 4 28a26 26 0 0 1 52 0c0 15-10 26-26 49z" fill="#d9402b" stroke="#1d3f72" stroke-width="5"/><circle cx="30" cy="28" r="9" fill="#fff"/></g>`;
+const hill=st=>{const word={ok:'strong',next:'start here',re:'practice',learn:'learn'},at=st?Math.max(0,st.indexOf('next')):0,all=st&&!st.includes('next');
+ const pole=(X,Y,t,w,c,L)=>`<path d="M${X} ${Y}v-58" stroke="#0f2440" stroke-width="4"/><path d="M${X} ${Y-58}h${L*w}l${-L*10} 14 ${L*10} 14h${-L*w}z" fill="${c}"/><text x="${X+L*(w/2-3)}" y="${Y-37.500}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${t}</text>`;
+ return`<svg viewBox="-16 0 656 420" preserveAspectRatio="xMidYMax meet" role="${st?'img':'group'}" aria-label="${st?'Your trail. '+st.map((s,i)=>`${i+1}, ${word[s]}`).join('. ')+'.':'A mountain trail with 10 links, one for each module. A Precalculus flag stands after stop 7. A Calculus flag stands at the top.'}" overflow="visible"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf3fb"/><stop offset=".55" stop-color="#eaf3fb"/><stop offset="1" stop-color="#dbe9f6"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb0d6"/><stop offset="1" stop-color="#5d86b8"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbdff1"/><stop offset="1" stop-color="#b5cfe8"/></linearGradient></defs>
+<path d="M-900 0H1540V420H-900z" fill="url(#sky)"/><path d="M-900-1500H1540V1H-900z" fill="#eaf3fb"/>${cloud(210,64,1)}${cloud(548,104,1.2)}
+<path d="M-900 420V330L-60 270 70 200 190 300 420 210 540 130 700 240 1540 330V420z" fill="#cfe0f1"/><path d="M60 420L150 262 232 214 382 74 470 170 520 200 640 330 720 420z" fill="url(#mt)"/><path d="M382 74l88 96 50 30 120 130 80 90H470L420 250z" fill="#102542" fill-opacity=".28"/><path d="M382 74l-56 52 24 10 18-14 20 18 20-13 20 11 9-7z" fill="#fff"/>
+<path d="M-900 420V340Q-200 380 60 335 220 300 380 335 520 362 700 325 1100 300 1540 350V420z" fill="url(#gr)"/>${tree(26,346,1)}${tree(392,372,1.1)}${tree(430,362,.9)}${tree(476,384,1.3)}${tree(540,366,1)}${tree(592,388,1.4)}${tree(100,402,.9)}
+${MTN.draw(st,at,all,pole,PT,hiker)}</svg>`};
+/* ---------- Find my starting point: one check for everybody. The path is in route.js, the questions in bank.js + bank3.js, the mountain comes from start.js ---------- */
+const IC=['½','x²','x = ?','╱','( )','√','∪','f(x)','log','sin'],KEY='precalc.startone';
+const API=window.XW&&XW.api||(w=>{for(let i=0;i<12;i++){try{if(w.API)return w.API;if(w.parent===w)break;w=w.parent}catch(e){break}}return null})(window),on=!!API&&String(API.LMSInitialize(''))==='true',T0=Date.now(),seed=()=>1+Math.floor(Math.random()*999999);
+/* a = answers in a row, sd = which numbers the questions have, pr = strong areas last time (-1 = first time) */
+let D={a:[],sd:seed(),pr:-1},ord=null,ended=false;try{const d=JSON.parse((on?API.LMSGetValue('cmi.suspend_data'):localStorage.getItem(KEY))||'null');if(d&&Array.isArray(d.a)&&d.sd)D={...D,...d}}catch(e){}
+const strong=st=>st.filter(s=>s==='ok').length;
+const keep1=()=>{try{const R=route(D.a);if(R.done&&!localStorage.getItem('precalc.first'))localStorage.setItem('precalc.first',JSON.stringify({st:R.st,t:Date.now()}))}catch(e){}};
+const save=()=>{if(ended)return;const t=JSON.stringify(D);if(!on){try{localStorage.setItem(KEY,t)}catch(e){}keep1();return}
+ const p=n=>String(n).padStart(2,'0'),s=(k,v)=>API.LMSSetValue(k,String(v)),R=route(D.a),q=Math.floor((Date.now()-T0)/1000);
+ if(R.done){s('cmi.core.score.min',0);s('cmi.core.score.max',100);s('cmi.core.score.raw',scoreOf(R.st).toFixed(2))}
+ s('cmi.core.lesson_status','incomplete');s('cmi.core.session_time','00'+p(Math.floor(q/3600))+':'+p(Math.floor(q/60)%60)+':'+p(q%60)+'.00');s('cmi.core.exit','suspend');s('cmi.suspend_data',t);API.LMSCommit('')};
+addEventListener('pagehide',()=>{save();if(on&&!ended){API.LMSFinish('');ended=true}});
+const mix=()=>{const l=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+const show=(h,t,f=true)=>{$('#main').innerHTML=h;document.title=t+' | Find my starting point';LOOK.fit();$('#main').scrollTop=0;if(f)$('#main h2').focus({preventScroll:true});window.VOS&&VOS();MOVE('s'+STEP);MTN.play(STEP,D.a.join())};
+let STEP=0;const step=i=>{STEP=i;$('#tabs').innerHTML=['Welcome','Questions','My results'].map((t,j)=>`<li${i===j?' aria-current="step"':j<i?' class="done"':''}><b aria-hidden="true">${j<i?'✓':j+1}</b><span class="tx">${t}</span>${j<i?'<span class="sr">, done</span>':''}</li>`).join('')};
+const home=f=>{step(0);const n=D.a.length,R=route(D.a);show(`<div class="card hero"><div class="pic">${hill()}</div><div class="txt"><h2 tabindex="-1">Find the right place to start</h2><p>You get 2 or 3 questions from each of the 10 areas. When you do well, the questions get harder.</p><p>No grade and no time limit. You can stop and come back. Work without help, so that the result fits you.</p><div class="picks"><button class="pick" data-a="begin"><b>${R.done?'See my results':n?'Continue':'Start'}</b><span>${R.done?'You finished all 10 areas.':n?`Question ${n+1}, area ${R.area+1} of 10`:'Take paper and a pencil.'}</span></button></div></div></div>`,'Welcome',f)};
+const ask=()=>{const R=route(D.a);if(R.done)return result();const n=D.a.length,i=R.area,h=R.q[0]==='h',q=qOf(i,R.q,D.sd),nm=MOD[i].n;step(1);ord=ord||mix();
+ const body=h?`<label class="qq" for="v">${q.q}</label><div class="ans"><input id="v" autocomplete="off" aria-describedby="how msg"><span id="how">Type a number, like −3 or 1/2.</span></div>`:`<fieldset><legend>${q.q}</legend><div class="opts">${ord.map(j=>`<label><input type="radio" name="r" value="${j}"><span>${m(q.o[j][0],q.o[j][1])}</span></label>`).join('')}<label class="idk"><input type="radio" name="r" value="9"><span>I don’t know yet</span></label></div></fieldset>`;
+ show(`<div class="card quiz"><div class="side"><span class="ic" aria-hidden="true">${IC[i]}</span><span class="nm">${nm}</span>${MTN.mini(i)}<span class="dots" aria-hidden="true">${MOD.map((_,j)=>`<span class="${j<i?'on':j===i?'now':''}"></span>`).join('')}</span><span class="cnt">Area ${i+1} of 10</span><button type="button" class="stop" data-a="home">Stop for now</button></div><form><h2 tabindex="-1">Question ${n+1}<span class="sr">. Area ${i+1} of 10, ${nm}</span></h2>${body}<div class="nav"><button type="button" data-a="back">Back</button><p id="msg" role="alert"></p>${h?'<button type="button" data-a="idk">I don’t know yet</button>':''}<button class="go">Next</button></div></form></div>`,'Question '+(n+1))};
+/* results: how much to practice, ready or not, and every area */
+const TAG={ok:['✓','Strong'],re:['↻','Practice'],learn:['＋','Learn']};
+const result=()=>{step(2);const st=route(D.a).st,R=readyOf(st),nx=startOf(st),k=10-strong(st),miss=route(D.a).log.some(l=>l[2]!==0);
+ const T=R.cal?'You are ready for calculus!':R.pre?'You are ready for precalculus!':k===10?'All 10 areas need practice':k===1?'1 area needs practice':k+' of 10 areas need practice';
+ const P=R.cal||R.pre?(k?`${k===1?'One area still needs':k+' areas still need'} practice.`:'Every area is strong.'):k>4?'This is a lot of practice, and you can do it: one module at a time, in this order.':'Practice these areas, and then take this check again.';
+ const box=(t,b,y)=>`<li class="${y?'yes':''}">${t} <b>${y?'<span aria-hidden="true">✓ </span>':''}${b}</b></li>`,w=(s,i)=>i===nx?['★','Start here']:TAG[s];
+ show(`<div class="card res one"><div class="pic">${hill(st.map((s,i)=>i===nx?'next':s))}</div><div class="txt"><h2 tabindex="-1">${T}</h2><p class="plan">${P}</p><ul class="ready">${box(D.pr>=0?'Strong (last time '+D.pr+')':'Strong areas',10-k+' of 10')}${box('Precalculus',R.pre?'Ready':'Not yet',R.pre)}${box('Calculus',R.cal?'Ready':'Not yet',R.cal)}</ul><ol class="mods">${MOD.map((q,i)=>`<li class="${i===nx?'next':st[i]}"><span class="no">${i+1}</span><span><a href="${MODURL(i+1)}" target="_top"><span class="sr">Open module ${i+1}: </span>${q.n}</a></span><b><span aria-hidden="true">${w(st[i],i)[0]}</span> ${w(st[i],i)[1]}</b></li>`).join('')}</ol><div class="nav">${nx<0?'':`<a class="golink" href="${MODURL(nx+1)}" target="_top">Go to module ${nx+1}</a>`}${miss?'<button data-a="skills">Skills to practice</button>':''}<button data-a="again">Take it again</button><button data-a="home">Start page</button></div></div></div>`,'My results')};
+/* the skills of all missed questions, area by area */
+const skills=()=>{const R=route(D.a),nx=startOf(R.st),L=MOD.map((q,i)=>[i,q.n,R.log.filter(l=>l[0]===i&&l[2]!==0).map(l=>SKILL[l[1][0]][i][+l[1][1]])]).filter(l=>l[2].length);step(2);
+ show(`<div class="card sk"><div class="txt"><h2 tabindex="-1">Skills to practice</h2><p>These are the questions you missed. The number is the number of the module.</p><ol class="sks">${L.map(([i,n,s])=>`<li class="${i===nx?'next':R.st[i]}"><span class="no">${i+1}</span><span><b>${n}</b>${i===nx?' <span class="tg">★ Start here</span>':R.st[i]==='ok'?' <span class="tg">✓ Strong, only one miss</span>':''}<span class="wh">${s.join(', ')}</span></span></li>`).join('')}</ol><div class="nav"><button data-a="begin" class="go">Back to my results</button></div></div></div>`,'Skills to practice')};
+const add=v=>{D.a.push(v);ord=null;save();ask()};
+const ACT={begin(){ord=null;ask()},home(){home()},skills(){skills()},again(){const R=route(D.a);D={...D,a:[],sd:seed(),pr:R.done?strong(R.st):D.pr};ord=null;save();home()},back(){if(!D.a.length)return home();D.a.pop();ord=null;save();ask()},idk(){add(9)},
+ look(){const o=LOOK.get();document.querySelectorAll('#look input').forEach(e=>{e.checked=e.type==='radio'?+e.value===o.t:!!o[e.name]});$('#look').showModal()},shut(){$('#look').close()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b.dataset.v)});
+document.addEventListener('change',e=>{const i=e.target;if(i.closest('#look'))LOOK.set(i.name,i.type==='radio'?+i.value:i.checked?1:0);else if($('#msg'))$('#msg').textContent=''});
+const num=s=>{const r=/^([-+]?(?:\d+\.?\d*|\.\d+))(?:\/(-?\d+))?$/.exec(s.replace(/\s|°|degrees?/gi,'').replace(/[−–]/g,'-').replace(/^[a-zθ]=/i,''));return r&&+r[2]!==0?(r[2]?r[1]/r[2]:+r[1]):null};
+document.addEventListener('submit',e=>{e.preventDefault();const R=route(D.a);if(R.done)return;
+ if(R.q[0]==='h'){const v=num($('#v').value);if(v===null){$('#msg').textContent='Type a number first.';$('#v').focus();return}/* a rounded decimal such as 0.33 is fine */const w=qOf(R.area,R.q,D.sd).v,d=Math.abs(v-w);add(d<1e-6||!Number.isInteger(w)&&d<.0051?0:1);return}
+ const c=$('input[name=r]:checked');if(!c){$('#msg').textContent='Choose one answer first.';$('input[name=r]').focus();return}add(+c.value)});
+home(false);
+</script><script>const VOICE={lines:{"map_home":"Welcome! This check finds out what you already know. It is not a test, and there is no grade.","again":"Welcome back! Your answers are safe. We go on where you stopped.","area1":"First area: fractions and negative numbers.","area2":"Next: expressions and exponents.","area3":"Now equations and inequalities. What makes both sides equal?","area4":"Lines and systems. A small sketch may help you.","area5":"Polynomials and factoring. Halfway there! You can take a short break.","area6":"Rational expressions and radicals. Read slowly, and look at the bottom of each fraction.","area7":"Quadratics. Remember, there may be two answers.","area8":"Functions. What goes in, and what comes out?","area9":"Exponentials and logarithms. Not learned yet? That is fine. Say so, and go on.","area10":"The last area: trigonometry. You are almost done!","idk":"Thank you for being honest. Now we know where to start.","empty":"Choose or type an answer first. You can also say that you do not know it yet.","back":"You can change your answer. Take your time.","full_cal":"You are ready for calculus! You can be proud of this work.","full_pre":"You are ready for precalculus! The list shows you what comes next.","full_not":"Not ready yet, and now you know exactly what to practice. Start with the yellow area.","on":"My voice is on. You can turn it off at any time."},test:0};
+/* ---------- the voice: one player for the whole page. VOICE = {lines:{key:text}, test:1 = captions only}. ----------
+ Silent until the student presses something. One line at a time; a new line stops the old one. window.VO is shared with the place pages inside the map. */
+window.VO=(()=>{const K='precalc.voice',o={on:1,q:[],now:'',text:'',last:[],log:[],pick:{},once:new Set(),view:null,tm:0,box:null,btn:[]};try{o.on=+(localStorage.getItem(K)??1)}catch(e){}
+ const L=VOICE.lines,one=k=>{if(L[k])return k;const A=Object.keys(L).filter(x=>x.replace(/\d$/,'')===k);if(!A.length)return'';const B=A.filter(x=>x!==o.pick[k]),C=B.length?B:A;return o.pick[k]=C[Math.floor(Math.random()*C.length)]};
+ o.has=k=>!!one(k);const cap=t=>{o.text=t;try{o.view&&o.view(t)}catch(e){}};
+ o.stop=()=>{o.q=[];o.now='';clearTimeout(o.tm);if(o.box){o.box.onended=o.box.onerror=null;o.box.pause()}cap('')};
+ const next=()=>{const k=o.q.shift();if(!k)return o.stop();const t=L[k],on=()=>{if(o.now===k)o.tm=setTimeout(next,250)};o.now=k;o.log.push(k);cap(t);if(VOICE.test){o.tm=setTimeout(next,900+48*t.length);return}
+  const a=o.box=o.box||new Audio();a.onended=on;a.onerror=()=>{o.tm=setTimeout(on,48*t.length)};if(window.XW&&XW.hand){XW.src(k).then(u=>{if(o.now===k){a.src=u;a.play().catch(()=>a.onerror())}},()=>a.onerror());return}a.src='audio/'+k+'.mp3';const p=a.play();if(p)p.catch(e=>{if(o.now===k&&e.name==='NotAllowedError')o.stop()})};
+ o.say=(...ks)=>{const A=ks.filter(Boolean).map(one).filter(Boolean);if(!A.length)return;o.last=A;if(!o.on)return;o.stop();o.q=A.slice();next()};
+ /* another page takes over the caption: the old one is cleaned first */
+ o.look=f=>{try{o.view&&o.view!==f&&o.view('')}catch(e){}o.view=f};
+ o.first=k=>!o.once.has(k)&&!!o.once.add(k);
+ o.set=v=>{o.on=v?1:0;try{localStorage.setItem(K,o.on)}catch(e){}if(!v)o.stop();o.btn.forEach(f=>{try{f()}catch(e){}})};
+ o.again=()=>{if(!o.on)o.set(1);o.say(...o.last)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)o.stop()});addEventListener('pagehide',()=>o.stop());return o})();
+/* ---------- buttons and caption, the same in every page. VO = the shared player ---------- */
+const voUI=VO=>{const q=x=>document.querySelector(x),SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><g class="wv" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M16 9q2.500 3 0 6M19 6q5 6 0 12"/></g><path class="xx" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>',AG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.500-5.300" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M4 3v6h6z" fill="currentColor"/></svg>';
+ q('header [data-a=look]').insertAdjacentHTML('beforebegin',`<button type="button" class="vob" id="vob" aria-label="Voice" title="Voice on or off">${SPK}</button><button type="button" class="vob" id="voa" aria-label="Say it again" title="Say it again">${AG}</button>`);
+ document.body.insertAdjacentHTML('beforeend','<div id="vcap" aria-hidden="true" popover="manual"></div>');const C=q('#vcap'),B=q('#vob'),paint=()=>B.setAttribute('aria-pressed',!!VO.on);paint();VO.btn=VO.btn.filter(f=>f.map);if(q('#nodes'))paint.map=1;VO.btn.push(paint);
+ const press=(b,f)=>b.addEventListener('click',e=>{e.stopPropagation();f()});press(B,()=>{if(VO.on)VO.set(0);else{VO.set(1);VO.last.length?VO.say(...VO.last):VO.say('on')}});press(q('#voa'),()=>VO.again());
+ const vis=e=>{if(!e)return 0;const r=e.getBoundingClientRect();return r.width>90&&r.height>8&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth+1?r:0};
+ /* where the caption is: in the speech bubble of the guide; else over the title of the page; else in a strip at the bottom. With an open window: at the top, over the sleeping header. */
+ let last='',hit=null,rq=0,sc=0;const pos=()=>q('#main')?.scrollTop||0,again=()=>{/* only after real scrolling, so it can never run in a circle */if(last&&hit&&pos()!==sc&&C.matches(':popover-open')&&/^(bot|mid)$/.test(C.className)&&hit())show(last)};document.addEventListener('scroll',()=>{if(!last)return;cancelAnimationFrame(rq);rq=requestAnimationFrame(again)},{capture:true,passive:true});
+ const show=t=>{last=t;hit=null;sc=pos();const dl=q('dialog[open]'),bub=q('.gd .bub'),h1=q('header h1'),f=q('.foot #say');
+  if(bub&&bub.dataset.old!==undefined){bub.innerHTML=bub.dataset.old;delete bub.dataset.old;bub.classList.remove('vsay','lg','xs')}h1.classList.remove('vhid');if(f)f.classList.remove('vhid');if(C.matches(':popover-open'))C.hidePopover();C.className='';C.removeAttribute('style');if(!t)return;
+  const mn=q('#main'),more=()=>mn?mn.scrollHeight-mn.clientHeight:0;
+  if(!dl&&vis(bub)){const m0=Math.max(0,more())+1,ok=()=>more()<=m0;bub.dataset.old=bub.innerHTML;bub.textContent=t;bub.classList.add('vsay');bub.classList.toggle('lg',t.length>66);if(ok())return;bub.classList.add('lg');if(ok())return;bub.classList.add('xs');if(ok())return;
+   bub.innerHTML=bub.dataset.old;delete bub.dataset.old;bub.classList.remove('vsay','lg','xs')}
+  C.textContent=t;C.showPopover();if(dl){C.className='top';return}
+  const over=(e,c,r,s)=>{e.classList.add('vhid');C.className=c;C.style.cssText=s;const g=document.createRange();g.selectNodeContents(C);if(g.getBoundingClientRect().height<=C.clientHeight-(c==='hd'?3:-1))return 1;e.classList.remove('vhid');C.className='';C.removeAttribute('style');return 0};
+  if(f){const r=vis(f),g=q('.foot').getBoundingClientRect();if(r&&over(f,'in',r,`left:${r.left}px;top:${g.top+4}px;width:${r.width}px;height:${g.height-8}px`))return}
+  else{/* free room: from the title (or the Map button) to the next thing in the same row */const H=q('header').getBoundingClientRect(),h=h1.getBoundingClientRect(),mb=q('header .mapb'),mr=mb&&mb.getBoundingClientRect(),x=h.width>20&&h.height>8?h.left:mr&&mr.width?mr.right+10:14,vb=q('#vob').getBoundingClientRect(),
+    O=[...document.querySelectorAll('header button:not(.mapb),#clock,#rank,#tabs>*')].map(e=>e.getBoundingClientRect()).filter(r=>r.width),row=r=>r.top<vb.bottom-4&&r.bottom>vb.top+4,R=Math.min(...O.filter(r=>row(r)&&r.left>x+20).map(r=>r.left))-8,below=O.filter(r=>!row(r)&&r.top>vb.top).map(r=>r.top),ht=Math.min(H.height,...below.map(t=>t-H.top));
+    if(R-x>=170&&!document.documentElement.classList.contains('big')){const s=`left:${x}px;width:${R-x}px;height:${ht}px`;if(over(h1,'hd',0,s)||over(h1,'hd sm',0,s))return}}
+  /* a strip at the bottom. If it would cover a button: under the header */
+  const hits=()=>{const c=C.getBoundingClientRect();return[...document.querySelectorAll('#main button,#main input,#main label,.nd,.foot button')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.top<c.bottom-1&&c.top<r.bottom-1&&r.left<c.right-1&&c.left<r.right-1}).length};
+  hit=hits;setTimeout(again,0);C.className='bot';if(hits()){C.className='mid';C.style.top=q('header').getBoundingClientRect().bottom+2+'px';if(hits()){/* the free place between the header and the bottom: no button, then as little text as possible (the note after an answer counts most) */
+   const Z=mn?mn.getBoundingClientRect():{top:0,bottom:innerHeight},R=(s,w)=>[...document.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect(),n=!mn||!mn.contains(e);return{a:n?r.top:Math.max(r.top,Z.top),b:n?r.bottom:Math.min(r.bottom,Z.bottom),l:r.left,r:r.right,w}}).filter(r=>r.r>r.l&&r.b>r.a),
+    A=[...R('#main button,#main input,#main textarea,#main label,.nd,.foot button',1e4),...R('#main [role=status],#msg',5),...R('#main .big,#main .story,#main .lq',3),...R('#main p,#main li,#main h2,#main svg,#main table',1)],f0=parseFloat(getComputedStyle(C).fontSize);let best=[Infinity,0];
+   /* no place without a button: more to the right or left, then a little smaller */
+   for(const z of[1,.87,.76]){if(best[0]<1e4)break;const u=Math.max(12,f0*z);C.style.fontSize=z<1?u+'px':'';C.style.padding=z<1?'2px 10px':'';const{height:h,width:wd}=C.getBoundingClientRect(),lo=innerHeight-h-4;for(const x of[(innerWidth-wd)/2,innerWidth-wd-8,8]){if(best[0]<1e4)break;const now=[Infinity,0],B=A.filter(r=>r.l<x+wd-1&&r.r>x+1);for(let y=Math.round(q('header').getBoundingClientRect().bottom)+2;y<=lo;y+=2){let s=0;for(const r of B){const o=Math.min(r.b,y+h)-Math.max(r.a,y);if(o>1)s+=o*r.w}if(s<=now[0]){now[0]=s;now[1]=y}}if(now[0]<best[0])best=[...now,z,u,x]}}
+   if(best[0]<Infinity){C.style.top=best[1]+'px';C.style.left=best[4]+'px';C.style.transform='none';C.style.fontSize=best[2]<1?best[3]+'px':'';C.style.padding=best[2]<1?'2px 10px':''}else{C.className='bot';C.removeAttribute('style')}}}};return show};
+const VCHECK='one';
+/* ---------- the moments of the check "Find my starting point" ---------- */
+{const cap=voUI(VO);VO.look(cap);let how='',fresh=1,was='';VO.last=['map_home'];
+window.VOS=()=>{const n=D.a.length,R=route(D.a),q=/^Question/.test(document.title),r=/^My results/.test(document.title),now=q?'q'+n:r?'r':/^Skills/.test(document.title)?'s':'h',ar=q&&R.first?'area'+(R.area+1):'';let L=null;
+ if(q&&now!==was){if(was==='h'||!was)L=n?['again',ar]:[fresh&&'map_home',ar];else if(how==='back')L=[VO.first('back')&&'back'];else L=[how==='idk'&&VO.first('idk')&&'idk',ar&&VO.first(ar)&&ar];fresh=0}
+ else if(r&&was!=='r'&&was!=='s'){const y=readyOf(R.st);L=[y.cal?'full_cal':y.pre?'full_pre':'full_not']}
+ else if((now==='h'||now==='s')&&was)L=[];
+ was=now;how='';const Z=L&&L.filter(Boolean);if(Z&&Z.length)VO.say(...Z);else if(L)VO.stop();else if(VO.text)cap(VO.text)};
+document.addEventListener('click',e=>{how=e.target.closest('[data-a]')?.dataset.a||''},true);
+document.addEventListener('submit',()=>{const c=$('input[name=r]:checked');how=c&&c.value==='9'?'idk':'go'},true);
+document.addEventListener('submit',()=>{if($('#msg')&&$('#msg').textContent)VO.say('empty')});
+document.addEventListener('close',()=>{if(VO.text)cap(VO.text)},true);VOS()}
+</script><script>const CM=11;
+/* One short code for everything: go on at another computer, and (optional) send it. It holds only which parts are finished, never a score.
+   7 signs = 4 bits module (1-10, 11 = starting check, 12 = final review) + 24 bits (topic 1-6: lesson, trainer, game, quiz) + 7 bits check. */
+const CODE=(()=>{const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',chk=p=>{let h=2166136261;for(const c of 'np'+p)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return(h^h>>>15)&127},key=c=>Math.imul(c+1,2654435761)>>>4;
+ return{make(m,b){const p=m*16777216+b,c=chk(p);let v=((p^key(c))>>>0)*128+c,s='';for(let i=0;i<7;i++){s=AB[v%32]+s;v=Math.floor(v/32)}return s.slice(0,3)+'-'+s.slice(3)},
+  read(t){const s=String(t).toUpperCase().replace(/[^A-Z0-9]/g,'');if(s.length!==7)return null;let v=0;for(const c of s){const i=AB.indexOf(c);if(i<0)return null;v=v*32+i}const c=v%128,p=((Math.floor(v/128)^key(c))>>>0),m=Math.floor(p/16777216);return p<268435456&&chk(p)===c&&m>0&&m<13?{m,b:p%16777216}:null}}})();
+if(typeof module!=='undefined')module.exports=CODE;
+
+/* ---------- runs in the outer page of an activity: full screen and Save my work. CM = module number (11 = starting check) ---------- */
+window.FS=(()=>{const D=document,o={ok:!!D.fullscreenEnabled,B:[]};
+ o.toggle=()=>{D.fullscreenElement?D.exitFullscreen():D.documentElement.requestFullscreen().catch(()=>{})};
+ o.sync=()=>{const f=!!D.fullscreenElement;o.B=o.B.filter(b=>b.isConnected);o.B.forEach(b=>{b.textContent=f?'Exit full screen':'Full screen';b.ownerDocument.documentElement.classList.toggle('infs',f)})};
+ o.button=d=>{if(!o.ok)return;let b=d.getElementById('fs');if(!b){const L=d.querySelector('header .vob')||d.querySelector('header [data-a=look]');if(!L)return;b=d.createElement('button');b.type='button';b.className='fsb';b.addEventListener('click',e=>{e.stopPropagation();o.toggle()});L.before(b)}o.B.push(b);o.sync()};
+ D.addEventListener('fullscreenchange',o.sync);/* the event can come late: look at the state, too */let was=false;setInterval(()=>{const f=!!D.fullscreenElement;if(f!==was){was=f;o.sync()}},400);return o})();
+{const MAP=CM<11,G=q=>document.querySelector(q),dl=document.createElement('dialog');dl.id='cod';dl.setAttribute('aria-labelledby','codh');document.body.append(dl);
+const NM=n=>n===11?'the starting check':n===12?'“How much did I grow?”':'module '+n;
+/* finished parts of the six topics, 4 bits each */
+const bits=()=>{if(CM===12)return S.fn?(Math.imul(S.fn+7,2654435761)>>>8)||1:0;if(!MAP)return route(D.a).done?(Math.imul(D.sd,48271)>>>0)%16777216||1:0;let b=0;for(let n=1;n<7;n++){const s=st(n),k=(s.ld?1:0)+(s.ts&&s.tr.every(v=>v>1)?2:0)+(s.g.slice(0,5).every(v=>v>0)?4:0)+((s.qb||0)>=16?8:0);b+=k*16**(n-1)}return b};
+window.MYCODE=()=>{const b=bits();return b?CODE.make(CM,b):''};
+/* a code only adds finished parts, it never takes anything away */
+const add=b=>{for(let n=1;n<7;n++){const k=Math.floor(b/16**(n-1))%16;if(!k)continue;const s=D.t[n]={...st(n)};if(!s.ts)s.ts=['','','','','',''];if(k&1)s.ld=1;if(k&2)s.tr=[2,2,2,2,2,2];if(k&4)s.g=s.g.map((v,i)=>i<5?Math.max(1,v):v);if(k&8&&!((s.qb||0)>=16)){s.qb=16;s.qn=Math.max(1,s.qn||0);s.qc=1}}};
+const draw=()=>{const c=MAP?MYCODE():'';dl.innerHTML=MAP?`<h2 id="codh" tabindex="-1">Save my work</h2><p>Your work is saved in this browser by itself. You need a code only to go on at <b>another computer</b>.</p>${c?`<div class="cc"><span class="cd">${c}</span><button type="button" data-a="ccopy">Copy</button></div><p>Write this code down. At the other computer, open this module, press <b>Save my work</b>, and type the code. Your finished parts come back.</p>`:'<p>You get a code when you finish a lesson, a trainer, a game or a quiz.</p>'}<form><label for="cin">I have a code</label><input id="cin" autocomplete="off" spellcheck="false" maxlength="12" aria-describedby="cmsg"><button>Use it</button></form><p id="cmsg" role="status"></p>`:`<h2 id="codh" tabindex="-1">Start over</h2><p>Your work is saved in this browser by itself. Start over if another person uses this computer after you, or if you want to begin again.</p><p id="cmsg" role="status"></p>`;
+dl.insertAdjacentHTML('beforeend','<div class="ft"><button type="button" data-a="cover">Start over on this computer</button><button type="button" data-a="cshut" class="go">Close</button></div>')};
+Object.assign(ACT,{
+ code(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();dl.showModal();G('#codh').focus()},cshut(){dl.close()},
+ ccopy(){const r=document.createRange(),s=getSelection();r.selectNodeContents(G('.cd'));s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}G('#cmsg').textContent=ok?'Copied.':'Please write the code down.'},
+ cover(){const b=G('[data-a=cover]');if(!b.dataset.y){b.dataset.y=1;b.textContent='Yes, erase my work here';G('#cmsg').textContent=`This erases your work in ${NM(CM)} on this computer.${MYCODE()&&MAP?' Write your code down first.':''}`;return}
+  ended=true;try{localStorage.removeItem(KEY);localStorage.removeItem('precalc.first')}catch(e){}location.reload()}});
+dl.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const v=G('#cin').value,r=CODE.read(v),say=t=>{G('#cmsg').textContent=t;G('#cin').focus()};if(!v.trim())return say('Type your code first.');if(!r)return say('This code does not work. Please check every letter and number.');if(r.m!==CM)return say(`This code belongs to ${NM(r.m)}. Please open it there.`);add(r.b);save();dl.close();map('<b>Your finished parts are back.</b> You can go on now.');G('#home h2').focus()});
+const L=G('header [data-a=prog]')||G('header [data-a=look]');L.insertAdjacentHTML('beforebegin','<button type="button" data-a="code" aria-haspopup="dialog">'+(MAP?'Save my work':'Start over')+'</button>');
+FS.button(document);LOOK.fit()}
+</script></body></html>
